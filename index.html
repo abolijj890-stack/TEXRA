@@ -127,15 +127,10 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none}
   <footer class="footer">© 2026 TEXRA TECHNOLOGIES</footer>
 </main>
 
-<script> src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = 'https://tmyjubzteykpthtrroef.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_7Q27_Dpb7msTgltOYh7BKQ_yQJyzKHB';
-
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
 
 const email = document.getElementById('email');
 const otp = document.getElementById('otp');
@@ -150,81 +145,99 @@ function showMessage(text, success = false) {
   message.className = success ? 'message success' : 'message';
 }
 
-sendBtn.addEventListener('click', async () => {
-  const value = email.value.trim().toLowerCase();
+let supabaseClient = null;
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-    showMessage('لطفاً ایمیل معتبر وارد کن.');
-    return;
+try {
+  if (!window.supabase || !window.supabase.createClient) {
+    throw new Error('کتابخانه Supabase بارگذاری نشده است.');
   }
 
-  sendBtn.disabled = true;
-  showMessage('در حال ارسال کد تأیید...');
-
-  try {
-    const { error } = await supabase.auth.signInWithOtp({
-      email: value,
-      options: { shouldCreateUser: true }
-    });
-
-    if (error) throw error;
-
-    email.readOnly = true;
-    otpSection.style.display = 'block';
-    showMessage('کد تأیید به ایمیلت ارسال شد.', true);
-  } catch (error) {
-    showMessage('خطا در ارسال کد: ' + error.message);
-    sendBtn.disabled = false;
-  }
-});
-
-verifyBtn.addEventListener('click', async () => {
-  const value = email.value.trim().toLowerCase();
-  const token = otp.value.trim();
-
-  if (!/^\d{6}$/.test(token)) {
-    showMessage('کد باید دقیقاً ۶ رقم باشد.');
-    return;
-  }
-
-  verifyBtn.disabled = true;
-  showMessage('در حال بررسی کد...');
-
-  try {
-    const { data, error } = await supabase.auth.verifyOtp({
-      email: value,
-      token,
-      type: 'email'
-    });
-
-    if (error) throw error;
-
-    showMessage('ورود موفقیت‌آمیز بود! به TEXRA خوش آمدی.', true);
-    console.log('Authenticated user:', data.user);
-  } catch (error) {
-    showMessage('کد تأیید نامعتبر یا منقضی شده است.');
-  } finally {
-    verifyBtn.disabled = false;
-  }
-});
-
-backBtn.addEventListener('click', () => {
-  otpSection.style.display = 'none';
-  email.readOnly = false;
-  sendBtn.disabled = false;
-  otp.value = '';
-  showMessage('');
-});
-
-async function checkSession() {
-  const { data, error } = await supabase.auth.getSession();
-
-  if (!error && data.session) {
-    showMessage('شما قبلاً وارد TEXRA شده‌اید.', true);
-  }
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+} catch (error) {
+  showMessage('خطای اتصال: ' + error.message);
 }
 
-checkSession();
+if (supabaseClient) {
+  sendBtn.addEventListener('click', async () => {
+    const value = email.value.trim().toLowerCase();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      showMessage('لطفاً ایمیل معتبر وارد کن.');
+      return;
+    }
+
+    sendBtn.disabled = true;
+    showMessage('در حال ارسال کد تأیید...');
+
+    try {
+      const { error } = await supabaseClient.auth.signInWithOtp({
+        email: value,
+        options: { shouldCreateUser: true }
+      });
+
+      if (error) throw error;
+
+      email.readOnly = true;
+      otpSection.style.display = 'block';
+      showMessage('کد تأیید به ایمیلت ارسال شد.', true);
+    } catch (error) {
+      showMessage('خطا در ارسال کد: ' + error.message);
+      sendBtn.disabled = false;
+    }
+  });
+
+  verifyBtn.addEventListener('click', async () => {
+    const value = email.value.trim().toLowerCase();
+    const token = otp.value.trim();
+
+    if (!/^\d{6}$/.test(token)) {
+      showMessage('کد باید دقیقاً ۶ رقم باشد.');
+      return;
+    }
+
+    verifyBtn.disabled = true;
+    showMessage('در حال بررسی کد...');
+
+    try {
+      const { data, error } = await supabaseClient.auth.verifyOtp({
+        email: value,
+        token,
+        type: 'email'
+      });
+
+      if (error) throw error;
+
+      showMessage('ورود موفقیت‌آمیز بود! به TEXRA خوش آمدی.', true);
+      console.log('Authenticated user:', data.user);
+    } catch (error) {
+      showMessage('خطا در تأیید کد: ' + error.message);
+    } finally {
+      verifyBtn.disabled = false;
+    }
+  });
+
+  backBtn.addEventListener('click', () => {
+    otpSection.style.display = 'none';
+    email.readOnly = false;
+    sendBtn.disabled = false;
+    otp.value = '';
+    showMessage('');
+  });
+
+  async function checkSession() {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (!error && data.session) {
+      showMessage('شما قبلاً وارد TEXRA شده‌اید.', true);
+    }
+  }
+
+  checkSession();
+}
+
 </script>
 </body>
 </html>
