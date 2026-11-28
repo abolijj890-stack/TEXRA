@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070b19">
+<title>TEXRA — The Future of Connection</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --bg:#070b19;
+  --panel:rgba(17,26,51,.76);
+  --blue:#268cff;
+  --cyan:#35d8ff;
+  --text:#f4f8ff;
+  --muted:#91a2c2;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  font-family:'Vazirmatn',sans-serif;
+  color:var(--text);
+  background:
+  radial-gradient(ellipse at 50% 0%,#123b70 0%,transparent 48%),
+  radial-gradient(ellipse at 90% 90%,#111b45 0%,transparent 45%),
+  var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  padding:22px;overflow-x:hidden;
+}
+.stars{
+ position:fixed;inset:0;pointer-events:none;
+ background-image:
+ radial-gradient(1px 1px at 20% 30%,#fff,transparent),
+ radial-gradient(2px 2px at 70% 20%,#65caff,transparent),
+ radial-gradient(1px 1px at 80% 75%,#fff,transparent),
+ radial-gradient(1px 1px at 35% 85%,#65caff,transparent);
+ background-size:190px 190px;
+ opacity:.5;animation:stars 35s linear infinite;
+}
+@keyframes stars{to{transform:translateY(-190px)}}
+.container{width:100%;max-width:440px;position:relative;z-index:1}
+.brand{text-align:center;margin-bottom:28px}
+.logo{
+ width:76px;height:76px;margin:auto auto 15px;
+ border:1px solid #399dff80;border-radius:24px;
+ display:grid;place-items:center;
+ background:linear-gradient(145deg,#173e75,#09152e);
+ box-shadow:0 0 35px #168cff45,inset 0 0 20px #2c8cff20;
+ font-size:42px;font-weight:800;color:#62caff;
+}
+.brand h1{
+ margin:0;font-size:35px;letter-spacing:5px;
+ font-weight:800;
+ background:linear-gradient(90deg,#fff,#65caff);
+ -webkit-background-clip:text;color:transparent;
+}
+.tagline{font-size:10px;letter-spacing:3px;color:#7baedb;margin-top:5px}
+.card{
+ background:var(--panel);border:1px solid #477bb44a;
+ border-radius:25px;padding:30px 25px;
+ backdrop-filter:blur(20px);
+ box-shadow:0 20px 70px #0008;
+}
+h2{font-size:22px;margin:0 0 7px}
+.desc{font-size:13px;color:var(--muted);margin:0 0 25px}
+label{display:block;font-size:13px;margin-bottom:9px;color:#c5d7f4}
+input{
+ width:100%;height:53px;border-radius:13px;
+ border:1px solid #3c5b83;background:#091326;
+ color:white;padding:0 15px;font-family:inherit;
+ font-size:14px;outline:none;transition:.25s;
+ direction:ltr;text-align:left;
+}
+input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #24aaff18}
+input::placeholder{color:#657b9d}
+button{
+ width:100%;height:53px;border:0;border-radius:13px;
+ margin-top:17px;font-family:inherit;font-weight:700;
+ font-size:14px;cursor:pointer;color:white;
+ background:linear-gradient(100deg,#1478ed,#16b9ed);
+ box-shadow:0 8px 25px #168cff40;transition:.25s;
+}
+button:hover{transform:translateY(-2px);filter:brightness(1.13)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.otp{display:none;margin-top:22px;animation:appear .4s ease}
+.otp input{text-align:center;letter-spacing:12px;font-size:22px;font-weight:bold}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.message{font-size:12px;margin-top:13px;min-height:20px;text-align:center;color:#ffbd75}
+.message.success{color:#4fe4b0}
+.security{text-align:center;color:#7890b5;font-size:11px;margin-top:22px}
+.footer{text-align:center;color:#526987;font-size:10px;margin-top:24px;letter-spacing:1px}
+.hidden{display:none!important}
+@media(max-width:400px){.card{padding:25px 19px}.brand h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<main class="container">
+  <header class="brand">
+    <div class="logo">T</div>
+    <h1>TEXRA</h1>
+    <div class="tagline">THE FUTURE OF CONNECTION</div>
+  </header>
+
+  <section class="card">
+    <h2>به TEXRA خوش آمدی</h2>
+    <p class="desc">مسیر ارتباطات جدید از اینجا آغاز می‌شود.</p>
+
+    <div id="emailSection">
+      <label for="email">آدرس ایمیل</label>
+      <input id="email" type="email" placeholder="example@email.com" autocomplete="email">
+      <button id="sendBtn">دریافت کد تأیید</button>
+    </div>
+
+    <div class="otp" id="otpSection">
+      <label for="otp">کد تأیید ارسال‌شده به ایمیل</label>
+      <input id="otp" type="text" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code">
+      <button id="verifyBtn">تأیید و ورود</button>
+      <button id="backBtn" style="background:#172a49;box-shadow:none;margin-top:10px">تغییر ایمیل</button>
+    </div>
+
+    <div class="message" id="message"></div>
+    <div class="security">◈ ارتباط امن · حریم خصوصی · تجربه‌ای نو</div>
+  </section>
+  <footer class="footer">© 2026 TEXRA TECHNOLOGIES</footer>
+</main>
+
+<script>
+const email = document.getElementById('email');
+const otp = document.getElementById('otp');
+const sendBtn = document.getElementById('sendBtn');
+const verifyBtn = document.getElementById('verifyBtn');
+const backBtn = document.getElementById('backBtn');
+const otpSection = document.getElementById('otpSection');
+const message = document.getElementById('message');
+
+sendBtn.addEventListener('click', () => {
+  const value = email.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    message.textContent = 'لطفاً یک ایمیل معتبر وارد کن.';
+    message.className = 'message';
+    return;
+  }
+  message.textContent = 'رابط کاربری آماده اتصال به سیستم احراز هویت است.';
+  message.className = 'message success';
+  otpSection.style.display = 'block';
+  email.readOnly = true;
+  sendBtn.disabled = true;
+});
+
+backBtn.addEventListener('click', () => {
+  otpSection.style.display = 'none';
+  email.readOnly = false;
+  sendBtn.disabled = false;
+  otp.value = '';
+  message.textContent = '';
+});
+
+verifyBtn.addEventListener('click', () => {
+  message.textContent = 'اتصال به Supabase در مرحله بعد پیاده‌سازی می‌شود.';
+  message.className = 'message';
+});
+</script>
+</body>
+</html>
