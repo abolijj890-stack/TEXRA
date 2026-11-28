@@ -127,7 +127,16 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none}
   <footer class="footer">© 2026 TEXRA TECHNOLOGIES</footer>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = 'https://tmyjubzteykpthtrroef.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_7Q27_Dpb7msTgltOYh7BKQ_yQJyzKHB';
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
 const email = document.getElementById('email');
 const otp = document.getElementById('otp');
 const sendBtn = document.getElementById('sendBtn');
@@ -136,18 +145,67 @@ const backBtn = document.getElementById('backBtn');
 const otpSection = document.getElementById('otpSection');
 const message = document.getElementById('message');
 
-sendBtn.addEventListener('click', () => {
-  const value = email.value.trim();
+function showMessage(text, success = false) {
+  message.textContent = text;
+  message.className = success ? 'message success' : 'message';
+}
+
+sendBtn.addEventListener('click', async () => {
+  const value = email.value.trim().toLowerCase();
+
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-    message.textContent = 'لطفاً یک ایمیل معتبر وارد کن.';
-    message.className = 'message';
+    showMessage('لطفاً ایمیل معتبر وارد کن.');
     return;
   }
-  message.textContent = 'رابط کاربری آماده اتصال به سیستم احراز هویت است.';
-  message.className = 'message success';
-  otpSection.style.display = 'block';
-  email.readOnly = true;
+
   sendBtn.disabled = true;
+  showMessage('در حال ارسال کد تأیید...');
+
+  try {
+    const { error } = await supabase.auth.signInWithOtp({
+      email: value,
+      options: { shouldCreateUser: true }
+    });
+
+    if (error) throw error;
+
+    email.readOnly = true;
+    otpSection.style.display = 'block';
+    showMessage('کد تأیید به ایمیلت ارسال شد.', true);
+  } catch (error) {
+    showMessage('خطا در ارسال کد: ' + error.message);
+    sendBtn.disabled = false;
+  }
+});
+
+verifyBtn.addEventListener('click', async () => {
+  const value = email.value.trim().toLowerCase();
+  const token = otp.value.trim();
+
+  if (!/^\d{6}$/.test(token)) {
+    showMessage('کد باید دقیقاً ۶ رقم باشد.');
+    return;
+  }
+
+  verifyBtn.disabled = true;
+  showMessage('در حال بررسی کد...');
+
+  try {
+    const { data, error } = await supabase.auth.verifyOtp({
+      email: value,
+      token,
+      type: 'email'
+    });
+
+    if (error) throw error;
+
+    showMessage('ورود موفقیت‌آمیز بود! به TEXRA خوش آمدی.', true);
+    console.log('Authenticated user:', data.user);
+  } catch (error) {
+    showMessage('کد تأیید نامعتبر یا منقضی شده است.');
+  } finally {
+    verifyBtn.disabled = false;
+  }
 });
 
 backBtn.addEventListener('click', () => {
@@ -155,13 +213,18 @@ backBtn.addEventListener('click', () => {
   email.readOnly = false;
   sendBtn.disabled = false;
   otp.value = '';
-  message.textContent = '';
+  showMessage('');
 });
 
-verifyBtn.addEventListener('click', () => {
-  message.textContent = 'اتصال به Supabase در مرحله بعد پیاده‌سازی می‌شود.';
-  message.className = 'message';
-});
+async function checkSession() {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (!error && data.session) {
+    showMessage('شما قبلاً وارد TEXRA شده‌اید.', true);
+  }
+}
+
+checkSession();
 </script>
 </body>
 </html>
