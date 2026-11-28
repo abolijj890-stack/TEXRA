@@ -6,238 +6,1000 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#070b19">
 <title>TEXRA — The Future of Connection</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
 
-:root {
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
   --bg:#070b19;
-  --panel:rgba(17,26,51,.76);
-  --blue:#268cff;
+  --panel:#0d1830;
+  --panel2:#101e3a;
+  --blue:#087cff;
   --cyan:#35d8ff;
   --text:#f4f8ff;
   --muted:#91a2c2;
+  --border:#29466c;
 }
 *{box-sizing:border-box}
 body{
-  margin:0;min-height:100vh;
-  font-family:'Vazirmatn',sans-serif;
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
   color:var(--text);
-  background:
-  radial-gradient(ellipse at 50% 0%,#123b70 0%,transparent 48%),
-  radial-gradient(ellipse at 90% 90%,#111b45 0%,transparent 45%),
-  var(--bg);
-  display:flex;align-items:center;justify-content:center;
-  padding:22px;overflow-x:hidden;
+  font-family:'Vazirmatn',sans-serif;
 }
-.stars{
- position:fixed;inset:0;pointer-events:none;
- background-image:
- radial-gradient(1px 1px at 20% 30%,#fff,transparent),
- radial-gradient(2px 2px at 70% 20%,#65caff,transparent),
- radial-gradient(1px 1px at 80% 75%,#fff,transparent),
- radial-gradient(1px 1px at 35% 85%,#65caff,transparent);
- background-size:190px 190px;
- opacity:.5;animation:stars 35s linear infinite;
-}
-@keyframes stars{to{transform:translateY(-190px)}}
-.container{width:100%;max-width:440px;position:relative;z-index:1}
-.brand{text-align:center;margin-bottom:28px}
-.logo{
- width:76px;height:76px;margin:auto auto 15px;
- border:1px solid #399dff80;border-radius:24px;
- display:grid;place-items:center;
- background:linear-gradient(145deg,#173e75,#09152e);
- box-shadow:0 0 35px #168cff45,inset 0 0 20px #2c8cff20;
- font-size:42px;font-weight:800;color:#62caff;
-}
-.brand h1{
- margin:0;font-size:35px;letter-spacing:5px;
- font-weight:800;
- background:linear-gradient(90deg,#fff,#65caff);
- -webkit-background-clip:text;color:transparent;
-}
-.tagline{font-size:10px;letter-spacing:3px;color:#7baedb;margin-top:5px}
-.card{
- background:var(--panel);border:1px solid #477bb44a;
- border-radius:25px;padding:30px 25px;
- backdrop-filter:blur(20px);
- box-shadow:0 20px 70px #0008;
-}
-h2{font-size:22px;margin:0 0 7px}
-.desc{font-size:13px;color:var(--muted);margin:0 0 25px}
-label{display:block;font-size:13px;margin-bottom:9px;color:#c5d7f4}
-input{
- width:100%;height:53px;border-radius:13px;
- border:1px solid #3c5b83;background:#091326;
- color:white;padding:0 15px;font-family:inherit;
- font-size:14px;outline:none;transition:.25s;
- direction:ltr;text-align:left;
-}
-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #24aaff18}
-input::placeholder{color:#657b9d}
-button{
- width:100%;height:53px;border:0;border-radius:13px;
- margin-top:17px;font-family:inherit;font-weight:700;
- font-size:14px;cursor:pointer;color:white;
- background:linear-gradient(100deg,#1478ed,#16b9ed);
- box-shadow:0 8px 25px #168cff40;transition:.25s;
-}
-button:hover{transform:translateY(-2px);filter:brightness(1.13)}
-button:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.otp{display:none;margin-top:22px;animation:appear .4s ease}
-.otp input{text-align:center;letter-spacing:12px;font-size:22px;font-weight:bold}
-@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.message{font-size:12px;margin-top:13px;min-height:20px;text-align:center;color:#ffbd75}
-.message.success{color:#4fe4b0}
-.security{text-align:center;color:#7890b5;font-size:11px;margin-top:22px}
-.footer{text-align:center;color:#526987;font-size:10px;margin-top:24px;letter-spacing:1px}
+button,input{font-family:inherit}
+button{cursor:pointer}
 .hidden{display:none!important}
-@media(max-width:400px){.card{padding:25px 19px}.brand h1{font-size:30px}}
+
+/* LOGIN */
+#loginPage{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:22px;
+  background:
+    radial-gradient(ellipse at 50% 0%,#123b70,transparent 55%),
+    var(--bg);
+}
+.login-card{
+  width:100%;
+  max-width:410px;
+  padding:35px 27px;
+  border:1px solid #477bb455;
+  border-radius:25px;
+  background:#101a30e8;
+  box-shadow:0 20px 70px #0009;
+  text-align:center;
+}
+.logo{
+  width:72px;height:72px;
+  display:grid;place-items:center;
+  margin:0 auto 13px;
+  border-radius:23px;
+  background:linear-gradient(145deg,#173e75,#09152e);
+  border:1px solid #399dff80;
+  box-shadow:0 0 35px #168cff55;
+  color:#62caff;
+  font-size:42px;font-weight:800;
+}
+.login-card h1{
+  margin:0;
+  font-size:35px;
+  letter-spacing:5px;
+}
+.tagline{
+  color:#7baedb;
+  font-size:10px;
+  letter-spacing:3px;
+  margin-top:4px;
+}
+.login-card h2{margin:30px 0 5px;font-size:21px}
+.login-card p{color:var(--muted);font-size:13px}
+.login-card input{
+  width:100%;
+  height:52px;
+  padding:0 14px;
+  margin-top:15px;
+  border-radius:12px;
+  border:1px solid #3c5b83;
+  background:#091326;
+  color:white;
+  direction:ltr;
+  text-align:left;
+  outline:none;
+}
+.primary{
+  border:0;
+  color:white;
+  background:linear-gradient(100deg,#1478ed,#16b9ed);
+  box-shadow:0 8px 25px #168cff40;
+}
+.login-card button{
+  width:100%;
+  height:52px;
+  border-radius:12px;
+  margin-top:15px;
+  font-size:14px;
+  font-weight:700;
+}
+.login-message{
+  min-height:25px;
+  margin-top:12px;
+  color:#ffbd75;
+  font-size:12px;
+}
+.success{color:#4fe4b0!important}
+
+/* APP */
+#app{
+  height:100dvh;
+  min-height:550px;
+  display:grid;
+  grid-template-columns:250px 380px minmax(0,1fr);
+  gap:10px;
+  padding:10px;
+  overflow:hidden;
+}
+.sidebar,.chats,.conversation{
+  min-height:0;
+  border:1px solid #24436b;
+  border-radius:23px;
+  background:#0b1428ed;
+  overflow:hidden;
+}
+.sidebar{
+  display:flex;
+  flex-direction:column;
+  padding:15px;
+}
+.brand{
+  text-align:center;
+  padding:12px 0 20px;
+  border-bottom:1px solid #233c60;
+}
+.brand-logo{
+  width:76px;height:76px;
+  margin:auto;
+  display:grid;place-items:center;
+  border:1px solid #168cff;
+  border-radius:50%;
+  color:#39baff;
+  font-size:43px;
+  font-weight:800;
+  box-shadow:0 0 25px #168cff66;
+  background:radial-gradient(circle,#123b70,#071326);
+}
+.brand h2{margin:8px 0 0;font-size:26px;letter-spacing:3px}
+.brand small{color:#7baedb}
+.nav{padding-top:17px;display:grid;gap:7px}
+.nav button{
+  width:100%;
+  border:0;
+  background:transparent;
+  color:#9db0d0;
+  border-radius:13px;
+  padding:13px 12px;
+  text-align:right;
+  font-size:14px;
+}
+.nav button.active,.nav button:hover{
+  background:#0754c7;
+  color:white;
+  box-shadow:0 5px 20px #0869e955;
+}
+.profile{
+  margin-top:auto;
+  padding:12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border-radius:15px;
+  background:#101f3a;
+  border:1px solid #253e63;
+  overflow:hidden;
+}
+.avatar{
+  width:43px;height:43px;
+  border-radius:50%;
+  display:grid;place-items:center;
+  flex-shrink:0;
+  background:linear-gradient(145deg,#1265c7,#122344);
+  color:white;
+  font-weight:800;
+}
+.profile-info{min-width:0}
+.profile-info strong{display:block;font-size:13px}
+.profile-info small{color:var(--muted);font-size:11px}
+.online-dot{
+  width:8px;height:8px;
+  display:inline-block;
+  background:#24d69a;
+  border-radius:50%;
+  margin-left:4px;
+}
+
+/* CHAT LIST */
+.chats{
+  display:flex;
+  flex-direction:column;
+}
+.chat-top{
+  padding:19px 16px 12px;
+}
+.search{
+  height:48px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:0 14px;
+  background:#101f3b;
+  border:1px solid #2c466b;
+  border-radius:15px;
+}
+.search input{
+  min-width:0;
+  width:100%;
+  background:transparent;
+  border:0;
+  outline:0;
+  color:white;
+  font-size:13px;
+}
+.search span{font-size:20px;color:#91a2c2}
+.tabs{
+  display:flex;
+  gap:7px;
+  margin-top:14px;
+}
+.tabs button{
+  flex:1;
+  padding:9px 3px;
+  border:1px solid #263f62;
+  border-radius:20px;
+  background:transparent;
+  color:#a6b7d5;
+  font-size:11px;
+}
+.tabs button.active{
+  background:#0758d3;
+  color:white;
+  border-color:#147cff;
+}
+.chat-list{overflow:auto;padding:0 9px 12px}
+.chat-item{
+  width:100%;
+  display:flex;
+  gap:11px;
+  align-items:center;
+  padding:13px 10px;
+  border:0;
+  border-bottom:1px solid #1c2d49;
+  background:transparent;
+  color:white;
+  text-align:right;
+  border-radius:13px;
+}
+.chat-item:hover,.chat-item.selected{
+  background:#0c2d60;
+  outline:1px solid #087cff88;
+}
+.chat-avatar{
+  width:51px;height:51px;
+  flex-shrink:0;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:linear-gradient(145deg,#174f9b,#14203b);
+  font-size:21px;
+}
+.chat-info{flex:1;min-width:0}
+.chat-name{font-weight:700;font-size:14px}
+.chat-preview{
+  display:block;
+  margin-top:5px;
+  color:#91a2c2;
+  font-size:11px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.chat-meta{
+  align-self:stretch;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  color:#8298bb;
+  font-size:11px;
+}
+.unread{
+  width:20px;height:20px;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:#087cff;
+  color:white;
+}
+
+/* CONVERSATION */
+.conversation{
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+.conversation-header{
+  height:85px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  padding:13px 20px;
+  border-bottom:1px solid #29466c;
+  gap:12px;
+  background:#0b1428ee;
+  z-index:2;
+}
+.conversation-header .chat-avatar{width:48px;height:48px}
+.header-info{flex:1}
+.header-info strong{font-size:15px}
+.header-info small{
+  display:block;
+  color:#28d99c;
+  margin-top:4px;
+  font-size:11px;
+}
+.header-actions{display:flex;gap:8px}
+.header-actions button{
+  border:0;
+  background:transparent;
+  color:#9db5dc;
+  font-size:21px;
+  padding:7px;
+}
+.messages{
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  padding:25px;
+  display:flex;
+  flex-direction:column;
+  gap:13px;
+  position:relative;
+  isolation:isolate;
+  background:#071327;
+}
+.messages::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  background:
+    radial-gradient(ellipse at 50% 45%,#0756a655,transparent 55%),
+    radial-gradient(ellipse at 50% 100%,#063d91,transparent 65%),
+    #061226;
+}
+.earth{
+  position:absolute;
+  width:min(85%,600px);
+  aspect-ratio:1;
+  left:50%;
+  top:55%;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  z-index:-1;
+  opacity:.65;
+  background:
+    radial-gradient(ellipse at 35% 28%,#a8eaff 0%,#258cdb 8%,#0756a9 25%,#05295d 48%,#010c25 68%);
+  box-shadow:
+    0 -10px 40px #38baff55,
+    0 -35px 80px #087cff44,
+    inset -30px -25px 55px #000b;
+  overflow:hidden;
+}
+.earth::before{
+  content:"";
+  position:absolute;
+  inset:10% 12%;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at 30% 35%,#80d9a544 0 5%,transparent 12%),
+    radial-gradient(ellipse at 55% 48%,#5bc4a555 0 8%,transparent 18%),
+    radial-gradient(ellipse at 70% 28%,#6fd6a544 0 5%,transparent 13%),
+    radial-gradient(ellipse at 45% 75%,#54b9a444 0 6%,transparent 16%);
+  filter:blur(7px);
+}
+.earth::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:linear-gradient(115deg,transparent 30%,#0009 90%);
+}
+.wallpaper-brand{
+  position:absolute;
+  top:12%;
+  left:50%;
+  transform:translateX(-50%);
+  text-align:center;
+  width:100%;
+  pointer-events:none;
+  opacity:.92;
+}
+.wallpaper-brand strong{
+  display:block;
+  font-size:clamp(35px,6vw,66px);
+  font-weight:800;
+  letter-spacing:8px;
+  color:#d9f1ff;
+  text-shadow:0 0 20px #148cff,0 0 45px #087cff;
+}
+.wallpaper-brand small{
+  color:#d2eaff;
+  font-size:13px;
+  letter-spacing:2px;
+}
+.bubble{
+  max-width:min(75%,460px);
+  padding:11px 15px 8px;
+  border-radius:17px;
+  font-size:13px;
+  line-height:2;
+  position:relative;
+  box-shadow:0 5px 20px #0004;
+}
+.bubble.incoming{
+  align-self:flex-start;
+  background:#192b49ed;
+  border-top-right-radius:5px;
+}
+.bubble.outgoing{
+  align-self:flex-end;
+  background:linear-gradient(130deg,#0755ca,#087de8);
+  border-top-left-radius:5px;
+}
+.bubble time{
+  display:block;
+  text-align:left;
+  color:#b5cce9;
+  font-size:9px;
+  line-height:1.5;
+}
+.composer{
+  min-height:75px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 16px;
+  border-top:1px solid #29466c;
+  background:#0b1428f2;
+}
+.composer input{
+  flex:1;
+  min-width:0;
+  border:0;
+  outline:0;
+  color:white;
+  background:transparent;
+  font-size:13px;
+}
+.composer button{
+  width:42px;height:42px;
+  border:0;
+  border-radius:50%;
+  color:white;
+  background:#087cff;
+  font-size:19px;
+}
+.composer .tool{
+  background:#152746;
+  color:#a9c7ed;
+}
+
+/* SETTINGS */
+.modal{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:#000b;
+  backdrop-filter:blur(8px);
+}
+.modal.show{display:flex}
+.modal-card{
+  width:100%;
+  max-width:420px;
+  padding:22px;
+  border:1px solid #31547d;
+  border-radius:22px;
+  background:#101d36;
+  box-shadow:0 20px 80px #0009;
+}
+.modal-card h3{margin:0 0 7px}
+.modal-card p{color:var(--muted);font-size:12px}
+.wallpaper-options{display:grid;gap:10px;margin-top:18px}
+.wallpaper-option{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px;
+  border:1px solid #304967;
+  border-radius:13px;
+  background:#0a1428;
+  color:white;
+  text-align:right;
+}
+.wallpaper-option.active{border-color:#168cff;background:#102b52}
+.wallpaper-preview{
+  width:65px;height:45px;
+  border-radius:9px;
+  background:radial-gradient(circle at 50% 100%,#168cff,#061226 70%);
+}
+.wallpaper-preview.space{
+  background:radial-gradient(circle at 30% 30%,#2469ae,#071126 75%);
+}
+.wallpaper-preview.plain{background:#111827}
+.close-modal{
+  width:100%;height:43px;
+  border:0;border-radius:11px;
+  margin-top:18px;
+  background:#1b2d49;color:white;
+}
+.mobile-back{display:none}
+
+/* MOBILE */
+@media(max-width:850px){
+  #app{
+    grid-template-columns:1fr;
+    padding:6px;
+    gap:6px;
+  }
+  .sidebar{display:none}
+  .chats,.conversation{
+    grid-column:1;
+    grid-row:1;
+    border-radius:17px;
+  }
+  .conversation{display:none}
+  #app.mobile-chat .chats{display:none}
+  #app.mobile-chat .conversation{display:flex}
+  .mobile-back{display:inline-block}
+  .chat-top{padding:12px}
+  .messages{padding:15px}
+  .wallpaper-brand{top:17%}
+  .earth{width:95%}
+}
 </style>
 </head>
+
 <body>
-<div class="stars"></div>
-<main class="container">
-  <header class="brand">
+
+<!-- LOGIN -->
+<section id="loginPage">
+  <div class="login-card">
     <div class="logo">T</div>
     <h1>TEXRA</h1>
     <div class="tagline">THE FUTURE OF CONNECTION</div>
-  </header>
-
-  <section class="card">
     <h2>به TEXRA خوش آمدی</h2>
-    <p class="desc">مسیر ارتباطات جدید از اینجا آغاز می‌شود.</p>
+    <p>مسیر ارتباطات جدید از اینجا آغاز می‌شود.</p>
 
-    <div id="emailSection">
-      <label for="email">آدرس ایمیل</label>
-      <input id="email" type="email" placeholder="example@email.com" autocomplete="email">
-      <button id="sendBtn">دریافت کد تأیید</button>
+    <input id="email" type="email" placeholder="example@email.com" autocomplete="email">
+    <button class="primary" id="sendBtn">ارسال لینک ورود</button>
+    <div class="login-message" id="loginMessage"></div>
+  </div>
+</section>
+
+<!-- MAIN APP -->
+<main id="app" class="hidden">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">T</div>
+      <h2>TEXRA</h2>
+      <small>The Future of Connection</small>
     </div>
 
-    <div class="otp" id="otpSection">
-      <label for="otp">کد تأیید ارسال‌شده به ایمیل</label>
-      <input id="otp" type="text" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code">
-      <button id="verifyBtn">تأیید و ورود</button>
-      <button id="backBtn" style="background:#172a49;box-shadow:none;margin-top:10px">تغییر ایمیل</button>
-    </div>
+    <nav class="nav">
+      <button class="active">⌂　خانه</button>
+      <button id="navChats">▣　گفتگوها</button>
+      <button>♙　مخاطبان</button>
+      <button>♧　گروه‌ها</button>
+      <button>◈　کانال‌ها</button>
+      <button id="settingsBtn">⚙　تنظیمات</button>
+      <button id="wallpaperBtn">▧　پس‌زمینه گفتگو</button>
+      <button id="logoutBtn">↪　خروج از حساب</button>
+    </nav>
 
-    <div class="message" id="message"></div>
-    <div class="security">◈ ارتباط امن · حریم خصوصی · تجربه‌ای نو</div>
+    <div class="profile">
+      <div class="avatar">T</div>
+      <div class="profile-info">
+        <strong id="profileName">کاربر TEXRA</strong>
+        <small id="profileEmail">در حال بارگذاری...</small>
+      </div>
+    </div>
+  </aside>
+
+  <section class="chats">
+    <div class="chat-top">
+      <div class="search">
+        <span>⌕</span>
+        <input id="searchInput" placeholder="جستجو در گفتگوها...">
+      </div>
+      <div class="tabs">
+        <button class="active" data-filter="all">همه</button>
+        <button data-filter="unread">خوانده‌نشده</button>
+        <button data-filter="groups">گروه‌ها</button>
+      </div>
+    </div>
+    <div class="chat-list" id="chatList"></div>
   </section>
-  <footer class="footer">© 2026 TEXRA TECHNOLOGIES</footer>
+
+  <section class="conversation">
+    <header class="conversation-header">
+      <button class="header-actions mobile-back" id="backBtn">❮</button>
+      <div class="chat-avatar" id="activeAvatar">T</div>
+      <div class="header-info">
+        <strong id="activeName">TEXRA Team</strong>
+        <small id="activeStatus">● آنلاین</small>
+      </div>
+      <div class="header-actions">
+        <button title="تماس">☎</button>
+        <button title="تنظیم پس‌زمینه" id="headerWallpaper">▧</button>
+        <button title="بیشتر">•••</button>
+      </div>
+    </header>
+
+    <div class="messages" id="messages">
+      <div class="earth"></div>
+      <div class="wallpaper-brand">
+        <strong>TEXRA</strong>
+        <small>THE FUTURE OF CONNECTION</small>
+      </div>
+    </div>
+
+    <form class="composer" id="messageForm">
+      <button type="button" class="tool" title="ایموجی">☺</button>
+      <input id="messageInput" placeholder="پیام خود را بنویسید..." autocomplete="off">
+      <button type="button" class="tool" title="پیوست">⌁</button>
+      <button type="submit" title="ارسال">➤</button>
+    </form>
+  </section>
+
 </main>
+
+<!-- WALLPAPER MODAL -->
+<div class="modal" id="wallpaperModal">
+  <div class="modal-card">
+    <h3>پس‌زمینه گفتگو</h3>
+    <p>ظاهر فضای گفتگوی خودت رو انتخاب کن.</p>
+
+    <div class="wallpaper-options">
+      <button class="wallpaper-option" data-bg="earth">
+        <span class="wallpaper-preview"></span>
+        <span>کره زمین آبی TEXRA</span>
+      </button>
+      <button class="wallpaper-option" data-bg="space">
+        <span class="wallpaper-preview space"></span>
+        <span>فضای ستاره‌ای</span>
+      </button>
+      <button class="wallpaper-option" data-bg="plain">
+        <span class="wallpaper-preview plain"></span>
+        <span>تیره ساده</span>
+      </button>
+    </div>
+    <button class="close-modal" id="closeModal">بستن</button>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = 'https://tmyjubzteykpthtrroef.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_7Q27_Dpb7msTgltOYh7BKQ_yQJyzKHB';
 
-const email = document.getElementById('email');
-const otp = document.getElementById('otp');
-const sendBtn = document.getElementById('sendBtn');
-const verifyBtn = document.getElementById('verifyBtn');
-const backBtn = document.getElementById('backBtn');
-const otpSection = document.getElementById('otpSection');
-const message = document.getElementById('message');
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-function showMessage(text, success = false) {
-  message.textContent = text;
-  message.className = success ? 'message success' : 'message';
+const $ = id => document.getElementById(id);
+
+const loginPage = $('loginPage');
+const app = $('app');
+const loginMessage = $('loginMessage');
+
+let currentUser = null;
+let activeChat = 0;
+let currentFilter = 'all';
+
+const chats = [
+  {
+    id:0,name:'TEXRA Team',avatar:'T',
+    preview:'به خانواده بزرگ تکسرا خوش آمدید! 💙',
+    time:'14:32',unread:1,type:'personal',
+    messages:[
+      {text:'سلام 👋',mine:true,time:'14:20'},
+      {text:'سلام دوست عزیز! 💙 به TEXRA خوش آمدی.',mine:false,time:'14:21'},
+      {text:'امیدواریم در این سفر ارتباطی همراه ما باشید. 🚀',mine:false,time:'14:22'},
+      {text:'خیلی عالیه 💙',mine:true,time:'14:25'}
+    ]
+  },
+  {
+    id:1,name:'سارا محمدی',avatar:'👩🏻',
+    preview:'عالیه! ممنون 😊',time:'14:20',
+    unread:2,type:'personal',
+    messages:[
+      {text:'سلام، خوبی؟',mine:false,time:'14:15'},
+      {text:'ممنون، تو خوبی؟',mine:true,time:'14:20'}
+    ]
+  },
+  {
+    id:2,name:'گروه دوستان',avatar:'👥',
+    preview:'امروز چه برنامه‌ای داریم؟',time:'13:45',
+    unread:4,type:'groups',
+    messages:[
+      {text:'سلام به همگی!',mine:false,time:'13:40'},
+      {text:'امروز چه برنامه‌ای داریم؟',mine:false,time:'13:45'}
+    ]
+  },
+  {
+    id:3,name:'کانال فناوری',avatar:'🌐',
+    preview:'جدیدترین اخبار تکنولوژی 💡',time:'12:30',
+    unread:0,type:'groups',
+    messages:[
+      {text:'به کانال فناوری خوش آمدید.',mine:false,time:'12:30'}
+    ]
+  },
+  {
+    id:4,name:'مهدی رضایی',avatar:'👨🏻',
+    preview:'تا دقایقی دیگه میام',time:'11:15',
+    unread:0,type:'personal',
+    messages:[
+      {text:'تا دقایقی دیگه میام',mine:false,time:'11:15'}
+    ]
+  },
+  {
+    id:5,name:'دنیای هوش مصنوعی',avatar:'🤖',
+    preview:'آینده همینجاست... 🚀',time:'10:50',
+    unread:0,type:'groups',
+    messages:[
+      {text:'آینده همینجاست... 🚀',mine:false,time:'10:50'}
+    ]
+  }
+];
+
+function showLogin(message,success=false){
+  loginMessage.textContent=message;
+  loginMessage.className='login-message'+(success?' success':'');
 }
 
-let supabaseClient = null;
+function renderChats(){
+  const query=$('searchInput').value.trim().toLowerCase();
+  $('chatList').innerHTML='';
 
-try {
-  if (!window.supabase || !window.supabase.createClient) {
-    throw new Error('کتابخانه Supabase بارگذاری نشده است.');
+  chats.forEach((chat,index)=>{
+    const matches=chat.name.toLowerCase().includes(query) ||
+      chat.preview.toLowerCase().includes(query);
+
+    const filterMatches =
+      currentFilter==='all' ||
+      (currentFilter==='unread' && chat.unread>0) ||
+      (currentFilter==='groups' && chat.type==='groups');
+
+    if(!matches || !filterMatches) return;
+
+    const button=document.createElement('button');
+    button.className='chat-item'+(index===activeChat?' selected':'');
+    button.innerHTML=`
+      <div class="chat-avatar"></div>
+      <div class="chat-info">
+        <div class="chat-name"></div>
+        <span class="chat-preview"></span>
+      </div>
+      <div class="chat-meta">
+        <span></span>
+        <span class="unread"></span>
+      </div>
+    `;
+
+    button.querySelector('.chat-avatar').textContent=chat.avatar;
+    button.querySelector('.chat-name').textContent=chat.name;
+    button.querySelector('.chat-preview').textContent=chat.preview;
+    button.querySelector('.chat-meta span:first-child').textContent=chat.time;
+
+    const unread=button.querySelector('.unread');
+    if(chat.unread) unread.textContent=chat.unread;
+    else unread.remove();
+
+    button.addEventListener('click',()=>openChat(index));
+    $('chatList').appendChild(button);
+  });
+}
+
+function renderMessages(){
+  const chat=chats[activeChat];
+  const area=$('messages');
+  area.querySelectorAll('.bubble').forEach(el=>el.remove());
+
+  chat.messages.forEach(msg=>{
+    const bubble=document.createElement('div');
+    bubble.className='bubble '+(msg.mine?'outgoing':'incoming');
+
+    const content=document.createElement('div');
+    content.textContent=msg.text;
+
+    const time=document.createElement('time');
+    time.textContent=msg.time+(msg.mine?'  ✓✓':'');
+
+    bubble.append(content,time);
+    area.appendChild(bubble);
+  });
+
+  area.scrollTop=area.scrollHeight;
+}
+
+function openChat(index){
+  activeChat=index;
+  const chat=chats[index];
+
+  chat.unread=0;
+  $('activeName').textContent=chat.name;
+  $('activeAvatar').textContent=chat.avatar;
+  $('activeStatus').textContent='● آنلاین';
+
+  renderChats();
+  renderMessages();
+
+  if(window.innerWidth<=850) app.classList.add('mobile-chat');
+}
+
+function setWallpaper(type){
+  const messages=$('messages');
+
+  if(type==='earth'){
+    messages.style.background='#061226';
+    messages.querySelector('.earth').style.display='block';
+    messages.querySelector('.wallpaper-brand').style.display='block';
+  }else if(type==='space'){
+    messages.style.background=
+      'radial-gradient(ellipse at 50% 30%,#173d77,#061226 75%)';
+    messages.querySelector('.earth').style.display='none';
+    messages.querySelector('.wallpaper-brand').style.display='block';
+  }else{
+    messages.style.background='#101827';
+    messages.querySelector('.earth').style.display='none';
+    messages.querySelector('.wallpaper-brand').style.display='none';
   }
 
-  supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
-} catch (error) {
-  showMessage('خطای اتصال: ' + error.message);
+  localStorage.setItem('texra_wallpaper',type);
+
+  document.querySelectorAll('.wallpaper-option').forEach(btn=>{
+    btn.classList.toggle('active',btn.dataset.bg===type);
+  });
 }
 
-if (supabaseClient) {
-  sendBtn.addEventListener('click', async () => {
-    const value = email.value.trim().toLowerCase();
+function openWallpaper(){
+  $('wallpaperModal').classList.add('show');
+}
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      showMessage('لطفاً ایمیل معتبر وارد کن.');
-      return;
-    }
+function closeWallpaper(){
+  $('wallpaperModal').classList.remove('show');
+}
 
-    sendBtn.disabled = true;
-    showMessage('در حال ارسال کد تأیید...');
+async function showDashboard(user){
+  currentUser=user;
+  loginPage.classList.add('hidden');
+  app.classList.remove('hidden');
 
-    try {
-      const { error } = await supabaseClient.auth.signInWithOtp({
-        email: value,
-        options: { shouldCreateUser: true }
-      });
+  const email=user.email || '';
+  $('profileEmail').textContent=email;
+  $('profileName').textContent=
+    user.user_metadata?.display_name ||
+    (email ? email.split('@')[0] : 'کاربر TEXRA');
 
-      if (error) throw error;
+  openChat(activeChat);
+  setWallpaper(localStorage.getItem('texra_wallpaper') || 'earth');
+}
 
-      email.readOnly = true;
-      otpSection.style.display = 'block';
-      showMessage('کد تأیید به ایمیلت ارسال شد.', true);
-    } catch (error) {
-      showMessage('خطا در ارسال کد: ' + error.message);
-      sendBtn.disabled = false;
-    }
-  });
-
-  verifyBtn.addEventListener('click', async () => {
-    const value = email.value.trim().toLowerCase();
-    const token = otp.value.trim();
-
-    if (!/^\d{6}$/.test(token)) {
-      showMessage('کد باید دقیقاً ۶ رقم باشد.');
-      return;
-    }
-
-    verifyBtn.disabled = true;
-    showMessage('در حال بررسی کد...');
-
-    try {
-      const { data, error } = await supabaseClient.auth.verifyOtp({
-        email: value,
-        token,
-        type: 'email'
-      });
-
-      if (error) throw error;
-
-      showMessage('ورود موفقیت‌آمیز بود! به TEXRA خوش آمدی.', true);
-      console.log('Authenticated user:', data.user);
-    } catch (error) {
-      showMessage('خطا در تأیید کد: ' + error.message);
-    } finally {
-      verifyBtn.disabled = false;
-    }
-  });
-
-  backBtn.addEventListener('click', () => {
-    otpSection.style.display = 'none';
-    email.readOnly = false;
-    sendBtn.disabled = false;
-    otp.value = '';
-    showMessage('');
-  });
-
-  async function checkSession() {
-    const { data, error } = await supabaseClient.auth.getSession();
-
-    if (!error && data.session) {
-      showMessage('شما قبلاً وارد TEXRA شده‌اید.', true);
-    }
+async function logout(){
+  const {error}=await client.auth.signOut();
+  if(error){
+    alert('خطا در خروج: '+error.message);
+    return;
   }
 
-  checkSession();
+  currentUser=null;
+  app.classList.add('hidden');
+  loginPage.classList.remove('hidden');
+  showLogin('با موفقیت از حساب خارج شد.',true);
 }
 
+/* EMAIL MAGIC LINK */
+$('sendBtn').addEventListener('click',async()=>{
+  const email=$('email').value.trim().toLowerCase();
+
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    showLogin('لطفاً ایمیل معتبر وارد کن.');
+    return;
+  }
+
+  $('sendBtn').disabled=true;
+  showLogin('در حال ارسال لینک ورود...');
+
+  try{
+    const {error}=await client.auth.signInWithOtp({
+      email,
+      options:{
+        shouldCreateUser:true,
+        emailRedirectTo:window.location.origin+window.location.pathname
+      }
+    });
+
+    if(error) throw error;
+
+    showLogin('لینک ورود به ایمیلت ارسال شد. ایمیلت رو بررسی کن.',true);
+  }catch(error){
+    showLogin('خطا در ارسال ایمیل: '+error.message);
+  }finally{
+    $('sendBtn').disabled=false;
+  }
+});
+
+/* AUTH SESSION */
+client.auth.onAuthStateChange((event,session)=>{
+  if(session?.user){
+    setTimeout(()=>showDashboard(session.user),0);
+  }else if(event==='SIGNED_OUT'){
+    currentUser=null;
+    app.classList.add('hidden');
+    loginPage.classList.remove('hidden');
+  }
+});
+
+async function checkSession(){
+  const {data,error}=await client.auth.getSession();
+  if(!error && data.session){
+    await showDashboard(data.session.user);
+  }
+}
+checkSession();
+
+/* INTERACTIONS */
+$('searchInput').addEventListener('input',renderChats);
+
+document.querySelectorAll('.tabs button').forEach(button=>{
+  button.addEventListener('click',()=>{
+    currentFilter=button.dataset.filter;
+    document.querySelectorAll('.tabs button').forEach(b=>
+      b.classList.toggle('active',b===button)
+    );
+    renderChats();
+  });
+});
+
+$('messageForm').addEventListener('submit',event=>{
+  event.preventDefault();
+
+  const value=$('messageInput').value.trim();
+  if(!value) return;
+
+  const chat=chats[activeChat];
+  const now=new Date().toLocaleTimeString('fa-IR',{
+    hour:'2-digit',minute:'2-digit'
+  });
+
+  chat.messages.push({text:value,mine:true,time:now});
+  chat.preview=value;
+  chat.time=now;
+
+  $('messageInput').value='';
+  renderChats();
+  renderMessages();
+});
+
+$('wallpaperBtn').addEventListener('click',openWallpaper);
+$('headerWallpaper').addEventListener('click',openWallpaper);
+$('closeModal').addEventListener('click',closeWallpaper);
+$('logoutBtn').addEventListener('click',logout);
+$('backBtn').addEventListener('click',()=>{
+  app.classList.remove('mobile-chat');
+});
+$('navChats').addEventListener('click',()=>{
+  app.classList.remove('mobile-chat');
+});
+
+document.querySelectorAll('.wallpaper-option').forEach(button=>{
+  button.addEventListener('click',()=>{
+    setWallpaper(button.dataset.bg);
+  });
+});
+
+$('wallpaperModal').addEventListener('click',event=>{
+  if(event.target===$('wallpaperModal')) closeWallpaper();
+});
+
+renderChats();
 </script>
 </body>
 </html>
