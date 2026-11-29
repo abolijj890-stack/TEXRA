@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050d20">
+<title>TEXRA — The Future of Connection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+
+
+</head>
+<body>
+<section id="loginPage">
+ <div class="login-card">
+  <div class="logo">T</div><h1>TEXRA</h1><div class="tagline">THE FUTURE OF CONNECTION</div>
+  <h2>به TEXRA خوش آمدی</h2><p>مسیر ارتباطات جدید از اینجا آغاز می‌شود.</p>
+  <input id="email" type="email" placeholder="example@email.com" autocomplete="email">
+  <button class="primary" id="sendBtn">ارسال لینک ورود</button><div class="login-message" id="loginMessage"></div>
+ </div>
+</section>
+<main id="app" class="hidden">
+ <aside class="sidebar">
+  <div class="brand"><div class="brand-logo">T</div><h2>TEXRA</h2><small>THE FUTURE OF CONNECTION</small></div>
+  <nav class="nav">
+   <button class="active">⌂　خانه</button><button id="navChats">▣　گفتگوها</button><button>♙　مخاطبان</button><button>♧　گروه‌ها</button><button>◈　کانال‌ها</button><button id="settingsBtn">⚙　تنظیمات</button><button id="wallpaperBtn">▧　پس‌زمینه گفتگو</button><button id="logoutBtn">↪　خروج از حساب</button>
+  </nav>
+  <div class="profile" id="sidebarProfile" role="button" tabindex="0"><div class="avatar" id="sidebarAvatar">T</div><div class="profile-info"><strong id="profileName">کاربر TEXRA</strong><small id="profileEmail">در حال بارگذاری...</small></div></div>
+ </aside>
+ <section class="chats" id="dashboardPanel">
+   <div class="dashboard-head"><div class="dashboard-brand"><div class="dashboard-mark">T</div><div><strong>TEXRA</strong><small>THE FUTURE OF CONNECTION</small></div></div><div class="head-actions"><button id="focusSearchBtn" title="جستجو">⌕</button><button id="dashboardMenuBtn" title="بیشتر" aria-label="بیشتر">⋮</button></div></div>
+   <div class="chat-top" id="chatTop"><div class="search"><span>⌕</span><input id="searchInput" placeholder="جستجو در گفتگوها..."></div><div class="tabs"><button class="active" data-filter="all">همه</button><button data-filter="unread">خوانده‌نشده</button><button data-filter="groups">گروه‌ها</button><button data-filter="channels">کانال‌ها</button></div></div>
+   <div class="chat-list" id="chatList"></div>
+   <div class="view-screen" id="contactsScreen"><div class="screen-title">مخاطبین</div><div class="search" style="margin:10px 0"><span>⌕</span><input id="contactSearch" placeholder="جستجو با نام یا نام کاربری..."></div><div id="contactsList"></div></div>
+   <div class="view-screen" id="settingsScreen"><div class="screen-title">تنظیمات</div><div class="settings-card settings-user" id="settingsProfileCard" role="button" tabindex="0" style="cursor:pointer"><div class="avatar">T</div><div><strong id="settingsName">کاربر TEXRA</strong><small id="settingsEmail" style="display:block;color:#91a9c9;font-size:11px;margin-top:4px"></small></div></div><div class="settings-card"><div class="settings-option"><span>👤 حساب کاربری</span><span>›</span></div><div class="settings-option"><span>🔒 حریم خصوصی و امنیت</span><span>›</span></div><div class="settings-option"><span>🔔 اعلان‌ها و صداها</span><span>›</span></div><div class="settings-option" id="settingsWallpaper"><span>🎨 ظاهر و پس‌زمینه گفتگو</span><span>›</span></div><div class="settings-option" id="settingsSupport" role="button" style="cursor:pointer"><span>✉ پشتیبانی TEXRA · user_4ca06e1d75ae</span><span>›</span></div><div class="settings-option" id="settingsLogout"><span>↪ خروج از حساب</span><span>›</span></div></div></div>
+   <button class="new-chat" id="newChatBtn">＋　شروع گفتگوی جدید</button>
+   <nav class="bottom-nav" aria-label="ناوبری اصلی">
+    <button class="active" data-screen="chats"><span class="nav-icon">▣</span><span>گفتگوها</span></button>
+    <button data-screen="contacts"><span class="nav-icon">♙</span><span>مخاطبین</span></button>
+    <button data-screen="settings"><span class="nav-icon">⚙</span><span>تنظیمات</span></button>
+    <button data-screen="profile"><span class="nav-icon">◉</span><span>پروفایل</span></button>
+   </nav>
+  </section>
+ <section class="conversation">
+  <header class="conversation-header">
+   <button class="mobile-back" id="backBtn" aria-label="بازگشت" title="بازگشت">❮</button>
+   <div class="header-profile-hit" id="headerProfileHit" role="button" tabindex="0" title="مشاهده پروفایل">
+    <div class="chat-avatar" id="activeAvatar">T</div>
+    <div class="header-info"><strong id="activeName">TEXRA Team</strong><small id="activeStatus">● آنلاین</small></div>
+   </div>
+   <div class="header-actions"><button type="button" id="chatMoreBtn" title="گزینه‌های گفتگو" aria-label="گزینه‌های گفتگو">⋮</button></div>
+  </header>
+  <div class="messages" id="messages"><div class="wallpaper-brand"><strong>TEXRA</strong><small>THE FUTURE OF CONNECTION</small></div></div>
+  <div class="reply-preview" id="replyPreview"><span>↩</span><span class="reply-copy" id="replyPreviewText"></span><button type="button" id="cancelReply" aria-label="لغو پاسخ">×</button></div>
+  <form class="composer" id="messageForm"><button type="button" class="tool" title="ایموجی">☺</button><input id="messageInput" placeholder="پیام خود را بنویسید..." autocomplete="off"><button type="button" class="tool" title="پیوست">⌁</button><button type="submit" title="ارسال">➤</button></form>
+ </section>
+</main>
+<div class="chat-options-overlay" id="chatOptionsOverlay" role="dialog" aria-modal="true" aria-label="گزینه‌های گفتگو">
+ <div class="chat-options-sheet"><div class="chat-options-grip"></div><h3>گزینه‌های گفتگو</h3>
+  <button data-chat-action="report">⚑　گزارش کاربر</button>
+  <button data-chat-action="block" class="danger">🚫　مسدود کردن کاربر</button>
+  <button data-chat-action="delete">🗑️　حذف گفتگو برای خودم</button>
+  <button data-chat-action="deleteAll" class="danger">✖　حذف گفتگو برای هر دو نفر</button>
+  <button data-chat-action="video">▣　تماس ویدیویی</button>
+  <button data-chat-action="close" class="cancel">بستن</button>
+ </div>
+</div>
+
+<div class="modal" id="wallpaperModal"><div class="modal-card"><h3>پس‌زمینه گفتگو</h3><p>ظاهر فضای گفتگوی خودت رو انتخاب کن.</p>
+ <div class="wallpaper-options">
+  <button class="wallpaper-option" data-bg="earth"><span class="wallpaper-preview"></span><span>کره زمین آبی TEXRA</span></button>
+  <button class="wallpaper-option" data-bg="space"><span class="wallpaper-preview space"></span><span>فضای ستاره‌ای</span></button>
+  <button class="wallpaper-option" data-bg="plain"><span class="wallpaper-preview plain"></span><span>تیره ساده</span></button>
+ </div><button class="close-modal" id="closeModal">بستن</button></div></div>
+<div class="message-action-overlay" id="messageActionOverlay">
+ <div class="message-action-sheet" role="dialog" aria-modal="true" aria-label="عملیات پیام">
+  <div class="message-action-title" id="messageActionTitle">عملیات پیام</div>
+  <div class="message-action-grid" id="messageActionGrid">
+   <button data-action="delete" class="danger"><span>🗑️</span>حذف</button>
+   <button data-action="copy"><span>📋</span>کپی</button>
+   <button data-action="forward"><span>➦</span>فوروارد</button>
+   <button data-action="reply"><span>↩️</span>پاسخ</button>
+   <button data-action="edit"><span>✏️</span>ویرایش</button>
+   <button data-action="pin"><span>📌</span>سنجاق</button>
+   <button data-action="save"><span>🔖</span>ذخیره</button>
+  </div>
+  <button class="message-action-close" id="closeMessageActions">بستن</button>
+ </div>
+</div>
+<div class="message-dialog" id="messageDialog">
+ <div class="message-dialog-card">
+  <h3 id="messageDialogTitle">تأیید عملیات</h3>
+  <p id="messageDialogText"></p>
+  <label id="messageDialogOptionWrap"><input type="checkbox" id="messageDialogOption"> <span id="messageDialogOptionText">برای هر دو نفر</span></label>
+  <div class="message-dialog-actions"><button type="button" id="cancelMessageDialog">انصراف</button><button type="button" class="confirm" id="confirmMessageDialog">تأیید</button></div>
+ </div>
+</div>
+<div class="utility-overlay" id="utilityOverlay" role="dialog" aria-modal="true" aria-label="بخش‌های بیشتر">
+ <div class="utility-sheet"><button class="utility-close" id="utilityClose" aria-label="بستن">×</button><div class="utility-heading"><strong id="utilityTitle">بخش‌های بیشتر</strong><small id="utilitySubtitle">فضای شخصی TEXRA</small></div><div id="utilityContent" class="utility-content"></div></div>
+</div>
+<div class="profile-modal" id="profileModal" role="dialog" aria-modal="true" aria-label="پروفایل TEXRA">
+ <div class="profile-card">
+  <button class="profile-close" id="profileClose" type="button">×</button>
+  <div class="profile-hero"><div class="profile-photo" id="profilePhoto">T</div><h2><span id="publicProfileName">کاربر TEXRA</span><span id="profileVerified" class="verified-mark hidden" aria-label="تأییدشده">✓</span></h2><div class="profile-username" id="publicProfileUsername">@username</div><p class="profile-bio" id="publicProfileBio"></p></div>
+  <div class="owner-label hidden" id="ownerLabel">مالک تکسرا</div>
+  <div class="profile-actions" id="publicProfileActions"><button id="profileMessageBtn" type="button">✉ پیام</button><button id="profileCallBtn" type="button">☎ تماس</button><button id="profileVoiceBtn" type="button">◉ تماس صوتی</button></div>
+  <div class="profile-section" id="profileMusicSection"><h3>♫ موسیقی پروفایل</h3><div id="profileMusicEmpty" class="profile-note">هنوز موسیقی‌ای برای این پروفایل انتخاب نشده است.</div><div id="profileMusicPlayer"></div></div>
+  <div class="profile-section profile-detail-section" id="profileChannelSection"><h3>▣ کانال متصل</h3><div class="profile-note" id="profileChannelEmpty">هنوز کانالی به این پروفایل متصل نشده است.</div><div id="profileChannelContent"></div></div>
+  <div class="profile-section profile-detail-section"><h3>▧ رسانه‌های مشترک</h3><div class="profile-note">رسانه‌های ردوبدل‌شده در این گفتگو در این بخش نمایش داده می‌شوند.</div><div class="profile-empty-grid"><span>تصاویر و ویدیوها</span><span>هنوز رسانه‌ای ثبت نشده</span></div></div>
+  <div class="profile-section profile-detail-section"><h3>▤ فایل‌ها و لینک‌ها</h3><div class="profile-empty-grid"><span>فایل‌ها</span><span>لینک‌ها</span></div><div class="profile-note">محتوای مشترک پس از اتصال بخش رسانه‌ها نمایش داده می‌شود.</div></div>
+  <div class="profile-section profile-detail-section"><h3>♧ گروه‌های مشترک</h3><div class="profile-note">گروه مشترکی برای نمایش پیدا نشد.</div></div>
+  <div class="profile-section hidden" id="profileEditor"><h3>ویرایش پروفایل من</h3><div class="profile-edit-grid">
+   <label>نام نمایشی<input id="editDisplayName" maxlength="40" placeholder="نامی که دیگران می‌بینند"></label>
+   <label>نام کاربری<input id="editUsername" maxlength="24" placeholder="username" dir="ltr"></label>
+   <label>درباره من<textarea id="editBio" maxlength="240" placeholder="چند خط درباره خودت..."></textarea></label>
+   <label>تصویر پروفایل<input id="editAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+   <label>موسیقی پروفایل از گوشی<input id="editMusicFile" type="file" accept="audio/*"></label>
+  </div><p class="profile-note">تصویر حداکثر 5 مگابایت و موسیقی حداکثر 15 مگابایت. فایل‌ها در فضای ذخیره‌سازی TEXRA قرار می‌گیرند و برای بازدیدکنندگان پروفایل قابل پخش/نمایش هستند. شناسه @Abolfazl پس از رزرو، قابل تغییر نخواهد بود.</p><button class="profile-save" id="saveProfileBtn" type="button">ذخیره تغییرات</button><div class="profile-status" id="profileSaveStatus"></div></div>
+  <button class="profile-primary hidden" id="editMyProfileBtn" type="button" style="width:100%;margin-top:12px">✎ ویرایش پروفایل</button>
+ </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body></html>
