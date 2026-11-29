@@ -389,3 +389,11 @@ body{background:radial-gradient(ellipse at 50% -10%,#d9edff 0,transparent 48%),l
     flex-shrink: 0 !important;
   }
 }
+#chatList {
+  outline: 3px solid red !important;
+  background: rgba(255, 0, 0, 0.08) !important;
+}
+
+#dashboardPanel {
+  outline: 3px solid lime !important;
+}
