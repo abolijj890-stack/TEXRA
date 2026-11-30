@@ -706,3 +706,19 @@ body{background:radial-gradient(ellipse at 50% -10%,#d9edff 0,transparent 48%),l
  width:min(100%,760px)!important;margin:calc(66px + env(safe-area-inset-top)) auto 0!important;
 }
 #profileModal.profile-editing .profile-close{z-index:10}
+
+/* Profile channel picker */
+#profileModal .profile-channel-field{display:grid;gap:8px;align-content:start;color:#426585;font-size:12px}
+#profileModal .profile-channel-selected{padding:11px 12px;border:1px solid #d9e7f5;border-radius:11px;background:#f5f9ff;color:#25496d;font-size:12px;min-height:40px}
+#profileModal .profile-channel-buttons{display:flex;gap:8px}
+#profileModal .profile-channel-buttons button,#profileModal .profile-channel-picker-head button{border:1px solid #cfe1f4;border-radius:10px;padding:10px 12px;background:#edf6ff;color:#2168a8;font-weight:700;font-size:12px}
+#profileModal .profile-channel-buttons button:first-child{flex:1;background:linear-gradient(100deg,#1978f4,#39b8ff);color:#fff;border:0}
+#profileModal .profile-channel-buttons button#removeProfileChannelBtn{background:#fff1f1;color:#c34d5a;border-color:#f4d2d5}
+#profileModal .profile-channel-picker-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#profileModal .profile-channel-picker-head strong{font-size:14px;color:#245a8e}
+#profileModal .profile-channel-choice{width:100%;display:flex;align-items:center;gap:11px;padding:12px;margin:7px 0;border:1px solid #dce9f7;border-radius:13px;background:#fff;color:#183a5d;text-align:right}
+#profileModal .profile-channel-choice-avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#e8f3ff;color:#2585d5;font-size:20px;flex:0 0 42px}
+#profileModal .profile-channel-choice-details{display:grid;gap:4px;flex:1;min-width:0}
+#profileModal .profile-channel-choice-details strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#profileModal .profile-channel-choice-details small{font-size:10px;color:#7a91aa}
+#profileModal .profile-channel-choice>span:last-child{font-size:22px;color:#7d9ab8}
