@@ -1210,3 +1210,85 @@ html body #app.mobile-chat>.conversation>.composer{
     padding:7px 10px!important;
   }
 }
+
+
+/* TEXRA — pale-blue outlined composer controls */
+html body #app>.conversation>.composer .composer-icon-btn,
+html body #app.mobile-chat>.conversation>.composer .composer-icon-btn{
+  display:grid!important;
+  place-items:center!important;
+  width:40px!important;height:40px!important;min-width:40px!important;
+  flex:0 0 40px!important;
+  padding:0!important;
+  border:1.6px solid #9bd5f5!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  background-image:none!important;
+  color:#83c8ef!important;
+  box-shadow:none!important;
+  transition:background .18s ease,color .18s ease,transform .18s ease,border-color .18s ease!important;
+}
+html body #app>.conversation>.composer .composer-icon-btn svg,
+html body #app.mobile-chat>.conversation>.composer .composer-icon-btn svg{
+  width:21px!important;height:21px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+}
+html body #app>.conversation>.composer .composer-icon-btn:hover,
+html body #app.mobile-chat>.conversation>.composer .composer-icon-btn:hover{
+  background:rgba(132,202,240,.12)!important;color:#55afe3!important;border-color:#76c2ed!important;
+}
+html body #app>.conversation>.composer .composer-send-wrap,
+html body #app.mobile-chat>.conversation>.composer .composer-send-wrap{
+  position:relative!important;display:flex!important;align-items:center!important;
+  gap:5px!important;width:85px!important;height:40px!important;flex:0 0 85px!important;
+}
+html body #app>.conversation>.composer .composer-send-wrap .composer-icon-btn,
+html body #app.mobile-chat>.conversation>.composer .composer-send-wrap .composer-icon-btn{
+  position:absolute!important;inset:auto!important;top:0!important;
+}
+html body #app>.conversation>.composer .composer-mic-btn,
+html body #app.mobile-chat>.conversation>.composer .composer-mic-btn{
+  left:0!important;right:auto!important;opacity:1!important;transform:scale(1)!important;pointer-events:auto!important;
+}
+html body #app>.conversation>.composer .composer-camera-btn,
+html body #app.mobile-chat>.conversation>.composer .composer-camera-btn{
+  left:45px!important;right:auto!important;opacity:1!important;transform:scale(1)!important;pointer-events:auto!important;
+}
+html body #app>.conversation>.composer .composer-send-btn,
+html body #app.mobile-chat>.conversation>.composer .composer-send-btn{
+  left:auto!important;right:0!important;opacity:0!important;transform:scale(.7)!important;pointer-events:none!important;
+  background:transparent!important;color:#83c8ef!important;box-shadow:none!important;
+}
+html body #app>.conversation>.composer.has-text .composer-mic-btn,
+html body #app.mobile-chat>.conversation>.composer.has-text .composer-mic-btn,
+html body #app>.conversation>.composer.has-text .composer-camera-btn,
+html body #app.mobile-chat>.conversation>.composer.has-text .composer-camera-btn{
+  opacity:0!important;transform:scale(.65)!important;pointer-events:none!important;
+}
+html body #app>.conversation>.composer.has-text .composer-send-btn,
+html body #app.mobile-chat>.conversation>.composer.has-text .composer-send-btn{
+  opacity:1!important;transform:scale(1)!important;pointer-events:auto!important;
+  background:transparent!important;color:#83c8ef!important;border-color:#9bd5f5!important;
+}
+html body #app>.conversation>.composer .composer-icon-btn.recording,
+html body #app.mobile-chat>.conversation>.composer .composer-icon-btn.recording{
+  color:#e45c70!important;border-color:#e98a98!important;background:rgba(233,95,115,.1)!important;
+  animation:texra-record-pulse 1.15s ease-in-out infinite;
+}
+html body #app>.conversation>.composer .composer-emoji-btn,
+html body #app.mobile-chat>.conversation>.composer .composer-emoji-btn{
+  color:#83c8ef!important;border-color:#9bd5f5!important;
+}
+@keyframes texra-record-pulse{50%{box-shadow:0 0 0 5px rgba(233,95,115,.12)!important}}
+@media(max-width:850px){
+ html body #app>.conversation>.composer .composer-icon-btn,
+ html body #app.mobile-chat>.conversation>.composer .composer-icon-btn{
+  width:36px!important;height:36px!important;min-width:36px!important;flex-basis:36px!important;
+ }
+ html body #app>.conversation>.composer .composer-send-wrap,
+ html body #app.mobile-chat>.conversation>.composer .composer-send-wrap{
+  width:77px!important;height:36px!important;flex-basis:77px!important;
+ }
+ html body #app>.conversation>.composer .composer-camera-btn,
+ html body #app.mobile-chat>.conversation>.composer .composer-camera-btn{left:41px!important}
+}
