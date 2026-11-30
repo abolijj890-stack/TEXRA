@@ -101,7 +101,7 @@ async function loadMessagesNow(cid){
  if(error){alert('خطا در دریافت پیام‌ها: '+error.message);return}
  const ids=(data||[]).map(m=>m.id);
  const [{data:states},{data:reactionRows},{data:pollRows}]=await Promise.all([
-  client.from('message_user_state').select('message_id,hidden_at,pinned_at').eq('user_id',currentUser.id),
+  (ids.length?client.from('message_user_state').select('message_id,hidden_at,pinned_at').eq('user_id',currentUser.id).in('message_id',ids):Promise.resolve({data:[]})),
   ids.length?client.from('texra_message_reactions').select('message_id,reaction,user_id').in('message_id',ids):Promise.resolve({data:[]}),
   client.from('texra_polls').select('*').eq('conversation_id',cid).order('created_at',{ascending:true})
  ]);
@@ -214,7 +214,7 @@ function openChatOptions(){if(!activeConversation())return alert('اول یک گ
 async function handleChatAction(action){
  const chat=activeConversation();if(!chat)return;closeChatOptions();
  if(action==='close')return;
- if(action==='video'){alert('تماس ویدیویی هنوز به زیرساخت WebRTC و سرور سیگنالینگ نیاز دارد؛ فعلاً فقط گزینه آن در رابط قرار گرفته است.');return}if(action==='manage'){
+ if(action==='video'){alert('تماس ویدیویی هنوز به زیرساخت WebRTC و سرور سیگنالینگ نیاز دارد؛ فعلاً فقط گزینه آن در رابط قرار گرفته است.');return}if(action==='manage'){if(chat.type==='personal')return alert('مدیریت اعضا و تنظیمات فقط برای گروه‌ها و کانال‌هاست.');
   const {data:member}=await client.from('conversation_members').select('role').eq('conversation_id',chat.id).eq('user_id',currentUser.id).maybeSingle();
   if(!member||!['owner','admin'].includes(member.role))return alert('فقط مالک یا مدیر می‌تواند این بخش را مدیریت کند.');
   const choice=prompt('مدیریت '+chat.name+'\\n1 تغییر نام\\n2 توضیحات\\n3 عمومی/خصوصی\\n4 افزودن عضو با شناسه\\n5 تعیین مدیر\\n6 حذف عضو با شناسه\\n7 ساخت موضوع\\n8 ساخت لینک دعوت');
