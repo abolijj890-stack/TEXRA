@@ -922,3 +922,37 @@ html[data-texra-theme="dark"] #app>.conversation>.conversation-header .mobile-ba
     width:40px!important;height:40px!important;flex-basis:40px!important;
   }
 }
+
+
+/* TEXRA — solid green conversation canvas, keep header and composer separate */
+html:not([data-texra-theme="dark"]) #app>.conversation{
+  background:#bfe3c7!important;
+}
+html:not([data-texra-theme="dark"]) #app>.conversation>.messages{
+  background:#bfe3c7!important;
+  background-color:#bfe3c7!important;
+  background-image:none!important;
+}
+html:not([data-texra-theme="dark"]) #app>.conversation>.messages::before,
+html:not([data-texra-theme="dark"]) #app>.conversation>.messages::after{
+  background-image:none!important;
+  background-color:transparent!important;
+  opacity:0!important;
+}
+html:not([data-texra-theme="dark"]) #app>.conversation .messages .message-row{
+  color:#183b2b!important;
+}
+html[data-texra-theme="dark"] #app>.conversation{
+  background:#183b2b!important;
+}
+html[data-texra-theme="dark"] #app>.conversation>.messages{
+  background:#183b2b!important;
+  background-color:#183b2b!important;
+  background-image:none!important;
+}
+html[data-texra-theme="dark"] #app>.conversation>.messages::before,
+html[data-texra-theme="dark"] #app>.conversation>.messages::after{
+  background-image:none!important;
+  background-color:transparent!important;
+  opacity:0!important;
+}
