@@ -788,3 +788,13 @@ body{background:radial-gradient(ellipse at 50% -10%,#d9edff 0,transparent 48%),l
  body:not(.dark-theme) .composer-attach-menu,body:not(.dark-theme) .composer-emoji-menu{background:rgba(255,255,255,.94);border-color:#dbe5ef}
  body:not(.dark-theme) .composer-attach-menu button{color:#26394d}
 }
+
+
+/* Respect TEXRA's explicit theme selection for the glass composer */
+html[data-texra-theme="light"] .composer{background:rgba(255,255,255,.7);border-color:rgba(255,255,255,.5);box-shadow:0 8px 32px rgba(31,58,89,.18)}
+html[data-texra-theme="light"] .composer textarea{color:#17212b!important}
+html[data-texra-theme="light"] .composer textarea::placeholder{color:#748397}
+html[data-texra-theme="light"] .composer-icon-btn{color:#617487}
+html[data-texra-theme="light"] .composer .composer-send-btn{color:#fff}
+html[data-texra-theme="light"] .composer-attach-menu,html[data-texra-theme="light"] .composer-emoji-menu{background:rgba(255,255,255,.94);border-color:#dbe5ef}
+html[data-texra-theme="light"] .composer-attach-menu button{color:#26394d}
