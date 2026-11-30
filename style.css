@@ -691,3 +691,18 @@ body{background:radial-gradient(ellipse at 50% -10%,#d9edff 0,transparent 48%),l
 #loginPage.hidden{display:none!important}
 #app.hidden{display:none!important}
 #loginPage:not(.hidden) + #app{display:none!important}
+
+
+/* TEXRA profile editor is a dedicated screen; eliminate the floated-header gap */
+#profileModal .profile-close{
+ position:fixed!important;top:calc(12px + env(safe-area-inset-top))!important;
+ left:16px!important;right:auto!important;float:none!important;margin:0!important;
+}
+#profileModal .profile-hero{clear:none!important;padding-top:12px!important}
+#profileModal .profile-photo{margin-top:4px!important}
+#profileModal.profile-editing .profile-card > :not(.profile-close):not(#profileEditor){display:none!important}
+#profileModal.profile-editing #profileEditor{
+ display:block!important;visibility:visible!important;
+ width:min(100%,760px)!important;margin:calc(66px + env(safe-area-inset-top)) auto 0!important;
+}
+#profileModal.profile-editing .profile-close{z-index:10}
