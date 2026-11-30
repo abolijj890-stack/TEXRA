@@ -385,10 +385,11 @@ html[data-texra-theme="dark"]{
 #profileModal.profile-own .profile-toolbar{grid-template-columns:minmax(0,1fr) 58px!important}
 #profileModal.profile-own .profile-toolbar strong{text-align:right!important}
 @media(max-width:850px){
- body.texra-profile-open #dashboardPanel>.bottom-nav{
-  position:fixed!important;left:10px!important;right:10px!important;
+ body.texra-profile-open>.bottom-nav{
+  display:grid!important;position:fixed!important;left:10px!important;right:10px!important;
   bottom:calc(7px + env(safe-area-inset-bottom))!important;
-  z-index:12002!important;margin:0!important;
+  z-index:2147483000!important;margin:0!important;width:auto!important;
+  visibility:visible!important;opacity:1!important;pointer-events:auto!important;
  }
  body.texra-profile-open #profileModal .profile-card{
   padding-bottom:calc(94px + env(safe-area-inset-bottom))!important;
