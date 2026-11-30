@@ -358,7 +358,7 @@ let profileScrollBeforeEdit=0;
 async function openProfile(userId){
  const {data:p,error}=await client.from('texra_profiles').select('user_id,username,display_name,bio,avatar_url,avatar_background_url,music_url,music_name,first_name,last_name,birth_date,channel_id,channel_name,channel_members,channel_last_post').eq('user_id',userId).maybeSingle();
  if(error||!p){alert('پروفایل دریافت نشد: '+(error?.message||'کاربر پیدا نشد'));return}
- openedProfile=p;openedProfileIsMine=userId===currentUser.id;
+ openedProfile=p;openedProfileIsMine=userId===currentUser.id;$('profileEditTopBtn')?.classList.toggle('hidden',!openedProfileIsMine);$('profilePhone').textContent=openedProfileIsMine&&currentUser?.phone?'+'+currentUser.phone:'';$('profilePresence').textContent='● وضعیت در دسترس نیست';
  const isCreator=p.user_id===TEXRA_CREATOR_USER_ID;$('profileVerified').classList.toggle('hidden',!isCreator);$('ownerLabel').classList.toggle('hidden',!isCreator);if(isCreator)$('ownerLabel').textContent='مالک تکسرا';
  setProfileAvatar($('profilePhoto'),p.avatar_url,p.avatar_background_url);$('publicProfileName').textContent=p.display_name||'کاربر TEXRA';$('publicProfileUsername').textContent='@'+p.username;$('publicProfileBio').textContent=p.bio||'هنوز توضیحی نوشته نشده است.';$('profileChannelEmpty').style.display=p.channel_id?'none':'block';$('profileChannelContent').textContent=p.channel_id&&p.channel_name?'▣ '+p.channel_name+(p.channel_members?' · '+p.channel_members+' عضو':'')+(p.channel_last_post?' · '+p.channel_last_post:''):'';
  $('profileMusicPlayer').innerHTML='';$('profileMusicEmpty').style.display=p.music_url?'none':'block';
