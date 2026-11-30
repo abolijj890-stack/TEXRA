@@ -753,7 +753,7 @@ renderChats();
   const notes={privacy:'تنظیمات حریم خصوصی و امنیت در حال آماده‌سازی است.',devices:'مدیریت نشست‌های فعال در مرحله بعدی تکمیل می‌شود.',data:'ابزارهای مدیریت مصرف اینترنت و حافظه به‌زودی اضافه می‌شوند.',stickers:'مدیریت استیکر و ایموجی به‌زودی در دسترس قرار می‌گیرد.',folders:'پوشه‌های گفتگو در حال توسعه هستند.'};
   alert(labels[key]+'\n'+notes[key]);
  }));
- const openEdit=()=>{if(currentUser&&openedProfileIsMine){const card=$('profileModal').querySelector('.profile-card');profileScrollBeforeEdit=card.scrollTop;$('profileEditor').classList.remove('hidden');$('profileModal').classList.add('profile-editing');card.scrollTop=0;$('profileSaveStatus').textContent=''}};
+ const openEdit=()=>{if(currentUser&&openedProfileIsMine){const card=$('profileModal').querySelector('.profile-card');profileScrollBeforeEdit=card.scrollTop;$('profileEditor').classList.remove('hidden');$('profileModal').classList.add('profile-editing');card.scrollTop=0;$('profileSaveStatus').textContent='';applyBottomNavVisibility()}};
  $('profileEditTopBtn')?.addEventListener('click',openEdit);
  $('profileBackBtn')?.addEventListener('click',()=>{if($('profileModal').classList.contains('profile-editing'))returnToProfileView();else closeProfile()});
  $('profileMoreBtn')?.addEventListener('click',()=>showProfileToast('گزینه‌های بیشتر به‌زودی اضافه می‌شوند'));
