@@ -4,6 +4,7 @@ import './styles.css';
 
 import { supabase } from './lib/supabase';
 import Messenger from './features/chat/Messenger';
+import DemoMessenger from './features/chat/DemoMessenger';
 function BrandMark() {
   return (
     <div className="brand-mark" aria-hidden="true">
@@ -169,6 +170,7 @@ function LoginPage() {
 }
 
 function App() {
+  const isDemoPreview = window.location.pathname.includes('/preview-login');
   const [sessionReady, setSessionReady] = useState(false);
   const [session, setSession] = useState(null);
   const [sessionError, setSessionError] = useState('');
@@ -194,6 +196,7 @@ function App() {
     };
   }, []);
 
+  if (isDemoPreview) return <DemoMessenger />;
   if (!sessionReady) {
     return <main className="loading-screen" dir="rtl"><span className="spinner" /> در حال بررسی وضعیت ورود...</main>;
   }
