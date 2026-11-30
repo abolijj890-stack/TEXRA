@@ -257,16 +257,28 @@ async function handleChatAction(action){
   try{const ids=JSON.parse(localStorage.getItem('texra_blocked_users')||'[]');if(!ids.includes(chat.otherUserId))ids.push(chat.otherUserId);localStorage.setItem('texra_blocked_users',JSON.stringify(ids))}catch(e){}
   chats=chats.filter(c=>c.otherUserId!==chat.otherUserId);activeChat=chats.length?0:-1;if(activeChat>=0){for(const c of chats)if(!c.messages?.length)await loadMessages(c.id)}renderChats();renderMessages();if(innerWidth<=850)$('app').classList.remove('mobile-chat');alert('کاربر در حساب TEXRA مسدود شد.');return;
  }
- if(action==='delete'){
-  if(!confirm('این گفتگو فقط از فهرست گفتگوهای شما حذف شود؟'))return;
-  const {error}=await client.from('conversation_members').delete().eq('conversation_id',chat.id).eq('user_id',currentUser.id);
-  if(error){alert('حذف گفتگو انجام نشد: '+error.message);return}chats=chats.filter(c=>c.id!==chat.id);activeChat=chats.length?0:-1;renderChats();renderMessages();if(innerWidth<=850)$('app').classList.remove('mobile-chat');return;
- }
- if(action==='deleteAll'){
-  if(!confirm('حذف برای هر دو نفر انتخاب شود؟ این کار در صورت مجوز پایگاه داده می‌تواند کل گفتگو را حذف کند.'))return;
-  const {error}=await client.from('conversations').delete().eq('id',chat.id);
-  if(error){alert('حذف دوطرفه از سمت سرور مجاز نیست یا سیاست حذف تعریف نشده است. برای فعال‌سازی امن آن باید RPC و RLS مخصوص حذف گفتگو اضافه شود. جزئیات: '+error.message);return}
-  chats=chats.filter(c=>c.id!==chat.id);activeChat=chats.length?0:-1;renderChats();renderMessages();if(innerWidth<=850)$('app').classList.remove('mobile-chat');return;
+ if(action==='delete' || action==='deleteAll'){
+  const forEveryone=action==='deleteAll';
+  const message=forEveryone
+   ?'گفتگو و تمام پیام‌های آن برای هر دو طرف حذف شود؟ این عملیات قابل بازگشت نیست.'
+   :'گفتگو فقط از حساب شما حذف شود؟ طرف مقابل همچنان گفتگو و پیام‌های قبلی را خواهد داشت.';
+  if(!confirm(message))return;
+  const {error}=await client.rpc('texra_delete_conversation',{
+   p_conversation_id:chat.id,
+   p_for_everyone:forEveryone
+  });
+  if(error){alert((forEveryone?'حذف دوطرفه':'حذف برای شما')+' انجام نشد: '+error.message);return}
+  chats=chats.filter(c=>c.id!==chat.id);
+  activeChat=chats.length?0:-1;
+  renderChats();
+  renderMessages();
+  if(activeChat>=0 && !chats[activeChat].messagesLoaded){
+   await loadMessages(chats[activeChat].id);
+   renderMessages();
+  }
+  if(innerWidth<=850)$('app').classList.remove('mobile-chat');
+  alert(forEveryone?'گفتگو برای هر دو طرف حذف شد.':'گفتگو از حساب شما حذف شد.');
+  return;
  }
 }
 
