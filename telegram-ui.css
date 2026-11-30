@@ -924,35 +924,58 @@ html[data-texra-theme="dark"] #app>.conversation>.conversation-header .mobile-ba
 }
 
 
-/* TEXRA — solid green conversation canvas, keep header and composer separate */
-html:not([data-texra-theme="dark"]) #app>.conversation{
-  background:#bfe3c7!important;
+
+/* TEXRA — requested Telegram green chat palette */
+#app>.conversation{
+  background:linear-gradient(135deg,#DBDDBB 0%,#6BA587 38%,#D5D88D 68%,#88B884 100%)!important;
 }
-html:not([data-texra-theme="dark"]) #app>.conversation>.messages{
-  background:#bfe3c7!important;
-  background-color:#bfe3c7!important;
-  background-image:none!important;
+#app>.conversation>.messages{
+  background:linear-gradient(135deg,#DBDDBB 0%,#6BA587 38%,#D5D88D 68%,#88B884 100%)!important;
+  background-color:#88B884!important;
+  background-image:linear-gradient(135deg,#DBDDBB 0%,#6BA587 38%,#D5D88D 68%,#88B884 100%)!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
 }
-html:not([data-texra-theme="dark"]) #app>.conversation>.messages::before,
-html:not([data-texra-theme="dark"]) #app>.conversation>.messages::after{
-  background-image:none!important;
-  background-color:transparent!important;
-  opacity:0!important;
-}
-html:not([data-texra-theme="dark"]) #app>.conversation .messages .message-row{
-  color:#183b2b!important;
-}
-html[data-texra-theme="dark"] #app>.conversation{
-  background:#183b2b!important;
-}
-html[data-texra-theme="dark"] #app>.conversation>.messages{
-  background:#183b2b!important;
-  background-color:#183b2b!important;
-  background-image:none!important;
-}
-html[data-texra-theme="dark"] #app>.conversation>.messages::before,
-html[data-texra-theme="dark"] #app>.conversation>.messages::after{
+#app>.conversation>.messages::before,
+#app>.conversation>.messages::after{
   background-image:none!important;
   background-color:transparent!important;
   opacity:0!important;
+}
+#app>.conversation .bubble{
+  color:#000000!important;
+  border:1px solid rgba(0,0,0,.045)!important;
+  box-shadow:0 2px 7px rgba(30,60,35,.10)!important;
+}
+#app>.conversation .bubble.incoming{
+  background:#FFFFFF!important;
+  background-color:#FFFFFF!important;
+  color:#000000!important;
+}
+#app>.conversation .bubble.outgoing{
+  background:#EFFDDE!important;
+  background-color:#EFFDDE!important;
+  color:#000000!important;
+}
+#app>.conversation .bubble time,
+#app>.conversation .bubble .message-time,
+#app>.conversation .bubble .message-flags{
+  color:#999999!important;
+}
+#app>.conversation .bubble .message-flags .read,
+#app>.conversation .bubble .message-flags.read,
+#app>.conversation .bubble .message-flags[data-status="read"]{
+  color:#6BA587!important;
+}
+#app>.conversation>.conversation-header{
+  background:#FFFFFF!important;
+  background-color:#FFFFFF!important;
+  color:#17212b!important;
+}
+#app>.conversation>.conversation-header .header-info,
+#app>.conversation>.conversation-header .header-info strong{
+  color:#17212b!important;
+}
+#app>.conversation>.conversation-header .header-info small{
+  color:#667785!important;
 }
