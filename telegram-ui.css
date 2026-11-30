@@ -514,3 +514,55 @@ html[data-texra-theme="dark"]{
  body.texra-profile-open>nav.bottom-nav{z-index:2147483000!important}
  body.texra-profile-open #profileModal .profile-card{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 }
+
+
+/* Contacts screen follows the same light/dark palette as the rest of TEXRA. */
+#contactsScreen{
+  background:var(--tg-bg)!important;
+  color:var(--tg-text)!important;
+  padding:18px!important;
+  overflow:auto!important;
+}
+#contactsScreen>.screen-title{
+  color:var(--tg-text)!important;
+  font-size:22px!important;
+  font-weight:750!important;
+}
+#contactsScreen .search{
+  display:flex!important;align-items:center!important;gap:9px!important;
+  min-height:46px!important;padding:0 13px!important;
+  border:1px solid var(--tg-line)!important;border-radius:14px!important;
+  background:var(--tg-panel)!important;color:var(--tg-muted)!important;
+  box-shadow:0 3px 12px rgba(23,33,43,.05)!important;
+}
+#contactsScreen .search>span{color:var(--tg-muted)!important;font-size:19px!important}
+#contactsScreen .search input{
+  min-width:0!important;width:100%!important;border:0!important;outline:0!important;
+  background:transparent!important;color:var(--tg-text)!important;
+  font:inherit!important;font-size:13px!important;
+}
+#contactsScreen .search input::placeholder{color:var(--tg-muted)!important;opacity:1!important}
+#contactsScreen #contactsList{
+  color:var(--tg-text)!important;font-size:13px!important;
+}
+#contactsScreen #contactsList>div:not(.contact-row){
+  color:var(--tg-muted)!important;
+}
+#contactsScreen .contact-row{
+  display:flex!important;align-items:center!important;gap:12px!important;
+  min-height:66px!important;padding:10px 12px!important;margin:7px 0!important;
+  border:1px solid var(--tg-line)!important;border-radius:15px!important;
+  background:var(--tg-panel)!important;color:var(--tg-text)!important;
+  box-shadow:0 3px 12px rgba(23,33,43,.045)!important;
+}
+#contactsScreen .contact-row strong{display:block!important;color:var(--tg-text)!important;font-size:13px!important}
+#contactsScreen .contact-row small{display:block!important;color:var(--tg-muted)!important;font-size:11px!important;margin-top:4px!important}
+#contactsScreen .contact-row .chat-avatar{
+  flex:0 0 42px!important;width:42px!important;height:42px!important;
+  display:grid!important;place-items:center!important;border-radius:50%!important;
+  background:color-mix(in srgb,var(--tg-blue) 14%,var(--tg-panel))!important;
+  color:var(--tg-blue)!important;border:1px solid var(--tg-line)!important;
+}
+@media(max-width:850px){
+  #contactsScreen{padding:calc(16px + env(safe-area-inset-top)) 15px 100px!important}
+}
