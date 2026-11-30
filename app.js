@@ -174,53 +174,38 @@ async function loadConversations(){
 async function startConversation(uid){
  if(!currentUser||!uid){alert('شناسه کاربر معتبر نیست.');return}
  if(uid===currentUser.id){setMainScreen('chats');return}
- let conversationId=null;
- const local=chats.find(c=>c.type==='personal'&&c.otherUserId===uid);
- if(local)conversationId=local.id;
- if(!conversationId){
-  const {data:mine,error:mineError}=await client.from('conversation_members').select('conversation_id').eq('user_id',currentUser.id);
-  if(mineError){alert('گفتگوهای قبلی بررسی نشدند: '+mineError.message);return}
-  const ids=[...new Set((mine||[]).map(x=>x.conversation_id).filter(Boolean))];
-  if(ids.length){
-   const {data:rows,error:rowsError}=await client.from('conversations').select('id,title,conversation_type').in('id',ids).eq('conversation_type','personal');
-   if(rowsError){alert('فهرست گفتگوهای خصوصی دریافت نشد: '+rowsError.message);return}
-   const personalIds=(rows||[]).map(x=>x.id);
-   if(personalIds.length){
-    const {data:members,error:membersError}=await client.from('conversation_members').select('conversation_id,user_id').in('conversation_id',personalIds);
-    if(membersError){alert('اعضای گفتگوها دریافت نشدند: '+membersError.message);return}
-    const found=(rows||[]).find(row=>{
-     const users=(members||[]).filter(m=>m.conversation_id===row.id).map(m=>m.user_id);
-     return users.includes(currentUser.id)&&users.includes(uid);
-    });
-    if(found)conversationId=found.id;
-   }
-  }
- }
- if(!conversationId){
-  const {data,error}=await client.rpc('texra_create_conversation',{p_member_ids:[uid],p_title:null,p_type:'personal'});
-  if(error){alert('گفتگو باز نشد: '+error.message);return}
-  conversationId=typeof data==='string'?data:(data?.id||data?.conversation_id);
-  if(!conversationId){alert('گفتگو ساخته شد اما شناسه آن از سرور دریافت نشد.');return}
- }
- const {data:row,error:rowError}=await client.from('conversations').select('id,title,conversation_type').eq('id',conversationId).maybeSingle();
- if(rowError||!row){alert('گفتگو ساخته/پیدا شد، اما اطلاعات آن دریافت نشد: '+(rowError?.message||'گفتگو در دسترس نیست'));return}
- const {data:members,error:membersError}=await client.from('conversation_members').select('user_id,last_read_at').eq('conversation_id',conversationId);
- if(membersError){alert('گفتگو پیدا شد اما اعضای آن بارگذاری نشدند: '+membersError.message);return}
- const me= (members||[]).find(m=>m.user_id===currentUser.id);
- if(!me){alert('گفتگو پیدا شد اما عضویت حساب شما در آن تأیید نشد.');return}
- const {data:profile}=await client.from('texra_profiles').select('display_name,username').eq('user_id',uid).maybeSingle();
- const chat={
-  id:row.id,name:profile?.display_name||profile?.username||'کاربر TEXRA',avatar:'👤',
-  preview:'هنوز پیامی ارسال نشده',time:'',unread:0,type:'personal',otherUserId:uid,
-  messages:[],lastReadAt:me.last_read_at||null,conversationType:row.conversation_type
- };
- let i=chats.findIndex(c=>c.id===conversationId);
- if(i<0){chats.unshift(chat);i=0}else{chats[i]={...chats[i],...chat}}
- activeChat=i;
- await loadMessages(conversationId);
- i=chats.findIndex(c=>c.id===conversationId);
- if(i>=0)openChat(i);
+
+ // مسیر سریع: اگر گفتگو قبلاً در حافظه بارگذاری شده، بدون هیچ درخواست شبکه‌ای بازش کن.
+ let index=chats.findIndex(c=>c.type==='personal'&&c.otherUserId===uid);
+ if(index>=0){setMainScreen('chats');openChat(index);return}
+
+ // حتی برای گفتگوی تازه، صفحه بلافاصله جابه‌جا می‌شود؛ اتصال در پس‌زمینه تکمیل می‌شود.
+ const profile=openedProfile?.user_id===uid?openedProfile:null;
  setMainScreen('chats');
+ if(window.innerWidth<=850)$('app').classList.add('mobile-chat');
+ $('messages').querySelectorAll('.bubble').forEach(el=>el.remove());
+ $('activeName').textContent=profile?.display_name||profile?.username||'گفتگوی جدید';
+ $('activeAvatar').textContent='👤';
+ $('activeStatus').textContent='در حال اتصال به گفتگو...';
+
+ try{
+  const {data:conversationId,error}=await client.rpc('texra_open_personal_conversation',{p_other_user_id:uid});
+  if(error)throw error;
+  if(!conversationId)throw new Error('شناسه گفتگو از سرور دریافت نشد.');
+  const chat={
+   id:conversationId,
+   name:profile?.display_name||profile?.username||'گفتگوی خصوصی',
+   avatar:'👤',preview:'هنوز پیامی ارسال نشده',time:'',unread:0,
+   type:'personal',otherUserId:uid,messages:[],messagesLoaded:false,
+   lastReadAt:null,conversationType:'personal'
+  };
+  index=chats.findIndex(c=>c.id===conversationId);
+  if(index<0){chats.unshift(chat);index=0}else chats[index]={...chats[index],...chat};
+  openChat(index);
+ }catch(error){
+  $('activeStatus').textContent='اتصال برقرار نشد؛ دوباره تلاش کن.';
+  alert('باز کردن گفتگو ناموفق بود: '+error.message);
+ }
 }
 function closeChatOptions(){$('chatOptionsOverlay').classList.remove('show')}
 function openChatOptions(){if(!activeConversation())return alert('اول یک گفتگو را باز کن.');$('chatOptionsOverlay').classList.add('show')}
