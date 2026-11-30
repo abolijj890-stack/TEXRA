@@ -453,7 +453,79 @@ async function sendAttachment(file){
 }
 $('attachBtn').addEventListener('click',()=>$('attachmentInput').click());
 $('attachmentInput').addEventListener('change',e=>{const file=e.target.files?.[0];if(file)sendAttachment(file)});
-$('messageForm').addEventListener('submit',async event=>{event.preventDefault();if(messageSending)return;const value=$('messageInput').value.trim(),chat=activeConversation();if(!value)return;if(!chat)return alert('اول از بخش مخاطبین یک گفتگو شروع کن.');if(!currentUser?.id)return alert('نشست شما معتبر نیست؛ دوباره وارد حساب شو.');messageSending=true;const submitButton=$('messageForm').querySelector('[type="submit"]');if(submitButton)submitButton.disabled=true;try{const {error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:value,...(replyTarget?{reply_to:replyTarget.id}:{})});if(error)throw error;$('messageInput').value='';replyTarget=null;$('replyPreview').classList.remove('show');await loadMessages(chat.id)}catch(error){alert('پیام ارسال نشد: '+(error?.message||'خطای ناشناخته'))}finally{messageSending=false;if(submitButton)submitButton.disabled=false}});
+function resizeMessageInput(){
+ const input=$('messageInput'),form=$('messageForm');if(!input||!form)return;
+ input.style.height='24px';input.style.height=Math.min(input.scrollHeight,120)+'px';
+ input.style.overflowY=input.scrollHeight>120?'auto':'hidden';
+ form.classList.toggle('has-text',!!input.value.trim());
+}
+$('messageInput').addEventListener('input',resizeMessageInput);
+$('messageInput').addEventListener('keydown',event=>{
+ if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit()}
+});
+$('attachBtn').addEventListener('click',event=>{
+ event.stopPropagation();$('emojiMenu').classList.remove('open');$('attachMenu').classList.toggle('open');
+});
+document.querySelectorAll('[data-attach]').forEach(button=>button.addEventListener('click',()=>{
+ const kind=button.dataset.attach;$('attachMenu').classList.remove('open');
+ if(kind==='location'){
+  const chat=activeConversation();if(!chat)return alert('اول یک گفتگو را باز کن.');
+  if(!navigator.geolocation)return alert('موقعیت‌یابی در این مرورگر پشتیبانی نمی‌شود.');
+  if(!confirm('موقعیت فعلی‌ات برای طرف مقابل ارسال شود؟'))return;
+  navigator.geolocation.getCurrentPosition(async pos=>{
+   const url='https://maps.google.com/?q='+pos.coords.latitude+','+pos.coords.longitude;
+   const {error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:'📍 موقعیت مکانی\n'+url});
+   if(error)alert('ارسال موقعیت ناموفق بود: '+error.message);else await loadMessages(chat.id);
+  },err=>alert('دریافت موقعیت انجام نشد: '+err.message),{enableHighAccuracy:true,timeout:12000});
+  return;
+ }
+ $('attachmentInput').accept=kind==='image'?'image/*':'image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.zip,.txt';
+ $('attachmentInput').click();
+}));
+$('emojiBtn').addEventListener('click',event=>{
+ event.stopPropagation();$('attachMenu').classList.remove('open');$('emojiMenu').classList.toggle('open');
+});
+$('emojiMenu').addEventListener('click',event=>{
+ const button=event.target.closest('[data-emoji]');if(!button)return;
+ const input=$('messageInput'),start=input.selectionStart,end=input.selectionEnd;
+ input.setRangeText(button.dataset.emoji,start,end,'end');input.focus();resizeMessageInput();
+ $('emojiMenu').classList.remove('open');
+});
+document.addEventListener('click',event=>{
+ if(!event.target.closest('.composer-attach-wrap'))$('attachMenu').classList.remove('open');
+ if(!event.target.closest('.composer-emoji-menu')&&!event.target.closest('#emojiBtn'))$('emojiMenu').classList.remove('open');
+});
+let voiceRecorder=null,voiceChunks=[];
+$('micBtn').addEventListener('click',async()=>{
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return alert('ضبط پیام صوتی در این مرورگر پشتیبانی نمی‌شود.');
+ if(voiceRecorder?.state==='recording'){voiceRecorder.stop();$('micBtn').classList.remove('recording');return}
+ if(!activeConversation())return alert('اول یک گفتگو را باز کن.');
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  voiceChunks=[];voiceRecorder=new MediaRecorder(stream);
+  voiceRecorder.ondataavailable=e=>{if(e.data.size)voiceChunks.push(e.data)};
+  voiceRecorder.onstop=async()=>{
+   stream.getTracks().forEach(track=>track.stop());
+   const blob=new Blob(voiceChunks,{type:voiceRecorder.mimeType||'audio/webm'});
+   if(blob.size){const file=new File([blob],'voice-'+Date.now()+'.webm',{type:blob.type});await sendAttachment(file)}
+   $('micBtn').classList.remove('recording');
+  };
+  voiceRecorder.start();$('micBtn').classList.add('recording');
+ }catch(error){alert('دسترسی به میکروفن ممکن نشد: '+error.message)}
+});
+$('messageForm').addEventListener('submit',async event=>{
+ event.preventDefault();if(messageSending)return;
+ const input=$('messageInput'),value=input.value.trim(),chat=activeConversation();if(!value)return;
+ if(!chat)return alert('اول از بخش مخاطبین یک گفتگو شروع کن.');
+ if(!currentUser?.id)return alert('نشست شما معتبر نیست؛ دوباره وارد حساب شو.');
+ messageSending=true;const submitButton=$('sendMessageBtn');if(submitButton)submitButton.disabled=true;
+ try{
+  const {error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:value,...(replyTarget?{reply_to:replyTarget.id}:{})});
+  if(error)throw error;
+  input.value='';resizeMessageInput();replyTarget=null;$('replyPreview').classList.remove('show');await loadMessages(chat.id);
+ }catch(error){alert('پیام ارسال نشد: '+(error?.message||'خطای ناشناخته'))}
+ finally{messageSending=false;if(submitButton)submitButton.disabled=false}
+});
 $('wallpaperBtn').addEventListener('click',openWallpaper);$('headerWallpaper')?.addEventListener('click',openWallpaper);$('closeModal').addEventListener('click',closeWallpaper);$('logoutBtn').addEventListener('click',logout);
 $('backBtn').addEventListener('click',()=>{$('app').classList.remove('mobile-chat');applyBottomNavVisibility()});
 $('navChats').addEventListener('click',()=>{$('app').classList.remove('mobile-chat');applyBottomNavVisibility()});
