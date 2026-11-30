@@ -134,3 +134,24 @@ html[data-texra-theme="dark"] .profile-presence-dot{background:#8b9aa7}
 @media(max-width:850px){.profile-card{width:100%!important;max-height:100dvh!important;height:100dvh!important;border-radius:0!important}.profile-toolbar{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-inset-top))}.profile-hero{padding-top:22px!important}}
 
 .profile-toast{position:fixed;left:50%;bottom:28px;z-index:10000;transform:translate(-50%,12px);padding:9px 18px;border-radius:22px;background:#263746;color:#fff;font:12px Vazirmatn,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 6px 24px #0005}.profile-toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Telegram-like add-contact page with frosted glass name fields */
+.add-contact-page{position:fixed;inset:0;z-index:12000;display:none;background:#101b28ed;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#f4f8fb;font-family:Vazirmatn,sans-serif}
+.add-contact-page.show{display:flex;animation:addContactFade .18s ease-out}
+.add-contact-screen{width:min(100%,520px);min-height:100%;margin:auto;background:linear-gradient(155deg,#172635 0%,#101a27 62%,#142333 100%);display:flex;flex-direction:column}
+.add-contact-toolbar{height:62px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:0 12px;border-bottom:1px solid #ffffff12;flex-shrink:0}
+.add-contact-toolbar strong{text-align:center;font-size:15px;font-weight:650}
+.add-contact-toolbar button{width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#24a1de;font-size:30px;cursor:pointer}
+.add-contact-content{width:min(100% - 36px,410px);margin:0 auto;padding:34px 0 28px;display:flex;flex-direction:column;gap:15px}
+.add-contact-avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:0 auto 2px;background:linear-gradient(145deg,#2c9fd3,#2264a1);box-shadow:0 10px 32px #24a1de35;color:white;font-size:30px;font-weight:700}
+.add-contact-hint{text-align:center;color:#a9bac8;font-size:12px;line-height:1.8;margin:0 0 9px}
+.add-contact-field{display:flex;flex-direction:column;gap:8px;color:#a9bac8;font-size:11px}
+.add-contact-field input{width:100%;height:57px;padding:0 16px;border:1px solid #ffffff26;border-radius:14px;outline:none;background:linear-gradient(135deg,#ffffff19,#ffffff08);box-shadow:inset 0 1px 0 #ffffff12,0 8px 24px #0002;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#f6fbff;font:500 14px Vazirmatn,sans-serif;transition:border-color .18s,background .18s}
+.add-contact-field input::placeholder{color:#7f91a1}
+.add-contact-field input:focus{border-color:#24a1de;background:linear-gradient(135deg,#24a1de27,#ffffff0d);box-shadow:0 0 0 3px #24a1de20,inset 0 1px 0 #ffffff18}
+.add-contact-actions{display:grid;grid-template-columns:1fr 1.35fr;gap:10px;margin-top:12px}
+.add-contact-actions button{height:49px;border:1px solid #ffffff1a;border-radius:13px;font:600 12px Vazirmatn,sans-serif;cursor:pointer}
+#addContactCancelBtn{background:#ffffff0b;color:#b9c8d4}
+#addContactSaveBtn{background:linear-gradient(120deg,#24a1de,#1683c1);color:white;box-shadow:0 7px 22px #1683c144}
+@keyframes addContactFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:850px){.add-contact-screen{width:100%;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}.add-contact-toolbar{height:calc(58px + env(safe-area-inset-top))}.add-contact-content{padding-top:42px}}
