@@ -686,3 +686,8 @@ body{background:radial-gradient(ellipse at 50% -10%,#d9edff 0,transparent 48%),l
 
 /* Prevent browser scroll anchoring from shifting the profile during editor transitions */
 #profileModal .profile-card{overflow-anchor:none;}
+
+/* AUTH VISIBILITY GUARD — keep dashboard navigation out of the login screen */
+#loginPage.hidden{display:none!important}
+#app.hidden{display:none!important}
+#loginPage:not(.hidden) + #app{display:none!important}
