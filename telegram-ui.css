@@ -1184,3 +1184,29 @@ html body #app.mobile-chat>.conversation>.conversation-header .mobile-back{
     width:38px!important;height:38px!important;min-width:38px!important;
   }
 }
+
+
+/* TEXRA — solid white rounded composer body (controls styled separately later) */
+html body #app>.conversation>.composer,
+html body #app.mobile-chat>.conversation>.composer{
+  box-sizing:border-box!important;
+  background:#FFFFFF!important;
+  background-color:#FFFFFF!important;
+  background-image:none!important;
+  opacity:1!important;
+  border:1px solid rgba(255,255,255,.98)!important;
+  border-radius:28px!important;
+  box-shadow:0 6px 20px rgba(35,65,45,.16)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  overflow:visible!important;
+}
+@media(max-width:850px){
+  html body #app>.conversation>.composer,
+  html body #app.mobile-chat>.conversation>.composer{
+    margin:0 10px 12px!important;
+    min-height:62px!important;
+    border-radius:26px!important;
+    padding:7px 10px!important;
+  }
+}
