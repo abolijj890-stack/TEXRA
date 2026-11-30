@@ -674,10 +674,14 @@ renderChats();
   const notes={privacy:'تنظیمات حریم خصوصی و امنیت در حال آماده‌سازی است.',devices:'مدیریت نشست‌های فعال در مرحله بعدی تکمیل می‌شود.',data:'ابزارهای مدیریت مصرف اینترنت و حافظه به‌زودی اضافه می‌شوند.',stickers:'مدیریت استیکر و ایموجی به‌زودی در دسترس قرار می‌گیرد.',folders:'پوشه‌های گفتگو در حال توسعه هستند.'};
   alert(labels[key]+'\n'+notes[key]);
  }));
- const openEdit=()=>{if(currentUser&&openedProfileIsMine){$('profileEditor').classList.remove('hidden');$('profileModal').classList.add('profile-editing');$('profileModal').querySelector('.profile-card').scrollTop=0;$('profileSaveStatus').textContent=''}};
+ const openEdit=()=>{if(currentUser&&openedProfileIsMine){const card=$('profileModal').querySelector('.profile-card');profileScrollBeforeEdit=card.scrollTop;$('profileEditor').classList.remove('hidden');$('profileModal').classList.add('profile-editing');card.scrollTop=0;$('profileSaveStatus').textContent=''}};
  $('profileEditTopBtn')?.addEventListener('click',openEdit);
  $('profileBackBtn')?.addEventListener('click',()=>{$('profileModal').classList.contains('profile-editing')?returnToProfileView():closeProfile()});
  $('profileCallBtn')?.addEventListener('click',()=>alert('تماس صوتی در نسخه فعلی TEXRA هنوز فعال نشده است.'));
  $('profileMuteBtn')?.addEventListener('click',e=>{const b=e.currentTarget,muted=b.dataset.muted==='true';b.dataset.muted=String(!muted);b.classList.toggle('is-muted',!muted);b.innerHTML=!muted?'<span>◖</span>لغو سکوت':'<span>◖</span>سکوت'});
  $('profileSearchBtn')?.addEventListener('click',()=>{closeProfile();setMainScreen('chats');$('searchInput')?.focus()});
+ $('profileNotificationsBtn')?.addEventListener('click',()=>alert('تنظیمات اعلان اختصاصی هر گفتگو در مرحله بعدی توسعه اضافه می‌شود.'));
+ $('profileBlockBtn')?.addEventListener('click',()=>alert('قابلیت مسدودسازی از مسیر مدیریت گفتگو در دسترس است.'));
+ $('profileRemoveContactBtn')?.addEventListener('click',()=>alert('حذف مخاطب هنوز به فهرست مخاطبین TEXRA متصل نشده است.'));
+
 })();
