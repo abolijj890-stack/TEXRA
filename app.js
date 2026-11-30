@@ -3,6 +3,7 @@ const SUPABASE_KEY='sb_publishable_7Q27_Dpb7msTgltOYh7BKQ_yQJyzKHB';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false;
+let messageSending=false;
 const messageLoadInFlight=new Map();
 const realtimeMessageTimers=new Map();
 function scheduleRealtimeMessageLoad(cid){const old=realtimeMessageTimers.get(cid);if(old)clearTimeout(old);const timer=setTimeout(()=>{realtimeMessageTimers.delete(cid);loadMessages(cid)},220);realtimeMessageTimers.set(cid,timer)}
@@ -416,7 +417,7 @@ async function sendAttachment(file){
 }
 $('attachBtn').addEventListener('click',()=>$('attachmentInput').click());
 $('attachmentInput').addEventListener('change',e=>{const file=e.target.files?.[0];if(file)sendAttachment(file)});
-$('messageForm').addEventListener('submit',async event=>{event.preventDefault();const value=$('messageInput').value.trim(),chat=activeConversation();if(!value)return;if(!chat)return alert('اول از بخش مخاطبین یک گفتگو شروع کن.');const {error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:value,...(replyTarget?{reply_to:replyTarget.id}:{})});if(error){alert('پیام ارسال نشد: '+error.message);return}$('messageInput').value='';replyTarget=null;$('replyPreview').classList.remove('show');await loadMessages(chat.id)});
+$('messageForm').addEventListener('submit',async event=>{event.preventDefault();if(messageSending)return;const value=$('messageInput').value.trim(),chat=activeConversation();if(!value)return;if(!chat)return alert('اول از بخش مخاطبین یک گفتگو شروع کن.');if(!currentUser?.id)return alert('نشست شما معتبر نیست؛ دوباره وارد حساب شو.');messageSending=true;const submitButton=$('messageForm').querySelector('[type="submit"]');if(submitButton)submitButton.disabled=true;try{const {error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:value,...(replyTarget?{reply_to:replyTarget.id}:{})});if(error)throw error;$('messageInput').value='';replyTarget=null;$('replyPreview').classList.remove('show');await loadMessages(chat.id)}catch(error){alert('پیام ارسال نشد: '+(error?.message||'خطای ناشناخته'))}finally{messageSending=false;if(submitButton)submitButton.disabled=false}});
 $('wallpaperBtn').addEventListener('click',openWallpaper);$('headerWallpaper')?.addEventListener('click',openWallpaper);$('closeModal').addEventListener('click',closeWallpaper);$('logoutBtn').addEventListener('click',logout);
 $('backBtn').addEventListener('click',()=>$('app').classList.remove('mobile-chat'));
 $('navChats').addEventListener('click',()=>$('app').classList.remove('mobile-chat'));
