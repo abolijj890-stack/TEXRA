@@ -6,6 +6,7 @@ let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageI
 let dashboardInitPromise=null,dashboardInitUserId=null;
 let messageSending=false;
 const messageLoadInFlight=new Map();
+const personalConversationInFlight=new Map();
 const realtimeMessageTimers=new Map();
 function scheduleRealtimeMessageLoad(cid){const old=realtimeMessageTimers.get(cid);if(old)clearTimeout(old);const timer=setTimeout(()=>{realtimeMessageTimers.delete(cid);loadMessages(cid)},220);realtimeMessageTimers.set(cid,timer)}
 const faTime=v=>new Date(v).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
@@ -205,38 +206,32 @@ async function loadConversationsNow(){
 async function startConversation(uid){
  if(!currentUser||!uid){alert('شناسه کاربر معتبر نیست.');return}
  if(uid===currentUser.id){setMainScreen('chats');return}
-
- // مسیر سریع: اگر گفتگو قبلاً در حافظه بارگذاری شده، بدون هیچ درخواست شبکه‌ای بازش کن.
- let index=chats.findIndex(c=>c.type==='personal'&&c.otherUserId===uid);
- if(index>=0){setMainScreen('chats');openChat(index);return}
-
- // حتی برای گفتگوی تازه، صفحه بلافاصله جابه‌جا می‌شود؛ اتصال در پس‌زمینه تکمیل می‌شود.
- const profile=openedProfile?.user_id===uid?openedProfile:null;
- setMainScreen('chats');
- if(window.innerWidth<=850)$('app').classList.add('mobile-chat');
- $('messages').querySelectorAll('.bubble').forEach(el=>el.remove());
- $('activeName').textContent=profile?.display_name||profile?.username||'گفتگوی جدید';
- $('activeAvatar').textContent='👤';
- $('activeStatus').textContent='در حال اتصال به گفتگو...';
-
- try{
-  const {data:conversationId,error}=await client.rpc('texra_open_personal_conversation',{p_other_user_id:uid});
-  if(error)throw error;
-  if(!conversationId)throw new Error('شناسه گفتگو از سرور دریافت نشد.');
-  const chat={
-   id:conversationId,
-   name:profile?.display_name||profile?.username||'گفتگوی خصوصی',
-   avatar:'👤',preview:'هنوز پیامی ارسال نشده',time:'',unread:0,
-   type:'personal',otherUserId:uid,messages:[],messagesLoaded:false,hasMessages:false,
-   lastReadAt:null,conversationType:'personal'
-  };
-  index=chats.findIndex(c=>c.id===conversationId);
-  if(index<0){chats.unshift(chat);index=0}else chats[index]={...chats[index],...chat};
-  openChat(index);
- }catch(error){
-  $('activeStatus').textContent='اتصال برقرار نشد؛ دوباره تلاش کن.';
-  alert('باز کردن گفتگو ناموفق بود: '+error.message);
- }
+ if(personalConversationInFlight.has(uid))return personalConversationInFlight.get(uid);
+ const task=(async()=>{
+  let index=chats.findIndex(c=>c.type==='personal'&&c.otherUserId===uid);
+  if(index>=0){setMainScreen('chats');openChat(index);return}
+  const profile=openedProfile?.user_id===uid?openedProfile:null;
+  setMainScreen('chats');
+  if(window.innerWidth<=850)$('app').classList.add('mobile-chat');
+  $('messages').querySelectorAll('.bubble').forEach(el=>el.remove());
+  $('activeName').textContent=profile?.display_name||profile?.username||'گفتگوی جدید';
+  $('activeAvatar').textContent='👤';
+  $('activeStatus').textContent='در حال اتصال به گفتگو...';
+  try{
+   const {data:conversationId,error}=await client.rpc('texra_open_personal_conversation',{p_other_user_id:uid});
+   if(error)throw error;
+   if(!conversationId)throw new Error('شناسه گفتگو از سرور دریافت نشد.');
+   const chat={id:conversationId,name:profile?.display_name||profile?.username||'گفتگوی خصوصی',avatar:'👤',preview:'هنوز پیامی ارسال نشده',time:'',unread:0,type:'personal',otherUserId:uid,messages:[],messagesLoaded:false,hasMessages:false,lastReadAt:null,conversationType:'personal'};
+   index=chats.findIndex(c=>c.id===conversationId);
+   if(index<0){chats.unshift(chat);index=0}else chats[index]={...chats[index],...chat};
+   openChat(index);
+  }catch(error){
+   $('activeStatus').textContent='اتصال برقرار نشد؛ دوباره تلاش کن.';
+   alert('باز کردن گفتگو ناموفق بود: '+error.message);
+  }
+ })();
+ personalConversationInFlight.set(uid,task);
+ try{return await task}finally{if(personalConversationInFlight.get(uid)===task)personalConversationInFlight.delete(uid)}
 }
 function closeChatOptions(){$('chatOptionsOverlay').classList.remove('show')}
 function openChatOptions(){if(!activeConversation())return alert('اول یک گفتگو را باز کن.');$('chatOptionsOverlay').classList.add('show')}
