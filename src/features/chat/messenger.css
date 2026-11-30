@@ -259,3 +259,6 @@
   .tm-messages { padding: 16px 12px; }
   .tm-bubble { max-width: 86%; }
 }
+
+.tm-demo-pill { padding: 5px 8px; color: #9cddff; border: 1px solid rgba(36,161,222,.35); border-radius: 7px; background: rgba(36,161,222,.12); font-size: 9px; font-weight: 800; letter-spacing: 1px; }
+.tm-demo-notice { margin: 12px 13px 2px; padding: 9px 11px; color: #a9dff8; border: 1px solid rgba(36,161,222,.2); border-radius: 10px; background: rgba(36,161,222,.08); font-size: 10px; line-height: 1.8; }
