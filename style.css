@@ -641,7 +641,7 @@ body{background:radial-gradient(ellipse at 50% -10%,#d9edff 0,transparent 48%),l
 #profileModal.profile-modal.show{display:flex!important}
 #profileModal .profile-card{
  position:relative!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;
- overflow-y:auto!important;overscroll-behavior:contain;border:0!important;border-radius:0!important;
+ overflow-y:auto!important;overflow-anchor:none!important;overscroll-behavior:contain;border:0!important;border-radius:0!important;
  padding:calc(22px + env(safe-area-inset-top)) clamp(18px,5vw,64px) calc(28px + env(safe-area-inset-bottom))!important;
  background:linear-gradient(180deg,#edf6ff 0,#fff 300px,#f8fbff 100%)!important;
  box-shadow:none!important;color:#183653!important;
