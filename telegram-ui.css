@@ -748,3 +748,40 @@ html[data-texra-theme="dark"] .reply-preview{
   }
   .messages{padding:18px 12px!important}
 }
+
+
+/* TEXRA FIX: win against legacy high-specificity light chat rules in style.css */
+html:not([data-texra-theme="dark"]) #app>.conversation{
+  background:linear-gradient(145deg,#e8f4e8 0%,#d7ead8 52%,#cfe4d1 100%)!important;
+  color:#183b2b!important;
+}
+html:not([data-texra-theme="dark"]) #app>.conversation .messages{
+  background-color:#dceedd!important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='230' viewBox='0 0 260 230'%3E%3Cg fill='none' stroke='%237eae88' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='.42'%3E%3Cpath d='m32 24 5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z'/%3E%3Cpath d='M150 25c-8-9-22 2 0 19 22-17 8-28 0-19Z'/%3E%3Cpath d='m205 91 28-14-10 28-5-10-13-4Z M218 95l-7 11'/%3E%3Ccircle cx='67' cy='142' r='17'/%3E%3Cpath d='M59 139h.1M75 139h.1M59 148q8 8 16 0'/%3E%3Cpath d='M139 135h34a8 8 0 0 1 8 8v13a8 8 0 0 1-8 8h-15l-9 8v-8h-10a8 8 0 0 1-8-8v-13a8 8 0 0 1 8-8Z'/%3E%3Cpath d='M27 196q9-12 18 0t18 0'/%3E%3Cpath d='m224 184 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,#e5f2e5 0%,#d8ead9 55%,#cfe4d1 100%)!important;
+  background-size:260px 230px,cover!important;
+  background-repeat:repeat,no-repeat!important;
+  background-position:top left,center!important;
+  background-attachment:scroll!important;
+}
+html:not([data-texra-theme="dark"]) #app>.conversation .messages::after{
+  background:rgba(222,241,222,.08)!important;
+}
+html:not([data-texra-theme="dark"]) #app>.conversation .conversation-header{
+  background:rgba(239,249,239,.82)!important;
+  border:1px solid rgba(112,157,119,.28)!important;
+  color:#183b2b!important;
+}
+html:not([data-texra-theme="dark"]) #app>.conversation .composer{
+  background:rgba(239,249,239,.88)!important;
+  border-color:rgba(112,157,119,.3)!important;
+}
+html[data-texra-theme="dark"] #app>.conversation .messages{
+  background-color:#172a27!important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='230' viewBox='0 0 260 230'%3E%3Cg fill='none' stroke='%2389b89a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='.25'%3E%3Cpath d='m32 24 5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z'/%3E%3Cpath d='M150 25c-8-9-22 2 0 19 22-17 8-28 0-19Z'/%3E%3Cpath d='m205 91 28-14-10 28-5-10-13-4Z M218 95l-7 11'/%3E%3Ccircle cx='67' cy='142' r='17'/%3E%3Cpath d='M59 139h.1M75 139h.1M59 148q8 8 16 0'/%3E%3Cpath d='M139 135h34a8 8 0 0 1 8 8v13a8 8 0 0 1-8 8h-15l-9 8v-8h-10a8 8 0 0 1-8-8v-13a8 8 0 0 1 8-8Z'/%3E%3Cpath d='M27 196q9-12 18 0t18 0'/%3E%3Cpath d='m224 184 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(145deg,#172e2a,#1a302b)!important;
+  background-size:260px 230px,cover!important;
+  background-repeat:repeat,no-repeat!important;
+}
