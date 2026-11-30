@@ -108,7 +108,8 @@ async function loadMessages(cid){
 async function loadConversations(){
  const {data:mine,error}=await client.from('conversation_members').select('conversation_id,last_read_at').eq('user_id',currentUser.id);
  if(error){alert('خطا در دریافت گفتگوها: '+error.message);return}
- const {data:blockRows}=await client.from('texra_user_blocks').select('blocked_id').eq('blocker_id',currentUser.id);const blockedIds=new Set((blockRows||[]).map(x=>x.blocked_id));\n const ids=(mine||[]).map(x=>x.conversation_id),readMap=new Map((mine||[]).map(x=>[x.conversation_id,x.last_read_at]));
+ const {data:blockRows}=await client.from('texra_user_blocks').select('blocked_id').eq('blocker_id',currentUser.id);const blockedIds=new Set((blockRows||[]).map(x=>x.blocked_id));
+ const ids=(mine||[]).map(x=>x.conversation_id),readMap=new Map((mine||[]).map(x=>[x.conversation_id,x.last_read_at]));
  const {data:unreadRows,error:unreadError}=await client.rpc('texra_unread_counts');
  const unreadMap=new Map((unreadRows||[]).map(x=>[x.conversation_id,Number(x.unread_count)||0]));
  chats=[];
