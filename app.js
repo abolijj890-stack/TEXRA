@@ -21,7 +21,13 @@ function renderMessages(){
  chat.messages.forEach((m,i)=>{
   if(m.hidden_at||m.deleted_for_all_at)return;
   const b=document.createElement('div');b.className='bubble '+(m.mine?'outgoing':'incoming');
-  const c=document.createElement('div');c.textContent=m.body;
+  const c=document.createElement('div');
+  if(m.media_url){
+   if((m.message_type||'').startsWith('image')){const img=document.createElement('img');img.src=m.media_url;img.alt=m.media_name||'تصویر';img.loading='lazy';img.style.cssText='max-width:min(260px,65vw);max-height:320px;border-radius:12px;display:block';c.append(img)}
+   else if(m.message_type==='video'){const video=document.createElement('video');video.src=m.media_url;video.controls=true;video.playsInline=true;video.style.cssText='max-width:min(280px,70vw);max-height:320px;border-radius:12px';c.append(video)}
+   else if(m.message_type==='audio'){const audio=document.createElement('audio');audio.src=m.media_url;audio.controls=true;audio.preload='none';c.append(audio)}
+   else{const link=document.createElement('a');link.href=m.media_url;link.target='_blank';link.rel='noopener';link.textContent='📎 '+(m.media_name||'دریافت فایل');link.style.cssText='color:inherit;text-decoration:underline';c.append(link)}
+  }else c.textContent=m.body;
   const t=document.createElement('time');t.textContent=faTime(m.created_at)+(m.mine?'  ✓✓':'');b.append(c,t);
   if(m.edited_at||m.forwarded_from){const f=document.createElement('div');f.className='message-flags';f.textContent=[m.edited_at?'ویرایش‌شده':'',m.forwarded_from?'فورواردشده':''].filter(Boolean).join(' · ');b.append(f)}
   if(m.reply_to){const r=chat.messages.find(x=>x.id===m.reply_to);if(r){const el=document.createElement('div');el.textContent='↩ '+r.body;el.style.cssText='padding:4px 7px;margin-bottom:5px;border-right:2px solid #63d9ff;color:#b8dcf5;font-size:10px;background:#061b35aa;border-radius:5px';b.insertBefore(el,c)}}
@@ -240,6 +246,25 @@ async function checkSession(){const {data,error}=await client.auth.getSession();
 checkSession();
 $('searchInput').addEventListener('input',renderChats);
 document.querySelectorAll('.tabs button').forEach(button=>button.addEventListener('click',()=>{currentFilter=button.dataset.filter;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b===button));renderChats()}));
+async function sendAttachment(file){
+ const chat=activeConversation();if(!chat||!file)return;
+ if(file.size>50*1024*1024)return alert('حداکثر حجم فایل ۵۰ مگابایت است.');
+ const status=$('messageInput');status.placeholder='در حال بارگذاری فایل...';
+ try{
+  const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
+  const path=currentUser.id+'/'+chat.id+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
+  const {error:uploadError}=await client.storage.from('texra-media').upload(path,file,{upsert:false,contentType:file.type||undefined});
+  if(uploadError)throw uploadError;
+  const url=client.storage.from('texra-media').getPublicUrl(path).data.publicUrl;
+  const type=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':file.type.startsWith('audio/')?'audio':'file';
+  const {error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:file.name,message_type:type,media_url:url,media_name:file.name,media_mime_type:file.type||null,media_size:file.size});
+  if(error)throw error;
+  await loadMessages(chat.id);
+ }catch(e){alert('ارسال فایل ناموفق بود: '+e.message)}
+ finally{status.placeholder='پیام خود را بنویسید...';$('attachmentInput').value=''}
+}
+$('attachBtn').addEventListener('click',()=>$('attachmentInput').click());
+$('attachmentInput').addEventListener('change',e=>{const file=e.target.files?.[0];if(file)sendAttachment(file)});
 $('messageForm').addEventListener('submit',async event=>{event.preventDefault();const value=$('messageInput').value.trim(),chat=activeConversation();if(!value)return;if(!chat)return alert('اول از بخش مخاطبین یک گفتگو شروع کن.');const {error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:value,...(replyTarget?{reply_to:replyTarget.id}:{})});if(error){alert('پیام ارسال نشد: '+error.message);return}$('messageInput').value='';replyTarget=null;$('replyPreview').classList.remove('show');await loadMessages(chat.id)});
 $('wallpaperBtn').addEventListener('click',openWallpaper);$('headerWallpaper')?.addEventListener('click',openWallpaper);$('closeModal').addEventListener('click',closeWallpaper);$('logoutBtn').addEventListener('click',logout);
 $('backBtn').addEventListener('click',()=>$('app').classList.remove('mobile-chat'));
