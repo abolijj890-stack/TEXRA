@@ -565,6 +565,33 @@ $('micBtn').addEventListener('click',async()=>{
   voiceRecorder.start();$('micBtn').classList.add('recording');
  }catch(error){alert('دسترسی به میکروفن ممکن نشد: '+error.message)}
 });
+
+let videoRecorder=null,videoChunks=[],videoStream=null;
+$('cameraBtn')?.addEventListener('click',async()=>{
+ if(videoRecorder?.state==='recording'){videoRecorder.stop();$('cameraBtn').classList.remove('recording');return}
+ if(!activeConversation())return alert('اول یک گفتگو را باز کن.');
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return alert('ضبط ویدئو در این مرورگر پشتیبانی نمی‌شود.');
+ try{
+  videoStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});
+  videoChunks=[];
+  const options=MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')?{mimeType:'video/webm;codecs=vp8,opus'}:{};
+  videoRecorder=new MediaRecorder(videoStream,options);
+  videoRecorder.ondataavailable=e=>{if(e.data.size)videoChunks.push(e.data)};
+  videoRecorder.onstop=async()=>{
+   videoStream?.getTracks().forEach(track=>track.stop());videoStream=null;
+   const blob=new Blob(videoChunks,{type:videoRecorder.mimeType||'video/webm'});
+   if(blob.size){
+    const file=new File([blob],'video-message-'+Date.now()+'.webm',{type:blob.type});
+    await sendAttachment(file);
+   }
+   $('cameraBtn').classList.remove('recording');
+  };
+  videoRecorder.start();$('cameraBtn').classList.add('recording');
+ }catch(error){
+  videoStream?.getTracks().forEach(track=>track.stop());videoStream=null;
+  alert('دسترسی به دوربین و میکروفن ممکن نشد: '+error.message);
+ }
+});
 $('messageForm').addEventListener('submit',async event=>{
  event.preventDefault();if(messageSending)return;
  const input=$('messageInput'),value=input.value.trim(),chat=activeConversation();if(!value)return;
