@@ -9,7 +9,7 @@ function scheduleRealtimeMessageLoad(cid){const old=realtimeMessageTimers.get(ci
 const faTime=v=>new Date(v).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
 const activeConversation=()=>chats[activeChat]||null;
 function showLogin(message,success=false){$('loginMessage').textContent=message;$('loginMessage').className='login-message'+(success?' success':'')}
-function renderChats(){
+function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[ch]))}\nfunction renderChats(){
  const query=$('searchInput').value.trim().toLowerCase();$('chatList').innerHTML='';let visibleCount=0;
  chats.forEach((chat,index)=>{const matches=(chat.name||'').toLowerCase().includes(query)||(chat.preview||'').toLowerCase().includes(query);const filter=currentFilter==='all'||(currentFilter==='unread'&&chat.unread>0)||(currentFilter==='groups'&&chat.type==='groups')||(currentFilter==='channels'&&chat.type==='channels');if(!matches||!filter)return;visibleCount++;
  const b=document.createElement('button');b.className='chat-item'+(index===activeChat?' selected':'');b.innerHTML='<div class="chat-avatar"></div><div class="chat-info"><div class="chat-name"></div><span class="chat-preview"></span></div><div class="chat-meta"><span></span><span class="unread"></span></div>';
@@ -397,23 +397,89 @@ $('navChats').addEventListener('click',()=>$('app').classList.remove('mobile-cha
 document.querySelectorAll('.wallpaper-option').forEach(button=>button.addEventListener('click',()=>setWallpaper(button.dataset.bg)));
 $('wallpaperModal').addEventListener('click',event=>{if(event.target===$('wallpaperModal'))closeWallpaper()});
 async function createGroupOrChannel(kind){
- const title=prompt(kind==='group'?'نام گروه را وارد کن:':'نام کانال را وارد کن:');if(!title?.trim())return;
- let memberIds=[];
- if(kind==='group'){
-  const names=prompt('نام‌های کاربری اعضا را با ویرگول جدا کن (بدون @):');if(!names?.trim())return alert('برای ساخت گروه حداقل یک عضو دیگر لازم است.');
-  for(const raw of names.split(',')){
-   const username=raw.trim().replace(/^@/,'');if(!username)continue;
-   const {data,error}=await client.rpc('texra_search_users',{p_query:username});
-   if(error)return alert('خطا در جستجوی اعضا: '+error.message);
-   const found=(data||[]).find(x=>(x.username||'').toLowerCase()===username.toLowerCase());
-   if(!found)return alert('این شناسه پیدا نشد: @'+username);
-   if(found.user_id!==currentUser.id)memberIds.push(found.user_id);
+ const state={step:1,title:'',description:'',file:null,isPublic:false,username:'',members:[]};
+ const overlay=$('utilityOverlay'),content=$('utilityContent');
+ const isGroup=kind==='group';
+ const titleText=isGroup?'ساخت گروه جدید':'ساخت کانال جدید';
+ function render(){
+  $('utilityTitle').textContent=titleText;
+  $('utilitySubtitle').textContent=isGroup?'مرحله‌به‌مرحله مثل تلگرام':'تنظیمات کانال را مرحله‌به‌مرحله کامل کن';
+  const total=isGroup?2:3;
+  const stepLabel=isGroup?(state.step===1?'اطلاعات گروه':'افزودن اعضا'):(['اطلاعات کانال','نوع کانال','افزودن اعضا'][state.step-1]);
+  content.innerHTML='<div class="creation-progress"><div class="creation-progress-track"><i style="width:'+Math.round(state.step/total*100)+'%"></i></div><small>مرحله '+state.step+' از '+total+' · '+stepLabel+'</small></div><div class="creation-step" id="creationStep"></div>';
+  const pane=$('creationStep');
+  if(state.step===1){
+   pane.innerHTML='<div class="creation-avatar-wrap"><label class="creation-avatar" for="creationPhoto"><span id="creationPhotoPreview">＋</span></label><input id="creationPhoto" type="file" accept="image/*" hidden><small>افزودن عکس '+(isGroup?'گروه':'کانال')+' · اختیاری</small></div><label class="creation-label" for="creationTitle">نام '+(isGroup?'گروه':'کانال')+'</label><input class="creation-input" id="creationTitle" maxlength="80" placeholder="یک نام انتخاب کن"><label class="creation-label" for="creationDescription">توضیحات · اختیاری</label><textarea class="creation-input creation-textarea" id="creationDescription" maxlength="255" placeholder="درباره '+(isGroup?'گروه':'کانال')+' بنویس..."></textarea><div class="creation-hint">بعداً هم می‌توانی اطلاعات '+(isGroup?'گروه':'کانال')+' را ویرایش کنی.</div><button class="creation-primary" id="creationNext">بعدی <span>←</span></button>';
+   $('creationTitle').value=state.title;$('creationDescription').value=state.description;
+   $('creationTitle').addEventListener('input',e=>state.title=e.target.value);
+   $('creationDescription').addEventListener('input',e=>state.description=e.target.value);
+   $('creationPhoto').addEventListener('change',e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    if(!file.type.startsWith('image/')){alert('فقط فایل تصویری انتخاب کن.');e.target.value='';return}
+    if(file.size>5*1024*1024){alert('حجم عکس باید کمتر از ۵ مگابایت باشد.');e.target.value='';return}
+    state.file=file;
+    const reader=new FileReader();reader.onload=()=>{$('creationPhotoPreview').innerHTML='<img alt="پیش‌نمایش عکس" src="'+reader.result+'">'};reader.readAsDataURL(file);
+   });
+   $('creationNext').addEventListener('click',()=>{
+    if(!state.title.trim()){alert('نام '+(isGroup?'گروه':'کانال')+' را وارد کن.');return}
+    state.step=isGroup?2:2;render();
+   });
+  }else if(!isGroup&&state.step===2){
+   pane.innerHTML='<div class="creation-section-title">چه کسانی می‌توانند کانال را پیدا کنند؟</div><button type="button" class="creation-choice '+(state.isPublic?'selected':'')+'" id="creationPublic"><span class="creation-choice-icon">🌐</span><span><b>کانال عمومی</b><small>همه می‌توانند با شناسه آن را پیدا کنند.</small></span><i>'+(state.isPublic?'●':'○')+'</i></button><button type="button" class="creation-choice '+(!state.isPublic?'selected':'')+'" id="creationPrivate"><span class="creation-choice-icon">🔒</span><span><b>کانال خصوصی</b><small>فقط افراد دارای لینک دعوت می‌توانند عضو شوند.</small></span><i>'+(!state.isPublic?'●':'○')+'</i></button><div id="creationUsernameWrap" class="'+(state.isPublic?'':'hidden')+'"><label class="creation-label" for="creationUsername">شناسه عمومی کانال</label><div class="creation-username"><span>@</span><input class="creation-input" id="creationUsername" maxlength="32" placeholder="texra_news"></div><div class="creation-hint">۵ تا ۳۲ نویسه انگلیسی؛ حروف، عدد و زیرخط. شناسه باید آزاد باشد.</div></div><div class="creation-hint">تنظیم حریم خصوصی را می‌توانی بعداً از مدیریت کانال تغییر بدهی.</div><div class="creation-actions"><button class="creation-secondary" id="creationBack">بازگشت</button><button class="creation-primary" id="creationNext">بعدی <span>←</span></button></div>';
+   $('creationUsername')?.addEventListener('input',e=>state.username=e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,''));
+   $('creationPublic').addEventListener('click',()=>{state.isPublic=true;render()});
+   $('creationPrivate').addEventListener('click',()=>{state.isPublic=false;render()});
+   $('creationBack').addEventListener('click',()=>{state.step=1;render()});
+   $('creationNext').addEventListener('click',()=>{
+    if(state.isPublic&&!/^[a-z][a-z0-9_]{4,31}$/.test(state.username)){alert('شناسه عمومی باید ۵ تا ۳۲ نویسه باشد و با حرف انگلیسی شروع شود.');return}
+    state.step=3;render();
+   });
+  }else{
+   const selected=state.members.map(m=>'<span class="creation-chip">@'+escapeHtml(m.username||m.display_name||'کاربر')+' <button type="button" data-remove-member="'+m.user_id+'" aria-label="حذف">×</button></span>').join('');
+   pane.innerHTML='<div class="creation-section-title">'+(isGroup?'اعضای گروه را انتخاب کن':'افرادی را که می‌خواهی همین حالا عضو کانال شوند انتخاب کن')+'</div><div class="creation-add-row"><input class="creation-input" id="creationMemberInput" placeholder="شناسه کاربری، بدون @"><button type="button" id="creationAddMember">افزودن</button></div><div class="creation-hint">شناسه هر فرد را وارد کن و روی افزودن بزن.</div><div class="creation-members" id="creationMembers">'+(selected||'<div class="creation-no-members">هنوز عضوی انتخاب نشده است.</div>')+'</div><div class="creation-hint">'+(isGroup?'برای ساخت گروه، حداقل یک عضو دیگر لازم است.':'افزودن عضو در این مرحله اختیاری است؛ بعداً هم می‌توانی افراد بیشتری دعوت کنی.')+'</div><div class="creation-actions"><button class="creation-secondary" id="creationBack">بازگشت</button><button class="creation-primary" id="creationCreate">'+(isGroup?'ساخت گروه':'ساخت کانال')+' <span>✓</span></button></div>';
+   const addMember=async()=>{
+    const input=$('creationMemberInput'),username=input.value.trim().replace(/^@/,'');if(!username)return;
+    if(state.members.some(m=>(m.username||'').toLowerCase()===username.toLowerCase())){alert('این عضو قبلاً اضافه شده است.');return}
+    const addBtn=$('creationAddMember');addBtn.disabled=true;addBtn.textContent='...';
+    const {data,error}=await client.rpc('texra_search_users',{p_query:username});
+    addBtn.disabled=false;addBtn.textContent='افزودن';
+    if(error){alert('جستجوی کاربر ناموفق بود: '+error.message);return}
+    const found=(data||[]).find(x=>(x.username||'').toLowerCase()===username.toLowerCase());
+    if(!found){alert('کاربری با این شناسه پیدا نشد: @'+username);return}
+    if(found.user_id===currentUser.id){alert('نمی‌توانی خودت را به‌عنوان عضو اضافه کنی.');return}
+    state.members.push({user_id:found.user_id,username:found.username,display_name:found.display_name});
+    input.value='';render();
+   };
+   $('creationAddMember').addEventListener('click',addMember);
+   $('creationMemberInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addMember()}});
+   pane.querySelectorAll('[data-remove-member]').forEach(btn=>btn.addEventListener('click',()=>{state.members=state.members.filter(m=>m.user_id!==btn.dataset.removeMember);render()}));
+   $('creationBack').addEventListener('click',()=>{state.step=isGroup?1:2;render()});
+   $('creationCreate').addEventListener('click',async()=>{
+    if(isGroup&&!state.members.length){alert('برای ساخت گروه حداقل یک عضو دیگر انتخاب کن.');return}
+    const button=$('creationCreate');button.disabled=true;button.textContent='در حال ساخت...';
+    let avatarUrl=null;
+    try{
+     if(state.file){
+      const safeName=state.file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-80);
+      const path=currentUser.id+'/conversations/'+Date.now()+'-'+safeName;
+      const {data:uploadData,error:uploadError}=await client.storage.from('texra-media').upload(path,state.file,{upsert:false,contentType:state.file.type});
+      if(uploadError)throw uploadError;
+      avatarUrl=client.storage.from('texra-media').getPublicUrl(uploadData.path).data.publicUrl;
+     }
+     const {data,error}=await client.rpc('texra_create_conversation_v2',{
+      p_member_ids:state.members.map(m=>m.user_id),p_title:state.title.trim(),p_type:kind,
+      p_description:state.description.trim()||null,p_avatar_url:avatarUrl,
+      p_is_public:!isGroup&&state.isPublic,p_username:!isGroup&&state.isPublic?state.username:null
+     });
+     if(error)throw error;
+     closeUtility();await loadConversations();
+     const index=chats.findIndex(c=>c.id===data);if(index>=0)openChat(index);
+     setMainScreen('chats');
+    }catch(error){alert('ساخت '+(isGroup?'گروه':'کانال')+' ناموفق بود: '+(error.message||'خطای نامشخص'));button.disabled=false;button.textContent=isGroup?'ساخت گروه':'ساخت کانال'}
+   });
   }
-  memberIds=[...new Set(memberIds)];if(!memberIds.length)return alert('حداقل یک عضو معتبر وارد کن.');
  }
- const {data,error}=await client.rpc('texra_create_conversation',{p_member_ids:memberIds,p_title:title.trim(),p_type:kind});
- if(error){alert('ساخت '+(kind==='group'?'گروه':'کانال')+' ناموفق بود: '+error.message);return}
- await loadConversations();const index=chats.findIndex(c=>c.id===data);if(index>=0)openChat(index);setMainScreen('chats');
+ render();overlay.classList.add('show');
 }
 $('newChatBtn').addEventListener('click',()=>{
  const choice=prompt('شروع گفتگوی جدید:\\n1 - گفتگوی خصوصی\\n2 - ساخت گروه\\n3 - ساخت کانال\\n\\nشماره را وارد کن:');
