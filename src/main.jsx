@@ -21,9 +21,17 @@ const supabase = createClient(
 function BrandMark() {
   return (
     <div className="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 48 48" role="img">
-        <path d="M10 13.5h28v5H27v17h-6v-17H10z" fill="currentColor" />
-        <path d="M30.5 25.5 38 33l-3.8 3.8-7.5-7.5z" fill="#dff5ff" />
+      <svg viewBox="0 0 64 64" role="img">
+        <defs>
+          <linearGradient id="texra-mark-light" x1="12" y1="12" x2="53" y2="53" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#ffffff" />
+            <stop offset="1" stopColor="#d9f4ff" />
+          </linearGradient>
+        </defs>
+        <path d="M10 13.5h44v8H36v29h-8v-29H10z" fill="url(#texra-mark-light)" />
+        <path d="m39.5 31.5 14 14-5.7 5.7-14-14z" fill="#bcecff" />
+        <path d="m53.5 31.5-14 14 5.7 5.7 14-14z" fill="#ffffff" opacity=".92" />
+        <circle cx="49" cy="49" r="2.2" fill="#24A1DE" />
       </svg>
     </div>
   );
