@@ -558,7 +558,7 @@ function updateRecordButton(){
 function formatRecordingTime(ms){const t=Math.max(0,Math.floor(ms/1000));return '0:'+String(t).padStart(2,'0')+','+String(Math.floor((ms%1000)/100)) }
 function showRecordingUI(locked=false){
  recordingLocked=locked;
- recordingUI.classList.add('active');
+ recordingUI.classList.add('active');$('messageForm').classList.add('is-recording');
  recordingUI.classList.toggle('locked',locked);
  recordingHint.textContent=locked?'':'برای لغو کردن، نوار را بکشید';
  recordingCancel.textContent=locked?'لغو':'';
@@ -567,7 +567,7 @@ function showRecordingUI(locked=false){
  recordingSend.classList.toggle('hidden',!locked);
 }
 function hideRecordingUI(){
- recordingUI.classList.remove('active','locked');
+ recordingUI.classList.remove('active','locked');$('messageForm').classList.remove('is-recording');
  recordButton.classList.remove('recording');
  recordingLock.classList.add('hidden');
  if(recordingClock){clearInterval(recordingClock);recordingClock=null}
