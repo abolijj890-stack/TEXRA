@@ -138,19 +138,21 @@ async function loadConversations(){
  const blockedIds=new Set((blockRows||[]).map(x=>x.blocked_id));
  try{for(const id of JSON.parse(localStorage.getItem('texra_blocked_users')||'[]'))blockedIds.add(id)}catch(e){}
  const unreadMap=new Map((unreadRows||[]).map(x=>[x.conversation_id,Number(x.unread_count)||0]));
- chats=[];
+ const nextChats=[];
  if(ids.length){
   const {data:rows,error:e}=await client.from('conversations').select('*').in('id',ids).order('created_at',{ascending:false});
   if(e){alert('خطا در فهرست گفتگوها: '+e.message);return}
   const validRows=rows||[],conversationIds=validRows.map(x=>x.id);
-  const [{data:memberRows},{data:recentMessages}]=await Promise.all([
+  const [{data:memberRows,error:membersError},{data:recentMessages,error:recentError}]=await Promise.all([
    client.from('conversation_members').select('conversation_id,user_id').in('conversation_id',conversationIds),
    client.from('messages').select('conversation_id,body,created_at').in('conversation_id',conversationIds).order('created_at',{ascending:false}).limit(Math.min(500,Math.max(100,conversationIds.length*8)))
   ]);
+  if(membersError||recentError){alert('اطلاعات اعضا یا آخرین پیام‌ها کامل دریافت نشد؛ فهرست قبلی حفظ شد. '+(membersError?.message||recentError?.message));return;}
   const membersByConversation=new Map();
   for(const member of memberRows||[]){if(!membersByConversation.has(member.conversation_id))membersByConversation.set(member.conversation_id,[]);membersByConversation.get(member.conversation_id).push(member.user_id)}
   const otherIds=[...new Set(validRows.filter(row=>row.conversation_type==='personal').map(row=>(membersByConversation.get(row.id)||[]).find(id=>id!==currentUser.id)).filter(Boolean))];
-  const {data:profiles}=otherIds.length?await client.from('texra_profiles').select('user_id,display_name,username').in('user_id',otherIds):{data:[]};
+  const {data:profiles,error:profilesError}=otherIds.length?await client.from('texra_profiles').select('user_id,display_name,username').in('user_id',otherIds):{data:[],error:null};
+  if(profilesError){alert('پروفایل مخاطبان دریافت نشد؛ فهرست قبلی حفظ شد. '+profilesError.message);return;}
   const profileMap=new Map((profiles||[]).map(p=>[p.user_id,p]));
   const latestByConversation=new Map();
   for(const message of recentMessages||[])if(!latestByConversation.has(message.conversation_id))latestByConversation.set(message.conversation_id,message);
@@ -159,10 +161,11 @@ async function loadConversations(){
    if(other&&blockedIds.has(other))continue;
    const type=row.conversation_type==='personal'?'personal':row.conversation_type==='channel'?'channels':'groups';
    const profile=other?profileMap.get(other):null,last=latestByConversation.get(row.id);
-   chats.push({id:row.id,name:type==='personal'?(profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,messages:[],messagesLoaded:false,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type});
+   nextChats.push({id:row.id,name:type==='personal'?(profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,messages:[],messagesLoaded:false,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type});
   }
  }
  if(unreadError)console.warn('Unread count unavailable:',unreadError.message);
+ chats=nextChats;
  activeChat=previousActiveId?chats.findIndex(c=>c.id===previousActiveId):0;
  if(activeChat<0)activeChat=chats.length?0:-1;
  renderChats();
