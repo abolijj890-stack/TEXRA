@@ -108,7 +108,7 @@ async function loadMessages(cid){
 async function loadConversations(){
  const {data:mine,error}=await client.from('conversation_members').select('conversation_id,last_read_at').eq('user_id',currentUser.id);
  if(error){alert('خطا در دریافت گفتگوها: '+error.message);return}
- const ids=(mine||[]).map(x=>x.conversation_id),readMap=new Map((mine||[]).map(x=>[x.conversation_id,x.last_read_at]));
+ const {data:blockRows}=await client.from('texra_user_blocks').select('blocked_id').eq('blocker_id',currentUser.id);const blockedIds=new Set((blockRows||[]).map(x=>x.blocked_id));\n const ids=(mine||[]).map(x=>x.conversation_id),readMap=new Map((mine||[]).map(x=>[x.conversation_id,x.last_read_at]));
  const {data:unreadRows,error:unreadError}=await client.rpc('texra_unread_counts');
  const unreadMap=new Map((unreadRows||[]).map(x=>[x.conversation_id,Number(x.unread_count)||0]));
  chats=[];
@@ -118,7 +118,7 @@ async function loadConversations(){
   for(const row of rows||[]){
    const {data:members}=await client.from('conversation_members').select('user_id').eq('conversation_id',row.id);
    const other=(members||[]).map(x=>x.user_id).find(x=>x!==currentUser.id);
-   if(other&&JSON.parse(localStorage.getItem('texra_blocked_users')||'[]').includes(other))continue;
+   if(other&&(blockedIds.has(other)||JSON.parse(localStorage.getItem('texra_blocked_users')||'[]').includes(other)))continue;
    let name=row.title||'گفتگوی جدید',avatar='👥',type=row.conversation_type==='personal'?'personal':row.conversation_type==='channel'?'channels':'groups';
    if(type==='personal'&&other){const {data:p}=await client.from('texra_profiles').select('display_name,username').eq('user_id',other).maybeSingle();name=p?.display_name||p?.username||'کاربر TEXRA';avatar='👤'}
    chats.push({id:row.id,name,avatar,preview:'در حال بارگذاری...',time:'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,messages:[],lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type});
@@ -148,8 +148,11 @@ async function handleChatAction(action){
  }
  if(action==='block'){
   if(!chat.otherUserId)return alert('برای این گفتگو شناسه کاربر مقابل در دسترس نیست.');
-  if(!confirm('این کاربر در همین دستگاه مسدود شود؟ برای مسدودسازی سراسری باید جدول و سیاست‌های امنیتی سمت سرور اضافه شود.'))return;
-  try{const ids=JSON.parse(localStorage.getItem('texra_blocked_users')||'[]');if(!ids.includes(chat.otherUserId))ids.push(chat.otherUserId);localStorage.setItem('texra_blocked_users',JSON.stringify(ids));chats=chats.filter(c=>c.otherUserId!==chat.otherUserId);activeChat=chats.length?0:-1;if(activeChat>=0){for(const c of chats)if(!c.messages?.length)await loadMessages(c.id)}renderChats();renderMessages();if(innerWidth<=850)$('app').classList.remove('mobile-chat');alert('این کاربر در این مرورگر پنهان شد. این مسدودسازی هنوز در سطح حساب و سرور اعمال نمی‌شود.')}catch(e){alert('امکان ذخیره فهرست مسدودها وجود ندارد: '+e.message)}return;
+  if(!confirm('این کاربر در حساب TEXRA مسدود شود؟'))return;
+  const {error}=await client.from('texra_user_blocks').upsert({blocker_id:currentUser.id,blocked_id:chat.otherUserId},{onConflict:'blocker_id,blocked_id'});
+  if(error){alert('مسدودسازی انجام نشد: '+error.message);return}
+  try{const ids=JSON.parse(localStorage.getItem('texra_blocked_users')||'[]');if(!ids.includes(chat.otherUserId))ids.push(chat.otherUserId);localStorage.setItem('texra_blocked_users',JSON.stringify(ids))}catch(e){}
+  chats=chats.filter(c=>c.otherUserId!==chat.otherUserId);activeChat=chats.length?0:-1;if(activeChat>=0){for(const c of chats)if(!c.messages?.length)await loadMessages(c.id)}renderChats();renderMessages();if(innerWidth<=850)$('app').classList.remove('mobile-chat');alert('کاربر در حساب TEXRA مسدود شد.');return;
  }
  if(action==='delete'){
   if(!confirm('این گفتگو فقط از فهرست گفتگوهای شما حذف شود؟'))return;
