@@ -421,7 +421,7 @@ $('profileMessageBtn').addEventListener('click',async()=>{
 
 async function logout(){
  const {error}=await client.auth.signOut();if(error){alert('خطا در خروج: '+error.message);return}
- currentUser=null;document.body.dataset.loaded='';if(realtimeChannel){client.removeChannel(realtimeChannel);realtimeChannel=null}$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');showLogin('با موفقیت از حساب خارج شد.',true);
+ currentUser=null;document.body.dataset.loaded='';if(realtimeChannel){client.removeChannel(realtimeChannel);realtimeChannel=null}$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');applyBottomNavVisibility();showLogin('با موفقیت از حساب خارج شد.',true);
 }
 $('sendBtn').addEventListener('click',async()=>{
  const email=$('email').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showLogin('لطفاً ایمیل معتبر وارد کن.');return}
@@ -429,7 +429,7 @@ $('sendBtn').addEventListener('click',async()=>{
  try{const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});if(error)throw error;showLogin('لینک ورود به ایمیلت ارسال شد. ایمیلت رو بررسی کن.',true)}
  catch(error){showLogin('خطا در ارسال ایمیل: '+error.message)}finally{$('sendBtn').disabled=false}
 });
-client.auth.onAuthStateChange((event,session)=>{if(session?.user){$('loginPage').classList.add('hidden');setTimeout(()=>showDashboard(session.user),0)}else if(event==='SIGNED_OUT'){$('app').classList.add('hidden');$('loginPage').classList.remove('hidden')}});
+client.auth.onAuthStateChange((event,session)=>{if(session?.user){$('loginPage').classList.add('hidden');setTimeout(()=>showDashboard(session.user),0)}else if(event==='SIGNED_OUT'){$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');applyBottomNavVisibility()}});
 async function checkSession(){try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session)await showDashboard(data.session.user);else $('loginPage').classList.remove('hidden')}catch(error){$('loginPage').classList.remove('hidden');showLogin('برای ادامه، ایمیل خودت را وارد کن.')}}
 checkSession();
 $('searchInput').addEventListener('input',renderChats);
@@ -704,7 +704,7 @@ function applyBottomNavVisibility(){const nav=document.querySelector('.bottom-na
 function setMainScreen(screen){const chatMode=screen==='chats';$('app').dataset.mainScreen=screen;$('chatList').style.display=chatMode?'block':'none';$('chatTop').style.display=chatMode?'block':'none';$('newChatBtn').style.display=chatMode?'block':'none';$('contactsScreen').classList.toggle('active',screen==='contacts');$('settingsScreen').classList.toggle('active',screen==='settings');document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));applyBottomNavVisibility()}
 function renderContacts(){$('contactsList').innerHTML='<div style="padding:14px;color:#91a9c9;font-size:12px">برای جستجو حداقل دو حرف از نام یا نام کاربری را وارد کن.</div>'}
 let contactSearchTimer=null;$('contactSearch')?.addEventListener('input',()=>{clearTimeout(contactSearchTimer);const q=$('contactSearch').value.trim(),area=$('contactsList');if(q.length<2){renderContacts();return}contactSearchTimer=setTimeout(async()=>{area.textContent='در حال جستجو...';const {data,error}=await client.rpc('texra_search_users',{p_query:q});if(error){area.textContent='خطا: '+error.message;return}area.innerHTML='';if(!data?.length){area.textContent='کاربری پیدا نشد.';return}data.forEach(p=>{const b=document.createElement('button');b.className='contact-row';b.style.cssText='width:100%;text-align:right;background:transparent;border:0;color:inherit;cursor:pointer';const a=document.createElement('div');a.className='chat-avatar';a.textContent='👤';const info=document.createElement('div'),n=document.createElement('strong'),u=document.createElement('small');n.textContent=p.display_name;u.textContent='@'+p.username;info.append(n,u);b.append(a,info);b.onclick=()=>openProfile(p.user_id);area.append(b)})},300)});
-const persistentBottomNav=document.querySelector('#dashboardPanel>.bottom-nav');if(persistentBottomNav&&window.matchMedia('(max-width:850px)').matches)document.body.append(persistentBottomNav);
+const persistentBottomNav=document.querySelector('#dashboardPanel>.bottom-nav');if(persistentBottomNav){persistentBottomNav.style.display='none';if(window.matchMedia('(max-width:850px)').matches)document.body.append(persistentBottomNav)}
 document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>{
  const screen=b.dataset.screen;
  if($('profileModal')?.classList.contains('show'))closeProfile();
