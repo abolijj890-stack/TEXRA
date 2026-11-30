@@ -316,9 +316,8 @@ function openChat(i) {
   chats[i].unread = 0;
   client.rpc('texra_mark_conversation_read',{p_conversation_id:chats[i].id}).then(({error})=>{if(error)console.warn('Read receipt:',error.message)});
 
-  if (window.innerWidth <= 850) {
-    $('app').classList.add('mobile-chat');
-  }
+  $('app').classList.add('chat-screen-open');
+  if (window.innerWidth <= 850) $('app').classList.add('mobile-chat');
   applyBottomNavVisibility();
 
   renderChats();
@@ -361,7 +360,7 @@ let profileScrollBeforeEdit=0;
 async function openProfile(userId){
  const {data:p,error}=await client.from('texra_profiles').select('user_id,username,display_name,bio,avatar_url,avatar_background_url,music_url,music_name,first_name,last_name,birth_date,channel_id,channel_name,channel_members,channel_last_post').eq('user_id',userId).maybeSingle();
  if(error||!p){alert('پروفایل دریافت نشد: '+(error?.message||'کاربر پیدا نشد'));return}
- openedProfile=p;openedProfileIsMine=userId===currentUser.id;const profileModal=$('profileModal');profileModal.classList.toggle('profile-own',openedProfileIsMine);$('profileBlockBtn')?.classList.toggle('hidden',openedProfileIsMine);document.querySelectorAll('[data-profile-panel]').forEach(el=>el.classList.toggle('hidden',openedProfileIsMine));$('profileNotificationsBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileToolbarTitle').textContent=openedProfileIsMine?'پروفایل من':'اطلاعات پروفایل';$('profileMoreBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileEditTopBtn')?.classList.toggle('hidden',!openedProfileIsMine);$('profilePhone').textContent=openedProfileIsMine&&currentUser?.phone?'+'+currentUser.phone:'';$('profilePresence').textContent=openedProfileIsMine?'حساب کاربری شما در TEXRA':'● وضعیت در دسترس نیست';$('profileAboutLabel').textContent=openedProfileIsMine?'درباره من':'درباره';
+ openedProfile=p;openedProfileIsMine=userId===currentUser.id;if(openedProfileIsMine)$('app').classList.remove('mobile-chat','chat-screen-open');const profileModal=$('profileModal');profileModal.classList.toggle('profile-own',openedProfileIsMine);$('profileBlockBtn')?.classList.toggle('hidden',openedProfileIsMine);document.querySelectorAll('[data-profile-panel]').forEach(el=>el.classList.toggle('hidden',openedProfileIsMine));$('profileNotificationsBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileToolbarTitle').textContent=openedProfileIsMine?'پروفایل من':'اطلاعات پروفایل';$('profileMoreBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileEditTopBtn')?.classList.toggle('hidden',!openedProfileIsMine);$('profilePhone').textContent=openedProfileIsMine&&currentUser?.phone?'+'+currentUser.phone:'';$('profilePresence').textContent=openedProfileIsMine?'حساب کاربری شما در TEXRA':'● وضعیت در دسترس نیست';$('profileAboutLabel').textContent=openedProfileIsMine?'درباره من':'درباره';
  const isCreator=p.user_id===TEXRA_CREATOR_USER_ID;$('profileVerified').classList.toggle('hidden',!isCreator);$('ownerLabel').classList.toggle('hidden',!isCreator);if(isCreator)$('ownerLabel').textContent='مالک تکسرا';
  setProfileAvatar($('profilePhoto'),p.avatar_url,p.avatar_background_url);$('publicProfileName').textContent=p.display_name||'کاربر TEXRA';$('publicProfileUsername').textContent=p.username||'username';$('copyProfileUsername').dataset.username='@'+(p.username||'');$('profileContactToggle').classList.remove('is-contact');$('profileContactToggle').querySelector('span').textContent='افزودن به مخاطبین';$('profileContactToggle').classList.toggle('hidden',openedProfileIsMine);$('profileRemoveContactBtn')?.classList.add('hidden');try{const saved=JSON.parse(localStorage.getItem('texra-contacts-'+currentUser.id)||'[]');if(saved.includes(userId)){ $('profileContactToggle').classList.add('hidden');$('profileRemoveContactBtn')?.classList.remove('hidden');}}catch(e){}$('publicProfileBio').textContent=p.bio||'بیو ندارد';$('profileChannelEmpty').style.display=p.channel_id?'none':'block';$('profileChannelContent').textContent=p.channel_id&&p.channel_name?'▣ '+p.channel_name+(p.channel_members?' · '+p.channel_members+' عضو':'')+(p.channel_last_post?' · '+p.channel_last_post:''):'';
  $('profileMusicPlayer').innerHTML='';$('profileMusicEmpty').style.display=p.music_url?'none':'block';
@@ -528,8 +527,8 @@ $('messageForm').addEventListener('submit',async event=>{
  finally{messageSending=false;if(submitButton)submitButton.disabled=false}
 });
 $('wallpaperBtn').addEventListener('click',openWallpaper);$('headerWallpaper')?.addEventListener('click',openWallpaper);$('closeModal').addEventListener('click',closeWallpaper);$('logoutBtn').addEventListener('click',logout);
-$('backBtn').addEventListener('click',()=>{$('app').classList.remove('mobile-chat');applyBottomNavVisibility()});
-$('navChats').addEventListener('click',()=>{$('app').classList.remove('mobile-chat');applyBottomNavVisibility()});
+$('backBtn').addEventListener('click',()=>{$('app').classList.remove('mobile-chat','chat-screen-open');applyBottomNavVisibility()});
+$('navChats').addEventListener('click',()=>{$('app').classList.remove('mobile-chat','chat-screen-open');applyBottomNavVisibility()});
 document.querySelectorAll('.wallpaper-option').forEach(button=>button.addEventListener('click',()=>setWallpaper(button.dataset.bg)));
 $('wallpaperModal').addEventListener('click',event=>{if(event.target===$('wallpaperModal'))closeWallpaper()});
 async function createGroupOrChannel(kind){
@@ -701,7 +700,21 @@ async function openConversationInfo(){
  }
  content.append(actions);
 }
-function applyBottomNavVisibility(){const app=$('app');if(currentUser&&document.body.dataset.loaded==='yes'){$('loginPage').classList.add('hidden');app.classList.remove('hidden')}const nav=document.querySelector('.bottom-nav');if(!nav)return;const profile=$('profileModal'),profileVisible=!!profile?.classList.contains('show'),profileOpen=profileVisible&&openedProfileIsMine;const profileSubpage=profileOpen&&(profile.classList.contains('profile-editing')||!$('profileEditor')?.classList.contains('hidden')||!$('channelPickerPanel')?.classList.contains('hidden'));const addContactOpen=!!$('addContactPage')?.classList.contains('show');const otherPageOpen=addContactOpen||!!document.querySelector('.utility-overlay.show,.modal.show,.chat-options-overlay.show,.message-action-overlay.show,.message-dialog.show,[role=dialog].show:not(#profileModal)');const mobileChatOpen=!!app?.classList.contains('mobile-chat');const mainScreen=app?.dataset.mainScreen||'';const allowedMainScreen=['chats','contacts','settings'].includes(mainScreen);const show=!!app&&!app.classList.contains('hidden')&&!mobileChatOpen&&!otherPageOpen&&!profileSubpage&&(!profileVisible&&allowedMainScreen||profileOpen&&!profileSubpage);nav.style.setProperty('display',show?'grid':'none','important')}
+function applyBottomNavVisibility(){
+ const app=$('app'),nav=document.querySelector('.bottom-nav');
+ if(currentUser&&document.body.dataset.loaded==='yes'){$('loginPage').classList.add('hidden');app.classList.remove('hidden')}
+ if(!nav)return;
+ const profile=$('profileModal');
+ const profileVisible=!!profile?.classList.contains('show');
+ const ownProfileRoot=profileVisible&&openedProfileIsMine&&!profile.classList.contains('profile-editing')&&$('profileEditor')?.classList.contains('hidden')&&$('channelPickerPanel')?.classList.contains('hidden');
+ const allowedMainScreen=['chats','contacts','settings'].includes(app?.dataset.mainScreen||'');
+ const onAllowedRoot=!profileVisible&&allowedMainScreen;
+ const addContactOpen=!!$('addContactPage')?.classList.contains('show');
+ const anySecondaryPage=addContactOpen||!!document.querySelector('.utility-overlay.show,.modal.show:not(#profileModal),.chat-options-overlay.show,.message-action-overlay.show,.message-dialog.show,[role=dialog].show:not(#profileModal)');
+ const chatOpen=!!app?.classList.contains('mobile-chat')||!!app?.classList.contains('chat-screen-open');
+ const show=!!app&&!app.classList.contains('hidden')&&(onAllowedRoot||ownProfileRoot)&&!anySecondaryPage&&!chatOpen;
+ nav.style.setProperty('display',show?'grid':'none','important');
+}
 function setMainScreen(screen){const chatMode=screen==='chats';$('app').dataset.mainScreen=screen;$('chatList').style.display=chatMode?'block':'none';$('chatTop').style.display=chatMode?'block':'none';$('newChatBtn').style.display=chatMode?'block':'none';$('contactsScreen').classList.toggle('active',screen==='contacts');$('settingsScreen').classList.toggle('active',screen==='settings');document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));applyBottomNavVisibility()}
 function renderContacts(){$('contactsList').innerHTML='<div style="padding:14px;color:#91a9c9;font-size:12px">برای جستجو حداقل دو حرف از نام یا نام کاربری را وارد کن.</div>'}
 let contactSearchTimer=null;$('contactSearch')?.addEventListener('input',()=>{clearTimeout(contactSearchTimer);const q=$('contactSearch').value.trim(),area=$('contactsList');if(q.length<2){renderContacts();return}contactSearchTimer=setTimeout(async()=>{area.textContent='در حال جستجو...';const {data,error}=await client.rpc('texra_search_users',{p_query:q});if(error){area.textContent='خطا: '+error.message;return}area.innerHTML='';if(!data?.length){area.textContent='کاربری پیدا نشد.';return}data.forEach(p=>{const b=document.createElement('button');b.className='contact-row';b.style.cssText='width:100%;text-align:right;background:transparent;border:0;color:inherit;cursor:pointer';const a=document.createElement('div');a.className='chat-avatar';a.textContent='👤';const info=document.createElement('div'),n=document.createElement('strong'),u=document.createElement('small');n.textContent=p.display_name;u.textContent='@'+p.username;info.append(n,u);b.append(a,info);b.onclick=()=>openProfile(p.user_id);area.append(b)})},300)});
@@ -709,7 +722,8 @@ const persistentBottomNav=document.querySelector('#dashboardPanel>.bottom-nav');
 document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>{
  const screen=b.dataset.screen;
  if($('profileModal')?.classList.contains('show'))closeProfile();
- if(screen==='profile'){document.querySelectorAll('.bottom-nav button').forEach(navButton=>navButton.classList.toggle('active',navButton===b));if(currentUser)openProfile(currentUser.id);return}
+ $('app').classList.remove('mobile-chat','chat-screen-open');
+ if(screen==='profile'){document.querySelectorAll('.bottom-nav button').forEach(navButton=>navButton.classList.toggle('active',navButton===b));if(currentUser)openProfile(currentUser.id);applyBottomNavVisibility();return}
  if(screen==='contacts')renderContacts();
  if(screen==='settings'){$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;}
  setMainScreen(screen)
