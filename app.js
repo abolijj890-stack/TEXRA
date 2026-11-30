@@ -388,7 +388,7 @@ async function saveMyProfile(){
 }
 $('profileClose').addEventListener('click',closeProfile);$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))closeProfile()});
 $('sidebarProfile').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('sidebarProfile').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();currentUser&&openProfile(currentUser.id)}});
-$('settingsProfileCard').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('editMyProfileBtn').addEventListener('click',()=>{$('profileEditor').classList.toggle('hidden')});$('saveProfileBtn').addEventListener('click',saveMyProfile);
+$('settingsProfileCard').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('editMyProfileBtn').addEventListener('click',()=>{const card=$('profileModal').querySelector('.profile-card');const savedTop=card.scrollTop;$('profileEditor').classList.toggle('hidden');card.scrollTop=savedTop;requestAnimationFrame(()=>{card.scrollTop=savedTop})});$('saveProfileBtn').addEventListener('click',saveMyProfile);
 $('profileMessageBtn').addEventListener('click',async()=>{
  if(!openedProfile?.user_id)return alert('اطلاعات این کاربر در دسترس نیست.');
  const targetUserId=openedProfile.user_id;
