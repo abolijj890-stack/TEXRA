@@ -376,10 +376,11 @@ async function uploadProfileFile(file,kind){
 async function saveMyProfile(){
  const status=$('profileSaveStatus'),btn=$('saveProfileBtn');status.textContent='در حال ذخیره...';btn.disabled=true;
  try{
-  const display=$('editDisplayName').value.trim(),first_name=$('editFirstName').value.trim(),last_name=$('editLastName').value.trim(),birth_date=$('editBirthDate').value||null,channel_name=$('editChannelName').value.trim(),username=$('editUsername').value.trim().replace(/^@/,''),bio=$('editBio').value.trim();
+  const isCreatorProfile=(openedProfile?.username||'').toLowerCase()==='abolfazl';
+  const display=$('editDisplayName').value.trim(),first_name=$('editFirstName').value.trim(),last_name=$('editLastName').value.trim(),birth_date=$('editBirthDate').value||null,channel_name=$('editChannelName').value.trim(),username=isCreatorProfile?openedProfile.username:$('editUsername').value.trim().replace(/^@/,''),bio=$('editBio').value.trim();
   if(display.length<2)throw new Error('نام نمایشی باید حداقل ۲ حرف باشد.');
   if(!/^[A-Za-z0-9_]{3,24}$/.test(username))throw new Error('نام کاربری باید ۳ تا ۲۴ حرف انگلیسی، عدد یا زیرخط باشد.');
-  if(openedProfile?.username?.toLowerCase()==='abolfazl'&&username!=='abolfazl')throw new Error('شناسه سازنده قابل تغییر نیست.');
+  // شناسه مالک در فرم قفل است؛ هنگام ذخیره نیز مقدار اصلی آن حفظ می‌شود.
   const avatarFile=$('editAvatarFile').files[0],musicFile=$('editMusicFile').files[0];let avatar_url=openedProfile?.avatar_url||null,avatar_background_url=openedProfile?.avatar_background_url||null,music_url=openedProfile?.music_url||null,music_name=openedProfile?.music_name||null;
   if(avatarFile)avatar_url=await uploadProfileFile(avatarFile,'avatar');const avatarBackgroundFile=$('editAvatarBackgroundFile').files[0];if(avatarBackgroundFile)avatar_background_url=await uploadProfileFile(avatarBackgroundFile,'avatar-background');
   if(musicFile){if(!musicFile.type.startsWith('audio/'))throw new Error('لطفاً یک فایل صوتی معتبر انتخاب کن.');music_url=await uploadProfileFile(musicFile,'music');music_name=musicFile.name}
