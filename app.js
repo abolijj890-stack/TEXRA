@@ -356,10 +356,10 @@ function setProfileAvatar(el,url,bgUrl){el.textContent='';el.style.backgroundIma
 const TEXRA_CREATOR_USER_ID='755ce692-78cb-4f38-b87b-b053e96b8844';
 let profileScrollBeforeEdit=0;
 async function openProfile(userId){
- const {data:p,error}=await client.from('texra_profiles').select('user_id,username,display_name,bio,avatar_url,avatar_background_url,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post,creator_email').eq('user_id',userId).maybeSingle();
+ const {data:p,error}=await client.from('texra_profiles').select('user_id,username,display_name,bio,avatar_url,avatar_background_url,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').eq('user_id',userId).maybeSingle();
  if(error||!p){alert('پروفایل دریافت نشد: '+(error?.message||'کاربر پیدا نشد'));return}
  openedProfile=p;openedProfileIsMine=userId===currentUser.id;
- const isCreator=p.user_id===TEXRA_CREATOR_USER_ID;$('profileVerified').classList.toggle('hidden',!isCreator);$('ownerLabel').classList.toggle('hidden',!isCreator);if(isCreator)$('ownerLabel').textContent='سازنده TEXRA · '+(p.creator_email||'ایمیل ثبت نشده');
+ const isCreator=p.user_id===TEXRA_CREATOR_USER_ID;$('profileVerified').classList.toggle('hidden',!isCreator);$('ownerLabel').classList.toggle('hidden',!isCreator);if(isCreator)$('ownerLabel').textContent='مالک تکسرا';
  setProfileAvatar($('profilePhoto'),p.avatar_url,p.avatar_background_url);$('publicProfileName').textContent=p.display_name||'کاربر TEXRA';$('publicProfileUsername').textContent='@'+p.username;$('publicProfileBio').textContent=p.bio||'هنوز توضیحی نوشته نشده است.';$('profileChannelEmpty').style.display=p.channel_name?'none':'block';$('profileChannelContent').textContent=p.channel_name?'▣ '+p.channel_name+(p.channel_members?' · '+p.channel_members+' عضو':'')+(p.channel_last_post?' · '+p.channel_last_post:''):'';
  $('profileMusicPlayer').innerHTML='';$('profileMusicEmpty').style.display=p.music_url?'none':'block';
  if(p.music_url){const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=p.music_url;$('profileMusicPlayer').append(audio);if(p.music_name){const nm=document.createElement('div');nm.className='profile-note';nm.textContent='♫ '+p.music_name;$('profileMusicPlayer').append(nm)}}
@@ -385,12 +385,12 @@ async function saveMyProfile(){
   const avatarFile=$('editAvatarFile').files[0],musicFile=$('editMusicFile').files[0];let avatar_url=openedProfile?.avatar_url||null,avatar_background_url=openedProfile?.avatar_background_url||null,music_url=openedProfile?.music_url||null,music_name=openedProfile?.music_name||null;
   if(avatarFile)avatar_url=await uploadProfileFile(avatarFile,'avatar');const avatarBackgroundFile=$('editAvatarBackgroundFile').files[0];if(avatarBackgroundFile)avatar_background_url=await uploadProfileFile(avatarBackgroundFile,'avatar-background');
   if(musicFile){if(!musicFile.type.startsWith('audio/'))throw new Error('لطفاً یک فایل صوتی معتبر انتخاب کن.');music_url=await uploadProfileFile(musicFile,'music');music_name=musicFile.name}
-  const {data,error}=await client.from('texra_profiles').update({display_name:display,first_name,last_name,birth_date,channel_name,username,bio,avatar_url,avatar_background_url,music_url,music_name,...(isCreatorProfile?{creator_email:currentUser.email||null}:{}),updated_at:new Date().toISOString()}).eq('user_id',currentUser.id).select('user_id,username,display_name,bio,avatar_url,avatar_background_url,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post,creator_email').single();
+  const {data,error}=await client.from('texra_profiles').update({display_name:display,first_name,last_name,birth_date,channel_name,username,bio,avatar_url,avatar_background_url,music_url,music_name,updated_at:new Date().toISOString()}).eq('user_id',currentUser.id).select('user_id,username,display_name,bio,avatar_url,avatar_background_url,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').single();
   if(error)throw error;openedProfile=data;$('profileName').textContent=data.display_name;$('profileEmail').textContent=(currentUser.email||'')+'  ·  @'+data.username;setProfileAvatar($('sidebarAvatar'),data.avatar_url,data.avatar_background_url);$('settingsName').textContent=data.display_name;
   status.textContent='پروفایل با موفقیت ذخیره شد.';
    // Update the visible profile in place; do not reopen the modal or rebuild the editor.
    const creator=data.user_id===TEXRA_CREATOR_USER_ID;
-   $('profileVerified').classList.toggle('hidden',!creator);$('ownerLabel').classList.toggle('hidden',!creator);if(creator)$('ownerLabel').textContent='سازنده TEXRA · '+(data.creator_email||currentUser.email||'ایمیل ثبت نشده');
+   $('profileVerified').classList.toggle('hidden',!creator);$('ownerLabel').classList.toggle('hidden',!creator);if(creator)$('ownerLabel').textContent='مالک تکسرا';
    setProfileAvatar($('profilePhoto'),data.avatar_url,data.avatar_background_url);
    $('publicProfileName').textContent=data.display_name||'کاربر TEXRA';
    $('publicProfileUsername').textContent='@'+data.username;
