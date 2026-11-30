@@ -33,11 +33,20 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .brand-header { display: flex; align-items: center; flex-direction: column; text-align: center; }
 .brand-mark {
-  display: grid; width: 62px; height: 62px; place-items: center; margin-bottom: 15px;
-  color: white; border-radius: 50%; background: #24A1DE;
-  box-shadow: 0 8px 24px rgba(36,161,222,.25);
+  position: relative; display: grid; width: 66px; height: 66px; place-items: center; margin-bottom: 16px;
+  overflow: hidden; color: white; border: 1px solid rgba(255,255,255,.24); border-radius: 20px;
+  background: linear-gradient(145deg, #39b8ef 0%, #168fc9 52%, #0874ad 100%);
+  box-shadow: 0 12px 30px rgba(36,161,222,.25), inset 0 1px 0 rgba(255,255,255,.22);
 }
-.brand-mark svg { width: 40px; height: 40px; }
+.brand-mark::before {
+  position: absolute; inset: 5px; content: ""; border: 1px solid rgba(255,255,255,.13);
+  border-radius: 15px; pointer-events: none;
+}
+.brand-mark::after {
+  position: absolute; top: -25px; left: -24px; width: 62px; height: 62px; content: "";
+  border-radius: 50%; background: rgba(255,255,255,.11); filter: blur(1px);
+}
+.brand-mark svg { position: relative; z-index: 1; width: 45px; height: 45px; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0,35,60,.16)); }
 .brand-header h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.4px; }
 .brand-header > p { margin: 7px 0 0; color: #7d8b99; font-size: 12px; }
 .stage-content { animation: fade-up .28s ease both; }
@@ -98,7 +107,7 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 520px) {
   .login-shell { align-items: stretch; padding: 0 0 40px; }
   .login-card { display: flex; width: 100%; min-height: 100vh; flex-direction: column; justify-content: center; padding: 30px 24px 20px; border: 0; border-radius: 0; box-shadow: none; }
-  .brand-mark { width: 58px; height: 58px; }
+  .brand-mark { width: 62px; height: 62px; border-radius: 19px; }
   .section-heading { margin-top: 30px; }
   .page-caption { bottom: 13px; }
   .signed-in { min-height: 100vh; }
