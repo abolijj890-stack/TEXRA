@@ -39,6 +39,7 @@ jobs:
         run: |
           sed -i "s|base: '/TEXRA/'|base: '/TEXRA/preview-login/'|" vite.config.js
           npm run build
+          cp dist/react.html dist/index.html
 
       - name: Publish only preview folder to main
         env:
