@@ -353,6 +353,7 @@ async function consumeInviteLink(){
 }
 
 function setProfileAvatar(el,url,bgUrl){el.textContent='';el.style.backgroundImage=bgUrl?'url("'+bgUrl.replace(/"/g,'%22')+'")':'';el.style.backgroundSize='cover';el.style.backgroundPosition='center';if(url){const img=document.createElement('img');img.src=url;img.alt='تصویر پروفایل';img.style.cssText='width:82%;height:82%;border-radius:50%;object-fit:cover;border:3px solid #fff';el.appendChild(img)}else el.textContent='T'}
+let profileScrollBeforeEdit=0;
 async function openProfile(userId){
  const {data:p,error}=await client.from('texra_profiles').select('user_id,username,display_name,bio,avatar_url,avatar_background_url,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').eq('user_id',userId).maybeSingle();
  if(error||!p){alert('پروفایل دریافت نشد: '+(error?.message||'کاربر پیدا نشد'));return}
@@ -401,7 +402,7 @@ async function saveMyProfile(){
 }
 $('profileClose').addEventListener('click',closeProfile);$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))closeProfile()});
 $('sidebarProfile').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('sidebarProfile').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();currentUser&&openProfile(currentUser.id)}});
-$('settingsProfileCard').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('editMyProfileBtn').addEventListener('click',()=>{$('profileEditor').classList.toggle('hidden')});$('saveProfileBtn').addEventListener('click',saveMyProfile);
+$('settingsProfileCard').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('editMyProfileBtn').addEventListener('click',()=>{const profileCard=$('profileModal').querySelector('.profile-card');if($('profileEditor').classList.contains('hidden'))profileScrollBeforeEdit=profileCard.scrollTop;$('profileEditor').classList.toggle('hidden')});$('saveProfileBtn').addEventListener('click',saveMyProfile);
 $('profileMessageBtn').addEventListener('click',async()=>{
  if(!openedProfile?.user_id)return alert('اطلاعات این کاربر در دسترس نیست.');
  const targetUserId=openedProfile.user_id;
