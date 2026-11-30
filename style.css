@@ -427,3 +427,62 @@ body{background:radial-gradient(ellipse at 50% -10%,#d9edff 0,transparent 48%),l
     margin-bottom: env(safe-area-inset-bottom);
   }
 }
+
+/* TEXRA - Full Screen Telegram Style Profile */
+.profile-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  padding: 0 !important;
+  align-items: stretch;
+  justify-content: stretch;
+  background: #fff !important;
+  backdrop-filter: none !important;
+}
+
+.profile-modal.show {
+  display: flex;
+}
+
+.profile-card {
+  width: 100% !important;
+  height: 100%;
+  max-height: 100dvh !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #fff !important;
+  padding: calc(12px + env(safe-area-inset-top))
+           16px
+           calc(22px + env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+
+.profile-close {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  float: left;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f0f6fd;
+  border: 1px solid #dce9f7;
+  color: #2675c5;
+}
+
+.profile-hero {
+  clear: both;
+  padding-top: 8px;
+}
+
+.profile-section {
+  box-shadow: none;
+}
+
+.profile-card,
+.profile-section {
+  -webkit-tap-highlight-color: transparent;
+}
