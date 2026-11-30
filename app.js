@@ -147,7 +147,7 @@ async function loadConversationsNow(){
   client.rpc('texra_unread_counts')
  ]);
  const blockedIds=new Set((blockRows||[]).map(x=>x.blocked_id));
- try{for(const id of JSON.parse(localStorage.getItem('texra_blocked_users')||'[]'))blockedIds.add(id)}catch(e){}
+ // فهرست مسدودسازی فقط از دیتابیس خوانده می‌شود؛ کش محلی قدیمی نباید گفتگوهای معتبر را پنهان کند.
  const unreadMap=new Map((unreadRows||[]).map(x=>[x.conversation_id,Number(x.unread_count)||0]));
  const nextChats=[];
  if(ids.length){
@@ -281,7 +281,7 @@ async function handleChatAction(action){
   if(!confirm('این کاربر در حساب TEXRA مسدود شود؟'))return;
   const {error}=await client.from('texra_user_blocks').upsert({blocker_id:currentUser.id,blocked_id:chat.otherUserId},{onConflict:'blocker_id,blocked_id'});
   if(error){alert('مسدودسازی انجام نشد: '+error.message);return}
-  try{const ids=JSON.parse(localStorage.getItem('texra_blocked_users')||'[]');if(!ids.includes(chat.otherUserId))ids.push(chat.otherUserId);localStorage.setItem('texra_blocked_users',JSON.stringify(ids))}catch(e){}
+  // وضعیت مسدودسازی در دیتابیس ثبت می‌شود و به کش محلی وابسته نیست.
   chats=chats.filter(c=>c.otherUserId!==chat.otherUserId);activeChat=chats.length?0:-1;if(activeChat>=0){for(const c of chats)if(!c.messages?.length)await loadMessages(c.id)}renderChats();renderMessages();if(innerWidth<=850)$('app').classList.remove('mobile-chat');alert('کاربر در حساب TEXRA مسدود شد.');return;
  }
  if(action==='delete' || action==='deleteAll'){
