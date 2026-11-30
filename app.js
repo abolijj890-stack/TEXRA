@@ -14,9 +14,39 @@ function renderChats(){
  });
  if(!visibleCount){const empty=document.createElement('div');empty.className='texra-empty-state';empty.innerHTML='<div class="texra-empty-orbit"><span>✦</span><b>T</b></div><strong>'+(chats.length?'گفتگویی پیدا نشد':'هنوز گفتگویی نداری')+'</strong><p>'+(chats.length?'عبارت جست‌وجو یا فیلتر دیگری را امتحان کن.':'برای شروع ارتباط، یک گفتگوی تازه بساز یا از بخش مخاطبین کسی را پیدا کن.')+'</p>';$('chatList').appendChild(empty);}
 }
-function renderMessages(){const chat=activeConversation(),area=$('messages');area.querySelectorAll('.bubble').forEach(e=>e.remove());if(!chat){$('activeName').textContent='گفتگوهای TEXRA';$('activeAvatar').textContent='T';$('activeStatus').textContent='برای شروع، مخاطبی پیدا کن';return}
- $('activeName').textContent=chat.name;$('activeAvatar').textContent=chat.avatar;$('activeStatus').textContent=chat.type==='groups'?'گفتگوی گروهی':'گفتگوی خصوصی';
- chat.messages.forEach((m,i)=>{if(m.hidden_at||m.deleted_for_all_at)return;const b=document.createElement('div');b.className='bubble '+(m.mine?'outgoing':'incoming');const c=document.createElement('div');c.textContent=m.body;const t=document.createElement('time');t.textContent=faTime(m.created_at)+(m.mine?'  ✓✓':'');b.append(c,t);if(m.edited_at||m.forwarded_from){const f=document.createElement('div');f.className='message-flags';f.textContent=[m.edited_at?'ویرایش‌شده':'',m.forwarded_from?'فورواردشده':''].filter(Boolean).join(' · ');b.append(f)}if(m.reply_to){const r=chat.messages.find(x=>x.id===m.reply_to);if(r){const el=document.createElement('div');el.textContent='↩ '+r.body;el.style.cssText='padding:4px 7px;margin-bottom:5px;border-right:2px solid #63d9ff;color:#b8dcf5;font-size:10px;background:#061b35aa;border-radius:5px';b.insertBefore(el,c)}}if(m.pinned_at||m.user_pinned_at){const f=document.createElement('div');f.className='message-flags';f.textContent='📌 سنجاق‌شده';b.append(f)}b.addEventListener('click',()=>openMessageActions(i,b));area.append(b)});area.scrollTop=area.scrollHeight;
+function renderMessages(){
+ const chat=activeConversation(),area=$('messages');area.querySelectorAll('.bubble').forEach(e=>e.remove());
+ if(!chat){$('activeName').textContent='گفتگوهای TEXRA';$('activeAvatar').textContent='T';$('activeStatus').textContent='برای شروع، مخاطبی پیدا کن';return}
+ $('activeName').textContent=chat.name;$('activeAvatar').textContent=chat.avatar;$('activeStatus').textContent=chat.type==='groups'?'گفتگوی گروهی':chat.type==='channels'?'کانال':'گفتگوی خصوصی';
+ chat.messages.forEach((m,i)=>{
+  if(m.hidden_at||m.deleted_for_all_at)return;
+  const b=document.createElement('div');b.className='bubble '+(m.mine?'outgoing':'incoming');
+  const c=document.createElement('div');c.textContent=m.body;
+  const t=document.createElement('time');t.textContent=faTime(m.created_at)+(m.mine?'  ✓✓':'');b.append(c,t);
+  if(m.edited_at||m.forwarded_from){const f=document.createElement('div');f.className='message-flags';f.textContent=[m.edited_at?'ویرایش‌شده':'',m.forwarded_from?'فورواردشده':''].filter(Boolean).join(' · ');b.append(f)}
+  if(m.reply_to){const r=chat.messages.find(x=>x.id===m.reply_to);if(r){const el=document.createElement('div');el.textContent='↩ '+r.body;el.style.cssText='padding:4px 7px;margin-bottom:5px;border-right:2px solid #63d9ff;color:#b8dcf5;font-size:10px;background:#061b35aa;border-radius:5px';b.insertBefore(el,c)}}
+  if(m.pinned_at||m.user_pinned_at){const f=document.createElement('div');f.className='message-flags';f.textContent='📌 سنجاق‌شده';b.append(f)}
+  if(m.reactions?.length){const r=document.createElement('div');r.className='message-reactions';r.textContent=m.reactions.map(x=>x.reaction+' '+x.count).join('　');b.append(r)}
+  b.addEventListener('click',()=>openMessageActions(i,b));area.append(b);
+ });
+ (chat.polls||[]).forEach(p=>{
+  const card=document.createElement('div');card.className='bubble poll-card';
+  const title=document.createElement('strong');title.textContent='📊 '+p.question;card.append(title);
+  (p.options||[]).forEach((option,index)=>{
+   const count=(p.votes||[]).filter(v=>v.option_index===index).length;
+   const mine=(p.votes||[]).some(v=>v.user_id===currentUser.id&&v.option_index===index);
+   const btn=document.createElement('button');btn.className='poll-option'+(mine?' selected':'');btn.textContent=option+' · '+count;
+   btn.addEventListener('click',async e=>{
+    e.stopPropagation();
+    if(!p.multiple_choice)await client.from('texra_poll_votes').delete().eq('poll_id',p.id).eq('user_id',currentUser.id);
+    if(mine)await client.from('texra_poll_votes').delete().eq('poll_id',p.id).eq('user_id',currentUser.id).eq('option_index',index);
+    else {const {error}=await client.from('texra_poll_votes').insert({poll_id:p.id,user_id:currentUser.id,option_index:index});if(error){alert('ثبت رأی انجام نشد: '+error.message);return}}
+    await loadMessages(chat.id);
+   });card.append(btn);
+  });
+  area.append(card);
+ });
+ area.scrollTop=area.scrollHeight;
 }
 function openMessageActions(index,bubble){
  selectedMessageIndex=index;
@@ -45,13 +75,30 @@ async function copyMessage(text){
  catch(e){const field=document.createElement('textarea');field.value=text;document.body.appendChild(field);field.select();try{document.execCommand('copy');alert('متن پیام کپی شد.')}catch(err){alert('کپی خودکار در این مرورگر در دسترس نیست.')}field.remove()}
 }
 async function handleMessageAction(action){const chat=activeConversation(),m=chat?.messages[selectedMessageIndex];if(!m)return;closeMessageActions();
- if(action==='copy'){copyMessage(m.body);return}if(action==='save'){const {error}=await client.from('texra_saved_messages').upsert({user_id:currentUser.id,message_id:m.id,conversation_id:chat.id,sender_id:m.sender_id,body:m.body},{onConflict:'user_id,message_id'});if(error){alert(error.message.includes('does not exist')?'ابتدا فایل SQL همراه نسخه را در Supabase اجرا کن.':'ذخیره پیام انجام نشد: '+error.message)}else alert('پیام به پیام‌های ذخیره‌شده اضافه شد.');return}if(action==='reply'){replyTarget=m;$('replyPreviewText').textContent=m.body;$('replyPreview').classList.add('show');$('messageInput').focus();return}
+ if(action==='copy'){copyMessage(m.body);return}if(action==='react'){const emoji=prompt('ایموجی واکنش را وارد کن:','❤️');if(!emoji?.trim())return;const {error}=await client.from('texra_message_reactions').upsert({message_id:m.id,user_id:currentUser.id,reaction:emoji.trim()},{onConflict:'message_id,user_id,reaction'});if(error)alert('ثبت واکنش انجام نشد: '+error.message);await loadMessages(chat.id);return}if(action==='save'){const {error}=await client.from('texra_saved_messages').upsert({user_id:currentUser.id,message_id:m.id,conversation_id:chat.id,sender_id:m.sender_id,body:m.body},{onConflict:'user_id,message_id'});if(error){alert(error.message.includes('does not exist')?'ابتدا فایل SQL همراه نسخه را در Supabase اجرا کن.':'ذخیره پیام انجام نشد: '+error.message)}else alert('پیام به پیام‌های ذخیره‌شده اضافه شد.');return}if(action==='reply'){replyTarget=m;$('replyPreviewText').textContent=m.body;$('replyPreview').classList.add('show');$('messageInput').focus();return}
  if(action==='edit'){if(!m.mine)return;const v=prompt('متن جدید پیام را وارد کن:',m.body);if(v===null||!v.trim())return;const {error}=await client.rpc('texra_edit_message',{p_message_id:m.id,p_new_body:v.trim()});if(error)alert('خطا در ویرایش: '+error.message);await loadMessages(chat.id);return}
  if(action==='forward'){const opts=chats.map((c,i)=>i===activeChat?null:`${i}: ${c.name}`).filter(Boolean).join('\n');const n=prompt('شماره گفتگوی مقصد را وارد کن:\n'+opts);if(n===null)return;const i=Number(n);if(!Number.isInteger(i)||!chats[i]||i===activeChat)return alert('شماره گفتگو معتبر نیست.');const {error}=await client.from('messages').insert({conversation_id:chats[i].id,sender_id:currentUser.id,body:m.body,forwarded_from:m.id});if(error)alert('خطا در فوروارد: '+error.message);else await loadMessages(chats[i].id);return}
  if(action==='delete'){openMessageDialog({title:'حذف پیام',text:'پیام از این گفتگو حذف شود؟ با فعال کردن گزینه، برای همه حذف می‌شود.',optionText:'حذف برای هر دو نفر',onConfirm:async both=>{const {error}=await client.rpc('texra_delete_message',{p_message_id:m.id,p_for_everyone:both});if(error)alert('خطا در حذف: '+error.message);await loadMessages(chat.id)}});return}
  if(action==='pin'){openMessageDialog({title:'سنجاق پیام',text:'این پیام سنجاق شود؟',optionText:'سنجاق برای هر دو نفر',onConfirm:async both=>{const {error}=await client.rpc('texra_pin_message',{p_message_id:m.id,p_for_everyone:both,p_pinned:!(both?m.pinned_at:m.user_pinned_at)});if(error)alert('خطا در سنجاق: '+error.message);await loadMessages(chat.id)}})}
 }
-async function loadMessages(cid){const {data,error}=await client.from('messages').select('*').eq('conversation_id',cid).order('created_at',{ascending:true}).limit(500);if(error){alert('خطا در دریافت پیام‌ها: '+error.message);return}const {data:states}=await client.from('message_user_state').select('message_id,hidden_at,pinned_at').eq('user_id',currentUser.id);const sm=new Map((states||[]).map(x=>[x.message_id,x]));const c=chats.find(x=>x.id===cid);if(!c)return;c.messages=(data||[]).map(m=>({...m,mine:m.sender_id===currentUser.id,hidden_at:sm.get(m.id)?.hidden_at||null,user_pinned_at:sm.get(m.id)?.pinned_at||null}));const last=[...c.messages].reverse().find(x=>!x.deleted_for_all_at&&!x.hidden_at);c.preview=last?.body||'هنوز پیامی ارسال نشده';c.time=last?faTime(last.created_at):'';if(activeConversation()?.id===cid)renderMessages();renderChats()}
+async function loadMessages(cid){
+ const {data,error}=await client.from('messages').select('*').eq('conversation_id',cid).order('created_at',{ascending:true}).limit(500);
+ if(error){alert('خطا در دریافت پیام‌ها: '+error.message);return}
+ const ids=(data||[]).map(m=>m.id);
+ const [{data:states},{data:reactionRows},{data:pollRows}]=await Promise.all([
+  client.from('message_user_state').select('message_id,hidden_at,pinned_at').eq('user_id',currentUser.id),
+  ids.length?client.from('texra_message_reactions').select('message_id,reaction,user_id').in('message_id',ids):Promise.resolve({data:[]}),
+  client.from('texra_polls').select('*').eq('conversation_id',cid).order('created_at',{ascending:true})
+ ]);
+ const sm=new Map((states||[]).map(x=>[x.message_id,x]));
+ const reactionMap=new Map();for(const r of reactionRows||[]){if(!reactionMap.has(r.message_id))reactionMap.set(r.message_id,[]);const arr=reactionMap.get(r.message_id);let found=arr.find(x=>x.reaction===r.reaction);if(found)found.count++;else arr.push({reaction:r.reaction,count:1})}
+ const votesByPoll={};if(pollRows?.length){const {data:votes}=await client.from('texra_poll_votes').select('poll_id,user_id,option_index').in('poll_id',pollRows.map(p=>p.id));for(const v of votes||[]){(votesByPoll[v.poll_id]??=[]).push(v)}}
+ const c=chats.find(x=>x.id===cid);if(!c)return;
+ c.messages=(data||[]).map(m=>({...m,mine:m.sender_id===currentUser.id,hidden_at:sm.get(m.id)?.hidden_at||null,user_pinned_at:sm.get(m.id)?.pinned_at||null,reactions:reactionMap.get(m.id)||[]}));
+ c.polls=(pollRows||[]).map(p=>({...p,votes:votesByPoll[p.id]||[]}));
+ const last=[...c.messages].reverse().find(x=>!x.deleted_for_all_at&&!x.hidden_at);c.preview=last?.body||'هنوز پیامی ارسال نشده';c.time=last?faTime(last.created_at):'';
+ if(activeConversation()?.id===cid)renderMessages();renderChats();
+}
 async function loadConversations(){
  const {data:mine,error}=await client.from('conversation_members').select('conversation_id,last_read_at').eq('user_id',currentUser.id);
  if(error){alert('خطا در دریافت گفتگوها: '+error.message);return}
@@ -81,6 +128,13 @@ async function handleChatAction(action){
  const chat=activeConversation();if(!chat)return;closeChatOptions();
  if(action==='close')return;
  if(action==='video'){alert('تماس ویدیویی هنوز به زیرساخت WebRTC و سرور سیگنالینگ نیاز دارد؛ فعلاً فقط گزینه آن در رابط قرار گرفته است.');return}
+ if(action==='poll'){
+  const question=prompt('سؤال نظرسنجی را وارد کن:');if(!question?.trim())return;
+  const raw=prompt('گزینه‌ها را با ویرگول جدا کن (حداقل ۲ گزینه):');if(!raw)return;
+  const options=raw.split(',').map(x=>x.trim()).filter(Boolean).slice(0,10);if(options.length<2)return alert('حداقل دو گزینه لازم است.');
+  const {error}=await client.from('texra_polls').insert({conversation_id:chat.id,created_by:currentUser.id,question:question.trim(),options,is_anonymous:true,multiple_choice:false});
+  if(error)alert('ساخت نظرسنجی انجام نشد: '+error.message);else await loadMessages(chat.id);return;
+ }
  if(action==='report'){
   const reason=prompt('دلیل گزارش این کاربر را بنویس:');if(!reason?.trim())return;
   const subject=encodeURIComponent('گزارش کاربر در TEXRA');const body=encodeURIComponent('گفتگو: '+chat.name+'\nشناسه گفتگو: '+chat.id+'\nشناسه کاربر: '+(chat.otherUserId||'نامشخص')+'\nدلیل گزارش: '+reason.trim());
