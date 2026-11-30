@@ -542,6 +542,54 @@ $('dashboardMenuBtn').addEventListener('click',openUtilityMenu);
 $('utilityClose').addEventListener('click',closeUtility);
 $('utilityOverlay').addEventListener('click',e=>{if(e.target===$('utilityOverlay'))closeUtility()});
 
+async function openConversationInfo(){
+ const chat=activeConversation();if(!chat||chat.type==='personal')return;
+ const content=$('utilityContent');$('utilityTitle').textContent=chat.type==='groups'?'اطلاعات گروه':'اطلاعات کانال';$('utilitySubtitle').textContent='اعضا، مشخصات و پیوند دعوت';content.innerHTML='<div class="utility-empty">در حال دریافت اطلاعات...</div>';$('utilityOverlay').classList.add('show');
+ const {data:conversation,error}=await client.from('conversations').select('id,title,conversation_type,description,username,is_public,invite_code,avatar_url,created_by').eq('id',chat.id).maybeSingle();
+ if(error||!conversation){content.textContent='دریافت اطلاعات گفتگو ناموفق بود: '+(error?.message||'گفتگو پیدا نشد.');return}
+ const {data:members,error:membersError}=await client.from('conversation_members').select('user_id,role,joined_at').eq('conversation_id',chat.id).order('joined_at',{ascending:true});
+ if(membersError){content.textContent='دریافت اعضا ناموفق بود: '+membersError.message;return}
+ const ids=(members||[]).map(m=>m.user_id);
+ const {data:profiles,error:profilesError}=ids.length?await client.from('texra_profiles').select('user_id,username,display_name,avatar_url').in('user_id',ids):{data:[],error:null};
+ if(profilesError){content.textContent='دریافت پروفایل اعضا ناموفق بود: '+profilesError.message;return}
+ const profileMap=new Map((profiles||[]).map(p=>[p.user_id,p]));
+ const myRole=(members||[]).find(m=>m.user_id===currentUser.id)?.role||'member';
+ const heading=document.createElement('section');heading.className='utility-record';
+ const title=document.createElement('strong');title.textContent=conversation.title||chat.name;
+ const desc=document.createElement('p');desc.textContent=conversation.description||'توضیحی برای این گفتگو ثبت نشده است.';
+ const meta=document.createElement('small');meta.textContent=(chat.type==='groups'?'گروه':'کانال')+' · '+(members||[]).length+' عضو · '+(myRole==='owner'?'مالک':myRole==='admin'?'مدیر':'عضو');
+ heading.append(title,desc,meta);content.replaceChildren(heading);
+ if(chat.type==='channels'){
+  const visibility=document.createElement('article');visibility.className='utility-record';
+  const visTitle=document.createElement('strong');visTitle.textContent=conversation.is_public?'🌐 کانال عمومی':'🔒 کانال خصوصی';
+  const visDesc=document.createElement('p');visDesc.textContent=conversation.is_public?'شناسه عمومی: @'+(conversation.username||'ثبت نشده'):'عضویت از طریق پیوند دعوت انجام می‌شود.';
+  visibility.append(visTitle,visDesc);content.append(visibility);
+ }
+ const membersHeading=document.createElement('div');membersHeading.className='creation-section-title';membersHeading.textContent='اعضای گفتگو';content.append(membersHeading);
+ (members||[]).forEach(member=>{
+  const profile=profileMap.get(member.user_id)||{},row=document.createElement('article');row.className='utility-record';
+  const name=document.createElement('strong');name.textContent=profile.display_name||profile.username||'کاربر TEXRA';
+  const detail=document.createElement('small');detail.textContent=(profile.username?'@'+profile.username+' · ':'')+(member.role==='owner'?'مالک':member.role==='admin'?'مدیر':'عضو');
+  row.append(name,detail);content.append(row);
+ });
+ const actions=document.createElement('div');actions.className='creation-actions';
+ const invite=document.createElement('button');invite.className='creation-secondary';invite.type='button';invite.textContent='ساخت لینک دعوت';
+ invite.addEventListener('click',async()=>{
+  invite.disabled=true;invite.textContent='در حال ساخت...';
+  const {data,error}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:'invite',p_target_user_id:null,p_value:null});
+  invite.disabled=false;invite.textContent='ساخت لینک دعوت';
+  if(error){alert('ساخت لینک دعوت ناموفق بود: '+error.message);return}
+  const url=location.origin+location.pathname+'?invite='+data;
+  try{await navigator.clipboard.writeText(url);alert('لینک دعوت ساخته و کپی شد:\\n'+url)}
+  catch(e){prompt('لینک دعوت را کپی کن:',url)}
+ });
+ actions.append(invite);
+ if(myRole==='owner'||myRole==='admin'){
+  const manage=document.createElement('button');manage.className='creation-primary';manage.type='button';manage.textContent='مدیریت گفتگو';
+  manage.addEventListener('click',()=>{closeUtility();handleChatAction('manage')});actions.append(manage);
+ }
+ content.append(actions);
+}
 function setMainScreen(screen){const chatMode=screen==='chats';$('chatList').style.display=chatMode?'block':'none';$('chatTop').style.display=chatMode?'block':'none';$('newChatBtn').style.display=chatMode?'block':'none';$('contactsScreen').classList.toggle('active',screen==='contacts');$('settingsScreen').classList.toggle('active',screen==='settings');document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));}
 function renderContacts(){$('contactsList').innerHTML='<div style="padding:14px;color:#91a9c9;font-size:12px">برای جستجو حداقل دو حرف از نام یا نام کاربری را وارد کن.</div>'}
 let contactSearchTimer=null;$('contactSearch')?.addEventListener('input',()=>{clearTimeout(contactSearchTimer);const q=$('contactSearch').value.trim(),area=$('contactsList');if(q.length<2){renderContacts();return}contactSearchTimer=setTimeout(async()=>{area.textContent='در حال جستجو...';const {data,error}=await client.rpc('texra_search_users',{p_query:q});if(error){area.textContent='خطا: '+error.message;return}area.innerHTML='';if(!data?.length){area.textContent='کاربری پیدا نشد.';return}data.forEach(p=>{const b=document.createElement('button');b.className='contact-row';b.style.cssText='width:100%;text-align:right;background:transparent;border:0;color:inherit;cursor:pointer';const a=document.createElement('div');a.className='chat-avatar';a.textContent='👤';const info=document.createElement('div'),n=document.createElement('strong'),u=document.createElement('small');n.textContent=p.display_name;u.textContent='@'+p.username;info.append(n,u);b.append(a,info);b.onclick=()=>openProfile(p.user_id);area.append(b)})},300)});
@@ -555,7 +603,7 @@ $('focusSearchBtn').addEventListener('click',()=>$('searchInput').focus());$('se
 $('chatMoreBtn').addEventListener('click',openChatOptions);
 $('chatOptionsOverlay').addEventListener('click',e=>{if(e.target===$('chatOptionsOverlay'))closeChatOptions()});
 $('chatOptionsOverlay').querySelectorAll('[data-chat-action]').forEach(b=>b.addEventListener('click',()=>handleChatAction(b.dataset.chatAction)));
-$('headerProfileHit').addEventListener('click',()=>{const c=activeConversation();if(c?.type==='personal'&&c.otherUserId)openProfile(c.otherUserId);else if(c?.type==='groups')alert('صفحه اطلاعات گروه در مرحله بعد اضافه می‌شود.')});
+$('headerProfileHit').addEventListener('click',()=>{const c=activeConversation();if(c?.type==='personal'&&c.otherUserId)openProfile(c.otherUserId);else if(c&&(c.type==='groups'||c.type==='channels'))openConversationInfo()});
 $('headerProfileHit').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('headerProfileHit').click()}});
 $('messageActionGrid').addEventListener('click',event=>{const button=event.target.closest('[data-action]');if(button)handleMessageAction(button.dataset.action)});
 $('closeMessageActions').addEventListener('click',closeMessageActions);
