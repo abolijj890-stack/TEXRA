@@ -547,7 +547,7 @@ document.addEventListener('click',event=>{
  if(!event.target.closest('.composer-attach-wrap'))$('attachMenu').classList.remove('open');
  if(!event.target.closest('.composer-emoji-menu')&&!event.target.closest('#emojiBtn'))$('emojiMenu').classList.remove('open');
 });
-let activeRecorder=null,recordingChunks=[],recordingStream=null,recordingMode='audio',recordingStartedAt=0,recordingClock=null,recordingLocked=false,recordingPaused=false,recordingPointerId=null,recordingStartX=0,recordingStartY=0,recordingHoldTimer=null,recordingHoldStarted=false;
+let activeRecorder=null,recordingChunks=[],recordingStream=null,recordingMode='audio',recordingStartedAt=0,recordingClock=null,recordingLocked=false,recordingPaused=false,recordingPointerId=null,recordingStartX=0,recordingStartY=0,recordingHoldTimer=null,recordingHoldStarted=false,recordingFingerDown=false;
 const recordButton=$('micBtn'),recordingUI=$('recordingUI'),recordingTimer=$('recordingTimer'),recordingHint=$('recordingHint'),recordingCancel=$('recordingCancel'),recordingPause=$('recordingPause'),recordingSend=$('recordingSend'),recordingLock=$('recordingLock');
 function updateRecordButton(){
  const camera=recordingMode==='video';
@@ -562,7 +562,7 @@ function showRecordingUI(locked=false){
  recordingUI.classList.toggle('locked',locked);
  recordingHint.textContent=locked?'':'برای لغو کردن، نوار را بکشید';
  recordingCancel.textContent=locked?'لغو':'';
- recordingLock.classList.toggle('hidden',locked);
+ recordingLock.classList.remove('hidden');recordingLock.innerHTML=locked?'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="#68747a" stroke-width="3" stroke-dasharray="82 30"/><text x="24" y="30" text-anchor="middle" font-size="18" fill="#68747a">1</text></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
  recordingPause.classList.toggle('hidden',!locked);
  recordingSend.classList.toggle('hidden',!locked);
 }
@@ -595,7 +595,7 @@ async function beginRecording(){
     await sendAttachment(new File([blob],(mode==='video'?'video-message-':'voice-')+Date.now()+'.'+ext,{type:blob.type}));
    }
   };
-  activeRecorder.start();recordingStartedAt=Date.now();showRecordingUI(false);recordButton.classList.add('recording');
+  activeRecorder.start();recordingStartedAt=Date.now();showRecordingUI(false);recordButton.classList.add('recording');if(!recordingFingerDown)stopRecording(true);
   recordingClock=setInterval(()=>{if(!recordingPaused)recordingTimer.textContent=formatRecordingTime(Date.now()-recordingStartedAt)},100);
  }catch(error){
   recordingStream?.getTracks().forEach(t=>t.stop());recordingStream=null;activeRecorder=null;recordingHoldStarted=false;hideRecordingUI();
@@ -616,7 +616,7 @@ function toggleRecordingPause(){
 }
 recordButton.addEventListener('pointerdown',event=>{
  if(event.button!==undefined&&event.button!==0)return;
- event.preventDefault();recordingPointerId=event.pointerId;recordingStartX=event.clientX;recordingStartY=event.clientY;recordingHoldStarted=false;
+ event.preventDefault();recordingFingerDown=true;recordingPointerId=event.pointerId;recordingStartX=event.clientX;recordingStartY=event.clientY;recordingHoldStarted=false;
  recordingHoldTimer=setTimeout(beginRecording,170);
 });
 document.addEventListener('pointermove',event=>{
@@ -627,12 +627,12 @@ document.addEventListener('pointermove',event=>{
 });
 document.addEventListener('pointerup',event=>{
  if(recordingPointerId===null||event.pointerId!==recordingPointerId)return;
- clearTimeout(recordingHoldTimer);recordingHoldTimer=null;recordingPointerId=null;
+ clearTimeout(recordingHoldTimer);recordingHoldTimer=null;recordingPointerId=null;recordingFingerDown=false;
  if(!recordingHoldStarted){recordingMode=recordingMode==='audio'?'video':'audio';updateRecordButton();return}
  if(!recordingLocked)stopRecording(true);
 });
 document.addEventListener('pointercancel',event=>{
- if(recordingPointerId!==null&&event.pointerId===recordingPointerId){clearTimeout(recordingHoldTimer);recordingPointerId=null;if(recordingHoldStarted&&!recordingLocked)cancelRecording()}
+ if(recordingPointerId!==null&&event.pointerId===recordingPointerId){clearTimeout(recordingHoldTimer);recordingPointerId=null;recordingFingerDown=false;if(recordingHoldStarted&&!recordingLocked)cancelRecording()}
 });
 recordingCancel.addEventListener('click',cancelRecording);
 recordingPause.addEventListener('click',toggleRecordingPause);
