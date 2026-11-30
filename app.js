@@ -462,7 +462,7 @@ async function createGroupOrChannel(kind){
    });
   }else{
    const selected=state.members.map(m=>'<span class="creation-chip">@'+escapeHtml(m.username||m.display_name||'کاربر')+' <button type="button" data-remove-member="'+m.user_id+'" aria-label="حذف">×</button></span>').join('');
-   pane.innerHTML='<div class="creation-section-title">'+(isGroup?'اعضای گروه را انتخاب کن':'افرادی را که می‌خواهی همین حالا عضو کانال شوند انتخاب کن')+'</div><div class="creation-add-row"><input class="creation-input" id="creationMemberInput" placeholder="شناسه کاربری، بدون @"><button type="button" id="creationAddMember">افزودن</button></div><div class="creation-hint">شناسه هر فرد را وارد کن و روی افزودن بزن.</div><div class="creation-members" id="creationMembers">'+(selected||'<div class="creation-no-members">هنوز عضوی انتخاب نشده است.</div>')+'</div><div class="creation-hint">'+(isGroup?'برای ساخت گروه، حداقل یک عضو دیگر لازم است.':'افزودن عضو در این مرحله اختیاری است؛ بعداً هم می‌توانی افراد بیشتری دعوت کنی.')+'</div><div class="creation-actions"><button class="creation-secondary" id="creationBack">بازگشت</button><button class="creation-primary" id="creationCreate">'+(isGroup?'ساخت گروه':'ساخت کانال')+' <span>✓</span></button></div>';
+   pane.innerHTML='<div class="creation-section-title">'+(isGroup?'اعضای گروه را انتخاب کن':'افرادی را که می‌خواهی همین حالا عضو کانال شوند انتخاب کن')+'</div><div class="creation-add-row"><input class="creation-input" id="creationMemberInput" placeholder="شناسه کاربری، بدون @"><button type="button" id="creationAddMember">افزودن</button></div><div class="creation-hint">شناسه هر فرد را وارد کن و روی افزودن بزن.</div><div class="creation-members" id="creationMembers">'+(selected||'<div class="creation-no-members">هنوز عضوی انتخاب نشده است.</div>')+'</div><div class="creation-hint">'+(isGroup?'افزودن عضو اختیاری است؛ می‌توانی گروه را فقط با خودت بسازی و بعداً افراد را دعوت کنی.':'افزودن عضو اختیاری است؛ بعداً هم می‌توانی افراد بیشتری دعوت کنی.')+'</div><div class="creation-actions"><button class="creation-secondary" id="creationBack">بازگشت</button><button class="creation-primary" id="creationCreate">'+(isGroup?'ساخت گروه':'ساخت کانال')+' <span>✓</span></button></div>';
    const addMember=async()=>{
     const input=$('creationMemberInput'),username=input.value.trim().replace(/^@/,'');if(!username)return;
     if(state.members.some(m=>(m.username||'').toLowerCase()===username.toLowerCase())){alert('این عضو قبلاً اضافه شده است.');return}
@@ -481,7 +481,6 @@ async function createGroupOrChannel(kind){
    pane.querySelectorAll('[data-remove-member]').forEach(btn=>btn.addEventListener('click',()=>{state.members=state.members.filter(m=>m.user_id!==btn.dataset.removeMember);render()}));
    $('creationBack').addEventListener('click',()=>{state.step=isGroup?1:2;render()});
    $('creationCreate').addEventListener('click',async()=>{
-    if(isGroup&&!state.members.length){alert('برای ساخت گروه حداقل یک عضو دیگر انتخاب کن.');return}
     const button=$('creationCreate');button.disabled=true;button.textContent='در حال ساخت...';
     let avatarUrl=null;
     try{
