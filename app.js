@@ -362,11 +362,12 @@ async function openProfile(userId){
  setProfileAvatar($('profilePhoto'),p.avatar_url,p.avatar_background_url);$('publicProfileName').textContent=p.display_name||'کاربر TEXRA';$('publicProfileUsername').textContent=isCreator?'@Abolfazl':'@'+p.username;$('publicProfileBio').textContent=p.bio||'هنوز توضیحی نوشته نشده است.';$('profileChannelEmpty').style.display=p.channel_name?'none':'block';$('profileChannelContent').textContent=p.channel_name?'▣ '+p.channel_name+(p.channel_members?' · '+p.channel_members+' عضو':'')+(p.channel_last_post?' · '+p.channel_last_post:''):'';
  $('profileMusicPlayer').innerHTML='';$('profileMusicEmpty').style.display=p.music_url?'none':'block';
  if(p.music_url){const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=p.music_url;$('profileMusicPlayer').append(audio);if(p.music_name){const nm=document.createElement('div');nm.className='profile-note';nm.textContent='♫ '+p.music_name;$('profileMusicPlayer').append(nm)}}
- $('publicProfileActions').classList.toggle('hidden',openedProfileIsMine);$('editMyProfileBtn').classList.toggle('hidden',!openedProfileIsMine);$('profileEditor').classList.add('hidden');
+ $('publicProfileActions').classList.toggle('hidden',openedProfileIsMine);$('editMyProfileBtn').classList.toggle('hidden',!openedProfileIsMine);$('profileEditor').classList.add('hidden');$('profileModal').classList.remove('profile-editing');
  $('profileModal').classList.add('show');
  if(openedProfileIsMine){$('editDisplayName').value=p.display_name||'';$('editFirstName').value=p.first_name||'';$('editLastName').value=p.last_name||'';$('editBirthDate').value=p.birth_date||'';$('editChannelName').value=p.channel_name||'';$('editUsername').value=p.username||'';$('editBio').value=p.bio||'';const reserved=(p.username||'').toLowerCase()==='abolfazl';$('editUsername').readOnly=reserved;$('editUsername').title=reserved?'شناسه سازنده رزرو و غیرقابل تغییر است':''}
 }
-function closeProfile(){$('profileModal').classList.remove('show');$('profileEditor').classList.add('hidden');$('profileSaveStatus').textContent=''}
+function returnToProfileView(){const modal=$('profileModal'),card=modal.querySelector('.profile-card');modal.classList.remove('profile-editing');$('profileEditor').classList.add('hidden');$('profileSaveStatus').textContent='';requestAnimationFrame(()=>{card.scrollTop=profileScrollBeforeEdit})}
+function closeProfile(){$('profileModal').classList.remove('show','profile-editing');$('profileEditor').classList.add('hidden');$('profileSaveStatus').textContent=''}
 async function uploadProfileFile(file,kind){
  if(!file)return null;const max=kind==='avatar'?5*1024*1024:15*1024*1024;if(file.size>max)throw new Error(kind==='avatar'?'حجم تصویر باید حداکثر 5 مگابایت باشد.':'حجم موسیقی باید حداکثر 15 مگابایت باشد.');
  const ext=(file.name.split('.').pop()|| (kind==='avatar'?'jpg':'mp3')).toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';const path=currentUser.id+'/'+kind+'-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
@@ -396,13 +397,13 @@ async function saveMyProfile(){
    $('profileChannelContent').textContent=data.channel_name?('▣ '+data.channel_name+(data.channel_members?' · '+data.channel_members+' عضو':'')+(data.channel_last_post?' · '+data.channel_last_post:'')):'';
    $('profileMusicPlayer').innerHTML='';$('profileMusicEmpty').style.display=data.music_url?'none':'block';
    if(data.music_url){const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=data.music_url;$('profileMusicPlayer').append(audio);if(data.music_name){const nm=document.createElement('div');nm.className='profile-note';nm.textContent='♫ '+data.music_name;$('profileMusicPlayer').append(nm)}}
-   $('profileEditor').classList.add('hidden');$('saveProfileBtn').blur();
-   const profileCard=$('profileModal').querySelector('.profile-card');profileCard.scrollTop=profileScrollBeforeEdit;
+   $('profileEditor').classList.add('hidden');$('profileModal').classList.remove('profile-editing');$('saveProfileBtn').blur();
+   const profileCard=$('profileModal').querySelector('.profile-card');requestAnimationFrame(()=>{profileCard.scrollTop=profileScrollBeforeEdit});
  }catch(e){status.textContent='خطا: '+e.message}finally{btn.disabled=false}
 }
-$('profileClose').addEventListener('click',closeProfile);$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))closeProfile()});
+$('profileClose').addEventListener('click',()=>{$('profileModal').classList.contains('profile-editing')?returnToProfileView():closeProfile()});$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))closeProfile()});
 $('sidebarProfile').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('sidebarProfile').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();currentUser&&openProfile(currentUser.id)}});
-$('settingsProfileCard').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('editMyProfileBtn').addEventListener('click',()=>{const profileCard=$('profileModal').querySelector('.profile-card');if($('profileEditor').classList.contains('hidden'))profileScrollBeforeEdit=profileCard.scrollTop;$('profileEditor').classList.toggle('hidden')});$('saveProfileBtn').addEventListener('click',saveMyProfile);
+$('settingsProfileCard').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('editMyProfileBtn').addEventListener('click',()=>{const profileCard=$('profileModal').querySelector('.profile-card');profileScrollBeforeEdit=profileCard.scrollTop;$('profileEditor').classList.remove('hidden');$('profileModal').classList.add('profile-editing');profileCard.scrollTop=0;$('profileSaveStatus').textContent=''});$('saveProfileBtn').addEventListener('click',saveMyProfile);
 $('profileMessageBtn').addEventListener('click',async()=>{
  if(!openedProfile?.user_id)return alert('اطلاعات این کاربر در دسترس نیست.');
  const targetUserId=openedProfile.user_id;
