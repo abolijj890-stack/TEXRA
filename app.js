@@ -648,3 +648,36 @@ $('cancelMessageDialog').addEventListener('click',closeMessageDialog);
 $('confirmMessageDialog').addEventListener('click',()=>{const fn=pendingMessageOperation;const option=$('messageDialogOption').checked;closeMessageDialog();if(fn)fn(option)});
 $('cancelReply').addEventListener('click',()=>{replyTarget=null;$('replyPreview').classList.remove('show')});
 renderChats();
+
+
+/* Telegram-inspired profile and settings interactions */
+(function initTelegramInspiredUI(){
+ const applyTheme=(theme)=>{
+  const chosen=theme==='system'?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):theme;
+  document.documentElement.dataset.texraTheme=chosen;
+  document.querySelectorAll('[data-theme-choice]').forEach(b=>b.classList.toggle('active',b.dataset.themeChoice===theme));
+  try{localStorage.setItem('texra-theme',theme)}catch(e){}
+ };
+ let savedTheme='light';try{savedTheme=localStorage.getItem('texra-theme')||'light'}catch(e){}
+ applyTheme(savedTheme);
+ document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>applyTheme(b.dataset.themeChoice)));
+ const savedPreview=(()=>{try{return localStorage.getItem('texra-preview')!=='false'}catch(e){return true}})();
+ const savedMotion=(()=>{try{return localStorage.getItem('texra-motion')!=='false'}catch(e){return true}})();
+ const preview=$('settingPreviewToggle'),motion=$('settingMotionToggle');
+ if(preview){preview.checked=savedPreview;preview.addEventListener('change',()=>{try{localStorage.setItem('texra-preview',String(preview.checked))}catch(e){}})}
+ if(motion){motion.checked=savedMotion;motion.addEventListener('change',()=>{document.documentElement.classList.toggle('reduce-texra-motion',!motion.checked);try{localStorage.setItem('texra-motion',String(motion.checked))}catch(e){}});document.documentElement.classList.toggle('reduce-texra-motion',!savedMotion)}
+ document.querySelectorAll('[data-setting]').forEach(btn=>btn.addEventListener('click',()=>{
+  const labels={profile:'ویرایش پروفایل',privacy:'حریم خصوصی و امنیت',devices:'دستگاه‌ها',data:'داده و حافظه',stickers:'استیکر و ایموجی',folders:'پوشه‌های چت',language:'زبان'};
+  const key=btn.dataset.setting;
+  if(key==='profile'){if(currentUser)openProfile(currentUser.id);return}
+  if(key==='language'){alert('زبان فارسی در نسخه فعلی فعال است.');return}
+  const notes={privacy:'تنظیمات حریم خصوصی و امنیت در حال آماده‌سازی است.',devices:'مدیریت نشست‌های فعال در مرحله بعدی تکمیل می‌شود.',data:'ابزارهای مدیریت مصرف اینترنت و حافظه به‌زودی اضافه می‌شوند.',stickers:'مدیریت استیکر و ایموجی به‌زودی در دسترس قرار می‌گیرد.',folders:'پوشه‌های گفتگو در حال توسعه هستند.'};
+  alert(labels[key]+'\n'+notes[key]);
+ }));
+ const openEdit=()=>{if(currentUser&&openedProfileIsMine){$('profileEditor').classList.remove('hidden');$('profileModal').classList.add('profile-editing');$('profileModal').querySelector('.profile-card').scrollTop=0;$('profileSaveStatus').textContent=''}};
+ $('profileEditTopBtn')?.addEventListener('click',openEdit);
+ $('profileBackBtn')?.addEventListener('click',()=>{$('profileModal').classList.contains('profile-editing')?returnToProfileView():closeProfile()});
+ $('profileCallBtn')?.addEventListener('click',()=>alert('تماس صوتی در نسخه فعلی TEXRA هنوز فعال نشده است.'));
+ $('profileMuteBtn')?.addEventListener('click',e=>{const b=e.currentTarget,muted=b.dataset.muted==='true';b.dataset.muted=String(!muted);b.classList.toggle('is-muted',!muted);b.innerHTML=!muted?'<span>◖</span>لغو سکوت':'<span>◖</span>سکوت'});
+ $('profileSearchBtn')?.addEventListener('click',()=>{closeProfile();setMainScreen('chats');$('searchInput')?.focus()});
+})();
