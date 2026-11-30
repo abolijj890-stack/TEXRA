@@ -282,3 +282,98 @@ html:not([data-texra-theme="dark"]) .conversation-header{
   #dashboardPanel>.bottom-nav{margin-left:10px!important;margin-right:10px!important;margin-bottom:calc(7px + env(safe-area-inset-bottom))!important}
   .conversation-header{border-radius:0 0 14px 14px!important}
 }
+
+
+/* One shared, theme-aware design for own and public profile screens */
+:root{
+ --profile-bg:#f3f8fd;--profile-panel:#ffffff;--profile-panel-soft:#edf4fb;
+ --profile-line:#dce8f4;--profile-text:#17212b;--profile-muted:#718397;
+ --profile-shadow:rgba(38,88,135,.13);--profile-toolbar:rgba(255,255,255,.94);
+}
+html[data-texra-theme="dark"]{
+ --profile-bg:#17212b;--profile-panel:#0e1621;--profile-panel-soft:#202b36;
+ --profile-line:#2c3945;--profile-text:#f2f5f7;--profile-muted:#aab8c5;
+ --profile-shadow:rgba(0,0,0,.3);--profile-toolbar:rgba(23,33,43,.96);
+}
+#profileModal{background:rgba(8,18,30,.56)!important;backdrop-filter:blur(9px)!important;-webkit-backdrop-filter:blur(9px)!important}
+#profileModal .profile-card{
+ background:var(--profile-bg)!important;color:var(--profile-text)!important;
+ border:1px solid var(--profile-line)!important;border-radius:18px!important;
+ box-shadow:0 18px 55px var(--profile-shadow)!important;overflow-x:hidden!important;
+}
+#profileModal .profile-toolbar,
+#profileModal.profile-own .profile-toolbar{
+ background:var(--profile-toolbar)!important;border:0!important;
+ border-bottom:1px solid var(--profile-line)!important;
+}
+#profileModal .profile-toolbar strong{color:var(--profile-text)!important}
+#profileModal .profile-back-btn,#profileModal .profile-more-btn{color:var(--profile-text)!important}
+#profileModal .profile-hero,
+#profileModal.profile-own .profile-hero{
+ background:transparent!important;
+}
+#profileModal .profile-hero h2,
+#profileModal .profile-hero h2 #publicProfileName{color:var(--profile-text)!important}
+#profileModal .profile-presence,
+#profileModal.profile-own .profile-presence{
+ color:var(--profile-muted)!important;background:var(--profile-panel-soft)!important;
+ border:1px solid var(--profile-line)!important;
+}
+#profileModal .profile-username-card,
+#profileModal.profile-own .profile-username-card,
+#profileModal .profile-contact-toggle{
+ background:var(--profile-panel)!important;color:var(--profile-text)!important;
+ border:1px solid var(--profile-line)!important;box-shadow:0 3px 12px var(--profile-shadow)!important;
+}
+#profileModal .profile-username-card b,
+#profileModal .profile-contact-toggle span{color:var(--profile-text)!important}
+#profileModal .profile-actions button,
+#profileModal .profile-actions button:first-child{
+ background:var(--profile-panel)!important;color:var(--profile-text)!important;
+ border:1px solid var(--profile-line)!important;box-shadow:0 3px 12px var(--profile-shadow)!important;
+}
+#profileModal .profile-actions button span,
+#profileModal .profile-actions button .texra-icon,
+#profileModal .profile-contact-toggle .texra-icon{color:#24a1de!important}
+#profileModal .profile-about-card,
+#profileModal.profile-own .profile-about-card,
+#profileModal .profile-option-list,
+#profileModal.profile-own .profile-option-list,
+#profileModal .profile-extra-sections .profile-section{
+ background:var(--profile-panel)!important;color:var(--profile-text)!important;
+ border:1px solid var(--profile-line)!important;box-shadow:0 3px 12px var(--profile-shadow)!important;
+}
+#profileModal .profile-about-card>small,
+#profileModal .profile-about-card .profile-bio,
+#profileModal .profile-option-row,
+#profileModal .profile-option-row b,
+#profileModal .profile-extra-sections .profile-section h3,
+#profileModal .profile-note{color:var(--profile-text)!important}
+#profileModal .profile-option-row{border-bottom-color:var(--profile-line)!important}
+#profileModal .profile-option-row i{color:var(--profile-muted)!important}
+#profileModal .profile-option-icon{color:var(--profile-muted)!important}
+#profileModal .profile-edit-top,
+#profileModal.profile-own .profile-edit-top{
+ color:#1688d2!important;background:rgba(36,161,222,.10)!important;
+ border:1px solid rgba(36,161,222,.28)!important;border-radius:11px!important;
+}
+#profileModal .profile-edit-grid label{color:var(--profile-text)!important}
+#profileModal .profile-edit-grid input,
+#profileModal .profile-edit-grid textarea,
+#profileModal .profile-channel-selected{
+ background:var(--profile-panel-soft)!important;color:var(--profile-text)!important;
+ border:1px solid var(--profile-line)!important;
+}
+.profile-own-glass-icon{display:none;width:36px;height:36px;place-items:center;border:1px solid var(--profile-line);border-radius:12px;background:var(--profile-panel-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 12px var(--profile-shadow);color:#24a1de}
+.profile-own-glass-icon .texra-icon{width:19px;height:19px}
+#profileModal.profile-own .profile-toolbar{grid-template-columns:40px 1fr 58px!important}
+#profileModal.profile-own .profile-own-glass-icon{display:grid!important}
+#profileModal.profile-own .profile-back-btn,
+#profileModal.profile-own .profile-more-btn{display:none!important}
+#profileModal:not(.profile-own) .profile-own-glass-icon{display:none!important}
+#profileModal.profile-own .profile-hero h2{font-size:18px!important}
+#profileModal .profile-photo{box-shadow:0 0 0 2px var(--profile-panel),0 0 0 4px rgba(36,161,222,.28)!important}
+@media(max-width:850px){
+ #profileModal .profile-card{border-radius:0!important;border:0!important}
+ #profileModal.profile-own .profile-toolbar{grid-template-columns:40px 1fr 58px!important}
+}
