@@ -247,3 +247,108 @@ body:before{
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .chat-item,.head-actions button,.header-actions button,.bottom-nav button,.utility-menu-item{transition:background .16s ease,border-color .16s ease!important}
 }
+
+
+/* TEXRA Space Glass — contacts, settings and floating composer polish */
+.view-screen{
+ padding:18px 16px 24px!important;
+ background:transparent!important;
+ scrollbar-width:thin;
+ scrollbar-color:rgba(65,177,213,.28) transparent;
+}
+.view-screen .screen-title{
+ display:flex;align-items:center;gap:10px;
+ margin:2px 2px 16px!important;
+ font-size:20px!important;font-weight:850!important;letter-spacing:-.3px;
+ color:#d8f6ff!important;
+}
+#contactsScreen>.search{
+ min-height:48px;border-radius:16px!important;
+ margin:10px 0 16px!important;
+}
+#contactsList{display:flex;flex-direction:column;gap:8px}
+#contactsList>button.contact-row{
+ display:flex!important;align-items:center;gap:12px;
+ min-height:68px;padding:10px 12px!important;
+ border:1px solid rgba(112,183,220,.14)!important;
+ border-radius:17px!important;
+ background:linear-gradient(135deg,rgba(21,43,66,.78),rgba(12,27,45,.76))!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.035),0 7px 20px rgba(0,0,0,.1);
+ transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+#contactsList>button.contact-row:active{transform:scale(.99)}
+#contactsList .chat-avatar{flex:0 0 46px;width:46px;height:46px}
+#contactsList button.contact-row>div:last-child{display:flex;flex-direction:column;gap:4px;min-width:0}
+#contactsList button.contact-row strong{color:#e2f5ff;font-size:13px}
+#contactsList button.contact-row small{color:#7fa8c3;font-size:11px;direction:ltr;text-align:right}
+#settingsScreen{padding-top:18px!important}
+#settingsScreen .settings-user{
+ display:flex;align-items:center;gap:13px;
+ padding:16px!important;border-radius:20px!important;
+ background:linear-gradient(125deg,rgba(16,54,78,.82),rgba(16,31,53,.86))!important;
+ border-color:rgba(0,210,239,.22)!important;
+ box-shadow:0 12px 28px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.06)!important;
+}
+#settingsScreen .settings-user .avatar{
+ border:1px solid rgba(94,221,242,.38);
+ box-shadow:0 0 22px rgba(0,196,226,.13);
+}
+#settingsScreen .settings-user strong{color:#e6f8ff}
+#settingsScreen .settings-card:not(.settings-user){
+ margin-top:14px!important;padding:5px 13px!important;
+ border-radius:19px!important;
+ background:rgba(13,28,47,.78)!important;
+}
+#settingsScreen .settings-option{
+ min-height:53px;padding:12px 5px!important;
+ display:flex;align-items:center;justify-content:space-between;
+ border-bottom:1px solid rgba(113,175,211,.12)!important;
+ font-size:13px!important;
+}
+#settingsScreen .settings-option:last-child{border-bottom:0!important}
+#settingsScreen .settings-option:active{background:rgba(0,194,225,.08)}
+.conversation{position:relative}
+.conversation .messages{padding-bottom:22px}
+.conversation .composer{
+ position:relative;z-index:5;
+ flex:0 0 auto;
+ margin:10px 14px calc(12px + env(safe-area-inset-bottom))!important;
+ min-height:58px!important;padding:7px 9px!important;
+ gap:8px!important;border-radius:21px!important;
+ background:linear-gradient(135deg,rgba(19,43,66,.94),rgba(9,22,39,.96))!important;
+ border:1px solid rgba(105,197,225,.28)!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.3),0 0 22px rgba(0,174,215,.08),inset 0 1px rgba(255,255,255,.08)!important;
+ backdrop-filter:blur(18px) saturate(145%)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+}
+.conversation .composer input{
+ min-width:0;min-height:42px;border-radius:14px!important;
+ background:rgba(4,15,28,.68)!important;
+ border:1px solid rgba(112,177,213,.15)!important;
+}
+.conversation .composer .tool{
+ width:39px;height:39px;flex:0 0 39px;
+ border-radius:13px!important;border:1px solid rgba(105,185,218,.13)!important;
+}
+.conversation .composer button[type="submit"]{
+ width:42px;height:42px;flex:0 0 42px;border-radius:15px!important;
+ box-shadow:0 5px 16px rgba(0,183,220,.2)!important;
+}
+.conversation .reply-preview{
+ margin:7px 14px 0!important;padding:9px 12px!important;
+ border:1px solid rgba(101,188,219,.2)!important;
+ border-radius:14px!important;background:rgba(14,35,55,.9)!important;
+ color:#c8e8f7!important;
+}
+@media(max-width:850px){
+ .view-screen{padding:16px 15px calc(22px + env(safe-area-inset-bottom))!important}
+ .conversation .composer{
+  margin:8px 10px calc(10px + env(safe-area-inset-bottom))!important;
+  min-height:56px!important;
+ }
+ .conversation .messages{padding-bottom:16px!important}
+ #settingsScreen .settings-option{min-height:55px}
+}
+@media(min-width:851px){
+ .conversation .composer{margin:12px 18px 16px!important}
+}
