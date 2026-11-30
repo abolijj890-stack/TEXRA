@@ -57,3 +57,7 @@ html[data-texra-theme="dark"] .bottom-nav button{color:#9eacb8!important}
 html[data-texra-theme="dark"] .bottom-nav button.active{background:#263746!important;color:#24a1de!important}
 html[data-texra-theme="dark"] .profile-presence-dot{background:#8b9aa7}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.profile-primary#editMyProfileBtn{display:none!important}
+.profile-option-row{width:100%;display:flex;align-items:center;gap:11px;padding:11px 2px;border:0;border-bottom:1px solid var(--tg-line);background:transparent;color:var(--tg-text);text-align:right}
+.profile-option-row:last-child{border-bottom:0}.profile-option-row>span:nth-child(2){display:grid;gap:4px;flex:1}.profile-option-row b{font-size:11px;font-weight:650}.profile-option-row small{font-size:10px;color:var(--tg-muted)}.profile-option-row i{font-style:normal;color:var(--tg-muted);font-size:21px}.profile-option-icon{width:33px;height:33px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--tg-blue) 12%,var(--tg-panel));color:var(--tg-blue);font-size:16px}.profile-option-row.danger{color:#df626a}.profile-option-row.danger .profile-option-icon{color:#df626a;background:#df626a16}
