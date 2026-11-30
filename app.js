@@ -626,7 +626,7 @@ document.addEventListener('pointermove',event=>{
  if(recordingPointerId===null||event.pointerId!==recordingPointerId||!recordingHoldStarted||recordingLocked)return;
  const dy=event.clientY-recordingStartY,dx=event.clientX-recordingStartX;
  if(dy<-65){showRecordingUI(true);recordButton.classList.remove('recording')}
- else if(dx>90){cancelRecording()}
+ else if(dx<-90){cancelRecording()}
 });
 document.addEventListener('pointerup',event=>{
  if(recordingPointerId===null||event.pointerId!==recordingPointerId)return;
