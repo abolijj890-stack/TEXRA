@@ -42,3 +42,18 @@ html[data-texra-theme="dark"]{--tg-bg:#17212b;--tg-panel:#202b36;--tg-text:#f2f5
 html.reduce-texra-motion *,html.reduce-texra-motion *:before,html.reduce-texra-motion *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 @media(max-width:850px){.texra-settings{padding:calc(16px + env(safe-area-inset-top)) 15px 100px!important}.settings-topline h2{font-size:22px}.profile-modal{align-items:stretch!important}.profile-card{width:100%!important;max-height:100dvh!important;height:100dvh!important;border-radius:0!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important}.profile-toolbar{padding-top:env(safe-area-inset-top);height:calc(56px + env(safe-area-inset-top))}.profile-hero{padding-top:20px!important}}
 @media(min-width:851px){.texra-settings{max-width:100%;padding:20px 22px!important}}
+
+/* Theme palette applied consistently to the messaging shell */
+html[data-texra-theme="dark"] body{background:#17212b!important;color:#f2f5f7!important}
+html[data-texra-theme="dark"] #app{background:#17212b!important}
+html[data-texra-theme="dark"] .chats,html[data-texra-theme="dark"] .conversation{background:#17212b!important;color:#f2f5f7!important}
+html[data-texra-theme="dark"] .dashboard-head,html[data-texra-theme="dark"] .conversation-header{background:#202b36!important;border-color:#2c3945!important;color:#f2f5f7!important}
+html[data-texra-theme="dark"] .chat-top,html[data-texra-theme="dark"] .chat-list,html[data-texra-theme="dark"] .view-screen{background:#17212b!important;color:#f2f5f7!important}
+html[data-texra-theme="dark"] .chat-item,html[data-texra-theme="dark"] .settings-card{background:#202b36!important;color:#f2f5f7!important;border-color:#2c3945!important}
+html[data-texra-theme="dark"] .chat-item:hover,html[data-texra-theme="dark"] .chat-item.selected{background:#263746!important}
+html[data-texra-theme="dark"] .search,html[data-texra-theme="dark"] .search input{background:#202b36!important;color:#f2f5f7!important;border-color:#344453!important}
+html[data-texra-theme="dark"] .bottom-nav{background:#202b36!important;border-color:#2c3945!important}
+html[data-texra-theme="dark"] .bottom-nav button{color:#9eacb8!important}
+html[data-texra-theme="dark"] .bottom-nav button.active{background:#263746!important;color:#24a1de!important}
+html[data-texra-theme="dark"] .profile-presence-dot{background:#8b9aa7}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
