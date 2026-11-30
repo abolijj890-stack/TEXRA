@@ -32,7 +32,29 @@ function renderMessages(){
   if(m.media_url){
    if((m.message_type||'').startsWith('image')){const img=document.createElement('img');img.src=m.media_url;img.alt=m.media_name||'تصویر';img.loading='lazy';img.style.cssText='max-width:min(260px,65vw);max-height:320px;border-radius:12px;display:block';c.append(img)}
    else if(m.message_type==='video'){const video=document.createElement('video');video.src=m.media_url;video.controls=true;video.playsInline=true;video.style.cssText='max-width:min(280px,70vw);max-height:320px;border-radius:12px';c.append(video)}
-   else if(m.message_type==='audio'){const audio=document.createElement('audio');audio.src=m.media_url;audio.controls=true;audio.preload='none';c.append(audio)}
+   else if(m.message_type==='audio'){
+    const player=document.createElement('div');player.className='texra-audio-player';
+    const audio=document.createElement('audio');audio.src=m.media_url;audio.preload='metadata';audio.setAttribute('aria-label','پیام صوتی');
+    const play=document.createElement('button');play.type='button';play.className='texra-audio-play';play.textContent='▶';play.setAttribute('aria-label','پخش پیام صوتی');
+    const track=document.createElement('div');track.className='texra-audio-track';
+    const wave=document.createElement('div');wave.className='texra-audio-wave';wave.setAttribute('aria-hidden','true');
+    for(let n=0;n<28;n++){const bar=document.createElement('i');bar.style.setProperty('--bar-height',(18+((n*17)%24))+'px');wave.append(bar)}
+    const progress=document.createElement('input');progress.type='range';progress.min='0';progress.max='1000';progress.value='0';progress.className='texra-audio-progress';progress.setAttribute('aria-label','موقعیت پخش');
+    const meta=document.createElement('div');meta.className='texra-audio-meta';
+    const elapsed=document.createElement('span');elapsed.textContent='00:00';
+    const duration=document.createElement('span');duration.textContent='--:--';meta.append(elapsed,duration);
+    track.append(wave,progress,meta);player.append(play,track,audio);c.append(player);
+    const clock=value=>{if(!Number.isFinite(value))return '--:--';const sec=Math.max(0,Math.floor(value));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')};
+    const sync=()=>{const total=audio.duration||0;elapsed.textContent=clock(audio.currentTime);duration.textContent=clock(total);progress.value=total?String(Math.round(audio.currentTime/total*1000)):'0';wave.style.setProperty('--audio-progress',(total?audio.currentTime/total:0)*100+'%')};
+    play.addEventListener('click',e=>{e.stopPropagation();if(audio.paused){audio.play().then(()=>{play.textContent='Ⅱ';play.setAttribute('aria-label','توقف پخش')}).catch(()=>{play.textContent='▶'})}else{audio.pause();play.textContent='▶';play.setAttribute('aria-label','پخش پیام صوتی')}});
+    progress.addEventListener('click',e=>e.stopPropagation());
+    progress.addEventListener('input',e=>{e.stopPropagation();if(audio.duration)audio.currentTime=(Number(progress.value)/1000)*audio.duration});
+    audio.addEventListener('loadedmetadata',sync);audio.addEventListener('timeupdate',sync);
+    audio.addEventListener('play',()=>{play.textContent='Ⅱ';play.setAttribute('aria-label','توقف پخش');player.classList.add('is-playing')});
+    audio.addEventListener('pause',()=>{play.textContent='▶';play.setAttribute('aria-label','پخش پیام صوتی');player.classList.remove('is-playing')});
+    audio.addEventListener('ended',()=>{play.textContent='▶';audio.currentTime=0;sync()});
+    player.addEventListener('click',e=>e.stopPropagation());
+   }
    else{const link=document.createElement('a');link.href=m.media_url;link.target='_blank';link.rel='noopener';link.textContent='📎 '+(m.media_name||'دریافت فایل');link.style.cssText='color:inherit;text-decoration:underline';c.append(link)}
   }else c.textContent=m.body;
   const t=document.createElement('time');t.textContent=faTime(m.created_at)+(m.mine?'  ✓✓':'');b.append(c,t);
