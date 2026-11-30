@@ -61,3 +61,18 @@ html[data-texra-theme="dark"] .profile-presence-dot{background:#8b9aa7}
 .profile-primary#editMyProfileBtn{display:none!important}
 .profile-option-row{width:100%;display:flex;align-items:center;gap:11px;padding:11px 2px;border:0;border-bottom:1px solid var(--tg-line);background:transparent;color:var(--tg-text);text-align:right}
 .profile-option-row:last-child{border-bottom:0}.profile-option-row>span:nth-child(2){display:grid;gap:4px;flex:1}.profile-option-row b{font-size:11px;font-weight:650}.profile-option-row small{font-size:10px;color:var(--tg-muted)}.profile-option-row i{font-style:normal;color:var(--tg-muted);font-size:21px}.profile-option-icon{width:33px;height:33px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--tg-blue) 12%,var(--tg-panel));color:var(--tg-blue);font-size:16px}.profile-option-row.danger{color:#df626a}.profile-option-row.danger .profile-option-icon{color:#df626a;background:#df626a16}
+
+
+/* Consistent, restrained outline icon system — no emoji-style interface glyphs */
+.texra-icon{width:20px;height:20px;display:inline-block;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.nav button .texra-icon{width:19px;height:19px}
+.settings-menu-icon .texra-icon{width:19px;height:19px}
+.settings-support-row .texra-icon,.settings-logout-row .texra-icon{width:17px;height:17px;margin-left:7px}
+.theme-choices button .texra-icon{width:15px;height:15px;margin-left:4px}
+.nav-icon .texra-icon{width:21px;height:21px}
+.profile-actions button span .texra-icon{width:21px;height:21px}
+.profile-section h3 .texra-icon{width:17px;height:17px;margin-left:5px;color:var(--tg-blue)}
+.profile-option-icon .texra-icon{width:18px;height:18px}
+.profile-primary .texra-icon{width:17px;height:17px}
+.chat-options-sheet button .texra-icon{width:18px;height:18px;margin-left:10px;vertical-align:middle}
+.message-action-grid button span .texra-icon{width:20px;height:20px}
