@@ -200,3 +200,85 @@ html[data-texra-theme="dark"] #profileModal :is(input:not([type="checkbox"]):not
 .add-contact-page .add-contact-toolbar button{color:#24a1de}
 .add-contact-page .add-contact-field input{color:#f6fbff}
 .add-contact-page .add-contact-field input::placeholder{color:#7f91a1}
+
+
+/* Unified top and bottom frames across TEXRA screens */
+#dashboardPanel>.dashboard-head{
+  min-height:72px!important;
+  display:flex!important;align-items:center!important;
+  padding:calc(10px + env(safe-area-inset-top)) 18px 11px!important;
+  border:0!important;border-bottom:1px solid var(--texra-frame-line)!important;
+  border-radius:0 0 18px 18px!important;
+  box-shadow:0 5px 18px var(--texra-frame-shadow)!important;
+  position:relative!important;z-index:5!important;
+}
+#dashboardPanel>.chat-top{
+  border-bottom:1px solid var(--texra-frame-line)!important;
+  border-radius:0 0 16px 16px!important;
+}
+.conversation-header{
+  min-height:62px!important;
+  border:0!important;border-bottom:1px solid var(--texra-frame-line)!important;
+  border-radius:0 0 17px 17px!important;
+  box-shadow:0 5px 18px var(--texra-frame-shadow)!important;
+}
+#dashboardPanel>.bottom-nav{
+  position:relative!important;z-index:8!important;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  flex:0 0 auto!important;
+  margin:8px 12px calc(8px + env(safe-area-inset-bottom))!important;
+  padding:7px!important;
+  border:1px solid var(--texra-frame-line)!important;
+  border-radius:20px!important;
+  background:var(--texra-frame-bg)!important;
+  box-shadow:0 7px 22px var(--texra-frame-shadow),inset 0 1px 0 var(--texra-frame-highlight)!important;
+  backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
+}
+#dashboardPanel>.bottom-nav button{
+  min-height:53px!important;border-radius:14px!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:4px!important;
+  padding:6px 3px!important;color:var(--texra-nav-muted)!important;
+}
+#dashboardPanel>.bottom-nav button.active{
+  color:#1688d2!important;background:var(--texra-nav-active)!important;
+  box-shadow:inset 0 0 0 1px var(--texra-frame-line)!important;
+}
+#dashboardPanel>.bottom-nav button .nav-icon{line-height:1!important}
+#dashboardPanel>.bottom-nav button .nav-icon .texra-icon{width:21px!important;height:21px!important}
+#settingsScreen .settings-topline,
+#contactsScreen>.screen-title{
+  position:relative!important;
+  padding:9px 2px 15px!important;
+  margin:0 0 14px!important;
+  border-bottom:1px solid var(--texra-frame-line)!important;
+}
+:root{
+  --texra-frame-line:rgba(38,112,171,.17);
+  --texra-frame-shadow:rgba(35,91,145,.09);
+  --texra-frame-bg:rgba(255,255,255,.88);
+  --texra-frame-highlight:rgba(255,255,255,.9);
+  --texra-nav-muted:#71869b;
+  --texra-nav-active:rgba(36,161,222,.10);
+}
+html[data-texra-theme="dark"]{
+  --texra-frame-line:rgba(126,177,214,.17);
+  --texra-frame-shadow:rgba(0,0,0,.24);
+  --texra-frame-bg:rgba(20,34,49,.94);
+  --texra-frame-highlight:rgba(255,255,255,.06);
+  --texra-nav-muted:#9aabba;
+  --texra-nav-active:rgba(36,161,222,.15);
+}
+html[data-texra-theme="dark"] #dashboardPanel>.dashboard-head,
+html[data-texra-theme="dark"] .conversation-header{
+  background:rgba(20,34,49,.96)!important;
+}
+html:not([data-texra-theme="dark"]) #dashboardPanel>.dashboard-head,
+html:not([data-texra-theme="dark"]) .conversation-header{
+  background:rgba(255,255,255,.94)!important;
+}
+@media(max-width:850px){
+  #dashboardPanel>.dashboard-head{min-height:calc(68px + env(safe-area-inset-top))!important}
+  #dashboardPanel>.bottom-nav{margin-left:10px!important;margin-right:10px!important;margin-bottom:calc(7px + env(safe-area-inset-bottom))!important}
+  .conversation-header{border-radius:0 0 14px 14px!important}
+}
