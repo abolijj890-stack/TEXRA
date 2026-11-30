@@ -555,6 +555,7 @@ async function openConversationInfo(){
  const profileMap=new Map((profiles||[]).map(p=>[p.user_id,p]));
  const myRole=(members||[]).find(m=>m.user_id===currentUser.id)?.role||'member';
  const heading=document.createElement('section');heading.className='utility-record';
+ if(conversation.avatar_url){const avatar=document.createElement('img');avatar.src=conversation.avatar_url;avatar.alt='تصویر '+(conversation.title||chat.name);avatar.style.cssText='width:76px;height:76px;border-radius:22px;object-fit:cover;display:block;margin:0 auto 12px';heading.append(avatar)}
  const title=document.createElement('strong');title.textContent=conversation.title||chat.name;
  const desc=document.createElement('p');desc.textContent=conversation.description||'توضیحی برای این گفتگو ثبت نشده است.';
  const meta=document.createElement('small');meta.textContent=(chat.type==='groups'?'گروه':'کانال')+' · '+(members||[]).length+' عضو · '+(myRole==='owner'?'مالک':myRole==='admin'?'مدیر':'عضو');
@@ -573,7 +574,8 @@ async function openConversationInfo(){
   row.append(name,detail);content.append(row);
  });
  const actions=document.createElement('div');actions.className='creation-actions';
- const invite=document.createElement('button');invite.className='creation-secondary';invite.type='button';invite.textContent='ساخت لینک دعوت';
+ const invite=document.createElement('button');invite.className='creation-secondary';invite.type='button';invite.textContent='ساخت لینک دعوت';invite.disabled=!(myRole==='owner'||myRole==='admin');
+ if(invite.disabled)invite.title='فقط مالک یا مدیر می‌تواند لینک دعوت بسازد.';
  invite.addEventListener('click',async()=>{
   invite.disabled=true;invite.textContent='در حال ساخت...';
   const {data,error}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:'invite',p_target_user_id:null,p_value:null});
