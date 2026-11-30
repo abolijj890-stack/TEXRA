@@ -134,7 +134,30 @@ function openChatOptions(){if(!activeConversation())return alert('اول یک گ
 async function handleChatAction(action){
  const chat=activeConversation();if(!chat)return;closeChatOptions();
  if(action==='close')return;
- if(action==='video'){alert('تماس ویدیویی هنوز به زیرساخت WebRTC و سرور سیگنالینگ نیاز دارد؛ فعلاً فقط گزینه آن در رابط قرار گرفته است.');return}
+ if(action==='video'){alert('تماس ویدیویی هنوز به زیرساخت WebRTC و سرور سیگنالینگ نیاز دارد؛ فعلاً فقط گزینه آن در رابط قرار گرفته است.');return}if(action==='manage'){
+  const {data:member}=await client.from('conversation_members').select('role').eq('conversation_id',chat.id).eq('user_id',currentUser.id).maybeSingle();
+  if(!member||!['owner','admin'].includes(member.role))return alert('فقط مالک یا مدیر می‌تواند این بخش را مدیریت کند.');
+  const choice=prompt('مدیریت '+chat.name+'\\n1 تغییر نام\\n2 توضیحات\\n3 عمومی/خصوصی\\n4 افزودن عضو با شناسه\\n5 تعیین مدیر\\n6 حذف عضو با شناسه\\n7 ساخت موضوع\\n8 ساخت لینک دعوت');
+  if(!choice)return;
+  let actionName,value=null,target=null;
+  if(choice==='1'){actionName='title';value=prompt('نام جدید:');}
+  else if(choice==='2'){actionName='description';value=prompt('توضیحات:');}
+  else if(choice==='3'){actionName='public';value=confirm('کانال/گروه عمومی باشد؟')?'true':'false';}
+  else if(choice==='4'||choice==='5'||choice==='6'){
+   const username=(prompt('شناسه کاربر را وارد کن (بدون @):')||'').replace(/^@/,'');if(!username)return;
+   const {data,error}=await client.rpc('texra_search_users',{p_query:username});if(error)return alert(error.message);
+   const user=(data||[]).find(x=>(x.username||'').toLowerCase()===username.toLowerCase());if(!user)return alert('کاربر پیدا نشد.');target=user.user_id;
+   actionName=choice==='4'?'add_member':choice==='5'?'role':'remove_member';if(choice==='5')value='admin';
+  }else if(choice==='7'){actionName='topic';value=prompt('عنوان موضوع:');}
+  else if(choice==='8'){actionName='invite';}
+  else return;
+  if(['title','description','topic'].includes(actionName)&&!value?.trim())return;
+  const {data,error}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:actionName,p_target_user_id:target,p_value:value});
+  if(error){alert('عملیات مدیریت انجام نشد: '+error.message);return}
+  if(actionName==='invite'){const url=location.origin+location.pathname+'?invite='+data;try{await navigator.clipboard.writeText(url)}catch(e){}alert('لینک دعوت ساخته شد و در صورت پشتیبانی مرورگر کپی شد:\\n'+url)}
+  else{alert('تغییرات ذخیره شد.');await loadConversations()}
+  return;
+ }
  if(action==='poll'){
   const question=prompt('سؤال نظرسنجی را وارد کن:');if(!question?.trim())return;
   const raw=prompt('گزینه‌ها را با ویرگول جدا کن (حداقل ۲ گزینه):');if(!raw)return;
@@ -305,8 +328,8 @@ function openUtilityMenu(){
  const overlay=$('utilityOverlay'),content=$('utilityContent');
  $('utilityTitle').textContent='بیشتر';$('utilitySubtitle').textContent='ابزارهای شخصی TEXRA';
  content.innerHTML='';
- const items=[['🔖','پیام‌های ذخیره‌شده','saved'],['☎','تماس‌ها','calls']];
- items.forEach(([icon,label,type])=>{const b=document.createElement('button');b.className='utility-menu-item';b.innerHTML='<span class="utility-menu-icon"></span><span class="utility-menu-label"></span><span class="utility-chevron">‹</span>';b.querySelector('.utility-menu-icon').textContent=icon;b.querySelector('.utility-menu-label').textContent=label;b.addEventListener('click',()=>loadUtilityPanel(type));content.append(b)});
+ const items=[['🔖','پیام‌های ذخیره‌شده','saved'],['☎','تماس‌ها','calls'],['🔗','پیوستن با لینک دعوت','join']];
+ items.forEach(([icon,label,type])=>{const b=document.createElement('button');b.className='utility-menu-item';b.innerHTML='<span class="utility-menu-icon"></span><span class="utility-menu-label"></span><span class="utility-chevron">‹</span>';b.querySelector('.utility-menu-icon').textContent=icon;b.querySelector('.utility-menu-label').textContent=label;b.addEventListener('click',()=>{if(type==='join'){const code=prompt('کد دعوت را وارد کن:');if(code)client.rpc('texra_join_by_invite',{p_code:code.trim()}).then(({data,error})=>{if(error)alert('پیوستن انجام نشد: '+error.message);else{closeUtility();loadConversations().then(()=>{const i=chats.findIndex(c=>c.id===data);if(i>=0)openChat(i)})}})}else loadUtilityPanel(type)});content.append(b)});
  overlay.classList.add('show');
 }
 async function loadUtilityPanel(type){
