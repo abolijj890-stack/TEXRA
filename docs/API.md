@@ -1,5 +1,8 @@
 # TEXRA API and Service Contracts
 
+## Version 1 scope
+The initial release covers core messaging only: identity/profile, private conversations, groups, channels, message operations, essential media, search, read/unread state, realtime delivery, privacy and basic notifications. Live voice/video calls are post-MVP; do not add call signaling, WebRTC or STUN/TURN to the initial release.
+
 ## Contract rules
 - Browser code uses the existing Supabase client through service modules.
 - Use Data API for ordinary RLS-protected reads/writes; use RPC for atomic multi-row operations and permission-sensitive actions.

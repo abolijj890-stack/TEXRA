@@ -11,15 +11,34 @@ Brand boundary:
 - No Telegram client source is currently used. Any future third-party/open-source dependency requires license review, notices, and compliance before adoption.
 
 ## 2. Product vision
-A fast, dependable, Persian-first (RTL) messaging application with private chats, groups, channels, rich media, presence, privacy controls, notifications, and a coherent multi-device experience.
+A fast, dependable, Persian-first (RTL) messaging application with private chats, groups, channels, essential rich media, presence, privacy controls, notifications, and a coherent multi-device experience.
 
-## 3. Audiences and roles
+## 3. Release scope
+### Version 1 — Core messaging
+Included:
+- Existing email magic-link account flow and TEXRA profiles.
+- Private one-to-one conversations and reliable text messaging.
+- Message history, reply, edit, delete-self/everyone, reactions, pin and saved messages.
+- Groups and channels, invite/join flows, membership roles and essential moderation.
+- Essential image, video, audio and voice-message sharing, after private-media authorization is secured.
+- Search, unread/read state, realtime delivery, reconnect handling and basic notifications.
+- Core profile, block/report, privacy and appearance settings.
+- Android browser and desktop browser support.
+
+Explicitly deferred from Version 1:
+- Live voice and video calls.
+- End-to-end encryption.
+- Native apps, bots/platform APIs, stories, payments, large-scale public discovery and microservices.
+
+Calls are planned only after the core messaging release has passed its acceptance gates. The architecture should preserve a clean future seam for signaling and call sessions, but MVP work must not include WebRTC, STUN/TURN, call permissions or call screens.
+
+## 4. Audiences and roles
 - Personal user: private conversations and profile.
 - Group owner/admin/member: collaborative group communication.
 - Channel owner/admin/subscriber: one-to-many publishing.
 - TEXRA support/admin: operational moderation with audited, least-privilege access.
 
-## 4. UX principles
+## 5. UX principles
 - Conversation list is the primary home screen, not an analytics dashboard.
 - One-tap access to search, compose, archived/saved conversations, groups and channels.
 - Chat screen prioritizes readable message flow, composer, attachments, replies and media.
@@ -29,8 +48,7 @@ A fast, dependable, Persian-first (RTL) messaging application with private chats
 - Clear loading, empty, offline, error, retry and success states.
 - RTL-first Persian with correct mixed Persian/Latin text, timestamps and numerals.
 
-## 5. Functional requirements
-
+## 6. Functional requirements
 ### Identity and accounts
 - Current baseline: Supabase email magic-link sign-in.
 - Profile: display name, username, avatar, bio, optional profile music and background.
@@ -62,7 +80,7 @@ A fast, dependable, Persian-first (RTL) messaging application with private chats
 - Respect mute, block, privacy, permission and quiet-hour preferences.
 
 ### Privacy and security
-- Profile visibility, online/last-seen visibility, read receipts and call permissions.
+- Profile visibility, online/last-seen visibility and read receipts.
 - Block list and report flow.
 - RLS on exposed data; server-side authorization for privileged operations.
 - Private media must use private storage and short-lived signed URLs.
@@ -74,18 +92,19 @@ A fast, dependable, Persian-first (RTL) messaging application with private chats
 - Original design tokens, icons and microcopy.
 - Keyboard navigation, focus visibility, accessible labels and adequate contrast.
 
-### Calls
+### Calls — deferred
+- No live voice/video calling in Version 1.
 - Existing call history is not evidence of working calls.
-- Voice/video calling requires WebRTC, signaling, ICE/STUN/TURN planning, permission UX and network testing; defer until separately designed.
+- Post-MVP calls require WebRTC, signaling, ICE/STUN/TURN planning, permission UX and network testing.
 
 ### Administration
 - Separate, server-authorized admin role; never rely on a hidden client-side button.
 - User reports, moderation actions, group/channel abuse controls, audit log and basic service health.
 - Every privileged action records actor, target, action, reason and timestamp.
 
-## 6. Non-functional requirements
-- Preserve current users, messages and existing working flows.
-- No destructive schema migration without backup, compatibility plan and verification.
+## 7. Non-functional requirements
+- Preserve current users and data and existing working flows.
+- No destructive schema migration without backup, data mapping, rollback and explicit verification.
 - RLS and authorization tests for both allowed and denied access.
 - Pagination for conversation/message history; avoid unbounded queries.
 - Idempotent retries for message/notification operations where applicable.
@@ -93,7 +112,7 @@ A fast, dependable, Persian-first (RTL) messaging application with private chats
 - Performance budgets and real-device testing on Android browsers.
 - Observability without logging message bodies, secrets or private media URLs.
 
-## 7. Current baseline (verified)
+## 8. Current baseline (verified)
 - Static browser client: index.html, app.js, style.css, glass.css.
 - Supabase JS v2, Auth, PostgreSQL, Storage and Realtime.
 - Tables include profiles, texra_profiles, conversations, conversation_members, messages, message_user_state, reactions, saved messages, polls/votes, topics, blocks and call history.
@@ -102,8 +121,8 @@ A fast, dependable, Persian-first (RTL) messaging application with private chats
 - Current auth flow is email magic link.
 - Storage bucket texra-media is public and must be remediated before private chat media is considered secure.
 
-## 8. MVP acceptance criteria
-MVP is complete only when:
+## 9. Version 1 acceptance criteria
+Version 1 is complete only when:
 1. Existing accounts and data continue to work.
 2. Private text conversations pass send/receive/reply/edit/delete/react/read tests.
 3. Group and channel create/join/manage flows pass role and permission tests.
@@ -112,6 +131,7 @@ MVP is complete only when:
 6. Privacy settings are enforced server-side, not merely reflected in UI.
 7. No critical/high security finding remains unresolved for shipped paths.
 8. Main user journeys pass Android mobile and desktop browser smoke tests.
+9. No live voice/video call dependency is required to complete or release Version 1.
 
-## 9. Out of scope until separately approved/designed
-- Phone OTP, real voice/video calls, end-to-end encryption, native apps, bots/platform APIs, stories, payments, public large-scale discovery and microservices.
+## 10. Deferred scope
+Live voice/video calls, end-to-end encryption, phone OTP, native apps, bots/platform APIs, stories, payments, public large-scale discovery and microservices require separate design and approval.
