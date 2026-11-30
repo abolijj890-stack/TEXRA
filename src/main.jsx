@@ -70,7 +70,8 @@ function LoginPage() {
         email: normalizedEmail,
         options: {
           shouldCreateUser: true,
-          emailRedirectTo: window.location.origin + window.location.pathname,
+          // Return to the already-used production app URL, avoiding a new redirect allow-list entry.
+          emailRedirectTo: new URL('./', window.location.href).toString(),
         },
       });
       if (authError) throw authError;
@@ -176,16 +177,23 @@ function LoginPage() {
 function App() {
   const [sessionReady, setSessionReady] = useState(false);
   const [userEmail, setUserEmail] = useState('');
+  const [sessionError, setSessionError] = useState('');
 
   useEffect(() => {
     let alive = true;
-    supabase.auth.getSession().then(({ data }) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!alive) return;
+      setUserEmail(session?.user?.email || '');
+    });
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!alive) return;
+      if (error) throw error;
       if (data.session?.user) setUserEmail(data.session.user.email || '');
       setSessionReady(true);
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) setUserEmail(session.user.email || '');
+    }).catch(error => {
+      if (!alive) return;
+      setSessionError(error?.message || 'بررسی وضعیت ورود انجام نشد. صفحه را دوباره بارگذاری کنید.');
+      setSessionReady(true);
     });
     return () => {
       alive = false;
@@ -195,6 +203,10 @@ function App() {
 
   if (!sessionReady) {
     return <main className="loading-screen" dir="rtl"><span className="spinner" /> در حال بررسی وضعیت ورود...</main>;
+  }
+
+  if (sessionError) {
+    return <main className="loading-screen" dir="rtl"><section className="login-card"><p className="error-text centered">{sessionError}</p><button className="secondary-button" onClick={() => window.location.reload()}>تلاش دوباره</button></section></main>;
   }
 
   if (userEmail) {
