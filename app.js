@@ -127,7 +127,8 @@ async function loadMessagesNow(cid){
  if(activeConversation()?.id===cid)renderMessages();if(previewChanged||hadMessages!==c.hasMessages)renderChats();
 }
 async function loadConversations(){
- const previousActiveId=activeConversation()?.id||null;
+ const previousActiveChat=activeConversation();
+ const previousActiveId=previousActiveChat?.id||null;
  const {data:mine,error}=await client.from('conversation_members').select('conversation_id,last_read_at').eq('user_id',currentUser.id);
  if(error){alert('خطا در دریافت گفتگوها: '+error.message);return}
  const ids=(mine||[]).map(x=>x.conversation_id).filter(Boolean);
@@ -167,6 +168,8 @@ async function loadConversations(){
    nextChats.push({id:row.id,name:type==='personal'?(profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,messages:[],messagesLoaded:false,hasMessages:!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type});
   }
  }
+ // اگر کاربر هنوز داخل گفتگوی خصوصیِ بدون پیام است، آن را فقط در حافظه نگه دار؛ در فهرست نشان داده نمی‌شود.
+ if(previousActiveChat?.type==='personal'&&!previousActiveChat.hasMessages&&!nextChats.some(c=>c.id===previousActiveChat.id))nextChats.unshift(previousActiveChat);
  if(unreadError)console.warn('Unread count unavailable:',unreadError.message);
  chats=nextChats;
  activeChat=previousActiveId?chats.findIndex(c=>c.id===previousActiveId):0;
