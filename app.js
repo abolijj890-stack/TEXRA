@@ -317,7 +317,23 @@ function openChat(i) {
 
 function openWallpaper(){$('wallpaperModal').classList.add('show')}
 function closeWallpaper(){$('wallpaperModal').classList.remove('show')}
-async function showDashboard(user){if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;currentUser=user;$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');const {data:myProfile}=await client.from('texra_profiles').select('username,display_name,avatar_url,avatar_background_url,bio,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(myProfile){$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;document.body.dataset.loaded='yes';await loadConversations();setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');if(realtimeChannel)client.removeChannel(realtimeChannel);realtimeChannel=client.channel('texra-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'messages'},p=>{const id=p.new?.conversation_id||p.old?.conversation_id;if(id&&chats.some(c=>c.id===id))scheduleRealtimeMessageLoad(id)}).on('postgres_changes',{event:'*',schema:'public',table:'conversation_members',filter:'user_id=eq.'+user.id},()=>loadConversations()).on('postgres_changes',{event:'*',schema:'public',table:'conversations'},p=>{const id=p.new?.id||p.old?.id;if(id&&chats.some(c=>c.id===id))loadConversations()}).subscribe()}
+async function showDashboard(user){if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;currentUser=user;$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');const {data:myProfile}=await client.from('texra_profiles').select('username,display_name,avatar_url,avatar_background_url,bio,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(myProfile){$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;document.body.dataset.loaded='yes';await loadConversations();setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');if(realtimeChannel)client.removeChannel(realtimeChannel);realtimeChannel=client.channel('texra-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'messages'},p=>{const id=p.new?.conversation_id||p.old?.conversation_id;if(id&&chats.some(c=>c.id===id))scheduleRealtimeMessageLoad(id)}).on('postgres_changes',{event:'*',schema:'public',table:'conversation_members',filter:'user_id=eq.'+user.id},()=>loadConversations()).on('postgres_changes',{event:'*',schema:'public',table:'conversations'},p=>{const id=p.new?.id||p.old?.id;if(id&&chats.some(c=>c.id===id))loadConversations()}).subscribe();await consumeInviteLink()}
+
+async function consumeInviteLink(){
+ const params=new URLSearchParams(location.search);
+ const code=params.get('invite');
+ if(!code)return;
+ params.delete('invite');
+ const cleanUrl=location.pathname+(params.toString()?'?'+params.toString():'')+location.hash;
+ history.replaceState(null,'',cleanUrl);
+ const {data,error}=await client.rpc('texra_join_by_invite',{p_code:code});
+ if(error){alert('پیوستن به گفتگو ناموفق بود: '+error.message);return}
+ await loadConversations();
+ const index=chats.findIndex(c=>c.id===data);
+ if(index>=0)openChat(index);
+ setMainScreen('chats');
+ alert('با موفقیت به گفتگو پیوستی. ✨');
+}
 
 function setProfileAvatar(el,url,bgUrl){el.textContent='';el.style.backgroundImage=bgUrl?'url("'+bgUrl.replace(/"/g,'%22')+'")':'';el.style.backgroundSize='cover';el.style.backgroundPosition='center';if(url){const img=document.createElement('img');img.src=url;img.alt='تصویر پروفایل';img.style.cssText='width:82%;height:82%;border-radius:50%;object-fit:cover;border:3px solid #fff';el.appendChild(img)}else el.textContent='T'}
 async function openProfile(userId){
