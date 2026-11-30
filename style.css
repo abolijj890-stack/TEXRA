@@ -938,3 +938,48 @@ html[data-texra-theme="dark"] #dashboardPanel .composer-icon-btn{color:#a9c7df!i
 html[data-texra-theme="dark"] #dashboardPanel .reply-preview{background:#102338!important;border-color:#294762!important;color:#eaf3fb!important}
 html[data-texra-theme="dark"] .utility-menu-item,
 html[data-texra-theme="dark"] .chat-options-sheet button{color:#eaf3fb!important;border-color:#ffffff16!important}
+
+/* Correct container scopes: dashboardPanel is the chat-list section; conversation is its sibling */
+html:not([data-texra-theme="dark"]) #dashboardPanel{
+ background:linear-gradient(180deg,#f8fbff 0%,#edf5ff 100%)!important;
+ border-color:#d8e7f8!important;color:#17304f!important;
+}
+html:not([data-texra-theme="dark"]) #app>.conversation{
+ background:linear-gradient(180deg,#f8fbff 0%,#edf5ff 100%)!important;
+ border-color:#d8e7f8!important;color:#17304f!important;
+}
+html:not([data-texra-theme="dark"]) #app>.conversation .conversation-header{
+ background:rgba(255,255,255,.96)!important;border-color:#dceafa!important;color:#17304f!important;
+}
+html:not([data-texra-theme="dark"]) #app>.conversation .header-info strong{color:#173b60!important}
+html:not([data-texra-theme="dark"]) #app>.conversation .header-info small{color:#6e91b4!important}
+html:not([data-texra-theme="dark"]) #app>.conversation .messages{
+ background-color:#edf5ff!important;
+ background-image:radial-gradient(circle at 18% 18%,#ffffffb5 0 1px,transparent 2px),radial-gradient(circle at 82% 72%,#b9dcff55 0 1px,transparent 2px),linear-gradient(155deg,#f7fbff,#eaf4ff)!important;
+}
+html:not([data-texra-theme="dark"]) #app>.conversation .bubble.incoming{
+ background:#fff!important;border:1px solid #dceafa!important;color:#294968!important;
+}
+html:not([data-texra-theme="dark"]) #app>.conversation .bubble.outgoing{
+ background:linear-gradient(135deg,#1978f4,#35b7ff)!important;border:1px solid #79c5ff!important;color:#fff!important;
+}
+html:not([data-texra-theme="dark"]) #app>.conversation .composer{
+ background:rgba(255,255,255,.96)!important;border-color:#d5e7fa!important;
+}
+html:not([data-texra-theme="dark"]) #app>.conversation .composer textarea{color:#17304f!important}
+html:not([data-texra-theme="dark"]) #app>.conversation .composer textarea::placeholder{color:#899db4!important}
+html:not([data-texra-theme="dark"]) #app>.conversation .composer-icon-btn{color:#4782bd!important}
+html:not([data-texra-theme="dark"]) #app>.conversation .reply-preview{
+ background:#f2f7ff!important;border-color:#dceafa!important;color:#294968!important;
+}
+html[data-texra-theme="dark"] #dashboardPanel,
+html[data-texra-theme="dark"] #app>.conversation{
+ background:linear-gradient(160deg,#172b40,#0e1b2a)!important;border-color:#294762!important;color:#eaf3fb!important;
+}
+html[data-texra-theme="dark"] #app>.conversation .conversation-header{background:#102338!important;border-color:#294762!important;color:#eaf3fb!important}
+html[data-texra-theme="dark"] #app>.conversation .messages{background:linear-gradient(155deg,#14283c,#101d2d)!important}
+html[data-texra-theme="dark"] #app>.conversation .bubble.incoming{background:#1c344b!important;border-color:#2b4a65!important;color:#eaf3fb!important}
+html[data-texra-theme="dark"] #app>.conversation .bubble.outgoing{background:linear-gradient(135deg,#075a9c,#1679b8)!important;color:#fff!important}
+html[data-texra-theme="dark"] #app>.conversation .composer{background:#102338!important;border-color:#294762!important}
+html[data-texra-theme="dark"] #app>.conversation .composer textarea{color:#eaf3fb!important}
+html[data-texra-theme="dark"] #app>.conversation .reply-preview{background:#102338!important;border-color:#294762!important;color:#eaf3fb!important}
