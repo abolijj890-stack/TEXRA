@@ -99,7 +99,16 @@ async function loadMessages(cid){
 async function loadMessagesNow(cid){
  const {data,error}=await client.from('messages').select('*').eq('conversation_id',cid).order('created_at',{ascending:true}).limit(500);
  if(error){alert('خطا در دریافت پیام‌ها: '+error.message);return}
- const ids=(data||[]).map(m=>m.id);
+ const rows=data||[];
+ const privatePaths=[...new Set(rows.filter(m=>m.media_url&&!/^https?:\\/\\//i.test(m.media_url)).map(m=>m.media_url))];
+ const signedMedia=new Map();
+ if(privatePaths.length){
+  const {data:signedRows,error:signedError}=await client.storage.from('texra-private-media').createSignedUrls(privatePaths,3600);
+  if(signedError)console.warn('Private media signing failed:',signedError.message);
+  for(const item of signedRows||[])if(item.path&&item.signedUrl)signedMedia.set(item.path,item.signedUrl);
+ }
+ const visibleRows=rows.map(m=>({...m,media_url:signedMedia.get(m.media_url)||(privatePaths.includes(m.media_url)?null:m.media_url)}));
+ const ids=rows.map(m=>m.id);
  const [{data:states},{data:reactionRows},{data:pollRows}]=await Promise.all([
   (ids.length?client.from('message_user_state').select('message_id,hidden_at,pinned_at').eq('user_id',currentUser.id).in('message_id',ids):Promise.resolve({data:[]})),
   ids.length?client.from('texra_message_reactions').select('message_id,reaction,user_id').in('message_id',ids):Promise.resolve({data:[]}),
@@ -109,7 +118,7 @@ async function loadMessagesNow(cid){
  const reactionMap=new Map();for(const r of reactionRows||[]){if(!reactionMap.has(r.message_id))reactionMap.set(r.message_id,[]);const arr=reactionMap.get(r.message_id);let found=arr.find(x=>x.reaction===r.reaction);if(found)found.count++;else arr.push({reaction:r.reaction,count:1})}
  const votesByPoll={};if(pollRows?.length){const {data:votes}=await client.from('texra_poll_votes').select('poll_id,user_id,option_index').in('poll_id',pollRows.map(p=>p.id));for(const v of votes||[]){(votesByPoll[v.poll_id]??=[]).push(v)}}
  const c=chats.find(x=>x.id===cid);if(!c)return;
- c.messages=(data||[]).map(m=>({...m,mine:m.sender_id===currentUser.id,hidden_at:sm.get(m.id)?.hidden_at||null,user_pinned_at:sm.get(m.id)?.pinned_at||null,reactions:reactionMap.get(m.id)||[]}));
+ c.messages=visibleRows.map(m=>({...m,mine:m.sender_id===currentUser.id,hidden_at:sm.get(m.id)?.hidden_at||null,user_pinned_at:sm.get(m.id)?.pinned_at||null,reactions:reactionMap.get(m.id)||[]}));
  c.messagesLoaded=true;
  c.polls=(pollRows||[]).map(p=>({...p,votes:votesByPoll[p.id]||[]}));
  const last=[...c.messages].reverse().find(x=>!x.deleted_for_all_at&&!x.hidden_at);const nextPreview=last?.body||'هنوز پیامی ارسال نشده',nextTime=last?faTime(last.created_at):'';const previewChanged=c.preview!==nextPreview||c.time!==nextTime;c.preview=nextPreview;c.time=nextTime;
@@ -379,9 +388,9 @@ async function sendAttachment(file){
  try{
   const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
   const path=currentUser.id+'/'+chat.id+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
-  const {error:uploadError}=await client.storage.from('texra-media').upload(path,file,{upsert:false,contentType:file.type||undefined});
+  const {error:uploadError}=await client.storage.from('texra-private-media').upload(path,file,{upsert:false,contentType:file.type||undefined});
   if(uploadError)throw uploadError;
-  const url=client.storage.from('texra-media').getPublicUrl(path).data.publicUrl;
+  const url=path;
   const type=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':file.type.startsWith('audio/')?'audio':'file';
   const {error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:file.name,message_type:type,media_url:url,media_name:file.name,media_mime_type:file.type||null,media_size:file.size});
   if(error)throw error;
