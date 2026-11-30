@@ -131,7 +131,7 @@ async function loadConversations(){
 async function startConversation(uid){
  if(!currentUser||!uid){alert('شناسه کاربر معتبر نیست.');return}
  if(uid===currentUser.id){setMainScreen('chats');return}
- const existing=chats.find(c=>c.type==='personal'&&c.other_user_id===uid);
+ const existing=chats.find(c=>c.type==='personal'&&c.otherUserId===uid);
  if(existing){const i=chats.findIndex(c=>c.id===existing.id);if(i>=0)openChat(i);setMainScreen('chats');return}
  const {data,error}=await client.rpc('texra_create_conversation',{p_member_ids:[uid],p_title:null,p_type:'personal'});
  if(error){alert('گفتگو باز نشد: '+error.message);return}
