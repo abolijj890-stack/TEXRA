@@ -1,23 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createClient } from '@supabase/supabase-js';
 import './styles.css';
 
-// همان پروژه و تنظیمات احراز هویت نسخه فعلی TEXRA
-const supabase = createClient(
-  'https://tmyjubzteykpthtrroef.supabase.co',
-  'sb_publishable_7Q27_Dpb7msTgltOYh7BKQ_yQJyzKHB',
-  {
-    auth: {
-      storageKey: 'texra-auth-v1',
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
-      flowType: 'implicit',
-    },
-  }
-);
-
+import { supabase } from './lib/supabase';
 function BrandMark() {
   return (
     <div className="brand-mark" aria-hidden="true">
