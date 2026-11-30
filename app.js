@@ -100,7 +100,7 @@ async function loadMessagesNow(cid){
  const {data,error}=await client.from('messages').select('*').eq('conversation_id',cid).order('created_at',{ascending:true}).limit(500);
  if(error){alert('خطا در دریافت پیام‌ها: '+error.message);return}
  const rows=data||[];
- const privatePaths=[...new Set(rows.filter(m=>m.media_url&&!/^https?:\\/\\//i.test(m.media_url)).map(m=>m.media_url))];
+ const privatePaths=[...new Set(rows.filter(m=>m.media_url&&!m.media_url.startsWith('http://')&&!m.media_url.startsWith('https://')).map(m=>m.media_url))];
  const signedMedia=new Map();
  if(privatePaths.length){
   const {data:signedRows,error:signedError}=await client.storage.from('texra-private-media').createSignedUrls(privatePaths,3600);
