@@ -979,3 +979,86 @@ html[data-texra-theme="dark"] #app>.conversation>.conversation-header .mobile-ba
 #app>.conversation>.conversation-header .header-info small{
   color:#667785!important;
 }
+
+
+/* TEXRA FINAL CHAT PALETTE OVERRIDE v2 — loaded last */
+html body #app>.conversation,
+html body #app.mobile-chat>.conversation{
+  background:#FFFFFF!important;
+  background-image:none!important;
+  color:#000000!important;
+}
+html body #app>.conversation>#messages.messages,
+html body #app.mobile-chat>.conversation>#messages.messages{
+  background:#88B884!important;
+  background-image:linear-gradient(125deg,#DBDDBB 0%,#6BA587 35%,#D5D88D 68%,#88B884 100%)!important;
+  background-color:#88B884!important;
+  background-attachment:local!important;
+}
+html body #app>.conversation>#messages.messages::before,
+html body #app>.conversation>#messages.messages::after,
+html body #app.mobile-chat>.conversation>#messages.messages::before,
+html body #app.mobile-chat>.conversation>#messages.messages::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  opacity:0!important;
+}
+html body #app>.conversation>#messages.messages .bubble,
+html body #app.mobile-chat>.conversation>#messages.messages .bubble,
+html body #app>.conversation>#messages.messages .bubble *{
+  color:#000000!important;
+}
+html body #app>.conversation>#messages.messages .bubble.incoming,
+html body #app.mobile-chat>.conversation>#messages.messages .bubble.incoming{
+  background:#FFFFFF!important;
+  background-image:none!important;
+  color:#000000!important;
+  border:1px solid rgba(0,0,0,.07)!important;
+  box-shadow:0 2px 7px rgba(30,60,35,.10)!important;
+}
+html body #app>.conversation>#messages.messages .bubble.outgoing,
+html body #app.mobile-chat>.conversation>#messages.messages .bubble.outgoing{
+  background:#EFFDDE!important;
+  background-image:none!important;
+  color:#000000!important;
+  border:1px solid rgba(70,120,75,.14)!important;
+  box-shadow:0 2px 7px rgba(30,60,35,.10)!important;
+}
+html body #app>.conversation>#messages.messages .bubble time,
+html body #app>.conversation>#messages.messages .bubble .message-time,
+html body #app>.conversation>#messages.messages .bubble .message-flags{
+  color:#999999!important;
+}
+html body #app>.conversation>#messages.messages .bubble .message-flags .read,
+html body #app>.conversation>#messages.messages .bubble .message-flags.read,
+html body #app>.conversation>#messages.messages .bubble .message-flags[data-status="read"]{
+  color:#6BA587!important;
+}
+html body #app>.conversation>.conversation-header,
+html body #app.mobile-chat>.conversation>.conversation-header{
+  background:#FFFFFF!important;
+  background-image:none!important;
+  color:#17212b!important;
+  border-color:#e6ebef!important;
+}
+html body #app>.conversation>.conversation-header .header-info strong,
+html body #app.mobile-chat>.conversation>.conversation-header .header-info strong{
+  color:#17212b!important;
+}
+html body #app>.conversation>.composer,
+html body #app.mobile-chat>.conversation>.composer{
+  background:#FFFFFF!important;
+  background-image:none!important;
+  color:#17212b!important;
+  border:1px solid #e6ebef!important;
+  box-shadow:0 3px 12px rgba(20,40,60,.08)!important;
+}
+html body #app>.conversation>.composer textarea,
+html body #app.mobile-chat>.conversation>.composer textarea{
+  color:#17212b!important;
+}
+html body #app>.conversation>.composer textarea::placeholder,
+html body #app.mobile-chat>.conversation>.composer textarea::placeholder{
+  color:#999999!important;
+}
