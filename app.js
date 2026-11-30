@@ -685,8 +685,10 @@ renderChats();
  if(!openedProfile?.user_id||openedProfileIsMine)return;
  const display=(openedProfile.display_name||'').trim();
  const parts=display.split(/\\s+/).filter(Boolean);
- $('addContactFirstName').value=(openedProfile.first_name||parts.shift()||'').trim();
+ const inferredFirst=parts.shift()||'';
+ $('addContactFirstName').value=(openedProfile.first_name||inferredFirst).trim();
  $('addContactLastName').value=(openedProfile.last_name||parts.join(' ')).trim();
+ $('addContactAvatar').textContent=($('addContactFirstName').value||'T').slice(0,1);
  $('addContactPage').classList.add('show');
  $('addContactFirstName').focus({preventScroll:true});
 }
