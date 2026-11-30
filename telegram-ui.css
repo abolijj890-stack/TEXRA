@@ -170,3 +170,10 @@ html[data-texra-theme="dark"] .profile-presence-dot{background:#8b9aa7}
 .profile-own .profile-edit-top{padding:8px 11px;border:1px solid #24a1de55;border-radius:9px;background:#24a1de18}
 .profile-own .profile-username-card{border:1px solid #24a1de20}
 @media(max-width:850px){.profile-own .profile-hero{padding-top:28px!important}}
+
+
+/* Profile display names follow the selected app theme. */
+html:not([data-texra-theme="dark"]) .profile-card .profile-hero h2,
+html:not([data-texra-theme="dark"]) .profile-card #publicProfileName{color:#17212b!important}
+html[data-texra-theme="dark"] .profile-card .profile-hero h2,
+html[data-texra-theme="dark"] .profile-card #publicProfileName{color:#f2f5f7!important}
