@@ -12,7 +12,7 @@
 
 
 
-<link rel="stylesheet" href="telegram-ui.css?v=4">
+<link rel="stylesheet" href="telegram-ui.css?v=add-contact-page-20261130">
 </head>
 <body>
 <section id="loginPage">
@@ -131,6 +131,18 @@
 <div class="utility-overlay" id="utilityOverlay" role="dialog" aria-modal="true" aria-label="بخش‌های بیشتر">
  <div class="utility-sheet"><button class="utility-close" id="utilityClose" aria-label="بستن">×</button><div class="utility-heading"><strong id="utilityTitle">بخش‌های بیشتر</strong><small id="utilitySubtitle">فضای شخصی TEXRA</small></div><div id="utilityContent" class="utility-content"></div></div>
 </div>
+<div class="add-contact-page" id="addContactPage" role="dialog" aria-modal="true" aria-labelledby="addContactTitle">
+ <div class="add-contact-screen">
+  <header class="add-contact-toolbar"><button id="addContactBackBtn" type="button" aria-label="بازگشت">‹</button><strong id="addContactTitle">افزودن مخاطب</strong><span></span></header>
+  <div class="add-contact-content">
+   <div class="add-contact-avatar" id="addContactAvatar">T</div>
+   <p class="add-contact-hint">نام مخاطب را بررسی کن؛ می‌توانی همین‌جا آن را تغییر بدهی.</p>
+   <label class="add-contact-field"><span>نام</span><input id="addContactFirstName" type="text" maxlength="40" autocomplete="given-name" placeholder="نام"></label>
+   <label class="add-contact-field"><span>نام خانوادگی</span><input id="addContactLastName" type="text" maxlength="50" autocomplete="family-name" placeholder="نام خانوادگی (اختیاری)"></label>
+   <div class="add-contact-actions"><button id="addContactCancelBtn" type="button">انصراف</button><button id="addContactSaveBtn" type="button">ذخیره مخاطب</button></div>
+  </div>
+ </div>
+</div>
 <div class="profile-modal" id="profileModal" role="dialog" aria-modal="true" aria-label="پروفایل TEXRA">
  <div class="profile-card">
   <button class="profile-close" id="profileClose" type="button">×</button>
@@ -174,5 +186,5 @@
  </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=profile-contact-controls-20261130"></script>
+<script src="app.js?v=add-contact-page-20261130"></script>
 </body></html>
