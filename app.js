@@ -3,6 +3,7 @@ const SUPABASE_KEY='sb_publishable_7Q27_Dpb7msTgltOYh7BKQ_yQJyzKHB';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false;
+let dashboardInitPromise=null,dashboardInitUserId=null;
 let messageSending=false;
 const messageLoadInFlight=new Map();
 const realtimeMessageTimers=new Map();
@@ -126,7 +127,14 @@ async function loadMessagesNow(cid){
  const last=[...c.messages].reverse().find(x=>!x.deleted_for_all_at&&!x.hidden_at);const nextPreview=last?.body||'هنوز پیامی ارسال نشده',nextTime=last?faTime(last.created_at):'';const previewChanged=c.preview!==nextPreview||c.time!==nextTime;c.preview=nextPreview;c.time=nextTime;
  if(activeConversation()?.id===cid)renderMessages();if(previewChanged||hadMessages!==c.hasMessages)renderChats();
 }
+let conversationsLoadPromise=null,conversationsLoadAgain=false;
 async function loadConversations(){
+ if(conversationsLoadPromise){conversationsLoadAgain=true;return conversationsLoadPromise;}
+ const task=(async()=>{do{conversationsLoadAgain=false;await loadConversationsNow()}while(conversationsLoadAgain)})();
+ conversationsLoadPromise=task.finally(()=>{conversationsLoadPromise=null});
+ return conversationsLoadPromise;
+}
+async function loadConversationsNow(){
  const previousActiveChat=activeConversation();
  const previousActiveId=previousActiveChat?.id||null;
  const {data:mine,error}=await client.from('conversation_members').select('conversation_id,last_read_at').eq('user_id',currentUser.id);
@@ -331,7 +339,7 @@ function openChat(i) {
 
 function openWallpaper(){$('wallpaperModal').classList.add('show')}
 function closeWallpaper(){$('wallpaperModal').classList.remove('show')}
-async function showDashboard(user){if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;currentUser=user;$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');const {data:myProfile}=await client.from('texra_profiles').select('username,display_name,avatar_url,avatar_background_url,bio,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(myProfile){$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;document.body.dataset.loaded='yes';await loadConversations();setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');if(realtimeChannel)client.removeChannel(realtimeChannel);realtimeChannel=client.channel('texra-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'messages'},p=>{const id=p.new?.conversation_id||p.old?.conversation_id;if(!id)return;if(chats.some(c=>c.id===id))scheduleRealtimeMessageLoad(id);else loadConversations()}).on('postgres_changes',{event:'*',schema:'public',table:'conversation_members',filter:'user_id=eq.'+user.id},()=>loadConversations()).on('postgres_changes',{event:'*',schema:'public',table:'conversations'},p=>{const id=p.new?.id||p.old?.id;if(id&&chats.some(c=>c.id===id))loadConversations()}).subscribe();await consumeInviteLink()}
+async function showDashboard(user){if(!user?.id)return;if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;if(dashboardInitPromise&&dashboardInitUserId===user.id)return dashboardInitPromise;dashboardInitUserId=user.id;dashboardInitPromise=(async()=>{currentUser=user;$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');const {data:myProfile}=await client.from('texra_profiles').select('username,display_name,avatar_url,avatar_background_url,bio,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(myProfile){$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;document.body.dataset.loaded='yes';await loadConversations();setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');if(realtimeChannel)client.removeChannel(realtimeChannel);realtimeChannel=client.channel('texra-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'messages'},p=>{const id=p.new?.conversation_id||p.old?.conversation_id;if(!id)return;if(chats.some(c=>c.id===id))scheduleRealtimeMessageLoad(id);else loadConversations()}).on('postgres_changes',{event:'*',schema:'public',table:'conversation_members',filter:'user_id=eq.'+user.id},()=>loadConversations()).on('postgres_changes',{event:'*',schema:'public',table:'conversations'},p=>{const id=p.new?.id||p.old?.id;if(id&&chats.some(c=>c.id===id))loadConversations()}).subscribe();await consumeInviteLink()})().finally(()=>{dashboardInitPromise=null;dashboardInitUserId=null});return dashboardInitPromise}
 
 async function consumeInviteLink(){
  const params=new URLSearchParams(location.search);
