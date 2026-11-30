@@ -798,3 +798,143 @@ html[data-texra-theme="light"] .composer-icon-btn{color:#617487}
 html[data-texra-theme="light"] .composer .composer-send-btn{color:#fff}
 html[data-texra-theme="light"] .composer-attach-menu,html[data-texra-theme="light"] .composer-emoji-menu{background:rgba(255,255,255,.94);border-color:#dbe5ef}
 html[data-texra-theme="light"] .composer-attach-menu button{color:#26394d}
+
+
+/* TEXRA unified surfaces — profile editor, conversation list, private/group chats */
+:root{
+ --tx-bg:#f3f8ff;--tx-surface:#ffffff;--tx-surface-2:#edf5ff;
+ --tx-border:#d8e7f8;--tx-text:#17304f;--tx-muted:#7188a5;
+ --tx-blue:#1978f4;--tx-blue-soft:#eaf4ff;
+}
+html:not([data-texra-theme="dark"]) #profileModal.profile-editing .profile-card{
+ background:linear-gradient(180deg,#f7fbff 0%,#edf5ff 100%)!important;
+ color:var(--tx-text)!important;border-color:var(--tx-border)!important;
+}
+html:not([data-texra-theme="dark"]) #profileModal.profile-editing #profileEditor{
+ background:rgba(255,255,255,.96)!important;border:1px solid var(--tx-border)!important;
+ color:var(--tx-text)!important;box-shadow:0 12px 35px #3978b51a!important;
+}
+html:not([data-texra-theme="dark"]) #profileModal.profile-editing #profileEditor h3,
+html:not([data-texra-theme="dark"]) #profileModal .profile-channel-picker-head strong{color:#174b7e!important}
+html:not([data-texra-theme="dark"]) #profileModal .profile-edit-grid label,
+html:not([data-texra-theme="dark"]) #profileModal .profile-note{color:#7188a5!important}
+html:not([data-texra-theme="dark"]) #profileModal .profile-edit-grid input,
+html:not([data-texra-theme="dark"]) #profileModal .profile-edit-grid textarea{
+ background:#f7faff!important;color:#17304f!important;border:1px solid #d5e4f4!important;
+}
+html:not([data-texra-theme="dark"]) #profileModal .profile-edit-grid input:focus,
+html:not([data-texra-theme="dark"]) #profileModal .profile-edit-grid textarea:focus{
+ border-color:#70b8f5!important;box-shadow:0 0 0 3px #2689ed18!important;
+}
+html:not([data-texra-theme="dark"]) #profileModal .profile-channel-selected,
+html:not([data-texra-theme="dark"]) #profileModal .profile-channel-choice{
+ background:#f7fbff!important;border-color:#d8e7f8!important;color:#244768!important;
+}
+html:not([data-texra-theme="dark"]) #profileModal .profile-channel-choice-avatar{
+ background:#eaf4ff!important;color:#1978d8!important;
+}
+html:not([data-texra-theme="dark"]) #dashboardPanel .chats,
+html:not([data-texra-theme="dark"]) #dashboardPanel .conversation{
+ background:linear-gradient(180deg,#f8fbff 0%,#edf5ff 100%)!important;
+ border-color:#d8e7f8!important;color:#17304f!important;
+}
+html:not([data-texra-theme="dark"]) #dashboardPanel .chat-top{
+ background:rgba(255,255,255,.94)!important;border-color:#e0ebf7!important;
+}
+html:not([data-texra-theme="dark"]) #dashboardPanel .chat-list{
+ background:transparent!important;
+}
+html:not([data-texra-theme="dark"]) #dashboardPanel .chat-item{
+ background:rgba(255,255,255,.94)!important;border:1px solid #e0ebf7!important;
+ color:#17304f!important;box-shadow:0 4px 15px #3978b510!important;
+}
+html:not([data-texra-theme="dark"]) #dashboardPanel .chat-item:hover,
+html:not([data-texra-theme="dark"]) #dashboardPanel .chat-item.selected{
+ background:#eaf4ff!important;border-color:#b9d9f7!important;
+}
+html:not([data-texra-theme="dark"]) #dashboardPanel .chat-name{color:#173b60!important}
+html:not([data-texra-theme="dark"]) #dashboardPanel .chat-preview,
+html:not([data-texra-theme="dark"]) #dashboardPanel .chat-meta{color:#8298ae!important}
+html:not([data-texra-theme="dark"]) #dashboardPanel .conversation-header{
+ background:rgba(255,255,255,.96)!important;border-color:#dceafa!important;color:#17304f!important;
+}
+html:not([data-texra-theme="dark"]) #dashboardPanel .header-info strong{color:#173b60!important}
+html:not([data-texra-theme="dark"]) #dashboardPanel .header-info small{color:#6e91b4!important}
+html:not([data-texra-theme="dark"]) #dashboardPanel .messages{
+ background-color:#edf5ff!important;
+ background-image:radial-gradient(circle at 18% 18%,#ffffffb5 0 1px,transparent 2px),radial-gradient(circle at 82% 72%,#b9dcff55 0 1px,transparent 2px),linear-gradient(155deg,#f7fbff,#eaf4ff)!important;
+}
+html:not([data-texra-theme="dark"]) #dashboardPanel .bubble.incoming{
+ background:#fff!important;border:1px solid #dceafa!important;color:#294968!important;
+}
+html:not([data-texra-theme="dark"]) #dashboardPanel .bubble.outgoing{
+ background:linear-gradient(135deg,#1978f4,#35b7ff)!important;border:1px solid #79c5ff!important;color:#fff!important;
+}
+html:not([data-texra-theme="dark"]) #dashboardPanel .composer{
+ background:rgba(255,255,255,.96)!important;border-color:#d5e7fa!important;
+}
+html:not([data-texra-theme="dark"]) #dashboardPanel .composer textarea{color:#17304f!important}
+html:not([data-texra-theme="dark"]) #dashboardPanel .composer textarea::placeholder{color:#899db4!important}
+html:not([data-texra-theme="dark"]) #dashboardPanel .composer-icon-btn{color:#4782bd!important}
+html:not([data-texra-theme="dark"]) #dashboardPanel .composer-attach-menu,
+html:not([data-texra-theme="dark"]) #dashboardPanel .composer-emoji-menu{
+ background:rgba(255,255,255,.97)!important;border-color:#d8e7f8!important;
+}
+html:not([data-texra-theme="dark"]) #dashboardPanel .composer-attach-menu button{color:#294968!important}
+html:not([data-texra-theme="dark"]) #dashboardPanel .reply-preview{
+ background:#f2f7ff!important;border-color:#dceafa!important;color:#294968!important;
+}
+/* Group/channel creation and chat-side sheets use the same light blue surface */
+html:not([data-texra-theme="dark"]) .utility-sheet,
+html:not([data-texra-theme="dark"]) .chat-options-sheet{
+ background:linear-gradient(160deg,#fff,#f1f7ff)!important;
+ border-color:#d6e6f7!important;color:#17304f!important;
+}
+html:not([data-texra-theme="dark"]) .utility-heading,
+html:not([data-texra-theme="dark"]) .utility-heading strong,
+html:not([data-texra-theme="dark"]) .creation-section-title{color:#174b7e!important}
+html:not([data-texra-theme="dark"]) .utility-menu-item,
+html:not([data-texra-theme="dark"]) .chat-options-sheet button{color:#294968!important;border-color:#e3edf8!important}
+html:not([data-texra-theme="dark"]) .creation-input,
+html:not([data-texra-theme="dark"]) .utility-sheet input,
+html:not([data-texra-theme="dark"]) .utility-sheet textarea{
+ background:#f7fbff!important;color:#17304f!important;border-color:#d8e7f8!important;
+}
+
+/* Explicit dark palette remains consistent when dark mode is selected */
+html[data-texra-theme="dark"] #profileModal.profile-editing .profile-card,
+html[data-texra-theme="dark"] #profileModal.profile-editing #profileEditor,
+html[data-texra-theme="dark"] #dashboardPanel .chats,
+html[data-texra-theme="dark"] #dashboardPanel .conversation,
+html[data-texra-theme="dark"] .utility-sheet,
+html[data-texra-theme="dark"] .chat-options-sheet{
+ background:linear-gradient(160deg,#172b40,#0e1b2a)!important;
+ border-color:#294762!important;color:#eaf3fb!important;
+}
+html[data-texra-theme="dark"] #profileModal .profile-edit-grid label,
+html[data-texra-theme="dark"] #profileModal .profile-note,
+html[data-texra-theme="dark"] #dashboardPanel .chat-preview,
+html[data-texra-theme="dark"] #dashboardPanel .chat-meta{color:#9bb2c8!important}
+html[data-texra-theme="dark"] #profileModal .profile-edit-grid input,
+html[data-texra-theme="dark"] #profileModal .profile-edit-grid textarea,
+html[data-texra-theme="dark"] #profileModal .profile-channel-selected,
+html[data-texra-theme="dark"] #profileModal .profile-channel-choice,
+html[data-texra-theme="dark"] #dashboardPanel .chat-item,
+html[data-texra-theme="dark"] #dashboardPanel .composer,
+html[data-texra-theme="dark"] .creation-input,
+html[data-texra-theme="dark"] .utility-sheet input,
+html[data-texra-theme="dark"] .utility-sheet textarea{
+ background:#102338!important;color:#eaf3fb!important;border-color:#294762!important;
+}
+html[data-texra-theme="dark"] #dashboardPanel .chat-item:hover,
+html[data-texra-theme="dark"] #dashboardPanel .chat-item.selected{background:#1b3a56!important;border-color:#376487!important}
+html[data-texra-theme="dark"] #dashboardPanel .conversation-header{background:#102338!important;border-color:#294762!important;color:#eaf3fb!important}
+html[data-texra-theme="dark"] #dashboardPanel .messages{background:linear-gradient(155deg,#14283c,#101d2d)!important}
+html[data-texra-theme="dark"] #dashboardPanel .bubble.incoming{background:#1c344b!important;border-color:#2b4a65!important;color:#eaf3fb!important}
+html[data-texra-theme="dark"] #dashboardPanel .bubble.outgoing{background:linear-gradient(135deg,#075a9c,#1679b8)!important;color:#fff!important}
+html[data-texra-theme="dark"] #dashboardPanel .composer textarea{color:#eaf3fb!important}
+html[data-texra-theme="dark"] #dashboardPanel .composer textarea::placeholder{color:#91a9c1!important}
+html[data-texra-theme="dark"] #dashboardPanel .composer-icon-btn{color:#a9c7df!important}
+html[data-texra-theme="dark"] #dashboardPanel .reply-preview{background:#102338!important;border-color:#294762!important;color:#eaf3fb!important}
+html[data-texra-theme="dark"] .utility-menu-item,
+html[data-texra-theme="dark"] .chat-options-sheet button{color:#eaf3fb!important;border-color:#ffffff16!important}
