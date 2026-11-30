@@ -983,3 +983,21 @@ html[data-texra-theme="dark"] #app>.conversation .bubble.outgoing{background:lin
 html[data-texra-theme="dark"] #app>.conversation .composer{background:#102338!important;border-color:#294762!important}
 html[data-texra-theme="dark"] #app>.conversation .composer textarea{color:#eaf3fb!important}
 html[data-texra-theme="dark"] #app>.conversation .reply-preview{background:#102338!important;border-color:#294762!important;color:#eaf3fb!important}
+
+
+/* TEXRA: prevent persistent touch highlight/focus after tapping controls */
+#app *,
+#app *::before,
+#app *::after,
+#profileModal *,
+#profileModal *::before,
+#profileModal *::after {
+  -webkit-tap-highlight-color: transparent;
+}
+#app button:focus:not(:focus-visible),
+#app [role="button"]:focus:not(:focus-visible),
+#profileModal button:focus:not(:focus-visible),
+#profileModal [role="button"]:focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
