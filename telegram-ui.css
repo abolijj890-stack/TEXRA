@@ -84,3 +84,53 @@ html[data-texra-theme="dark"] .profile-presence-dot{background:#8b9aa7}
 .owner-label{display:block;width:max-content;max-width:100%;margin:2px auto 8px;padding:0;background:transparent;border:0;border-radius:0;color:var(--tg-muted);font-size:11px;font-weight:400;line-height:1.5}
 .profile-bio{display:block;max-width:420px;margin:6px auto 10px!important;padding:0!important;font-size:12px!important;font-weight:400!important;line-height:1.65!important;color:var(--tg-muted)!important;white-space:pre-wrap;overflow-wrap:anywhere}
 .profile-presence{margin-top:7px!important}
+
+
+/* Telegram desktop-inspired user profile refresh */
+.profile-modal{background:#0009!important}
+.profile-card{width:min(100%,440px)!important;max-height:min(94vh,860px)!important;background:#17212b!important;color:#fff!important;border:0!important;border-radius:12px!important;padding:0 0 24px!important}
+.profile-toolbar{height:58px;grid-template-columns:42px 1fr 38px 58px;background:#17212b!important;border:0!important;padding:0 14px}
+.profile-toolbar strong{font-size:15px;font-weight:600;color:#fff}
+.profile-back-btn,.profile-more-btn{width:36px;height:36px;border:0;background:transparent;color:#d7e0e8;font-size:25px;border-radius:50%;cursor:pointer}
+.profile-more-btn{font-size:24px}
+.profile-edit-top{font-size:12px!important}
+.profile-hero{padding:24px 18px 14px!important}
+.profile-photo-wrap,.profile-photo{width:120px!important;height:120px!important}
+.profile-photo{border:0!important;box-shadow:none!important;background-color:#263746!important}
+.profile-hero h2{font-size:18px!important;font-weight:700!important;margin:10px 0 7px!important;color:#fff!important}
+.profile-presence{font-size:12px!important;color:#7d8b99!important;margin-top:3px!important}
+.profile-presence-dot{display:none}
+.profile-username-card{width:calc(100% - 28px);min-height:54px;margin:0 14px 10px;padding:0 16px;display:flex;align-items:center;gap:12px;border:0;border-radius:9px;background:#0e1621;color:#fff;text-align:right;cursor:pointer;transition:background .18s ease}
+.profile-username-card:hover,.profile-contact-toggle:hover,.profile-actions button:hover,.profile-option-row:hover{background:#1d2b39!important}
+.profile-username-card b{flex:1;font-size:14px;font-weight:500;direction:ltr;text-align:right}
+.profile-at{color:#7d8b99;font-size:17px}
+.profile-copy-icon{width:19px;height:19px;color:#7d8b99}
+.profile-contact-toggle{width:calc(100% - 28px);height:52px;margin:0 14px 12px;padding:0 16px;display:flex;align-items:center;gap:13px;border:0;border-radius:9px;background:#0e1621;color:#fff;font:500 14px Vazirmatn,sans-serif;cursor:pointer;transition:background .18s ease}
+.profile-contact-toggle .texra-icon{width:21px;height:21px;color:#24A1DE}
+.profile-contact-toggle.is-contact .texra-icon{transform:rotate(45deg)}
+.profile-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;padding:0 14px 15px!important}
+.profile-actions button{min-height:78px!important;border:0!important;border-radius:9px!important;background:#0e1621!important;color:#fff!important;font:400 11px Vazirmatn,sans-serif!important;gap:7px!important}
+.profile-actions button:first-child{background:#0e1621!important;border:0!important;color:#fff!important}
+.profile-actions button span{display:flex;color:#24A1DE!important}
+.profile-actions button .texra-icon{width:23px;height:23px}
+.profile-actions button.is-muted{color:#24A1DE!important}
+.profile-about-card{margin:0 14px 12px;padding:13px 15px;background:#0e1621;border-radius:9px}
+.profile-about-card>small{font-size:11px;color:#7d8b99}
+.profile-about-card .profile-bio{margin:7px 0 0!important;font-size:13px!important;line-height:1.7!important;color:#fff!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-option-list{margin:0 14px 12px;padding:0 14px;background:#0e1621;border-radius:9px;overflow:hidden}
+.profile-option-row{min-height:51px!important;padding:0 2px!important;gap:12px!important;border-bottom:1px solid #1b2835!important;background:transparent!important;color:#fff!important;font:400 13px Vazirmatn,sans-serif!important}
+.profile-option-row:last-child{border-bottom:0!important}
+.profile-option-row>span:nth-child(2){display:block!important}
+.profile-option-row b{font-weight:400!important}
+.profile-option-row i{font-style:normal;color:#7d8b99;font-size:22px}
+.profile-option-icon{width:23px;height:23px;display:grid;place-items:center;color:#7d8b99}
+.profile-option-icon .texra-icon{width:19px;height:19px}
+.profile-option-row.danger,.profile-option-row.danger b{color:#e45d67!important}
+.profile-extra-sections{padding-top:2px}
+.profile-extra-sections .profile-section{margin:0 14px 10px!important;background:#0e1621!important;border-radius:9px!important}
+.profile-extra-sections .profile-section h3{border:0!important;padding-bottom:7px}
+.profile-card .profile-close{display:none!important}
+.profile-editing .profile-close{display:block!important}
+@media(max-width:850px){.profile-card{width:100%!important;max-height:100dvh!important;height:100dvh!important;border-radius:0!important}.profile-toolbar{padding-top:env(safe-area-inset-top);height:calc(58px + env(safe-area-inset-top))}.profile-hero{padding-top:22px!important}}
+
+.profile-toast{position:fixed;left:50%;bottom:28px;z-index:10000;transform:translate(-50%,12px);padding:9px 18px;border-radius:22px;background:#263746;color:#fff;font:12px Vazirmatn,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 6px 24px #0005}.profile-toast.show{opacity:1;transform:translate(-50%,0)}
