@@ -76,3 +76,11 @@ html[data-texra-theme="dark"] .profile-presence-dot{background:#8b9aa7}
 .profile-primary .texra-icon{width:17px;height:17px}
 .chat-options-sheet button .texra-icon{width:18px;height:18px;margin-left:10px;vertical-align:middle}
 .message-action-grid button span .texra-icon{width:20px;height:20px}
+
+
+/* Telegram-like profile identity, bio and subtle creator subtitle */
+.profile-hero h2{margin-bottom:3px!important}
+.profile-username{margin-top:0!important;margin-bottom:5px!important}
+.owner-label{display:block;width:max-content;max-width:100%;margin:2px auto 8px;padding:0;background:transparent;border:0;border-radius:0;color:var(--tg-muted);font-size:11px;font-weight:400;line-height:1.5}
+.profile-bio{display:block;max-width:420px;margin:6px auto 10px!important;padding:0!important;font-size:12px!important;font-weight:400!important;line-height:1.65!important;color:var(--tg-muted)!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-presence{margin-top:7px!important}
