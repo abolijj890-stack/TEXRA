@@ -242,10 +242,11 @@ body:before{
  #dashboardPanel>.dashboard-head,#dashboardPanel>.bottom-nav{background:rgba(13,27,45,.84)!important}
 }
 @media(prefers-reduced-motion:reduce){
- *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ /* Keep interface feedback perceptible instead of collapsing animations to 0.01ms. */
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.32s!important;animation-iteration-count:1!important;transition-duration:.28s!important}
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
- .chat-item,.head-actions button,.header-actions button,.bottom-nav button,.utility-menu-item{transition:background .16s ease,border-color .16s ease!important}
+ .chat-item,.head-actions button,.header-actions button,.bottom-nav button,.utility-menu-item{transition:background .28s ease,border-color .28s ease,transform .28s ease,box-shadow .28s ease!important}
 }
 
 
@@ -274,7 +275,7 @@ body:before{
  border-radius:17px!important;
  background:linear-gradient(135deg,rgba(21,43,66,.78),rgba(12,27,45,.76))!important;
  box-shadow:inset 0 1px rgba(255,255,255,.035),0 7px 20px rgba(0,0,0,.1);
- transition:background .16s ease,border-color .16s ease,transform .16s ease;
+ transition:background .28s ease,border-color .28s ease,transform .28s ease,box-shadow .28s ease;
 }
 #contactsList>button.contact-row:active{transform:scale(.99)}
 #contactsList .chat-avatar{flex:0 0 46px;width:46px;height:46px}
@@ -514,7 +515,7 @@ html[data-texra-theme="dark"] .creation-choice small{color:#91aac2!important}
 }
 #app>.conversation .bubble{
  max-width:min(76%,520px);padding:9px 13px 7px;font-size:13px;line-height:1.9;
- border-radius:16px;overflow-wrap:anywhere;animation:texra-message-in .2s ease-out both;
+ border-radius:16px;overflow-wrap:anywhere;animation:texra-message-in .32s ease-out both;
 }
 #app>.conversation .bubble.incoming{align-self:flex-start;border-top-right-radius:5px}
 #app>.conversation .bubble.outgoing{align-self:flex-end;border-top-left-radius:5px}
