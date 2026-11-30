@@ -722,3 +722,69 @@ body{background:radial-gradient(ellipse at 50% -10%,#d9edff 0,transparent 48%),l
 #profileModal .profile-channel-choice-details strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #profileModal .profile-channel-choice-details small{font-size:10px;color:#7a91aa}
 #profileModal .profile-channel-choice>span:last-child{font-size:22px;color:#7d9ab8}
+
+
+/* Telegram-like floating glass message composer */
+.composer{
+ position:relative;direction:rtl;display:flex;align-items:flex-end;gap:8px;
+ min-height:58px;margin:0 16px 16px;padding:8px 10px;
+ border:1px solid rgba(255,255,255,.08);border-radius:16px;
+ background:rgba(23,33,43,.65);backdrop-filter:blur(20px) saturate(180%);
+ -webkit-backdrop-filter:blur(20px) saturate(180%);
+ box-shadow:0 8px 32px rgba(0,0,0,.35);z-index:8;flex-shrink:0;
+}
+.composer textarea{
+ flex:1;min-width:0;min-height:24px;max-height:120px;height:24px;resize:none;
+ overflow-y:auto;border:0!important;outline:0!important;border-radius:0!important;
+ padding:5px 3px!important;margin:0;background:transparent!important;
+ color:#f2f6fa!important;font:400 14px/1.65 Vazirmatn,sans-serif!important;
+ box-shadow:none!important;align-self:center;
+}
+.composer textarea::placeholder{color:#9eabb8}
+.composer-icon-btn{
+ width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;
+ border:0;border-radius:50%;padding:0;background:transparent;color:#aebdca;
+ box-shadow:none;cursor:pointer;transition:background .18s,color .18s,transform .18s;
+}
+.composer-icon-btn svg,.composer-attach-menu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.composer-icon-btn:hover{background:rgba(255,255,255,.09);color:#fff}
+.composer-icon-btn:active{transform:scale(.92)}
+.composer-send-wrap{width:40px;height:40px;position:relative;flex:0 0 40px}
+.composer-send-wrap .composer-icon-btn{position:absolute;inset:0}
+.composer-mic-btn{opacity:1;transform:scale(1);pointer-events:auto}
+.composer-send-btn{opacity:0;transform:scale(.65);pointer-events:none;background:#24A1DE;color:#fff}
+.composer.has-text .composer-mic-btn{opacity:0;transform:scale(.65);pointer-events:none}
+.composer.has-text .composer-send-btn{opacity:1;transform:scale(1);pointer-events:auto;background:#24A1DE;color:#fff;box-shadow:0 3px 12px #24a1de55}
+.composer.has-text .composer-send-btn:hover{background:#168bc5}
+.composer-attach-wrap{position:relative;flex:0 0 40px}
+.composer-attach-menu,.composer-emoji-menu{
+ display:none;position:absolute;bottom:calc(100% + 12px);z-index:30;
+ padding:7px;border:1px solid rgba(255,255,255,.12);border-radius:14px;
+ background:rgba(18,30,43,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ box-shadow:0 12px 30px #0006;
+}
+.composer-attach-menu{right:0;width:164px}
+.composer-attach-menu.open,.composer-emoji-menu.open{display:grid}
+.composer-attach-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 9px;border:0;border-radius:9px;background:transparent;color:#eaf3fb;text-align:right;font:500 12px Vazirmatn,sans-serif}
+.composer-attach-menu button:hover{background:#ffffff12}
+.composer-attach-menu svg{width:19px;height:19px;color:#8dcdf2}
+.composer-emoji-menu{right:44px;grid-template-columns:repeat(5,38px);gap:3px}
+.composer-emoji-menu button{width:38px;height:38px;border:0;border-radius:9px;background:transparent;font-size:21px}
+.composer-emoji-menu button:hover{background:#ffffff18}
+.messages{background-image:radial-gradient(ellipse at 18% 18%,rgba(46,102,180,.28),transparent 42%),radial-gradient(ellipse at 82% 78%,rgba(92,54,164,.25),transparent 43%),linear-gradient(145deg,#101d35,#111827 55%,#1b1a38),var(--texra-wallpaper-image);background-blend-mode:screen,screen,normal,normal}
+@media(max-width:850px){
+ .composer{margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:6px 7px;gap:8px;min-height:54px;border-radius:16px}
+ .composer-icon-btn,.composer-send-wrap,.composer-attach-wrap{width:38px;height:38px;flex-basis:38px}
+ .composer-send-wrap{height:38px}
+ .composer textarea{font-size:13px!important;max-height:112px}
+ .composer-emoji-menu{right:42px}
+}
+@media(prefers-color-scheme:light){
+ body:not(.dark-theme) .composer{background:rgba(255,255,255,.7);border-color:rgba(255,255,255,.45);box-shadow:0 8px 32px rgba(31,58,89,.18)}
+ body:not(.dark-theme) .composer textarea{color:#17212b!important}
+ body:not(.dark-theme) .composer textarea::placeholder{color:#748397}
+ body:not(.dark-theme) .composer-icon-btn{color:#617487}
+ body:not(.dark-theme) .composer .composer-send-btn{color:#fff}
+ body:not(.dark-theme) .composer-attach-menu,body:not(.dark-theme) .composer-emoji-menu{background:rgba(255,255,255,.94);border-color:#dbe5ef}
+ body:not(.dark-theme) .composer-attach-menu button{color:#26394d}
+}
