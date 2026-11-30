@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './styles.css';
 
 import { supabase } from './lib/supabase';
+import Messenger from './features/chat/Messenger';
 function BrandMark() {
   return (
     <div className="brand-mark" aria-hidden="true">
@@ -169,19 +170,18 @@ function LoginPage() {
 
 function App() {
   const [sessionReady, setSessionReady] = useState(false);
-  const [userEmail, setUserEmail] = useState('');
+  const [session, setSession] = useState(null);
   const [sessionError, setSessionError] = useState('');
 
   useEffect(() => {
     let alive = true;
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!alive) return;
-      setUserEmail(session?.user?.email || '');
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (alive) setSession(nextSession || null);
     });
     supabase.auth.getSession().then(({ data, error }) => {
       if (!alive) return;
       if (error) throw error;
-      if (data.session?.user) setUserEmail(data.session.user.email || '');
+      setSession(data.session || null);
       setSessionReady(true);
     }).catch(error => {
       if (!alive) return;
@@ -197,25 +197,10 @@ function App() {
   if (!sessionReady) {
     return <main className="loading-screen" dir="rtl"><span className="spinner" /> در حال بررسی وضعیت ورود...</main>;
   }
-
   if (sessionError) {
     return <main className="loading-screen" dir="rtl"><section className="login-card"><p className="error-text centered">{sessionError}</p><button className="secondary-button" onClick={() => window.location.reload()}>تلاش دوباره</button></section></main>;
   }
-
-  if (userEmail) {
-    return (
-      <main className="login-shell" dir="rtl">
-        <section className="login-card signed-in">
-          <BrandMark />
-          <h1>ورود موفق بود</h1>
-          <p><strong dir="ltr">{userEmail}</strong></p>
-          <p>حساب شما با موفقیت تأیید شد. برای ادامه به نسخه اصلی تک‌سرا برگردید.</p>
-          <a className="primary-button link-button" href="./">رفتن به تک‌سرا</a>
-        </section>
-      </main>
-    );
-  }
-  return <LoginPage />;
+  return session?.user ? <Messenger session={session} /> : <LoginPage />;
 }
 
 createRoot(document.getElementById('root')).render(<App />);
