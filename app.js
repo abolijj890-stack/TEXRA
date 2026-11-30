@@ -128,7 +128,20 @@ async function loadConversations(){
  if(unreadError)console.warn('Unread count unavailable:',unreadError.message);
  if(chats.length){activeChat=0;for(const c of chats)await loadMessages(c.id)}else{activeChat=-1;renderMessages();renderChats()}
 }
-async function startConversation(uid){const {data,error}=await client.rpc('texra_create_conversation',{p_member_ids:[uid],p_title:null,p_type:'personal'});if(error){alert('خطا در ایجاد گفتگو: '+error.message);return}await loadConversations();const i=chats.findIndex(c=>c.id===data);if(i>=0)openChat(i);setMainScreen('chats')}
+async function startConversation(uid){
+ if(!currentUser||!uid){alert('شناسه کاربر معتبر نیست.');return}
+ if(uid===currentUser.id){setMainScreen('chats');return}
+ const existing=chats.find(c=>c.type==='personal'&&c.other_user_id===uid);
+ if(existing){const i=chats.findIndex(c=>c.id===existing.id);if(i>=0)openChat(i);setMainScreen('chats');return}
+ const {data,error}=await client.rpc('texra_create_conversation',{p_member_ids:[uid],p_title:null,p_type:'personal'});
+ if(error){alert('گفتگو باز نشد: '+error.message);return}
+ const conversationId=typeof data==='string'?data:(data?.id||data?.conversation_id);
+ if(!conversationId){alert('گفتگو ساخته شد اما شناسه آن از سرور دریافت نشد.');return}
+ await loadConversations();
+ let i=chats.findIndex(c=>c.id===conversationId);
+ if(i<0){alert('گفتگو ایجاد شد اما در فهرست گفتگوها بارگذاری نشد. لطفاً یک‌بار فهرست را تازه‌سازی کن.');return}
+ openChat(i);setMainScreen('chats');
+}
 function closeChatOptions(){$('chatOptionsOverlay').classList.remove('show')}
 function openChatOptions(){if(!activeConversation())return alert('اول یک گفتگو را باز کن.');$('chatOptionsOverlay').classList.add('show')}
 async function handleChatAction(action){
@@ -254,7 +267,13 @@ async function saveMyProfile(){
 $('profileClose').addEventListener('click',closeProfile);$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))closeProfile()});
 $('sidebarProfile').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('sidebarProfile').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();currentUser&&openProfile(currentUser.id)}});
 $('settingsProfileCard').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('editMyProfileBtn').addEventListener('click',()=>{$('profileEditor').classList.toggle('hidden');if(!$('profileEditor').classList.contains('hidden'))$('editDisplayName').focus()});$('saveProfileBtn').addEventListener('click',saveMyProfile);
-$('profileMessageBtn').addEventListener('click',async()=>{if(!openedProfile)return;closeProfile();await startConversation(openedProfile.user_id)});
+$('profileMessageBtn').addEventListener('click',async()=>{
+ if(!openedProfile?.user_id)return alert('اطلاعات این کاربر در دسترس نیست.');
+ const targetUserId=openedProfile.user_id;
+ $('profileMessageBtn').disabled=true;
+ try{closeProfile();await startConversation(targetUserId)}
+ finally{$('profileMessageBtn').disabled=false}
+});
 $('profileCallBtn').addEventListener('click',()=>alert('برای تماس تلفنی، هنوز شماره‌ای در پروفایل ثبت نشده است.'));
 $('profileVoiceBtn').addEventListener('click',()=>alert('تماس صوتی زنده در مرحله بعد با زیرساخت WebRTC پیاده‌سازی می‌شود؛ این دکمه فعلاً نمایشی است.'));
 
@@ -328,8 +347,8 @@ function openUtilityMenu(){
  const overlay=$('utilityOverlay'),content=$('utilityContent');
  $('utilityTitle').textContent='بیشتر';$('utilitySubtitle').textContent='ابزارهای شخصی TEXRA';
  content.innerHTML='';
- const items=[['🔖','پیام‌های ذخیره‌شده','saved'],['☎','تماس‌ها','calls'],['🔗','پیوستن با لینک دعوت','join']];
- items.forEach(([icon,label,type])=>{const b=document.createElement('button');b.className='utility-menu-item';b.innerHTML='<span class="utility-menu-icon"></span><span class="utility-menu-label"></span><span class="utility-chevron">‹</span>';b.querySelector('.utility-menu-icon').textContent=icon;b.querySelector('.utility-menu-label').textContent=label;b.addEventListener('click',()=>{if(type==='join'){const code=prompt('کد دعوت را وارد کن:');if(code)client.rpc('texra_join_by_invite',{p_code:code.trim()}).then(({data,error})=>{if(error)alert('پیوستن انجام نشد: '+error.message);else{closeUtility();loadConversations().then(()=>{const i=chats.findIndex(c=>c.id===data);if(i>=0)openChat(i)})}})}else loadUtilityPanel(type)});content.append(b)});
+ const items=[['🔖','پیام‌های ذخیره‌شده','saved'],['☎','تماس‌ها','calls'],['👥','ساخت گروه جدید','create-group'],['📢','ساخت کانال جدید','create-channel']];
+ items.forEach(([icon,label,type])=>{const b=document.createElement('button');b.className='utility-menu-item';b.innerHTML='<span class="utility-menu-icon"></span><span class="utility-menu-label"></span><span class="utility-chevron">‹</span>';b.querySelector('.utility-menu-icon').textContent=icon;b.querySelector('.utility-menu-label').textContent=label;b.addEventListener('click',()=>{if(type==='create-group'||type==='create-channel'){closeUtility();createGroupOrChannel(type==='create-group'?'group':'channel');return}loadUtilityPanel(type)});content.append(b)});
  overlay.classList.add('show');
 }
 async function loadUtilityPanel(type){
