@@ -223,23 +223,25 @@ function openChatOptions(){if(!activeConversation())return alert('اول یک گ
 async function handleChatAction(action){
  const chat=activeConversation();if(!chat)return;closeChatOptions();
  if(action==='close')return;
- if(action==='video'){alert('تماس ویدیویی هنوز به زیرساخت WebRTC و سرور سیگنالینگ نیاز دارد؛ فعلاً فقط گزینه آن در رابط قرار گرفته است.');return}if(action==='manage'){if(chat.type==='personal')return alert('مدیریت اعضا و تنظیمات فقط برای گروه‌ها و کانال‌هاست.');
+ if(action==='manage'){if(chat.type==='personal')return alert('مدیریت اعضا و تنظیمات فقط برای گروه‌ها و کانال‌هاست.');
   const {data:member}=await client.from('conversation_members').select('role').eq('conversation_id',chat.id).eq('user_id',currentUser.id).maybeSingle();
   if(!member||!['owner','admin'].includes(member.role))return alert('فقط مالک یا مدیر می‌تواند این بخش را مدیریت کند.');
-  const choice=prompt('مدیریت '+chat.name+'\\n1 تغییر نام\\n2 توضیحات\\n3 عمومی/خصوصی\\n4 افزودن عضو با شناسه\\n5 تعیین مدیر\\n6 حذف عضو با شناسه\\n7 ساخت موضوع\\n8 ساخت لینک دعوت');
+  const options=[['title','تغییر نام'],['description','ویرایش توضیحات']];
+  if(chat.type==='channels')options.push(['public','تغییر عمومی/خصوصی']);
+  options.push(['add_member','افزودن عضو با شناسه'],['role','تعیین مدیر'],['remove_member','حذف عضو با شناسه'],['topic','ساخت موضوع'],['invite','ساخت لینک دعوت']);
+  const choice=prompt('مدیریت '+chat.name+'\\n'+options.map((item,index)=>(index+1)+' '+item[1]).join('\\n'));
   if(!choice)return;
-  let actionName,value=null,target=null;
-  if(choice==='1'){actionName='title';value=prompt('نام جدید:');}
-  else if(choice==='2'){actionName='description';value=prompt('توضیحات:');}
-  else if(choice==='3'){actionName='public';value=confirm('کانال/گروه عمومی باشد؟')?'true':'false';}
-  else if(choice==='4'||choice==='5'||choice==='6'){
+  const selected=options[Number(choice)-1];if(!selected)return;
+  let actionName=selected[0],value=null,target=null;
+  if(actionName==='title')value=prompt('نام جدید:');
+  else if(actionName==='description')value=prompt('توضیحات:');
+  else if(actionName==='public')value=confirm('کانال عمومی باشد؟')?'true':'false';
+  else if(['add_member','role','remove_member'].includes(actionName)){
    const username=(prompt('شناسه کاربر را وارد کن (بدون @):')||'').replace(/^@/,'');if(!username)return;
    const {data,error}=await client.rpc('texra_search_users',{p_query:username});if(error)return alert(error.message);
    const user=(data||[]).find(x=>(x.username||'').toLowerCase()===username.toLowerCase());if(!user)return alert('کاربر پیدا نشد.');target=user.user_id;
-   actionName=choice==='4'?'add_member':choice==='5'?'role':'remove_member';if(choice==='5')value='admin';
-  }else if(choice==='7'){actionName='topic';value=prompt('عنوان موضوع:');}
-  else if(choice==='8'){actionName='invite';}
-  else return;
+   if(actionName==='role')value='admin';
+  }else if(actionName==='topic')value=prompt('عنوان موضوع:');
   if(['title','description','topic'].includes(actionName)&&!value?.trim())return;
   const {data,error}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:actionName,p_target_user_id:target,p_value:value});
   if(error){alert('عملیات مدیریت انجام نشد: '+error.message);return}
@@ -379,8 +381,6 @@ $('profileMessageBtn').addEventListener('click',async()=>{
  try{closeProfile();await startConversation(targetUserId)}
  finally{$('profileMessageBtn').disabled=false}
 });
-$('profileCallBtn').addEventListener('click',()=>alert('برای تماس تلفنی، هنوز شماره‌ای در پروفایل ثبت نشده است.'));
-$('profileVoiceBtn').addEventListener('click',()=>alert('تماس صوتی زنده در مرحله بعد با زیرساخت WebRTC پیاده‌سازی می‌شود؛ این دکمه فعلاً نمایشی است.'));
 
 async function logout(){
  const {error}=await client.auth.signOut();if(error){alert('خطا در خروج: '+error.message);return}
@@ -518,7 +518,7 @@ function openUtilityMenu(){
  const overlay=$('utilityOverlay'),content=$('utilityContent');
  $('utilityTitle').textContent='بیشتر';$('utilitySubtitle').textContent='ابزارهای شخصی TEXRA';
  content.innerHTML='';
- const items=[['🔖','پیام‌های ذخیره‌شده','saved'],['☎','تماس‌ها','calls'],['👥','ساخت گروه جدید','create-group'],['📢','ساخت کانال جدید','create-channel']];
+ const items=[['🔖','پیام‌های ذخیره‌شده','saved'],['👥','ساخت گروه جدید','create-group'],['📢','ساخت کانال جدید','create-channel']];
  items.forEach(([icon,label,type])=>{const b=document.createElement('button');b.className='utility-menu-item';b.innerHTML='<span class="utility-menu-icon"></span><span class="utility-menu-label"></span><span class="utility-chevron">‹</span>';b.querySelector('.utility-menu-icon').textContent=icon;b.querySelector('.utility-menu-label').textContent=label;b.addEventListener('click',()=>{if(type==='create-group'||type==='create-channel'){closeUtility();createGroupOrChannel(type==='create-group'?'group':'channel');return}loadUtilityPanel(type)});content.append(b)});
  overlay.classList.add('show');
 }
