@@ -785,3 +785,67 @@ html[data-texra-theme="dark"] #app>.conversation .messages{
   background-size:260px 230px,cover!important;
   background-repeat:repeat,no-repeat!important;
 }
+
+
+/* TEXRA — floating glass identity card above each conversation */
+#app>.conversation>.conversation-header{
+  flex:0 0 66px!important;min-height:66px!important;height:66px!important;
+  margin:14px 14px 0!important;padding:8px 13px!important;
+  border:1px solid rgba(115,151,179,.25)!important;border-radius:21px!important;
+  background:rgba(255,255,255,.76)!important;color:#20384e!important;
+  box-shadow:0 9px 26px rgba(38,76,108,.10),inset 0 1px rgba(255,255,255,.9)!important;
+  backdrop-filter:blur(24px) saturate(155%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(155%)!important;
+  gap:12px!important;position:relative;z-index:5;
+}
+#app>.conversation .header-profile-hit{
+  display:flex!important;align-items:center!important;gap:15px!important;
+  min-width:0;flex:1;padding:0 2px!important;
+}
+#app>.conversation .header-profile-hit>.chat-avatar{
+  flex:0 0 44px!important;width:44px!important;height:44px!important;
+  margin-inline:2px 3px!important;border-radius:50%!important;
+  border:2px solid rgba(255,255,255,.96)!important;
+  outline:1px solid rgba(105,151,181,.28)!important;
+  background:linear-gradient(145deg,#e7f2fb,#cbdfee)!important;
+  color:#3278a9!important;
+  box-shadow:0 4px 13px rgba(34,75,108,.16),inset 0 1px rgba(255,255,255,.9)!important;
+}
+#app>.conversation .header-info{min-width:0;padding:0!important}
+#app>.conversation .header-info strong{color:#20384e!important}
+#app>.conversation .header-info small{color:#4b9b78!important}
+#app>.conversation .conversation-header .header-actions button,
+#app>.conversation .conversation-header .mobile-back{
+  background:rgba(255,255,255,.55)!important;
+  border:1px solid rgba(116,151,177,.2)!important;color:#55738b!important;
+  border-radius:13px!important;
+}
+html[data-texra-theme="dark"] #app>.conversation>.conversation-header{
+  background:rgba(12,18,27,.78)!important;color:#edf4fa!important;
+  border-color:rgba(154,183,204,.16)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.07)!important;
+}
+html[data-texra-theme="dark"] #app>.conversation .header-profile-hit>.chat-avatar{
+  border-color:rgba(20,30,43,.96)!important;outline-color:rgba(146,184,211,.25)!important;
+  background:linear-gradient(145deg,#26394b,#172738)!important;color:#c5e7fb!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.08)!important;
+}
+html[data-texra-theme="dark"] #app>.conversation .header-info strong{color:#edf4fa!important}
+html[data-texra-theme="dark"] #app>.conversation .header-info small{color:#82d8aa!important}
+html[data-texra-theme="dark"] #app>.conversation .conversation-header .header-actions button,
+html[data-texra-theme="dark"] #app>.conversation .conversation-header .mobile-back{
+  background:rgba(255,255,255,.055)!important;border-color:rgba(154,183,204,.14)!important;color:#c7d9e7!important;
+}
+@media(max-width:850px){
+  #app.mobile-chat>.conversation .conversation-header,
+  #app.mobile-chat #app>.conversation>.conversation-header,
+  #app>.conversation>.conversation-header{
+    flex-basis:calc(64px + env(safe-area-inset-top))!important;
+    height:calc(64px + env(safe-area-inset-top))!important;min-height:calc(64px + env(safe-area-inset-top))!important;
+    margin:calc(8px + env(safe-area-inset-top)) 10px 0!important;
+    padding:calc(7px + env(safe-area-inset-top)) 10px 7px!important;
+    border-radius:19px!important;border:1px solid rgba(115,151,179,.25)!important;
+  }
+  #app>.conversation .header-profile-hit{gap:13px!important}
+  #app>.conversation .header-profile-hit>.chat-avatar{width:42px!important;height:42px!important;flex-basis:42px!important}
+}
