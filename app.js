@@ -430,7 +430,7 @@ $('sendBtn').addEventListener('click',async()=>{
  catch(error){showLogin('خطا در ارسال ایمیل: '+error.message)}finally{$('sendBtn').disabled=false}
 });
 client.auth.onAuthStateChange((event,session)=>{if(session?.user){$('loginPage').classList.add('hidden');setTimeout(()=>showDashboard(session.user),0)}else if(event==='SIGNED_OUT'){$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');applyBottomNavVisibility()}});
-async function checkSession(){try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session)await showDashboard(data.session.user);else $('loginPage').classList.remove('hidden')}catch(error){$('loginPage').classList.remove('hidden');showLogin('برای ادامه، ایمیل خودت را وارد کن.')}}
+async function checkSession(){try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){await showDashboard(data.session.user)}else if(!currentUser&&document.body.dataset.loaded!=='yes'){$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');applyBottomNavVisibility()}}catch(error){console.warn('TEXRA session check:',error);if(currentUser||document.body.dataset.loaded==='yes'){return}$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');applyBottomNavVisibility();showLogin('برای ادامه، دوباره وضعیت ورود را بررسی کن.')}}
 checkSession();
 $('searchInput').addEventListener('input',renderChats);
 document.querySelectorAll('.tabs button').forEach(button=>button.addEventListener('click',()=>{currentFilter=button.dataset.filter;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b===button));renderChats()}));
