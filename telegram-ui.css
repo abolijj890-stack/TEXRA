@@ -1325,3 +1325,49 @@ html body #app.mobile-chat>.conversation>.composer.has-text .composer-send-wrap{
  .texra-recording-ui .recording-send{width:60px;height:60px;flex-basis:60px}
  .texra-recording-ui .recording-lock{right:4px;bottom:74px}
 }
+
+/* TEXRA recorder refinement — compact Telegram-like proportions */
+.texra-recording-ui{
+ left:4px!important;right:4px!important;bottom:0!important;height:54px!important;
+ gap:5px!important;align-items:center!important;
+}
+.texra-recording-ui .recording-bar{
+ height:48px!important;min-height:48px!important;
+ border-radius:28px!important;padding:0 13px!important;gap:10px!important;
+ box-shadow:0 2px 8px rgba(0,0,0,.10)!important;
+}
+.texra-recording-ui .recording-dot{
+ width:9px!important;height:9px!important;flex-basis:9px!important;
+}
+.texra-recording-ui #recordingTimer{font-size:17px!important;font-weight:500!important}
+.texra-recording-ui .recording-hint{font-size:14px!important;line-height:1.2!important}
+.texra-recording-ui .recording-cancel{font-size:15px!important;min-width:32px!important;padding:0!important}
+.texra-recording-ui .recording-control{
+ width:42px!important;height:42px!important;flex-basis:42px!important;font-size:21px!important;
+ box-shadow:0 2px 7px rgba(0,0,0,.13)!important;
+}
+.texra-recording-ui .recording-send{
+ width:48px!important;height:48px!important;flex-basis:48px!important;
+}
+.texra-recording-ui .recording-send svg{width:24px!important;height:24px!important}
+.texra-recording-ui .recording-lock{
+ right:4px!important;bottom:59px!important;width:38px!important;height:74px!important;
+ border-radius:22px!important;font-size:24px!important;
+ box-shadow:0 2px 7px rgba(0,0,0,.12)!important;
+}
+.texra-recording-ui .recording-lock svg{width:25px!important;height:25px!important}
+.texra-recording-ui.locked .recording-bar{gap:9px!important}
+.texra-recording-ui.locked .recording-dot{
+ width:11px!important;height:11px!important;flex-basis:11px!important;
+ box-shadow:0 0 0 5px rgba(223,119,119,.13)!important;
+}
+@media(max-width:850px){
+ .texra-recording-ui{left:2px!important;right:2px!important;bottom:0!important;height:50px!important;gap:4px!important}
+ .texra-recording-ui .recording-bar{height:44px!important;min-height:44px!important;padding:0 11px!important;gap:8px!important}
+ .texra-recording-ui #recordingTimer{font-size:16px!important}
+ .texra-recording-ui .recording-hint{font-size:12px!important}
+ .texra-recording-ui .recording-cancel{font-size:14px!important;min-width:29px!important}
+ .texra-recording-ui .recording-control{width:38px!important;height:38px!important;flex-basis:38px!important}
+ .texra-recording-ui .recording-send{width:44px!important;height:44px!important;flex-basis:44px!important}
+ .texra-recording-ui .recording-lock{right:2px!important;bottom:54px!important;width:34px!important;height:66px!important}
+}
