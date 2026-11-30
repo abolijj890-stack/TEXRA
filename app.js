@@ -131,16 +131,53 @@ async function loadConversations(){
 async function startConversation(uid){
  if(!currentUser||!uid){alert('شناسه کاربر معتبر نیست.');return}
  if(uid===currentUser.id){setMainScreen('chats');return}
- const existing=chats.find(c=>c.type==='personal'&&c.otherUserId===uid);
- if(existing){const i=chats.findIndex(c=>c.id===existing.id);if(i>=0)openChat(i);setMainScreen('chats');return}
- const {data,error}=await client.rpc('texra_create_conversation',{p_member_ids:[uid],p_title:null,p_type:'personal'});
- if(error){alert('گفتگو باز نشد: '+error.message);return}
- const conversationId=typeof data==='string'?data:(data?.id||data?.conversation_id);
- if(!conversationId){alert('گفتگو ساخته شد اما شناسه آن از سرور دریافت نشد.');return}
- await loadConversations();
+ let conversationId=null;
+ const local=chats.find(c=>c.type==='personal'&&c.otherUserId===uid);
+ if(local)conversationId=local.id;
+ if(!conversationId){
+  const {data:mine,error:mineError}=await client.from('conversation_members').select('conversation_id').eq('user_id',currentUser.id);
+  if(mineError){alert('گفتگوهای قبلی بررسی نشدند: '+mineError.message);return}
+  const ids=[...new Set((mine||[]).map(x=>x.conversation_id).filter(Boolean))];
+  if(ids.length){
+   const {data:rows,error:rowsError}=await client.from('conversations').select('id,title,conversation_type').in('id',ids).eq('conversation_type','personal');
+   if(rowsError){alert('فهرست گفتگوهای خصوصی دریافت نشد: '+rowsError.message);return}
+   const personalIds=(rows||[]).map(x=>x.id);
+   if(personalIds.length){
+    const {data:members,error:membersError}=await client.from('conversation_members').select('conversation_id,user_id').in('conversation_id',personalIds);
+    if(membersError){alert('اعضای گفتگوها دریافت نشدند: '+membersError.message);return}
+    const found=(rows||[]).find(row=>{
+     const users=(members||[]).filter(m=>m.conversation_id===row.id).map(m=>m.user_id);
+     return users.includes(currentUser.id)&&users.includes(uid);
+    });
+    if(found)conversationId=found.id;
+   }
+  }
+ }
+ if(!conversationId){
+  const {data,error}=await client.rpc('texra_create_conversation',{p_member_ids:[uid],p_title:null,p_type:'personal'});
+  if(error){alert('گفتگو باز نشد: '+error.message);return}
+  conversationId=typeof data==='string'?data:(data?.id||data?.conversation_id);
+  if(!conversationId){alert('گفتگو ساخته شد اما شناسه آن از سرور دریافت نشد.');return}
+ }
+ const {data:row,error:rowError}=await client.from('conversations').select('id,title,conversation_type').eq('id',conversationId).maybeSingle();
+ if(rowError||!row){alert('گفتگو ساخته/پیدا شد، اما اطلاعات آن دریافت نشد: '+(rowError?.message||'گفتگو در دسترس نیست'));return}
+ const {data:members,error:membersError}=await client.from('conversation_members').select('user_id,last_read_at').eq('conversation_id',conversationId);
+ if(membersError){alert('گفتگو پیدا شد اما اعضای آن بارگذاری نشدند: '+membersError.message);return}
+ const me= (members||[]).find(m=>m.user_id===currentUser.id);
+ if(!me){alert('گفتگو پیدا شد اما عضویت حساب شما در آن تأیید نشد.');return}
+ const {data:profile}=await client.from('texra_profiles').select('display_name,username').eq('user_id',uid).maybeSingle();
+ const chat={
+  id:row.id,name:profile?.display_name||profile?.username||'کاربر TEXRA',avatar:'👤',
+  preview:'هنوز پیامی ارسال نشده',time:'',unread:0,type:'personal',otherUserId:uid,
+  messages:[],lastReadAt:me.last_read_at||null,conversationType:row.conversation_type
+ };
  let i=chats.findIndex(c=>c.id===conversationId);
- if(i<0){alert('گفتگو ایجاد شد اما در فهرست گفتگوها بارگذاری نشد. لطفاً یک‌بار فهرست را تازه‌سازی کن.');return}
- openChat(i);setMainScreen('chats');
+ if(i<0){chats.unshift(chat);i=0}else{chats[i]={...chats[i],...chat}}
+ activeChat=i;
+ await loadMessages(conversationId);
+ i=chats.findIndex(c=>c.id===conversationId);
+ if(i>=0)openChat(i);
+ setMainScreen('chats');
 }
 function closeChatOptions(){$('chatOptionsOverlay').classList.remove('show')}
 function openChatOptions(){if(!activeConversation())return alert('اول یک گفتگو را باز کن.');$('chatOptionsOverlay').classList.add('show')}
