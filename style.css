@@ -486,3 +486,45 @@ body{background:radial-gradient(ellipse at 50% -10%,#d9edff 0,transparent 48%),l
 .profile-section {
   -webkit-tap-highlight-color: transparent;
 }
+
+/* TEXRA - Full Screen Profile */
+.profile-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 120 !important;
+  padding: 0 !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  background: #fff !important;
+  backdrop-filter: none !important;
+}
+
+.profile-modal.show {
+  display: flex !important;
+}
+
+.profile-card {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: calc(12px + env(safe-area-inset-top))
+           16px
+           calc(20px + env(safe-area-inset-bottom)) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  color: #17304f !important;
+  overscroll-behavior: contain;
+}
+
+.profile-close {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
