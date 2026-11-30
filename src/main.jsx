@@ -1,33 +1,216 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { createClient } from '@supabase/supabase-js';
 import './styles.css';
 
-function MigrationShell() {
+// همان پروژه و تنظیمات احراز هویت نسخه فعلی TEXRA
+const supabase = createClient(
+  'https://tmyjubzteykpthtrroef.supabase.co',
+  'sb_publishable_7Q27_Dpb7msTgltOYh7BKQ_yQJyzKHB',
+  {
+    auth: {
+      storageKey: 'texra-auth-v1',
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      flowType: 'implicit',
+    },
+  }
+);
+
+function BrandMark() {
   return (
-    <main className="min-h-screen bg-[#17212b] px-4 py-10 text-white">
-      <section className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#0e1621] p-8 text-center shadow-2xl">
-        <div className="mb-5 grid h-16 w-16 place-items-center rounded-full bg-[#24A1DE] text-3xl font-extrabold shadow-lg shadow-sky-500/20">T</div>
-        <p className="text-xs font-semibold tracking-[0.28em] text-[#7d8b99]">THE FUTURE OF CONNECTION</p>
-        <h1 className="mt-3 text-3xl font-extrabold">TEXRA</h1>
-        <h2 className="mt-8 text-xl font-bold">زیرساخت نسخه جدید آماده است</h2>
-        <p className="mt-3 max-w-xl text-sm leading-8 text-[#aab7c4]">
-          این محیط برای انتقال مرحله‌ای TEXRA به React و Tailwind ساخته شده است.
-          نسخه فعلی پیام‌رسان، ورود ایمیلی و اطلاعات Supabase در این مرحله تغییر نکرده‌اند.
-        </p>
-        <div className="mt-8 grid w-full gap-3 text-right sm:grid-cols-2">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-            <strong className="text-[#24A1DE]">React + Vite</strong>
-            <p className="mt-1 text-xs leading-6 text-[#7d8b99]">ساختار کامپوننتی و ابزار توسعه</p>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-            <strong className="text-[#24A1DE]">Tailwind CSS</strong>
-            <p className="mt-1 text-xs leading-6 text-[#7d8b99]">سیستم استایل‌دهی جدید</p>
-          </div>
+    <div className="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" role="img">
+        <path d="M10 13.5h28v5H27v17h-6v-17H10z" fill="currentColor" />
+        <path d="M30.5 25.5 38 33l-3.8 3.8-7.5-7.5z" fill="#dff5ff" />
+      </svg>
+    </div>
+  );
+}
+
+function EnvelopeIcon() {
+  return (
+    <svg className="envelope-icon" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+      <rect x="12" y="22" width="72" height="52" rx="12" stroke="currentColor" strokeWidth="5" />
+      <path d="m17 29 31 25 31-25" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="m18 68 22-20M78 68 56 48" stroke="currentColor" strokeWidth="4" strokeLinecap="round" opacity=".7" />
+    </svg>
+  );
+}
+
+function LoginPage() {
+  const [email, setEmail] = useState('');
+  const [stage, setStage] = useState('email');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+
+  const normalizedEmail = email.trim().toLowerCase();
+  const validEmail = useMemo(
+    () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail),
+    [normalizedEmail]
+  );
+
+  useEffect(() => {
+    if (seconds <= 0) return undefined;
+    const timer = window.setTimeout(() => setSeconds(value => value - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [seconds]);
+
+  // درخواست واقعی Magic Link به Supabase
+  async function sendMagicLink(isResend = false) {
+    if (!validEmail || busy || (isResend && seconds > 0)) return;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const { error: authError } = await supabase.auth.signInWithOtp({
+        email: normalizedEmail,
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: window.location.origin + window.location.pathname,
+        },
+      });
+      if (authError) throw authError;
+      setStage('sent');
+      setSeconds(60);
+      setNotice(isResend ? 'لینک ورود دوباره ارسال شد.' : '');
+    } catch (err) {
+      setError(err?.message || 'ارسال لینک ورود انجام نشد. دوباره تلاش کن.');
+      if (!isResend) setStage('email');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function goBack() {
+    setStage('email');
+    setError('');
+    setNotice('');
+    setSeconds(0);
+  }
+
+  return (
+    <main className="login-shell" dir="rtl">
+      <div className="ambient ambient-one" />
+      <div className="ambient ambient-two" />
+      <section className="login-card" aria-live="polite">
+        <header className="brand-header">
+          <BrandMark />
+          <h1>ورود به تک‌سرا</h1>
+          <p>ارتباطاتت را از یک جای امن ادامه بده.</p>
+        </header>
+
+        <div key={stage} className="stage-content">
+          {stage === 'email' ? (
+            <form onSubmit={event => { event.preventDefault(); sendMagicLink(false); }}>
+              <div className="section-heading">
+                <h2>ورود با ایمیل</h2>
+                <p>ایمیل خود را وارد کنید تا لینک ورود برایتان ارسال شود.</p>
+              </div>
+
+              <label className="field-label" htmlFor="email">ایمیل</label>
+              <div className={`input-wrap ${error ? 'has-error' : ''}`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="3" />
+                  <path d="m4 7 8 6 8-6" />
+                </svg>
+                <input
+                  id="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="example@email.com"
+                  value={email}
+                  onChange={event => { setEmail(event.target.value); setError(''); }}
+                  autoFocus
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? 'email-error' : undefined}
+                />
+              </div>
+              {error && <p className="error-text" id="email-error">{error}</p>}
+
+              <button className="primary-button" type="submit" disabled={!validEmail || busy}>
+                {busy ? <><span className="spinner" /> در حال ارسال...</> : 'ارسال لینک ورود'}
+              </button>
+              <p className="legal-note">با ورود، شرایط و قوانین را می‌پذیرید.</p>
+            </form>
+          ) : (
+            <div className="sent-state">
+              <div className="envelope-wrap"><EnvelopeIcon /></div>
+              <h2>ایمیل خود را بررسی کنید</h2>
+              <p className="sent-description">
+                ما یک لینک ورود به <strong dir="ltr">{normalizedEmail}</strong> ارسال کردیم.
+                روی لینک کلیک کنید تا وارد شوید.
+              </p>
+              {notice && <p className="success-note">{notice}</p>}
+              {error && <p className="error-text centered">{error}</p>}
+              <button className="secondary-button" type="button" onClick={goBack} disabled={busy}>
+                بازگشت
+              </button>
+              <button
+                className="resend-button"
+                type="button"
+                onClick={() => sendMagicLink(true)}
+                disabled={seconds > 0 || busy}
+              >
+                {busy ? 'در حال ارسال...' : seconds > 0 ? `ارسال مجدد تا ${seconds} ثانیه` : 'ارسال مجدد'}
+              </button>
+              <p className="spam-note">ایمیل را دریافت نکردید؟ پوشه اسپم را بررسی کنید.</p>
+            </div>
+          )}
         </div>
-        <p className="mt-8 text-xs text-[#7d8b99]">مرحله اول مهاجرت — نسخه آزمایشی مستقل</p>
+
+        <footer className="card-footer">
+          <span className="footer-dot" />
+          <span>ورود امن با لینک جادویی</span>
+        </footer>
       </section>
+      <p className="page-caption">TEXRA <span>·</span> THE FUTURE OF CONNECTION</p>
     </main>
   );
 }
 
-createRoot(document.getElementById('root')).render(<MigrationShell />);
+function App() {
+  const [sessionReady, setSessionReady] = useState(false);
+  const [userEmail, setUserEmail] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!alive) return;
+      if (data.session?.user) setUserEmail(data.session.user.email || '');
+      setSessionReady(true);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) setUserEmail(session.user.email || '');
+    });
+    return () => {
+      alive = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  if (!sessionReady) {
+    return <main className="loading-screen" dir="rtl"><span className="spinner" /> در حال بررسی وضعیت ورود...</main>;
+  }
+
+  if (userEmail) {
+    return (
+      <main className="login-shell" dir="rtl">
+        <section className="login-card signed-in">
+          <BrandMark />
+          <h1>ورود موفق بود</h1>
+          <p><strong dir="ltr">{userEmail}</strong></p>
+          <p>حساب شما با موفقیت تأیید شد. برای ادامه به نسخه اصلی تک‌سرا برگردید.</p>
+          <a className="primary-button link-button" href="./">رفتن به تک‌سرا</a>
+        </section>
+      </main>
+    );
+  }
+  return <LoginPage />;
+}
+
+createRoot(document.getElementById('root')).render(<App />);
