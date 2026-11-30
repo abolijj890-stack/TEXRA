@@ -7,7 +7,7 @@
 <title>TEXRA — The Future of Connection</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=verified-badge-inline-20261130">
+<link rel="stylesheet" href="style.css?v=profile-channel-picker-20261130">
 <link rel="stylesheet" href="glass.css?v=space-glass-20261130-2">
 
 
@@ -115,20 +115,27 @@
   <div class="profile-section profile-detail-section"><h3>▧ رسانه‌های مشترک</h3><div class="profile-note">رسانه‌های ردوبدل‌شده در این گفتگو در این بخش نمایش داده می‌شوند.</div><div class="profile-empty-grid"><span>تصاویر و ویدیوها</span><span>هنوز رسانه‌ای ثبت نشده</span></div></div>
   <div class="profile-section profile-detail-section"><h3>▤ فایل‌ها و لینک‌ها</h3><div class="profile-empty-grid"><span>فایل‌ها</span><span>لینک‌ها</span></div><div class="profile-note">محتوای مشترک پس از اتصال بخش رسانه‌ها نمایش داده می‌شود.</div></div>
   <div class="profile-section profile-detail-section"><h3>♧ گروه‌های مشترک</h3><div class="profile-note">گروه مشترکی برای نمایش پیدا نشد.</div></div>
-  <div class="profile-section hidden" id="profileEditor"><h3>ویرایش پروفایل من</h3><div class="profile-edit-grid">
-   <label>نام نمایشی<input id="editDisplayName" maxlength="40" placeholder="نامی که دیگران می‌بینند"></label>
-   <label>نام<input id="editFirstName" maxlength="40" placeholder="نام"></label>
-   <label>نام خانوادگی<input id="editLastName" maxlength="50" placeholder="نام خانوادگی"></label>
-   <label>تاریخ تولد<input id="editBirthDate" type="date"></label>
-   <label>نام کانال متصل<input id="editChannelName" maxlength="80" placeholder="نام کانال"></label>
-   <label>نام کاربری<input id="editUsername" maxlength="24" placeholder="username" dir="ltr"></label>
-   <label>درباره من<textarea id="editBio" maxlength="240" placeholder="چند خط درباره خودت..."></textarea></label>
-   <label>تصویر پروفایل<input id="editAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
-   <label>پس‌زمینه قاب عکس<input id="editAvatarBackgroundFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
-   <label>موسیقی پروفایل از گوشی<input id="editMusicFile" type="file" accept="audio/*"></label>
-  </div><p class="profile-note">تصویر حداکثر 5 مگابایت و موسیقی حداکثر 15 مگابایت. فایل‌ها در فضای ذخیره‌سازی TEXRA قرار می‌گیرند و برای بازدیدکنندگان پروفایل قابل پخش/نمایش هستند. شناسه @Abolfazl پس از رزرو، قابل تغییر نخواهد بود.</p><button class="profile-save" id="saveProfileBtn" type="button">ذخیره تغییرات</button><div class="profile-status" id="profileSaveStatus"></div></div>
+  <div class="profile-section hidden" id="profileEditor"><h3>ویرایش پروفایل من</h3>
+   <div id="profileEditFields">
+    <div class="profile-edit-grid">
+     <label>نام نمایشی<input id="editDisplayName" maxlength="40" placeholder="نامی که دیگران می‌بینند"></label>
+     <label>نام<input id="editFirstName" maxlength="40" placeholder="نام"></label>
+     <label>نام خانوادگی<input id="editLastName" maxlength="50" placeholder="نام خانوادگی"></label>
+     <label>تاریخ تولد<input id="editBirthDate" type="date"></label>
+     <div class="profile-channel-field"><span>کانال متصل به پروفایل</span><div class="profile-channel-selected" id="editChannelSelectedName">هنوز کانالی انتخاب نشده است</div><div class="profile-channel-buttons"><button id="addProfileChannelBtn" type="button">＋ افزودن کانال</button><button id="removeProfileChannelBtn" type="button" class="hidden">حذف اتصال</button></div></div>
+     <label>نام کاربری<input id="editUsername" maxlength="24" placeholder="username" dir="ltr"></label>
+     <label>درباره من<textarea id="editBio" maxlength="240" placeholder="چند خط درباره خودت..."></textarea></label>
+     <label>تصویر پروفایل<input id="editAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+     <label>پس‌زمینه قاب عکس<input id="editAvatarBackgroundFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+     <label>موسیقی پروفایل از گوشی<input id="editMusicFile" type="file" accept="audio/*"></label>
+    </div>
+    <p class="profile-note">برای اتصال، کانال خودت را از فهرست گفتگوها انتخاب کن. تصویر حداکثر 5 مگابایت و موسیقی حداکثر 15 مگابایت است.</p>
+    <button class="profile-save" id="saveProfileBtn" type="button">ذخیره تغییرات</button><div class="profile-status" id="profileSaveStatus"></div>
+   </div>
+   <div id="channelPickerPanel" class="profile-channel-picker hidden"><div class="profile-channel-picker-head"><button id="backFromChannelPicker" type="button">‹ بازگشت</button><strong>انتخاب کانال من</strong></div><p class="profile-note">فقط کانال‌هایی نمایش داده می‌شوند که خودت ساخته‌ای.</p><div id="profileChannelChoices"></div></div>
+  </div>
  </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=telegram-verified-badge-20261130"></script>
+<script src="app.js?v=profile-channel-picker-20261130"></script>
 </body></html>
