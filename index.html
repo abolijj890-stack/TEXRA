@@ -99,8 +99,13 @@
     <button type="button" class="composer-icon-btn composer-emoji-btn" id="emojiBtn" title="استیکرها" aria-label="استیکرها"><svg viewBox="0 0 24 24"><path d="M4 4h16v11l-5 5H4z"/><path d="M15 20v-5h5M8 9h8M8 13h4"/></svg></button>
     <div class="composer-send-wrap">
      <button type="button" class="composer-icon-btn composer-mic-btn" id="micBtn" title="ضبط پیام صوتی" aria-label="ضبط پیام صوتی"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></button>
-     <button type="button" class="composer-icon-btn composer-camera-btn" id="cameraBtn" title="ضبط ویدئو مسیج" aria-label="ضبط ویدئو مسیج"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg></button>
      <button type="submit" class="composer-icon-btn composer-send-btn" id="sendMessageBtn" title="ارسال پیام" aria-label="ارسال پیام"><svg viewBox="0 0 24 24"><path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z"/><path d="M9.7 13.3 21 3"/></svg></button>
+    </div>
+    <div class="texra-recording-ui" id="recordingUI" aria-live="polite">
+     <button type="button" class="recording-lock hidden" id="recordingLock" aria-label="قفل ضبط">♙</button>
+     <div class="recording-bar"><span class="recording-dot"></span><strong id="recordingTimer">0:00,0</strong><span class="recording-hint" id="recordingHint">برای لغو کردن، نوار را بکشید</span><button type="button" id="recordingCancel" class="recording-cancel"></button></div>
+     <button type="button" class="recording-control hidden" id="recordingPause" aria-label="توقف موقت">Ⅱ</button>
+     <button type="button" class="recording-control recording-send hidden" id="recordingSend" aria-label="ارسال ضبط"><svg viewBox="0 0 24 24"><path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z"/></svg></button>
     </div>
     <div class="composer-emoji-menu" id="emojiMenu" aria-label="انتخاب ایموجی">
      <button type="button" data-emoji="😀">😀</button><button type="button" data-emoji="😂">😂</button><button type="button" data-emoji="🥹">🥹</button><button type="button" data-emoji="😍">😍</button><button type="button" data-emoji="😘">😘</button><button type="button" data-emoji="😊">😊</button><button type="button" data-emoji="😉">😉</button><button type="button" data-emoji="❤️">❤️</button><button type="button" data-emoji="🔥">🔥</button><button type="button" data-emoji="👍">👍</button><button type="button" data-emoji="🙏">🙏</button><button type="button" data-emoji="🎉">🎉</button><button type="button" data-emoji="😎">😎</button><button type="button" data-emoji="🤔">🤔</button><button type="button" data-emoji="😭">😭</button><button type="button" data-emoji="💙">💙</button><button type="button" data-emoji="✨">✨</button><button type="button" data-emoji="🌹">🌹</button><button type="button" data-emoji="🥰">🥰</button><button type="button" data-emoji="😅">😅</button>
@@ -208,5 +213,5 @@
  </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=video-message-controls-v1-20261201"></script>
+<script src="app.js?v=telegram-hold-recording-v1-20261201"></script>
 </body></html>
