@@ -1371,3 +1371,71 @@ html body #app.mobile-chat>.conversation>.composer.has-text .composer-send-wrap{
  .texra-recording-ui .recording-send{width:44px!important;height:44px!important;flex-basis:44px!important}
  .texra-recording-ui .recording-lock{right:2px!important;bottom:54px!important;width:34px!important;height:66px!important}
 }
+
+/* TEXRA — recording controls live INSIDE the composer, not in a floating panel */
+html body #app>.conversation>.composer,
+html body #app.mobile-chat>.conversation>.composer{position:relative!important;overflow:visible!important}
+html body #app>.conversation>.composer.is-recording,
+html body #app.mobile-chat>.conversation>.composer.is-recording{
+ display:flex!important;align-items:center!important;gap:8px!important;
+ min-height:54px!important;height:54px!important;padding:5px 8px!important;
+ background:#fff!important;border-radius:30px!important;border:1px solid rgba(0,0,0,.06)!important;
+ box-shadow:0 2px 9px rgba(0,0,0,.10)!important;
+}
+html body #app>.conversation>.composer.is-recording> :not(.texra-recording-ui),
+html body #app.mobile-chat>.conversation>.composer.is-recording> :not(.texra-recording-ui){display:none!important}
+html body #app>.conversation>.composer .texra-recording-ui,
+html body #app.mobile-chat>.conversation>.composer .texra-recording-ui{
+ position:absolute!important;inset:0!important;left:0!important;right:0!important;bottom:0!important;
+ width:100%!important;height:100%!important;min-height:0!important;
+ display:none!important;align-items:center!important;gap:7px!important;
+ padding:4px 7px!important;box-sizing:border-box!important;
+ background:transparent!important;border:0!important;border-radius:inherit!important;
+ box-shadow:none!important;pointer-events:none!important;z-index:5!important;
+}
+html body #app>.conversation>.composer.is-recording .texra-recording-ui,
+html body #app.mobile-chat>.conversation>.composer.is-recording .texra-recording-ui{
+ display:flex!important
+}
+html body #app>.conversation>.composer .texra-recording-ui .recording-bar,
+html body #app.mobile-chat>.conversation>.composer .texra-recording-ui .recording-bar{
+ height:100%!important;min-height:0!important;flex:1 1 auto!important;min-width:0!important;
+ padding:0 9px!important;gap:8px!important;border-radius:24px!important;
+ background:transparent!important;box-shadow:none!important;pointer-events:auto!important;
+}
+html body #app>.conversation>.composer .texra-recording-ui #recordingTimer,
+html body #app.mobile-chat>.conversation>.composer .texra-recording-ui #recordingTimer{font-size:15px!important}
+html body #app>.conversation>.composer .texra-recording-ui .recording-hint,
+html body #app.mobile-chat>.conversation>.composer .texra-recording-ui .recording-hint{font-size:12px!important}
+html body #app>.conversation>.composer .texra-recording-ui .recording-cancel,
+html body #app.mobile-chat>.conversation>.composer .texra-recording-ui .recording-cancel{font-size:14px!important;min-width:30px!important}
+html body #app>.conversation>.composer .texra-recording-ui .recording-control,
+html body #app.mobile-chat>.conversation>.composer .texra-recording-ui .recording-control{
+ width:38px!important;height:38px!important;flex:0 0 38px!important;
+ box-shadow:none!important;background:transparent!important;color:#6b7880!important;
+}
+html body #app>.conversation>.composer .texra-recording-ui .recording-send,
+html body #app.mobile-chat>.conversation>.composer .texra-recording-ui .recording-send{
+ width:42px!important;height:42px!important;flex-basis:42px!important;
+ background:#269bd7!important;color:#fff!important;
+}
+html body #app>.conversation>.composer .texra-recording-ui .recording-lock,
+html body #app.mobile-chat>.conversation>.composer .texra-recording-ui .recording-lock{
+ right:9px!important;bottom:calc(100% + 7px)!important;
+ width:30px!important;height:54px!important;border-radius:18px!important;
+ background:#fff!important;box-shadow:0 2px 7px rgba(0,0,0,.12)!important;
+}
+html body #app>.conversation>.composer.is-recording .recording-lock.hidden,
+html body #app.mobile-chat>.conversation>.composer.is-recording .recording-lock.hidden{display:none!important}
+@media(max-width:850px){
+ html body #app>.conversation>.composer.is-recording,
+ html body #app.mobile-chat>.conversation>.composer.is-recording{height:50px!important;min-height:50px!important;padding:4px 6px!important}
+ html body #app>.conversation>.composer .texra-recording-ui,
+ html body #app.mobile-chat>.conversation>.composer .texra-recording-ui{gap:4px!important;padding:3px 5px!important}
+ html body #app>.conversation>.composer .texra-recording-ui .recording-control,
+ html body #app.mobile-chat>.conversation>.composer .texra-recording-ui .recording-control{width:34px!important;height:34px!important;flex-basis:34px!important}
+ html body #app>.conversation>.composer .texra-recording-ui .recording-send,
+ html body #app.mobile-chat>.conversation>.composer .texra-recording-ui .recording-send{width:39px!important;height:39px!important;flex-basis:39px!important}
+ html body #app>.conversation>.composer .texra-recording-ui .recording-lock,
+ html body #app.mobile-chat>.conversation>.composer .texra-recording-ui .recording-lock{right:7px!important}
+}
