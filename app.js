@@ -429,8 +429,8 @@ $('sendBtn').addEventListener('click',async()=>{
  try{const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});if(error)throw error;showLogin('لینک ورود به ایمیلت ارسال شد. ایمیلت رو بررسی کن.',true)}
  catch(error){showLogin('خطا در ارسال ایمیل: '+error.message)}finally{$('sendBtn').disabled=false}
 });
-client.auth.onAuthStateChange((event,session)=>{if(session?.user)setTimeout(()=>showDashboard(session.user),0);else if(event==='SIGNED_OUT'){$('app').classList.add('hidden');$('loginPage').classList.remove('hidden')}});
-async function checkSession(){const {data,error}=await client.auth.getSession();if(!error&&data.session)await showDashboard(data.session.user)}
+client.auth.onAuthStateChange((event,session)=>{if(session?.user){$('loginPage').classList.add('hidden');setTimeout(()=>showDashboard(session.user),0)}else if(event==='SIGNED_OUT'){$('app').classList.add('hidden');$('loginPage').classList.remove('hidden')}});
+async function checkSession(){try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session)await showDashboard(data.session.user);else $('loginPage').classList.remove('hidden')}catch(error){$('loginPage').classList.remove('hidden');showLogin('برای ادامه، ایمیل خودت را وارد کن.')}}
 checkSession();
 $('searchInput').addEventListener('input',renderChats);
 document.querySelectorAll('.tabs button').forEach(button=>button.addEventListener('click',()=>{currentFilter=button.dataset.filter;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b===button));renderChats()}));
