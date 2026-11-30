@@ -9,7 +9,7 @@ function scheduleRealtimeMessageLoad(cid){const old=realtimeMessageTimers.get(ci
 const faTime=v=>new Date(v).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
 const activeConversation=()=>chats[activeChat]||null;
 function showLogin(message,success=false){$('loginMessage').textContent=message;$('loginMessage').className='login-message'+(success?' success':'')}
-function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[ch]))}\nfunction renderChats(){
+function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}\nfunction renderChats(){
  const query=$('searchInput').value.trim().toLowerCase();$('chatList').innerHTML='';let visibleCount=0;
  chats.forEach((chat,index)=>{const matches=(chat.name||'').toLowerCase().includes(query)||(chat.preview||'').toLowerCase().includes(query);const filter=currentFilter==='all'||(currentFilter==='unread'&&chat.unread>0)||(currentFilter==='groups'&&chat.type==='groups')||(currentFilter==='channels'&&chat.type==='channels');if(!matches||!filter)return;visibleCount++;
  const b=document.createElement('button');b.className='chat-item'+(index===activeChat?' selected':'');b.innerHTML='<div class="chat-avatar"></div><div class="chat-info"><div class="chat-name"></div><span class="chat-preview"></span></div><div class="chat-meta"><span></span><span class="unread"></span></div>';
