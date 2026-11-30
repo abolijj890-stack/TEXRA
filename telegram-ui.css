@@ -179,17 +179,13 @@ html[data-texra-theme="dark"] .profile-card .profile-hero h2,
 html[data-texra-theme="dark"] .profile-card #publicProfileName{color:#f2f5f7!important}
 
 
+
 /* APP-WIDE THEME TEXT: readable black text in light mode, white in dark mode. */
 :root{--texra-content-text:#17212b;--texra-content-muted:#526170}
 html[data-texra-theme="dark"]{--texra-content-text:#f2f5f7;--texra-content-muted:#c0ccd6}
-#app :is(h1,h2,h3,h4,h5,h6,p,label,strong,b,small,span,div,a,li,dt,dd,summary,em),
-#profileModal :is(h1,h2,h3,h4,h5,h6,p,label,strong,b,small,span,div,a,li,dt,dd,summary,em){
+#app :is(h1,h2,h3,h4,h5,h6,p,label,strong,b,small,span,div,a,li,dt,dd,summary,em):not(button):not(button *):not(.avatar):not(.avatar *):not(.chat-avatar):not(.chat-avatar *):not(.unread):not(.badge):not(.verified-mark):not(.texra-icon):not(.texra-icon *):not(.nav-icon):not(.nav-icon *),
+#profileModal :is(h1,h2,h3,h4,h5,h6,p,label,strong,b,small,span,div,a,li,dt,dd,summary,em):not(button):not(button *):not(.avatar):not(.avatar *):not(.chat-avatar):not(.chat-avatar *):not(.unread):not(.badge):not(.verified-mark):not(.texra-icon):not(.texra-icon *){
  color:var(--texra-content-text)!important;
-}
-/* Keep purposeful controls, status chips, icons and colored actions in their designed colors. */
-#app :is(button,button *,input[type="submit"],input[type="button"],.avatar,.chat-avatar,.unread,.badge,.verified-mark,.texra-icon,.nav-icon),
-#profileModal :is(button,button *,input[type="submit"],input[type="button"],.avatar,.chat-avatar,.unread,.badge,.verified-mark,.texra-icon){
- color:revert!important;
 }
 #app :is(input:not([type="checkbox"]):not([type="radio"]),textarea,select),
 #profileModal :is(input:not([type="checkbox"]):not([type="radio"]),textarea,select){
