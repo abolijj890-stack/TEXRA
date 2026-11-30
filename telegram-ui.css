@@ -155,3 +155,18 @@ html[data-texra-theme="dark"] .profile-presence-dot{background:#8b9aa7}
 #addContactSaveBtn{background:linear-gradient(120deg,#24a1de,#1683c1);color:white;box-shadow:0 7px 22px #1683c144}
 @keyframes addContactFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:850px){.add-contact-screen{width:100%;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}.add-contact-toolbar{height:calc(58px + env(safe-area-inset-top))}.add-contact-content{padding-top:42px}}
+
+
+/* Dedicated self-profile presentation */
+.profile-own .profile-toolbar{background:linear-gradient(110deg,#142c40,#17212b)!important;border-bottom:1px solid #24a1de22!important}
+.profile-own .profile-toolbar strong{color:#eaf7ff}
+.profile-own .profile-hero{padding-top:30px!important;padding-bottom:22px!important;background:radial-gradient(ellipse at 50% 0%,#24a1de20,transparent 68%)}
+.profile-own .profile-photo{box-shadow:0 0 0 3px #24a1de55,0 12px 34px #0005!important}
+.profile-own .profile-hero h2{font-size:21px!important}
+.profile-own .profile-presence{display:inline-flex;margin:8px auto 0!important;padding:6px 12px;border:1px solid #24a1de35;border-radius:20px;background:#24a1de12;color:#8bcdf0!important}
+.profile-own .profile-about-card{border:1px solid #24a1de24;background:linear-gradient(145deg,#132b3d,#0e1621)}
+.profile-own .profile-about-card>small{color:#5bb8e8;font-weight:700}
+.profile-own .profile-option-list{border:1px solid #ffffff0d}
+.profile-own .profile-edit-top{padding:8px 11px;border:1px solid #24a1de55;border-radius:9px;background:#24a1de18}
+.profile-own .profile-username-card{border:1px solid #24a1de20}
+@media(max-width:850px){.profile-own .profile-hero{padding-top:28px!important}}
