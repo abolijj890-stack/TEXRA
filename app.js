@@ -366,11 +366,11 @@ async function openProfile(userId){
  $('profileMusicPlayer').innerHTML='';$('profileMusicEmpty').style.display=p.music_url?'none':'block';
  if(p.music_url){const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=p.music_url;$('profileMusicPlayer').append(audio);if(p.music_name){const nm=document.createElement('div');nm.className='profile-note';nm.textContent='♫ '+p.music_name;$('profileMusicPlayer').append(nm)}}
  $('publicProfileActions').classList.toggle('hidden',openedProfileIsMine);$('editMyProfileBtn').classList.toggle('hidden',!openedProfileIsMine);$('profileEditor').classList.add('hidden');$('profileModal').classList.remove('profile-editing');
- $('profileModal').classList.add('show');
+ $('profileModal').classList.add('show');document.body.classList.add('texra-profile-open');
  if(openedProfileIsMine){$('editDisplayName').value=p.display_name||'';$('editFirstName').value=p.first_name||'';$('editLastName').value=p.last_name||'';$('editBirthDate').value=p.birth_date||'';selectedProfileChannel=p.channel_id?{id:p.channel_id,title:p.channel_name||'کانال متصل'}:null;renderSelectedProfileChannel();$('profileEditFields').classList.remove('hidden');$('channelPickerPanel').classList.add('hidden');$('editUsername').value=p.username||'';$('editBio').value=p.bio||'';$('editUsername').readOnly=false;$('editUsername').title='شناسه کاربری قابل تغییر است'}
 }
 function returnToProfileView(){const modal=$('profileModal'),card=modal.querySelector('.profile-card');modal.classList.remove('profile-editing');$('profileEditor').classList.add('hidden');$('profileEditFields').classList.remove('hidden');$('channelPickerPanel').classList.add('hidden');$('profileSaveStatus').textContent='';requestAnimationFrame(()=>{card.scrollTop=profileScrollBeforeEdit})}
-function closeProfile(){$('profileModal').classList.remove('show','profile-editing');$('profileEditor').classList.add('hidden');$('profileEditFields').classList.remove('hidden');$('channelPickerPanel').classList.add('hidden');$('profileSaveStatus').textContent='';selectedProfileChannel=null}
+function closeProfile(){document.body.classList.remove('texra-profile-open');$('profileModal').classList.remove('show','profile-editing');$('profileEditor').classList.add('hidden');$('profileEditFields').classList.remove('hidden');$('channelPickerPanel').classList.add('hidden');$('profileSaveStatus').textContent='';selectedProfileChannel=null}
 async function uploadProfileFile(file,kind){
  if(!file)return null;const max=kind==='avatar'?5*1024*1024:15*1024*1024;if(file.size>max)throw new Error(kind==='avatar'?'حجم تصویر باید حداکثر 5 مگابایت باشد.':'حجم موسیقی باید حداکثر 15 مگابایت باشد.');
  const ext=(file.name.split('.').pop()|| (kind==='avatar'?'jpg':'mp3')).toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';const path=currentUser.id+'/'+kind+'-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
@@ -632,10 +632,12 @@ function setMainScreen(screen){const chatMode=screen==='chats';$('chatList').sty
 function renderContacts(){$('contactsList').innerHTML='<div style="padding:14px;color:#91a9c9;font-size:12px">برای جستجو حداقل دو حرف از نام یا نام کاربری را وارد کن.</div>'}
 let contactSearchTimer=null;$('contactSearch')?.addEventListener('input',()=>{clearTimeout(contactSearchTimer);const q=$('contactSearch').value.trim(),area=$('contactsList');if(q.length<2){renderContacts();return}contactSearchTimer=setTimeout(async()=>{area.textContent='در حال جستجو...';const {data,error}=await client.rpc('texra_search_users',{p_query:q});if(error){area.textContent='خطا: '+error.message;return}area.innerHTML='';if(!data?.length){area.textContent='کاربری پیدا نشد.';return}data.forEach(p=>{const b=document.createElement('button');b.className='contact-row';b.style.cssText='width:100%;text-align:right;background:transparent;border:0;color:inherit;cursor:pointer';const a=document.createElement('div');a.className='chat-avatar';a.textContent='👤';const info=document.createElement('div'),n=document.createElement('strong'),u=document.createElement('small');n.textContent=p.display_name;u.textContent='@'+p.username;info.append(n,u);b.append(a,info);b.onclick=()=>openProfile(p.user_id);area.append(b)})},300)});
 document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>{
- if(b.dataset.screen==='profile'){if(currentUser)openProfile(currentUser.id);return}
- if(b.dataset.screen==='contacts')renderContacts();
- if(b.dataset.screen==='settings'){$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;}
- setMainScreen(b.dataset.screen)
+ const screen=b.dataset.screen;
+ if($('profileModal')?.classList.contains('show'))closeProfile();
+ if(screen==='profile'){setMainScreen('profile');if(currentUser)openProfile(currentUser.id);return}
+ if(screen==='contacts')renderContacts();
+ if(screen==='settings'){$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;}
+ setMainScreen(screen)
 }));
 $('focusSearchBtn').addEventListener('click',()=>$('searchInput').focus());$('settingsLogout').addEventListener('click',logout);$('settingsWallpaper').addEventListener('click',openWallpaper);$('settingsSupport').addEventListener('click',()=>location.href='mailto:texra.ir@gmail.com?subject=TEXRA%20Support');
 $('chatMoreBtn').addEventListener('click',openChatOptions);
