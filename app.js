@@ -275,7 +275,7 @@ $('searchInput').addEventListener('input',renderChats);
 document.querySelectorAll('.tabs button').forEach(button=>button.addEventListener('click',()=>{currentFilter=button.dataset.filter;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b===button));renderChats()}));
 async function sendAttachment(file){
  const chat=activeConversation();if(!chat||!file)return;
- if(file.size>50*1024*1024)return alert('حداکثر حجم فایل ۵۰ مگابایت است.');
+ if(file.size>15*1024*1024)return alert('حداکثر حجم فایل ۱۵ مگابایت است.');
  const status=$('messageInput');status.placeholder='در حال بارگذاری فایل...';
  try{
   const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
