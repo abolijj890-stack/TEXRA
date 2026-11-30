@@ -635,7 +635,7 @@ const persistentBottomNav=document.querySelector('#dashboardPanel>.bottom-nav');
 document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>{
  const screen=b.dataset.screen;
  if($('profileModal')?.classList.contains('show'))closeProfile();
- if(screen==='profile'){setMainScreen('profile');if(currentUser)openProfile(currentUser.id);return}
+ if(screen==='profile'){document.querySelectorAll('.bottom-nav button').forEach(navButton=>navButton.classList.toggle('active',navButton===b));if(currentUser)openProfile(currentUser.id);return}
  if(screen==='contacts')renderContacts();
  if(screen==='settings'){$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;}
  setMainScreen(screen)
