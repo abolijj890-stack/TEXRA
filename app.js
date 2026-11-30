@@ -608,7 +608,7 @@ function stopRecording(send){
  recordingShouldSend=send;
  try{if(activeRecorder.state!=='inactive')activeRecorder.stop();else hideRecordingUI()}catch(e){hideRecordingUI()}
 }
-function cancelRecording(){recordingShouldSend=false;if(activeRecorder&&activeRecorder.state!=='inactive')activeRecorder.stop();else hideRecordingUI()}
+function cancelRecording(){recordingShouldSend=false;recordingLocked=true;if(activeRecorder&&activeRecorder.state!=='inactive')activeRecorder.stop();else hideRecordingUI()}
 function toggleRecordingPause(){
  if(!activeRecorder)return;
  if(recordingPaused){activeRecorder.resume();recordingPaused=false;recordingPause.textContent='Ⅱ';recordingStartedAt=Date.now()-(Number(recordingTimer.dataset.elapsed||0))}
