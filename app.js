@@ -145,11 +145,16 @@ async function loadConversations(){
   const {data:rows,error:e}=await client.from('conversations').select('*').in('id',ids).order('created_at',{ascending:false});
   if(e){alert('خطا در فهرست گفتگوها: '+e.message);return}
   const validRows=rows||[],conversationIds=validRows.map(x=>x.id);
-  const [{data:memberRows,error:membersError},{data:recentMessages,error:recentError}]=await Promise.all([
+  const [{data:memberRows,error:membersError},latestResults]=await Promise.all([
    client.from('conversation_members').select('conversation_id,user_id').in('conversation_id',conversationIds),
-   client.from('messages').select('conversation_id,body,created_at').in('conversation_id',conversationIds).order('created_at',{ascending:false}).limit(Math.min(500,Math.max(100,conversationIds.length*8)))
+   Promise.all(conversationIds.map(async conversationId=>{
+    const result=await client.from('messages').select('conversation_id,body,created_at').eq('conversation_id',conversationId).order('created_at',{ascending:false}).limit(1);
+    return {conversationId,...result};
+   }))
   ]);
-  if(membersError||recentError){alert('اطلاعات اعضا یا آخرین پیام‌ها کامل دریافت نشد؛ فهرست قبلی حفظ شد. '+(membersError?.message||recentError?.message));return;}
+  const latestErrors=latestResults.filter(result=>result.error);
+  if(membersError||latestErrors.length){const detail=membersError?.message||latestErrors[0]?.error?.message||'خطای نامشخص';alert('اطلاعات اعضا یا آخرین پیام‌ها کامل دریافت نشد؛ فهرست قبلی حفظ شد. '+detail);return;}
+  const recentMessages=latestResults.flatMap(result=>result.data||[]);
   const membersByConversation=new Map();
   for(const member of memberRows||[]){if(!membersByConversation.has(member.conversation_id))membersByConversation.set(member.conversation_id,[]);membersByConversation.get(member.conversation_id).push(member.user_id)}
   const otherIds=[...new Set(validRows.filter(row=>row.conversation_type==='personal').map(row=>(membersByConversation.get(row.id)||[]).find(id=>id!==currentUser.id)).filter(Boolean))];
