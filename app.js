@@ -383,12 +383,25 @@ async function saveMyProfile(){
   if(musicFile){if(!musicFile.type.startsWith('audio/'))throw new Error('لطفاً یک فایل صوتی معتبر انتخاب کن.');music_url=await uploadProfileFile(musicFile,'music');music_name=musicFile.name}
   const {data,error}=await client.from('texra_profiles').update({display_name:display,first_name,last_name,birth_date,channel_name,username,bio,avatar_url,avatar_background_url,music_url,music_name,updated_at:new Date().toISOString()}).eq('user_id',currentUser.id).select('user_id,username,display_name,bio,avatar_url,avatar_background_url,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').single();
   if(error)throw error;openedProfile=data;$('profileName').textContent=data.display_name;$('profileEmail').textContent=(currentUser.email||'')+'  ·  @'+data.username;setProfileAvatar($('sidebarAvatar'),data.avatar_url,data.avatar_background_url);$('settingsName').textContent=data.display_name;
-  status.textContent='پروفایل با موفقیت ذخیره شد.';await openProfile(currentUser.id);$('profileEditor').classList.remove('hidden');$('editDisplayName').value=data.display_name;$('editUsername').value=data.username;$('editBio').value=data.bio||'';
+  status.textContent='پروفایل با موفقیت ذخیره شد.';
+   // Update the visible profile in place; do not reopen the modal or rebuild the editor.
+   const creator=(data.username||'').toLowerCase()==='abolfazl';
+   $('profileVerified').classList.toggle('hidden',!creator);$('ownerLabel').classList.toggle('hidden',!creator);
+   setProfileAvatar($('profilePhoto'),data.avatar_url,data.avatar_background_url);
+   $('publicProfileName').textContent=data.display_name||'کاربر TEXRA';
+   $('publicProfileUsername').textContent=creator?'@Abolfazl':'@'+data.username;
+   $('publicProfileBio').textContent=data.bio||'هنوز توضیحی نوشته نشده است.';
+   $('profileChannelEmpty').style.display=data.channel_name?'none':'block';
+   $('profileChannelContent').textContent=data.channel_name?'▣ '+data.channel_name+(data.channel_members?' · '+data.channel_members+' عضو':'')+(data.channel_last_post?' · '+data.channel_last_post):'';
+   $('profileMusicPlayer').innerHTML='';$('profileMusicEmpty').style.display=data.music_url?'none':'block';
+   if(data.music_url){const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=data.music_url;$('profileMusicPlayer').append(audio);if(data.music_name){const nm=document.createElement('div');nm.className='profile-note';nm.textContent='♫ '+data.music_name;$('profileMusicPlayer').append(nm)}}
+   $('profileEditor').classList.add('hidden');$('saveProfileBtn').blur();
+   const profileCard=$('profileModal').querySelector('.profile-card');profileCard.scrollTop=0;
  }catch(e){status.textContent='خطا: '+e.message}finally{btn.disabled=false}
 }
 $('profileClose').addEventListener('click',closeProfile);$('profileModal').addEventListener('click',e=>{if(e.target===$('profileModal'))closeProfile()});
 $('sidebarProfile').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('sidebarProfile').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();currentUser&&openProfile(currentUser.id)}});
-$('settingsProfileCard').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('editMyProfileBtn').addEventListener('click',()=>{const card=$('profileModal').querySelector('.profile-card');const savedTop=card.scrollTop;$('profileEditor').classList.toggle('hidden');card.scrollTop=savedTop;requestAnimationFrame(()=>{card.scrollTop=savedTop})});$('saveProfileBtn').addEventListener('click',saveMyProfile);
+$('settingsProfileCard').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('editMyProfileBtn').addEventListener('click',()=>{$('profileEditor').classList.toggle('hidden')});$('saveProfileBtn').addEventListener('click',saveMyProfile);
 $('profileMessageBtn').addEventListener('click',async()=>{
  if(!openedProfile?.user_id)return alert('اطلاعات این کاربر در دسترس نیست.');
  const targetUserId=openedProfile.user_id;
