@@ -681,12 +681,42 @@ renderChats();
  $('profileBackBtn')?.addEventListener('click',()=>{if($('profileModal').classList.contains('profile-editing'))returnToProfileView();else closeProfile()});
  $('profileMoreBtn')?.addEventListener('click',()=>showProfileToast('گزینه‌های بیشتر به‌زودی اضافه می‌شوند'));
  $('copyProfileUsername')?.addEventListener('click',async()=>{const value=$('copyProfileUsername').dataset.username||'';if(!value||value==='@')return showProfileToast('شناسه‌ای برای کپی وجود ندارد');let copied=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);copied=true}}catch(e){}if(!copied){try{const input=document.createElement('textarea');input.value=value;input.setAttribute('readonly','');input.style.cssText='position:fixed;opacity:0;left:-9999px';document.body.append(input);input.select();copied=document.execCommand('copy');input.remove()}catch(e){copied=false}}showProfileToast(copied?'کپی شد':'کپی کردن شناسه ممکن نشد')});
- $('profileContactToggle')?.addEventListener('click',()=>{if(!openedProfile?.user_id||openedProfileIsMine)return;let list=[];try{list=JSON.parse(localStorage.getItem('texra-contacts-'+currentUser.id)||'[]')}catch(e){}if(list.includes(openedProfile.user_id))return;list=[...list,openedProfile.user_id];try{localStorage.setItem('texra-contacts-'+currentUser.id,JSON.stringify(list))}catch(e){return showProfileToast('ذخیره مخاطب ممکن نشد')}$('profileContactToggle').classList.add('hidden');$('profileRemoveContactBtn')?.classList.remove('hidden');showProfileToast('به مخاطبین اضافه شد')});
+ function openAddContactPage(){
+ if(!openedProfile?.user_id||openedProfileIsMine)return;
+ const display=(openedProfile.display_name||'').trim();
+ const parts=display.split(/\\s+/).filter(Boolean);
+ $('addContactFirstName').value=(openedProfile.first_name||parts.shift()||'').trim();
+ $('addContactLastName').value=(openedProfile.last_name||parts.join(' ')).trim();
+ $('addContactPage').classList.add('show');
+ $('addContactFirstName').focus({preventScroll:true});
+}
+function closeAddContactPage(){$('addContactPage').classList.remove('show')}
+$('profileContactToggle')?.addEventListener('click',openAddContactPage);
+$('addContactBackBtn')?.addEventListener('click',closeAddContactPage);
+$('addContactCancelBtn')?.addEventListener('click',closeAddContactPage);
+$('addContactSaveBtn')?.addEventListener('click',()=>{
+ if(!openedProfile?.user_id||openedProfileIsMine)return;
+ const firstName=$('addContactFirstName').value.trim(),lastName=$('addContactLastName').value.trim();
+ if(!firstName){$('addContactFirstName').focus();showProfileToast('لطفاً نام مخاطب را وارد کن');return}
+ let list=[],details={};
+ try{list=JSON.parse(localStorage.getItem('texra-contacts-'+currentUser.id)||'[]');if(!Array.isArray(list))list=[]}catch(e){}
+ try{details=JSON.parse(localStorage.getItem('texra-contact-details-'+currentUser.id)||'{}');if(!details||typeof details!=='object'||Array.isArray(details))details={}}catch(e){}
+ if(!list.includes(openedProfile.user_id))list.push(openedProfile.user_id);
+ details[openedProfile.user_id]={first_name:firstName,last_name:lastName,display_name:[firstName,lastName].filter(Boolean).join(' ')};
+ try{
+  localStorage.setItem('texra-contacts-'+currentUser.id,JSON.stringify(list));
+  localStorage.setItem('texra-contact-details-'+currentUser.id,JSON.stringify(details));
+ }catch(e){showProfileToast('ذخیره مخاطب ممکن نشد');return}
+ closeAddContactPage();
+ $('profileContactToggle').classList.add('hidden');
+ $('profileRemoveContactBtn')?.classList.remove('hidden');
+ showProfileToast('مخاطب ذخیره شد');
+});
  $('profileCallBtn')?.addEventListener('click',()=>showProfileToast('تماس صوتی هنوز در TEXRA فعال نشده است'));
  $('profileMuteBtn')?.addEventListener('click',e=>{const b=e.currentTarget,muted=b.dataset.muted==='true',next=!muted;b.dataset.muted=String(next);b.classList.toggle('is-muted',next);const icon=b.querySelector('span');if(icon)icon.innerHTML=next?'<svg class="texra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m4 4 16 16"/></svg>':'<svg class="texra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>';b.childNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE)n.textContent=''});b.append(document.createTextNode(next?'لغو سکوت':'سکوت'));try{localStorage.setItem('texra-muted-'+(openedProfile?.user_id||''),String(next))}catch(e){}showProfileToast(next?'اعلان‌های این کاربر بی‌صدا شد':'سکوت این کاربر لغو شد')});
  $('profileNotificationsBtn')?.addEventListener('click',()=>showProfileToast('تنظیمات نوتیفیکیشن هنوز آماده نشده است'));
  $('profileBlockBtn')?.addEventListener('click',()=>showProfileToast('قابلیت بلاک کاربر هنوز به سیستم مسدودسازی متصل نشده است'));
- $('profileRemoveContactBtn')?.addEventListener('click',()=>{if(!openedProfile?.user_id||openedProfileIsMine)return;let list=[];try{list=JSON.parse(localStorage.getItem('texra-contacts-'+currentUser.id)||'[]')}catch(e){}if(!list.includes(openedProfile.user_id))return;list=list.filter(id=>id!==openedProfile.user_id);try{localStorage.setItem('texra-contacts-'+currentUser.id,JSON.stringify(list))}catch(e){return showProfileToast('حذف مخاطب ممکن نشد')}$('profileRemoveContactBtn').classList.add('hidden');$('profileContactToggle').classList.remove('hidden');$('profileContactToggle').querySelector('span').textContent='افزودن به مخاطبین';showProfileToast('از مخاطبین حذف شد')});
+ $('profileRemoveContactBtn')?.addEventListener('click',()=>{if(!openedProfile?.user_id||openedProfileIsMine)return;let list=[];try{list=JSON.parse(localStorage.getItem('texra-contacts-'+currentUser.id)||'[]')}catch(e){}if(!list.includes(openedProfile.user_id))return;list=list.filter(id=>id!==openedProfile.user_id);try{localStorage.setItem('texra-contacts-'+currentUser.id,JSON.stringify(list));const details=JSON.parse(localStorage.getItem('texra-contact-details-'+currentUser.id)||'{}');delete details[openedProfile.user_id];localStorage.setItem('texra-contact-details-'+currentUser.id,JSON.stringify(details))}catch(e){return showProfileToast('حذف مخاطب ممکن نشد')}$('profileRemoveContactBtn').classList.add('hidden');$('profileContactToggle').classList.remove('hidden');$('profileContactToggle').querySelector('span').textContent='افزودن به مخاطبین';showProfileToast('از مخاطبین حذف شد')});
  document.querySelectorAll('[data-profile-panel]').forEach(btn=>btn.addEventListener('click',()=>{const labels={media:'رسانه‌ها',files:'فایل‌ها',links:'لینک‌ها',groups:'گروه‌های مشترک'};showProfileToast('بخش '+(labels[btn.dataset.profilePanel]||'پروفایل')+' هنوز محتوایی ندارد')}));
 
 })();
