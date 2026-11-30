@@ -163,21 +163,33 @@ async function loadConversations(){
   const profileMap=new Map((profiles||[]).map(p=>[p.user_id,p]));
   const latestByConversation=new Map();
   for(const message of recentMessages||[])if(!latestByConversation.has(message.conversation_id))latestByConversation.set(message.conversation_id,message);
-  // گفتگوی خصوصی تازه تا قبل از اولین پیام در فهرست نمایش داده نمی‌شود.
-  const visibleRows=validRows.filter(row=>row.conversation_type!=='personal'||latestByConversation.has(row.id));
-  for(const row of visibleRows){
+  // همه گفتگوهای خصوصی در حافظه می‌مانند؛ گفتگوهای بدون پیام فقط در رابط کاربری پنهان هستند.
+  for(const row of validRows){
    const other=(membersByConversation.get(row.id)||[]).find(id=>id!==currentUser.id);
    if(other&&blockedIds.has(other))continue;
    const type=row.conversation_type==='personal'?'personal':row.conversation_type==='channel'?'channels':'groups';
    const profile=other?profileMap.get(other):null,last=latestByConversation.get(row.id);
-   nextChats.push({id:row.id,name:type==='personal'?(profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,messages:[],messagesLoaded:false,hasMessages:!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type});
+   nextChats.push({id:row.id,name:type==='personal'?(profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,messages:[],messagesLoaded:false,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
   }
  }
- // اگر کاربر هنوز داخل گفتگوی خصوصیِ بدون پیام است، آن را فقط در حافظه نگه دار؛ در فهرست نشان داده نمی‌شود.
- if(previousActiveChat?.type==='personal'&&!previousActiveChat.hasMessages&&!nextChats.some(c=>c.id===previousActiveChat.id))nextChats.unshift(previousActiveChat);
+ // گفتگوهای تکراری خصوصی برای هر مخاطب یکی می‌شوند: اولویت با گفتگوی دارای پیام و سپس آخرین فعالیت است.
+ const dedupedChats=[],personalIndexes=new Map();
+ for(const candidate of nextChats){
+  if(candidate.type!=='personal'){dedupedChats.push(candidate);continue}
+  const key=candidate.otherUserId||candidate.id;
+  if(!personalIndexes.has(key)){personalIndexes.set(key,dedupedChats.length);dedupedChats.push(candidate);continue}
+  const index=personalIndexes.get(key),existing=dedupedChats[index];
+  const candidateTime=Date.parse(candidate.lastMessageAt||candidate.createdAt||0)||0;
+  const existingTime=Date.parse(existing.lastMessageAt||existing.createdAt||0)||0;
+  const shouldReplace=(candidate.hasMessages&&!existing.hasMessages)||(candidate.hasMessages===existing.hasMessages&&(candidate.hasMessages?candidateTime>existingTime:candidateTime<existingTime));
+  if(shouldReplace)dedupedChats[index]=candidate;
+ }
+ // گفتگوی خالیِ در حال استفاده را نگه دار، اما اگر برای همان مخاطب گفتگوی اصلی وجود دارد، نسخه تکراری نساز.
+ if(previousActiveChat?.type==='personal'&&!dedupedChats.some(c=>c.type==='personal'&&(c.otherUserId===previousActiveChat.otherUserId||c.id===previousActiveChat.id)))dedupedChats.unshift(previousActiveChat);
  if(unreadError)console.warn('Unread count unavailable:',unreadError.message);
- chats=nextChats;
- activeChat=previousActiveId?chats.findIndex(c=>c.id===previousActiveId):0;
+ chats=dedupedChats;
+ activeChat=previousActiveId?chats.findIndex(c=>c.id===previousActiveId):-1;
+ if(activeChat<0&&previousActiveChat?.type==='personal'&&previousActiveChat.otherUserId)activeChat=chats.findIndex(c=>c.type==='personal'&&c.otherUserId===previousActiveChat.otherUserId);
  if(activeChat<0)activeChat=chats.length?0:-1;
  renderChats();
  if(activeChat>=0){renderMessages();await loadMessages(chats[activeChat].id)}else renderMessages();
