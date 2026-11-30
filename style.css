@@ -683,3 +683,6 @@ body{background:radial-gradient(ellipse at 50% -10%,#d9edff 0,transparent 48%),l
  #profileModal .profile-edit-grid label:has(textarea),
  #profileModal .profile-edit-grid label:has(input[type=file]){grid-column:auto}
 }
+
+/* Prevent browser scroll anchoring from shifting the profile during editor transitions */
+#profileModal .profile-card{overflow-anchor:none;}
