@@ -1,6 +1,6 @@
 const SUPABASE_URL='https://tmyjubzteykpthtrroef.supabase.co';
 const SUPABASE_KEY='sb_publishable_7Q27_Dpb7msTgltOYh7BKQ_yQJyzKHB';
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'texra-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
 const $=id=>document.getElementById(id);
 let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false,selectedProfileChannel=null;
 let dashboardInitPromise=null,dashboardInitUserId=null;
