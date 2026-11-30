@@ -1001,3 +1001,67 @@ html[data-texra-theme="dark"] #app>.conversation .reply-preview{background:#1023
   outline: none !important;
   box-shadow: none !important;
 }
+
+
+/* TEXRA FIX v2 — target the actual sibling conversation panel and its children */
+html #app>.conversation{
+  background:#FFFFFF!important;
+  background-image:none!important;
+  color:#000000!important;
+}
+html #app>.conversation>.messages,
+html #app>.conversation .messages{
+  background:linear-gradient(135deg,#DBDDBB 0%,#6BA587 38%,#D5D88D 68%,#88B884 100%)!important;
+  background-color:#88B884!important;
+  background-image:linear-gradient(135deg,#DBDDBB 0%,#6BA587 38%,#D5D88D 68%,#88B884 100%)!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+}
+html #app>.conversation>.messages::before,
+html #app>.conversation>.messages::after,
+html #app>.conversation .messages::before,
+html #app>.conversation .messages::after{
+  background-image:none!important;
+  background-color:transparent!important;
+  opacity:0!important;
+}
+html #app>.conversation .bubble,
+html #app>.conversation .bubble *{
+  color:#000000!important;
+}
+html #app>.conversation .bubble.incoming{
+  background:#FFFFFF!important;
+  background-color:#FFFFFF!important;
+  border:1px solid rgba(0,0,0,.07)!important;
+  color:#000000!important;
+}
+html #app>.conversation .bubble.outgoing{
+  background:#EFFDDE!important;
+  background-color:#EFFDDE!important;
+  border:1px solid rgba(70,120,75,.14)!important;
+  color:#000000!important;
+}
+html #app>.conversation .bubble time,
+html #app>.conversation .bubble .message-time{
+  color:#999999!important;
+}
+html #app>.conversation .bubble .message-flags{
+  color:#6BA587!important;
+}
+html #app>.conversation>.conversation-header,
+html #app>.conversation .conversation-header{
+  background:#FFFFFF!important;
+  background-color:#FFFFFF!important;
+  color:#17212b!important;
+}
+html #app>.conversation>.conversation-header .header-info,
+html #app>.conversation>.conversation-header .header-info strong,
+html #app>.conversation .conversation-header .header-info,
+html #app>.conversation .conversation-header .header-info strong{
+  color:#17212b!important;
+}
+html #app>.conversation>.composer,
+html #app>.conversation .composer{
+  background:#FFFFFF!important;
+  background-color:#FFFFFF!important;
+}
