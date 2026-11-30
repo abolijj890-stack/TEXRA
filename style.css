@@ -630,3 +630,56 @@ body{background:radial-gradient(ellipse at 50% -10%,#d9edff 0,transparent 48%),l
  #dashboardPanel .chat-item{min-height:73px;padding:9px 8px!important}
  #dashboardPanel .chat-avatar{width:49px!important;height:49px!important}
 }
+
+
+/* TEXRA profile: immersive full-screen layout */
+#profileModal.profile-modal{
+ position:fixed!important;inset:0!important;z-index:220!important;
+ display:none;align-items:stretch!important;justify-content:stretch!important;
+ padding:0!important;background:#f3f8ff!important;backdrop-filter:none!important;
+}
+#profileModal.profile-modal.show{display:flex!important}
+#profileModal .profile-card{
+ position:relative!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;
+ overflow-y:auto!important;overscroll-behavior:contain;border:0!important;border-radius:0!important;
+ padding:calc(22px + env(safe-area-inset-top)) clamp(18px,5vw,64px) calc(28px + env(safe-area-inset-bottom))!important;
+ background:linear-gradient(180deg,#edf6ff 0,#fff 300px,#f8fbff 100%)!important;
+ box-shadow:none!important;color:#183653!important;
+}
+#profileModal .profile-close{
+ position:sticky!important;top:0!important;z-index:3;float:left;margin-bottom:2px;
+ width:42px!important;height:42px!important;border-radius:14px!important;
+ background:#fff!important;border:1px solid #dceafa!important;color:#246fc5!important;
+ box-shadow:0 3px 14px #2c6eaa12;
+}
+#profileModal .profile-hero{clear:both;max-width:760px;margin:0 auto;padding:24px 12px 20px}
+#profileModal .profile-photo{width:116px!important;height:116px!important;margin:4px auto 16px!important;border-radius:50%!important}
+#profileModal .profile-hero h2{font-size:23px!important;gap:7px}
+#profileModal .profile-username{font-size:13px!important;font-weight:600}
+#profileModal .profile-bio{max-width:560px!important;font-size:14px!important;line-height:2!important}
+#profileModal .owner-label{margin:0 auto 16px!important}
+#profileModal .profile-actions{max-width:560px;margin:12px auto 22px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#profileModal .profile-actions button{min-height:48px!important;border-radius:15px!important;font-size:13px!important}
+#profileModal .profile-section,#profileModal #profileEditor{
+ width:min(100%,760px);margin:14px auto 0!important;padding:18px!important;
+ border-radius:18px!important;background:#fff!important;border:1px solid #e0ebf7!important;
+ box-shadow:0 5px 22px #2c6eaa0b;
+}
+#profileModal .profile-section h3{font-size:14px!important;margin-bottom:13px!important}
+#profileModal .profile-section audio{max-width:100%}
+#profileModal .profile-primary{display:block;max-width:760px;margin:18px auto 0!important;min-height:48px}
+#profileModal .profile-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px!important}
+#profileModal .profile-edit-grid label:has(textarea),
+#profileModal .profile-edit-grid label:has(input[type=file]){grid-column:1/-1}
+#profileModal .profile-save{max-width:100%;min-height:48px}
+@media(max-width:600px){
+ #profileModal .profile-card{padding:calc(14px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom))!important}
+ #profileModal .profile-hero{padding-top:18px}
+ #profileModal .profile-photo{width:104px!important;height:104px!important}
+ #profileModal .profile-actions{gap:7px!important}
+ #profileModal .profile-actions button{padding:10px 3px!important;font-size:12px!important}
+ #profileModal .profile-section,#profileModal #profileEditor{padding:14px!important}
+ #profileModal .profile-edit-grid{grid-template-columns:1fr}
+ #profileModal .profile-edit-grid label:has(textarea),
+ #profileModal .profile-edit-grid label:has(input[type=file]){grid-column:auto}
+}
