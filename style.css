@@ -594,3 +594,39 @@ body{background:radial-gradient(ellipse at 50% -10%,#d9edff 0,transparent 48%),l
 .message-reactions{margin-top:6px;padding:4px 8px;border-radius:12px;background:#dceeff;color:#245b8c;font-size:12px;width:max-content;max-width:100%}.poll-card{display:flex;flex-direction:column;gap:8px;min-width:min(280px,85%)}.poll-option{border:1px solid #c8dced;background:#f4f9ff;color:#23476b;border-radius:10px;padding:8px 10px;text-align:right}.poll-option.selected{background:#d9edff;border-color:#3c9be8}
 
 .profile-photo{background-repeat:no-repeat;background-size:cover;background-position:center;display:grid;place-items:center;overflow:hidden}.profile-photo img{box-shadow:0 0 0 2px #fff}
+
+
+/* TEXRA Chat list refresh — polished light messenger layout */
+#dashboardPanel{background:#f7faff!important;color:#183653!important}
+#dashboardPanel .dashboard-head{background:linear-gradient(115deg,#ffffff,#f1f7ff)!important;border-bottom:1px solid #e3edf8!important;box-shadow:0 3px 16px #315d8910}
+#dashboardPanel .dashboard-brand strong{color:#173b60!important}
+#dashboardPanel .dashboard-brand small{color:#7d9ab8!important}
+#dashboardPanel .dashboard-mark{border:0!important;box-shadow:0 5px 14px #1677ef30!important}
+#dashboardPanel .head-actions button{background:#edf5ff!important;color:#3977b5!important;border:1px solid #dfebf8!important;border-radius:13px!important;width:39px;height:39px}
+#dashboardPanel .chat-top{background:#f7faff!important;padding:14px 15px 11px!important}
+#dashboardPanel .search{background:#fff!important;border:1px solid #e0eaf5!important;box-shadow:0 4px 15px #2d61910a!important;border-radius:15px!important}
+#dashboardPanel .search input{color:#254766!important}
+#dashboardPanel .search input::placeholder{color:#9aadc1!important}
+#dashboardPanel .search span{color:#6d91b7!important}
+#dashboardPanel .tabs button{background:#fff!important;border:1px solid #e3ebf4!important;color:#7189a3!important;border-radius:12px!important;font-weight:600!important;transition:background .18s,border-color .18s,transform .18s}
+#dashboardPanel .tabs button.active{background:#e8f2ff!important;border-color:#b9d7fb!important;color:#176fd0!important;box-shadow:none!important}
+#dashboardPanel .chat-list{background:#f7faff!important;padding:5px 11px 14px!important;scrollbar-width:none}
+#dashboardPanel .chat-list::-webkit-scrollbar{display:none}
+#dashboardPanel .chat-item{position:relative;min-height:76px;padding:11px 10px!important;gap:12px!important;border:0!important;border-radius:16px!important;background:transparent!important;color:#24435f!important;outline:0!important;text-align:right;transition:background .18s,transform .18s}
+#dashboardPanel .chat-item:active{transform:scale(.985)}
+#dashboardPanel .chat-item:hover{background:#eef5fd!important}
+#dashboardPanel .chat-item.selected{background:#eaf3ff!important;outline:1px solid #d5e7fb!important;box-shadow:inset -3px 0 #2784e8!important}
+#dashboardPanel .chat-avatar{width:53px!important;height:53px!important;border:2px solid #fff!important;outline:1px solid #dce9f7!important;background:linear-gradient(145deg,#dceeff,#b8d9fb)!important;color:#1768b4!important;box-shadow:0 4px 12px #326b9a16!important;font-weight:800}
+#dashboardPanel .chat-info{align-self:center!important;text-align:right!important}
+#dashboardPanel .chat-name{color:#183b5d!important;font-size:13px!important;font-weight:750!important;line-height:1.5}
+#dashboardPanel .chat-preview{color:#8196ac!important;font-size:11px!important;margin-top:4px!important;line-height:1.6}
+#dashboardPanel .chat-meta{align-self:stretch!important;justify-content:space-around!important;align-items:flex-start!important;min-width:35px;color:#9aadc0!important;font-size:10px!important}
+#dashboardPanel .unread{min-width:19px;width:auto!important;height:19px!important;padding:0 6px!important;border-radius:10px!important;background:#2384e8!important;color:#fff!important;font-size:10px!important;font-weight:700}
+#dashboardPanel .texra-empty-state{color:#42617e!important}
+#dashboardPanel .texra-empty-state p{color:#91a5ba!important}
+@media(max-width:850px){
+ #dashboardPanel .dashboard-head{padding:calc(11px + env(safe-area-inset-top)) 16px 10px!important}
+ #dashboardPanel .chat-top{padding:12px 14px 9px!important}
+ #dashboardPanel .chat-item{min-height:73px;padding:9px 8px!important}
+ #dashboardPanel .chat-avatar{width:49px!important;height:49px!important}
+}
