@@ -92,6 +92,15 @@ function renderMessages(){
  chat.messages.forEach((m,i)=>{
   if(m.hidden_at||m.deleted_for_all_at)return;
   const b=document.createElement('div');b.className='bubble '+(m.mine?'outgoing':'incoming');
+  /* Pin each message to a physical screen side from its actual sender identity. */
+  area.style.setProperty('display','grid','important');
+  area.style.setProperty('grid-template-columns','minmax(0,1fr)','important');
+  area.style.setProperty('grid-auto-rows','max-content','important');
+  area.style.setProperty('direction','ltr','important');
+  b.style.setProperty('justify-self',m.mine?'end':'start','important');
+  b.style.setProperty('margin-left',m.mine?'auto':'0','important');
+  b.style.setProperty('margin-right',m.mine?'0':'auto','important');
+  b.style.setProperty('direction','rtl','important');
   const c=document.createElement('div');
   if(m.media_url){
    if((m.message_type||'').startsWith('image')){const img=document.createElement('img');img.src=m.media_url;img.alt=m.media_name||'تصویر';img.loading='lazy';img.style.cssText='max-width:min(260px,65vw);max-height:320px;border-radius:12px;display:block';c.append(img)}
