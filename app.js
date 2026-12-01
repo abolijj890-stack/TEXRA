@@ -515,7 +515,7 @@ async function saveMyProfile(){
    setProfileAvatar($('profilePhoto'),data.avatar_url,data.avatar_background_url);
    $('publicProfileName').textContent=data.display_name||'کاربر TEXRA';
    $('publicProfileUsername').textContent='@'+data.username;
-   $('publicProfileBio').textContent=data.bio||'هنوز توضیحی نوشته نشده است.';
+   $('publicProfileBio').textContent=data.bio||'هنوز توضیحی نوشته نشده است.';$('profileBirthDate').textContent=data.birth_date?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'long'}).format(new Date(data.birth_date+'T12:00:00')):'';
    $('profileChannelEmpty').style.display=data.channel_id?'none':'block';
    $('profileChannelContent').textContent=data.channel_id&&data.channel_name?data.channel_name:'';$('profileChannelMembers').textContent=data.channel_id&&data.channel_members?(data.channel_members+' مشترک'):'';$('profileChannelDate').textContent=data.channel_id?(data.channel_last_post||''):'';
    $('profileMusicPlayer').innerHTML='';$('profileMusicEmpty').style.display='none';$('profileMusicChip').classList.toggle('hidden',!data.music_url);$('profileMusicAudio').pause();$('profileMusicAudio').removeAttribute('src');if(data.music_url){$('profileMusicAudio').src=data.music_url;$('profileMusicTitle').textContent=data.music_name||'موسیقی پروفایل'}
@@ -1042,7 +1042,7 @@ renderChats();
  const openEdit=()=>{if(currentUser&&openedProfileIsMine){const card=$('profileModal').querySelector('.profile-card');profileScrollBeforeEdit=card.scrollTop;$('profileEditor').classList.remove('hidden');$('profileModal').classList.add('profile-editing');card.scrollTop=0;$('profileSaveStatus').textContent='';applyBottomNavVisibility()}};
  $('profileEditTopBtn')?.addEventListener('click',openEdit);
  $('profileEditInfoBtn')?.addEventListener('click',openEdit);
- $('profileSetPhotoBtn')?.addEventListener('click',()=>{openEdit();setTimeout(()=>$('editAvatarFile')?.click(),80)});
+ $('profileSetPhotoBtn')?.addEventListener('click',()=>{openEdit();$('editAvatarFile')?.click()});
  $('profileSettingsBtn')?.addEventListener('click',()=>{closeProfile();setMainScreen('settings')});
  $('profileMusicChip')?.addEventListener('click',async()=>{const audio=$('profileMusicAudio');if(!audio.src)return;try{if(audio.paused)await audio.play();else audio.pause()}catch(e){showProfileToast('پخش موسیقی ممکن نشد')}});
 
