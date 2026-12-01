@@ -2228,3 +2228,59 @@ html[data-texra-theme="dark"] body #app>.conversation>.conversation-header #chat
 html[data-texra-theme="dark"] body #app.mobile-chat>.conversation>.conversation-header #chatMoreBtn:active{
   background:#31516a!important;
 }
+
+
+/* TEXRA composer toggle: microphone/video mode OR send mode, never both */
+html body #app #messageForm > .composer-send-wrap{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 41px!important;
+  width:41px!important;
+  min-width:41px!important;
+  max-width:41px!important;
+  height:41px!important;
+}
+html body #app #messageForm > .composer-send-wrap > #micBtn,
+html body #app #messageForm > .composer-send-wrap > #sendMessageBtn{
+  position:absolute!important;
+  inset:0!important;
+  width:41px!important;
+  min-width:41px!important;
+  max-width:41px!important;
+  height:41px!important;
+  margin:0!important;
+  transition:opacity .16s ease,transform .16s ease,visibility .16s ease!important;
+}
+html body #app #messageForm > .composer-send-wrap > #micBtn{
+  display:flex!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  transform:scale(1)!important;
+}
+html body #app #messageForm > .composer-send-wrap > #sendMessageBtn{
+  display:flex!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transform:scale(.82)!important;
+}
+html body #app #messageForm.has-text > .composer-send-wrap > #micBtn{
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transform:scale(.82)!important;
+}
+html body #app #messageForm.has-text > .composer-send-wrap > #sendMessageBtn{
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  transform:scale(1)!important;
+}
+html body #app #messageForm.is-recording > .composer-send-wrap{visibility:hidden!important}
+@media(prefers-reduced-motion:reduce){
+  html body #app #messageForm > .composer-send-wrap > #micBtn,
+  html body #app #messageForm > .composer-send-wrap > #sendMessageBtn{transition:none!important}
+}
