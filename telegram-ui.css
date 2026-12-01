@@ -2367,3 +2367,14 @@ html body #app.mobile-chat #messages.messages>.bubble.incoming{
  border-top-right-radius:16px!important;
  border-top-left-radius:5px!important;
 }
+
+
+/* TEXRA FINAL: physical left/right message layout independent of RTL text */
+html body #app #messages.messages,
+html body #app.mobile-chat #messages.messages{direction:ltr!important}
+html body #app #messages.messages>.bubble,
+html body #app.mobile-chat #messages.messages>.bubble{direction:rtl!important;margin-left:0!important;margin-right:0!important}
+html body #app #messages.messages>.bubble.outgoing,
+html body #app.mobile-chat #messages.messages>.bubble.outgoing{align-self:flex-start!important}
+html body #app #messages.messages>.bubble.incoming,
+html body #app.mobile-chat #messages.messages>.bubble.incoming{align-self:flex-end!important}
