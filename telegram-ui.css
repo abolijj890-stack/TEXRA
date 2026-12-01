@@ -2877,3 +2877,13 @@ html[data-texra-theme="dark"] #dashboardPanel>.bottom-nav button.active{backgrou
 #activeVerified{vertical-align:middle!important;flex:0 0 17px!important}
 #profileModal .profile-hero h2 #profileVerified,
 #profileModal.profile-own .profile-hero h2 #profileVerified{display:inline-flex!important}
+
+/* Keep the verified check on the same line as the chat title */
+html body #app>.conversation>.conversation-header .header-name-line,
+html body #app.mobile-chat>.conversation>.conversation-header .header-name-line{
+ display:flex!important;align-items:center!important;gap:2px!important;min-width:0!important;max-width:100%!important;
+}
+html body #app>.conversation>.conversation-header .header-name-line #activeName,
+html body #app.mobile-chat>.conversation>.conversation-header .header-name-line #activeName{
+ min-width:0!important;max-width:100%!important;
+}
