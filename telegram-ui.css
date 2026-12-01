@@ -2307,3 +2307,49 @@ html body #app #messageForm.is-recording > .composer-send-wrap{visibility:hidden
   margin-bottom:calc(6px + env(safe-area-inset-bottom))!important;
  }
 }
+
+
+/* Mobile chat scroll lock: only the message list may move while the keyboard is open. */
+@media(max-width:850px){
+ html,body{
+  width:100%!important;
+  height:100%!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+ }
+ html body #app.mobile-chat{
+  position:fixed!important;
+  left:0!important;right:0!important;
+  width:100%!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+  touch-action:pan-y!important;
+ }
+ html body #app.mobile-chat>.conversation{
+  position:absolute!important;
+  inset:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  min-width:0!important;min-height:0!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+ }
+ html body #app.mobile-chat>.conversation>.conversation-header,
+ html body #app.mobile-chat>.conversation>#messageForm{
+  position:relative!important;
+  flex:0 0 auto!important;
+  transform:none!important;
+ }
+ html body #app.mobile-chat>.conversation>#messages{
+  position:relative!important;
+  flex:1 1 0!important;
+  width:100%!important;
+  min-height:0!important;height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:scroll!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;
+  overflow-anchor:auto;
+ }
+}
