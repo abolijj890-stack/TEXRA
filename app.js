@@ -3,6 +3,7 @@ const SUPABASE_KEY='sb_publishable_7Q27_Dpb7msTgltOYh7BKQ_yQJyzKHB';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'texra-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
 const $=id=>document.getElementById(id);
 let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false,selectedProfileChannel=null;
+let activeMessageChannel=null,activeMessageChannelConversationId=null;
 let dashboardInitPromise=null,dashboardInitUserId=null;
 let messageSending=false;
 const pendingUploads=new Map();
@@ -17,6 +18,21 @@ function scheduleRealtimeSync(){
   realtimeRefreshTimer=null;
   if(currentUser?.id)loadConversations();
  },180);
+}
+function connectActiveConversationRealtime(conversationId){
+ if(activeMessageChannel&&activeMessageChannelConversationId===conversationId)return;
+ if(activeMessageChannel){client.removeChannel(activeMessageChannel);activeMessageChannel=null}
+ activeMessageChannelConversationId=conversationId;
+ if(!conversationId)return;
+ activeMessageChannel=client.channel('texra-chat-live-'+conversationId)
+  .on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'conversation_id=eq.'+conversationId},payload=>{
+   scheduleRealtimeMessageLoad(conversationId);
+   scheduleRealtimeSync();
+  })
+  .subscribe((status,error)=>{
+   if(status==='SUBSCRIBED')console.info('[TEXRA Chat Realtime] connected',conversationId);
+   else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')console.warn('[TEXRA Chat Realtime]',status,error?.message||'connection issue',conversationId);
+  });
 }
 function connectTexraRealtime(userId){
  if(realtimeChannel){client.removeChannel(realtimeChannel);realtimeChannel=null}
@@ -433,6 +449,7 @@ function openChat(i) {
   if (i < 0 || !chats[i]) return;
 
   activeChat = i;
+  connectActiveConversationRealtime(chats[i].id);
   chats[i].unread = 0;
   client.rpc('texra_mark_conversation_read',{p_conversation_id:chats[i].id}).then(({error})=>{if(error)console.warn('Read receipt:',error.message)});
 
