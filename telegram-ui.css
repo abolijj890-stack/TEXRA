@@ -3057,3 +3057,112 @@ html body #app #messages.messages>.bubble.incoming{justify-self:start!important;
   backdrop-filter:blur(10px) saturate(120%)!important;
  }
 }
+
+
+/* TEXRA theme integrity patch — overrides legacy fixed-color rules without changing layout */
+html[data-texra-theme="light"] body #app>.conversation{
+ background:linear-gradient(180deg,#f3f7fb,#e8eef4)!important;color:#1b2b3b!important;
+}
+html[data-texra-theme="light"] body #app>.conversation>.messages,
+html[data-texra-theme="light"] body #app>.conversation .messages{
+ background:#e8eef4!important;
+ background-image:radial-gradient(circle,rgba(74,105,132,.07) 1px,transparent 1.5px)!important;
+}
+html[data-texra-theme="light"] body #app>.conversation .bubble.incoming{
+ background:#fff!important;color:#1b2b3b!important;border:1px solid #dce5ed!important;
+}
+html[data-texra-theme="light"] body #app>.conversation .bubble.outgoing{
+ background:#dceeff!important;color:#173a56!important;border:1px solid #c6e2f8!important;
+}
+html[data-texra-theme="light"] body #app>.conversation .bubble *{color:inherit!important}
+html[data-texra-theme="light"] body #app>.conversation .bubble time,
+html[data-texra-theme="light"] body #app>.conversation .bubble .message-time,
+html[data-texra-theme="light"] body #app>.conversation .bubble .message-flags{color:#718397!important}
+html[data-texra-theme="light"] body #app>.conversation>.conversation-header,
+html[data-texra-theme="light"] body #app>.conversation .conversation-header,
+html[data-texra-theme="light"] body #app>.conversation>.composer,
+html[data-texra-theme="light"] body #app>.conversation .composer{
+ background:rgba(255,255,255,.9)!important;color:#1b2b3b!important;border-color:#d9e4ed!important;
+}
+html[data-texra-theme="light"] body #app>.conversation .header-info,
+html[data-texra-theme="light"] body #app>.conversation .header-info strong{color:#1b2b3b!important}
+html[data-texra-theme="light"] body #app>.conversation .composer textarea,
+html[data-texra-theme="light"] body #app>.conversation .composer input{color:#1b2b3b!important;background:transparent!important}
+html[data-texra-theme="light"] body #app>.conversation .composer textarea::placeholder{color:#718397!important}
+
+html[data-texra-theme="dark"] body #app>.conversation{
+ background:linear-gradient(180deg,#152330,#101923)!important;color:#e8f0f7!important;
+}
+html[data-texra-theme="dark"] body #app>.conversation>.messages,
+html[data-texra-theme="dark"] body #app>.conversation .messages{
+ background:#111d28!important;
+ background-image:radial-gradient(circle,rgba(145,176,202,.055) 1px,transparent 1.5px)!important;
+}
+html[data-texra-theme="dark"] body #app>.conversation .bubble.incoming{
+ background:#223342!important;color:#e8f0f7!important;border:1px solid #344858!important;
+}
+html[data-texra-theme="dark"] body #app>.conversation .bubble.outgoing{
+ background:#24577a!important;color:#fff!important;border:1px solid #34749c!important;
+}
+html[data-texra-theme="dark"] body #app>.conversation .bubble *{color:inherit!important}
+html[data-texra-theme="dark"] body #app>.conversation .bubble time,
+html[data-texra-theme="dark"] body #app>.conversation .bubble .message-time,
+html[data-texra-theme="dark"] body #app>.conversation .bubble .message-flags{color:#b4c7d7!important}
+html[data-texra-theme="dark"] body #app>.conversation>.conversation-header,
+html[data-texra-theme="dark"] body #app>.conversation .conversation-header,
+html[data-texra-theme="dark"] body #app>.conversation>.composer,
+html[data-texra-theme="dark"] body #app>.conversation .composer{
+ background:rgba(25,39,52,.94)!important;color:#e8f0f7!important;border-color:#344656!important;
+}
+html[data-texra-theme="dark"] body #app>.conversation .header-info,
+html[data-texra-theme="dark"] body #app>.conversation .header-info strong{color:#e8f0f7!important}
+html[data-texra-theme="dark"] body #app>.conversation .header-info small{color:#82d8aa!important}
+html[data-texra-theme="dark"] body #app>.conversation .composer textarea,
+html[data-texra-theme="dark"] body #app>.conversation .composer input{color:#e8f0f7!important;background:transparent!important}
+html[data-texra-theme="dark"] body #app>.conversation .composer textarea::placeholder{color:#9aabba!important}
+
+/* Profile-owned cards and contact sheet follow the selected palette too. */
+html[data-texra-theme="light"] body #profileModal.profile-own .profile-music-chip,
+html[data-texra-theme="light"] body #profileModal.profile-own #profileChannelSection,
+html[data-texra-theme="light"] body #profileModal.profile-own .profile-info-card,
+html[data-texra-theme="light"] body #profileModal.profile-own .profile-media-tabs,
+html[data-texra-theme="light"] body #profileModal .profile-channel-context{
+ background:#fff!important;color:#1b2b3b!important;border-color:#dbe5ee!important;
+}
+html[data-texra-theme="light"] body #profileModal.profile-own .profile-info-row>strong{color:#1b2b3b!important}
+html[data-texra-theme="light"] body #profileModal.profile-own .profile-info-row>small{color:#718397!important}
+html[data-texra-theme="light"] body #profileModal.profile-own .profile-media-tabs button[data-profile-tab="posts"]{background:#eaf4ff!important;color:#2489e8!important}
+html[data-texra-theme="light"] body .add-contact-page{background:rgba(238,245,251,.97)!important;color:#1b2b3b!important}
+html[data-texra-theme="light"] body .add-contact-screen{background:linear-gradient(155deg,#fff,#edf3f8)!important;color:#1b2b3b!important}
+html[data-texra-theme="light"] body .add-contact-toolbar{border-color:#dbe5ee!important}
+html[data-texra-theme="light"] body .add-contact-toolbar strong{color:#1b2b3b!important}
+html[data-texra-theme="light"] body .add-contact-field{color:#718397!important}
+html[data-texra-theme="light"] body .add-contact-field input{background:#fff!important;color:#1b2b3b!important;border-color:#dbe5ee!important}
+
+html[data-texra-theme="dark"] body #profileModal.profile-own .profile-music-chip,
+html[data-texra-theme="dark"] body #profileModal.profile-own #profileChannelSection,
+html[data-texra-theme="dark"] body #profileModal.profile-own .profile-info-card,
+html[data-texra-theme="dark"] body #profileModal.profile-own .profile-media-tabs,
+html[data-texra-theme="dark"] body #profileModal .profile-channel-context{
+ background:#192633!important;color:#e8f0f7!important;border-color:#344656!important;
+}
+html[data-texra-theme="dark"] body #profileModal.profile-own .profile-info-row>strong{color:#e8f0f7!important}
+html[data-texra-theme="dark"] body #profileModal.profile-own .profile-info-row>small{color:#9aabba!important}
+html[data-texra-theme="dark"] body #profileModal.profile-own .profile-media-tabs button[data-profile-tab="posts"]{background:#263b4e!important;color:#36a4f5!important}
+html[data-texra-theme="dark"] body .add-contact-page{background:rgba(10,18,28,.97)!important;color:#e8f0f7!important}
+html[data-texra-theme="dark"] body .add-contact-screen{background:linear-gradient(155deg,#192633,#101923)!important;color:#e8f0f7!important}
+html[data-texra-theme="dark"] body .add-contact-toolbar{border-color:#344656!important}
+html[data-texra-theme="dark"] body .add-contact-toolbar strong{color:#e8f0f7!important}
+html[data-texra-theme="dark"] body .add-contact-field{color:#9aabba!important}
+html[data-texra-theme="dark"] body .add-contact-field input{background:#202f3e!important;color:#e8f0f7!important;border-color:#344656!important}
+
+html[data-texra-theme="light"] body .utility-sheet,
+html[data-texra-theme="light"] body .chat-options-sheet,
+html[data-texra-theme="light"] body .creation-step{background:linear-gradient(160deg,#fff,#f1f7ff)!important;color:#1b2b3b!important;border-color:#dbe5ee!important}
+html[data-texra-theme="light"] body .creation-input,
+html[data-texra-theme="light"] body .creation-textarea{background:#fff!important;color:#1b2b3b!important;border-color:#dbe5ee!important}
+html[data-texra-theme="dark"] body .utility-sheet,
+html[data-texra-theme="dark"] body .chat-options-sheet,
+html[data-texra-theme="dark"] body .creation-step{background:linear-gradient(160deg,#192633,#101923)!important;color:#e8f0f7!important;border-color:#344656!important}
+html[data-texra-theme="dark"] body .creation-input,
+html[data-texra-theme="dark"] body .creation-textarea{background:#202f3e!important;color:#e8f0f7!important;border-color:#344656!important}
