@@ -1065,3 +1065,22 @@ html #app>.conversation .composer{
   background:#FFFFFF!important;
   background-color:#FFFFFF!important;
 }
+
+
+/* TEXRA FINAL MESSAGE ALIGNMENT — physical left/right in RTL */
+html body #app #messages.messages>.bubble.outgoing,
+html body #app.mobile-chat #messages.messages>.bubble.outgoing{
+ align-self:flex-end!important;
+ margin-left:0!important;
+ margin-right:auto!important;
+ border-top-left-radius:5px!important;
+ border-top-right-radius:16px!important;
+}
+html body #app #messages.messages>.bubble.incoming,
+html body #app.mobile-chat #messages.messages>.bubble.incoming{
+ align-self:flex-start!important;
+ margin-left:auto!important;
+ margin-right:0!important;
+ border-top-left-radius:16px!important;
+ border-top-right-radius:5px!important;
+}
