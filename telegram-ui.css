@@ -1968,3 +1968,71 @@ html[data-texra-theme="light"] body #app>.conversation>.conversation-header .hea
  html body #app.mobile-chat>.conversation>.conversation-header .header-actions button,
  html body #app.mobile-chat>.conversation>.conversation-header #backBtn{width:36px!important;height:36px!important;min-width:36px!important;flex-basis:36px!important}
 }
+
+
+/* TEXRA floating conversation header — detached controls and top spacing */
+html body #app>.conversation>.conversation-header,
+html body #app.mobile-chat>.conversation>.conversation-header{
+ box-sizing:border-box!important;
+ position:relative!important;
+ z-index:40!important;
+ margin:calc(10px + env(safe-area-inset-top)) 12px 0!important;
+ padding:7px 9px!important;
+ min-height:64px!important;
+ border:1px solid rgba(126,157,184,.24)!important;
+ border-radius:21px!important;
+ background:rgba(22,34,47,.96)!important;
+ box-shadow:0 7px 23px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.07)!important;
+ overflow:visible!important;
+}
+html body #app>.conversation>.conversation-header .header-profile-hit{
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ border-radius:13px!important;
+}
+html body #app>.conversation>.conversation-header #backBtn,
+html body #app>.conversation>.conversation-header .header-actions button{
+ display:grid!important;
+ place-items:center!important;
+ flex:0 0 38px!important;
+ width:38px!important;height:38px!important;min-width:38px!important;
+ border:1px solid rgba(145,173,196,.17)!important;
+ border-radius:14px!important;
+ background:rgba(129,158,181,.11)!important;
+ color:#d5e5f1!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+html body #app>.conversation>.conversation-header #backBtn{display:none!important}
+html body #app.mobile-chat>.conversation>.conversation-header #backBtn{display:grid!important}
+html body #app>.conversation>.conversation-header #backBtn:active,
+html body #app>.conversation>.conversation-header .header-actions button:active{
+ background:rgba(54,158,211,.2)!important;
+ transform:scale(.94)!important;
+}
+html[data-texra-theme="light"] body #app>.conversation>.conversation-header,
+html[data-texra-theme="light"] body #app.mobile-chat>.conversation>.conversation-header{
+ background:rgba(255,255,255,.97)!important;
+ border-color:rgba(125,151,174,.27)!important;
+ box-shadow:0 6px 20px rgba(32,59,82,.12),inset 0 1px 0 #fff!important;
+}
+html[data-texra-theme="light"] body #app>.conversation>.conversation-header #backBtn,
+html[data-texra-theme="light"] body #app>.conversation>.conversation-header .header-actions button{
+ background:rgba(49,104,145,.075)!important;
+ border-color:rgba(90,132,164,.16)!important;
+ color:#49677e!important;
+}
+@media(max-width:850px){
+ html body #app.mobile-chat>.conversation>.conversation-header{
+  margin:calc(9px + env(safe-area-inset-top)) 9px 0!important;
+  min-height:61px!important;
+  padding:6px 7px!important;
+  border-radius:19px!important;
+  gap:7px!important;
+ }
+ html body #app.mobile-chat>.conversation>.conversation-header #backBtn,
+ html body #app.mobile-chat>.conversation>.conversation-header .header-actions button{
+  flex-basis:35px!important;width:35px!important;height:35px!important;min-width:35px!important;
+  border-radius:13px!important;
+ }
+}
