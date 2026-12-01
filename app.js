@@ -407,7 +407,8 @@ async function handleChatAction(action){
    await loadMessages(chats[activeChat].id);
    renderMessages();
   }
-  if(innerWidth<=850)$('app').classList.remove('mobile-chat');
+  $('app').classList.remove('mobile-chat','chat-screen-open');
+  applyBottomNavVisibility();
   alert(forEveryone?'گفتگو برای هر دو طرف حذف شد.':'گفتگو از حساب شما حذف شد.');
   return;
  }
