@@ -5,6 +5,7 @@ const $=id=>document.getElementById(id);
 let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false,selectedProfileChannel=null;
 let dashboardInitPromise=null,dashboardInitUserId=null;
 let messageSending=false;
+const pendingUploads=new Map();
 const messageLoadInFlight=new Map();
 const personalConversationInFlight=new Map();
 const realtimeMessageTimers=new Map();
@@ -141,6 +142,20 @@ function renderMessages(){
    });card.append(btn);
   });
   area.append(card);
+ });
+ pendingUploads.forEach(upload=>{
+  if(upload.conversationId!==chat.id||upload.cancelled)return;
+  const bubble=document.createElement('div');bubble.className='bubble outgoing texra-upload-bubble';bubble.dataset.uploadId=upload.id;
+  const card=document.createElement('div');card.className='texra-upload-card';
+  const icon=document.createElement('span');icon.className='texra-upload-icon';icon.textContent=upload.isVoice?'🎙️':'📎';
+  const details=document.createElement('div');details.className='texra-upload-details';
+  const name=document.createElement('strong');name.textContent=upload.isVoice?'پیام صوتی':(upload.file.name||'در حال ارسال فایل');
+  const status=document.createElement('span');status.className='texra-upload-status';status.textContent=upload.progress>=100?'در حال ثبت پیام...':('در حال بارگذاری '+upload.progress+'٪');
+  const track=document.createElement('div');track.className='texra-upload-track';const fill=document.createElement('i');fill.style.width=upload.progress+'%';track.append(fill);
+  details.append(name,status,track);
+  const cancel=document.createElement('button');cancel.type='button';cancel.className='texra-upload-cancel';cancel.setAttribute('aria-label','لغو بارگذاری');cancel.textContent='×';
+  cancel.addEventListener('click',event=>{event.stopPropagation();cancelPendingUpload(upload.id)});
+  card.append(icon,details,cancel);bubble.append(card);area.append(bubble);
  });
  area.scrollTop=area.scrollHeight;
 }
@@ -517,23 +532,82 @@ async function checkSession(){try{const {data,error}=await client.auth.getSessio
 checkSession();
 $('searchInput').addEventListener('input',renderChats);
 document.querySelectorAll('.tabs button').forEach(button=>button.addEventListener('click',()=>{currentFilter=button.dataset.filter;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b===button));renderChats()}));
+function updatePendingUpload(upload){
+ if(upload.cancelled)return;
+ const bubble=$('messages')?.querySelector('[data-upload-id="'+upload.id+'"]');
+ if(!bubble)return;
+ const status=bubble.querySelector('.texra-upload-status'),fill=bubble.querySelector('.texra-upload-track i');
+ if(status)status.textContent=upload.progress>=100?'در حال ثبت پیام...':'در حال بارگذاری '+upload.progress+'٪';
+ if(fill)fill.style.width=upload.progress+'%';
+}
+function cancelPendingUpload(id){
+ const upload=pendingUploads.get(id);if(!upload||upload.cancelled)return;
+ upload.cancelled=true;
+ if(upload.xhr&&upload.xhr.readyState!==4)upload.xhr.abort();
+ pendingUploads.delete(id);
+ $('messages')?.querySelector('[data-upload-id="'+id+'"]')?.remove();
+ if(upload.storageUploaded&&upload.path)client.storage.from(upload.bucket).remove([upload.path]).catch(()=>{});
+}
+function uploadWithProgress(upload){
+ return new Promise(async(resolve,reject)=>{
+  try{
+   const {data,error}=await client.auth.getSession();
+   if(error)throw error;
+   if(upload.cancelled)return reject(new DOMException('Upload cancelled','AbortError'));
+   const token=data.session?.access_token;if(!token)throw new Error('نشست ورود معتبر نیست؛ دوباره وارد حساب شو.');
+   const encodedPath=upload.path.split('/').map(encodeURIComponent).join('/');
+   const xhr=new XMLHttpRequest();upload.xhr=xhr;
+   xhr.open('POST',SUPABASE_URL+'/storage/v1/object/'+encodeURIComponent(upload.bucket)+'/'+encodedPath,true);
+   xhr.setRequestHeader('Authorization','Bearer '+token);
+   xhr.setRequestHeader('apikey',SUPABASE_KEY);
+   xhr.setRequestHeader('Content-Type',upload.file.type||'application/octet-stream');
+   xhr.setRequestHeader('x-upsert','false');
+   xhr.setRequestHeader('cache-control','3600');
+   xhr.upload.addEventListener('progress',event=>{
+    if(!event.lengthComputable||upload.cancelled)return;
+    upload.progress=Math.min(99,Math.round(event.loaded/event.total*100));updatePendingUpload(upload);
+   });
+   xhr.addEventListener('load',()=>{
+    if(xhr.status>=200&&xhr.status<300){upload.progress=100;upload.storageUploaded=true;updatePendingUpload(upload);resolve(true)}
+    else{let message='بارگذاری فایل ناموفق بود.';try{message=JSON.parse(xhr.responseText).message||message}catch(e){}reject(new Error(message))}
+   });
+   xhr.addEventListener('error',()=>reject(new Error('ارتباط هنگام بارگذاری قطع شد.')));
+   xhr.addEventListener('abort',()=>reject(new DOMException('Upload cancelled','AbortError')));
+   xhr.send(upload.file);
+  }catch(error){reject(error)}
+ });
+}
 async function sendAttachment(file,voiceOptions=null){
  const chat=activeConversation();if(!chat||!file)return;
  if(file.size>15*1024*1024)return alert('حداکثر حجم فایل ۱۵ مگابایت است.');
  const status=$('messageInput');status.placeholder='در حال بارگذاری فایل...';
+ const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
+ const bucket=voiceOptions?'texra-voice':'texra-private-media';
+ const path=currentUser.id+'/'+chat.id+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
+ const upload={id:crypto.randomUUID(),conversationId:chat.id,file,bucket,path,progress:0,xhr:null,cancelled:false,storageUploaded:false,isVoice:!!voiceOptions};
+ pendingUploads.set(upload.id,upload);
+ if(activeConversation()?.id===chat.id)renderMessages();
  try{
-  const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
-  const path=currentUser.id+'/'+chat.id+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
-  const mediaBucket=voiceOptions?'texra-voice':'texra-private-media';
-  const {error:uploadError}=await client.storage.from(mediaBucket).upload(path,file,{upsert:false,contentType:file.type||undefined});
-  if(uploadError)throw uploadError;
-  const url=path;
+  await uploadWithProgress(upload);
+  if(upload.cancelled)return;
   const type=file.type.startsWith('image/')?'image':file.type.startsWith('video/')?'video':file.type.startsWith('audio/')?'audio':'file';
-  const {error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:file.name,message_type:type,media_url:url,media_name:file.name,media_mime_type:file.type||null,media_size:file.size,...(voiceOptions?{voice_expiry_seconds:voiceOptions.expirySeconds,voice_once:voiceOptions.once}: {})});
+  const {data:inserted,error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:file.name,message_type:type,media_url:path,media_name:file.name,media_mime_type:file.type||null,media_size:file.size,...(voiceOptions?{voice_expiry_seconds:voiceOptions.expirySeconds,voice_once:voiceOptions.once}: {})}).select('id').single();
   if(error)throw error;
+  if(upload.cancelled){
+   if(inserted?.id)await client.from('messages').delete().eq('id',inserted.id).eq('sender_id',currentUser.id);
+   await client.storage.from(bucket).remove([path]);
+   return;
+  }
+  pendingUploads.delete(upload.id);
   await loadMessages(chat.id);
- }catch(e){alert('ارسال فایل ناموفق بود: '+e.message)}
- finally{status.placeholder='پیام خود را بنویسید...';$('attachmentInput').value=''}
+ }catch(e){
+  if(!upload.cancelled&&e?.name!=='AbortError')alert('ارسال فایل ناموفق بود: '+e.message);
+  if(upload.storageUploaded)await client.storage.from(bucket).remove([path]).catch(()=>{});
+ }finally{
+  pendingUploads.delete(upload.id);
+  if(activeConversation()?.id===chat.id)renderMessages();
+  status.placeholder='پیام خود را بنویسید...';$('attachmentInput').value='';
+ }
 }
 $('attachBtn').addEventListener('click',()=>$('attachmentInput').click());
 $('attachmentInput').addEventListener('change',e=>{const file=e.target.files?.[0];if(file)sendAttachment(file)});
