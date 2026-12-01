@@ -1713,3 +1713,13 @@ html body #app #messageForm #recordingUI:not(.active){
   pointer-events:none!important;
   display:none!important;
 }
+
+
+/* FINAL MIC ALIGNMENT — keep the hit target fully inside the composer */
+html body #app #messageForm > .composer-send-wrap > #micBtn,
+html body #app.mobile-chat #messageForm > .composer-send-wrap > #micBtn{
+  right:6px!important;
+  left:auto!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
