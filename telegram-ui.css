@@ -2862,3 +2862,18 @@ html[data-texra-theme="dark"] #dashboardPanel>.bottom-nav button.active{backgrou
  #profileModal.profile-own .profile-own-actions button{min-height:98px!important;border-radius:26px!important}
  #profileModal.profile-own .profile-info-card,#profileModal.profile-own #profileChannelSection{width:calc(100% - 44px)!important}
 }
+
+/* TEXRA verified identity badge — consistent in profile, chat list and chat header */
+.texra-verified-badge{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 17px!important;width:17px!important;height:17px!important;
+ margin-inline:5px!important;vertical-align:middle!important;border-radius:50%!important;
+ background:#1688ed!important;color:#fff!important;box-shadow:0 1px 3px #0876d533!important;
+}
+.texra-verified-badge svg{display:block!important;width:12px!important;height:12px!important;fill:none!important;stroke:#fff!important;stroke-width:3!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.texra-verified-badge.hidden{display:none!important}
+.chat-title-line{display:flex!important;align-items:center!important;min-width:0!important}
+.chat-title-line .chat-name{min-width:0!important}
+#activeVerified{vertical-align:middle!important;flex:0 0 17px!important}
+#profileModal .profile-hero h2 #profileVerified,
+#profileModal.profile-own .profile-hero h2 #profileVerified{display:inline-flex!important}
