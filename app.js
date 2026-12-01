@@ -623,17 +623,28 @@ function resizeMessageInput(){
  input.style.overflowY=input.scrollHeight>120?'auto':'hidden';
  form.classList.toggle('has-text',!!input.value.trim());
 }
-// Keep the chat inside the actually visible mobile viewport when the Android keyboard opens.
+// Keep the chat inside the visible mobile viewport without doing layout work during finger scrolling.
+let texraViewportHeight=-1,texraViewportTop=-1;
 const syncTexraVisualViewport=()=>{
  const viewport=window.visualViewport;
  if(!viewport||window.innerWidth>850)return;
- document.documentElement.style.setProperty('--texra-visible-height',Math.round(viewport.height)+'px');
- document.documentElement.style.setProperty('--texra-visible-top',Math.max(0,Math.round(viewport.offsetTop))+'px');
+ const height=Math.round(viewport.height);
+ const top=Math.max(0,Math.round(viewport.offsetTop));
+ const root=document.documentElement;
+ if(height!==texraViewportHeight){
+  texraViewportHeight=height;
+  root.style.setProperty('--texra-visible-height',height+'px');
+ }
+ if(top!==texraViewportTop){
+  texraViewportTop=top;
+  root.style.setProperty('--texra-visible-top',top+'px');
+ }
 };
 if(window.visualViewport){
  syncTexraVisualViewport();
+ // Keyboard open/close changes the viewport size. Do not listen to visualViewport scroll:
+ // that event fires during normal scrolling and would repeatedly recalculate the chat layout.
  window.visualViewport.addEventListener('resize',syncTexraVisualViewport,{passive:true});
- window.visualViewport.addEventListener('scroll',syncTexraVisualViewport,{passive:true});
  window.addEventListener('orientationchange',()=>setTimeout(syncTexraVisualViewport,180),{passive:true});
 }
 $('messageInput').addEventListener('input',resizeMessageInput);
