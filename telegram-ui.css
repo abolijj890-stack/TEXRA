@@ -1593,3 +1593,17 @@ html body #app #messageForm #recordingUI #recordingLock.voice-once-selected svg,
 html body #app.mobile-chat #messageForm #recordingUI #recordingLock.voice-once-selected svg{
   color:#075985!important;
 }
+
+
+/* The actual selectable one-time voice option button: active pale-blue glow */
+html body #voiceOptionsMenu .voice-once-option.voice-once-active,
+html body .voice-options-menu#voiceOptionsMenu .voice-once-option.voice-once-active{
+  background:#bfe8ff!important;
+  background-color:#bfe8ff!important;
+  background-image:linear-gradient(145deg,#e4f7ff 0%,#a9ddff 100%)!important;
+  color:#075985!important;
+  border:1px solid #8bcfff!important;
+  box-shadow:0 0 0 2px rgba(153,215,255,.35),0 0 15px rgba(125,200,255,.9),inset 0 1px 3px rgba(255,255,255,.95)!important;
+  text-shadow:none!important;
+  transition:background .18s ease,box-shadow .18s ease,color .18s ease!important;
+}
