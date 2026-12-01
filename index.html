@@ -12,7 +12,7 @@
 
 
 
-<link rel="stylesheet" href="telegram-ui.css?v=telegram-profile-layout-v1-20261201">
+<link rel="stylesheet" href="telegram-ui.css?v=telegram-chatlist-telegram-v1-20261201">
 </head>
 <body>
 <section id="loginPage" class="hidden">
@@ -32,7 +32,7 @@
   <div class="profile" id="sidebarProfile" role="button" tabindex="0"><div class="avatar" id="sidebarAvatar">T</div><div class="profile-info"><strong id="profileName">کاربر TEXRA</strong><small id="profileEmail">در حال بارگذاری...</small></div></div>
  </aside>
  <section class="chats" id="dashboardPanel">
-   <div class="dashboard-head"><div class="dashboard-brand"><div class="dashboard-mark">T</div><div><strong>TEXRA</strong><small>THE FUTURE OF CONNECTION</small></div></div><div class="head-actions"><button id="focusSearchBtn" title="جستجو">⌕</button><button id="dashboardMenuBtn" title="بیشتر" aria-label="بیشتر">⋮</button></div></div>
+   <div class="dashboard-head"><div class="dashboard-brand"><div class="chat-story-stack" id="chatStoryStack" aria-label="گفتگوهای اخیر"></div><div class="dashboard-wordmark"><strong>TEXRA</strong></div></div><div class="head-actions"><button id="focusSearchBtn" title="جستجو" aria-label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button><button id="dashboardMenuBtn" title="بیشتر" aria-label="بیشتر">⋮</button></div></div>
    <div class="chat-top" id="chatTop"><div class="search"><span>⌕</span><input id="searchInput" placeholder="جستجو در گفتگوها..."></div><div class="tabs"><button class="active" data-filter="all">همه</button><button data-filter="unread">خوانده‌نشده</button><button data-filter="groups">گروه‌ها</button><button data-filter="channels">کانال‌ها</button></div></div>
    <div class="chat-list" id="chatList"></div>
    <div class="view-screen" id="contactsScreen"><div class="screen-title">مخاطبین</div><div class="search" style="margin:10px 0"><span>⌕</span><input id="contactSearch" placeholder="جستجو با نام یا نام کاربری..."></div><div id="contactsList"></div></div>
@@ -212,5 +212,5 @@
  </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=telegram-profile-layout-v1-20261201"></script>
+<script src="app.js?v=telegram-chatlist-telegram-v1-20261201"></script>
 </body></html>
