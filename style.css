@@ -1067,18 +1067,18 @@ html #app>.conversation .composer{
 }
 
 
-/* Permanent RTL alignment: own messages on physical right, incoming on physical left.
+/* Permanent RTL alignment: own messages on physical left, incoming on physical right.
    The messages column inherits RTL direction: flex-start is right, flex-end is left. */
 html body #app #messages.messages>.bubble.outgoing,
 html body #app.mobile-chat #messages.messages>.bubble.outgoing{
- align-self:flex-start!important;
+ align-self:flex-end!important;
  margin-inline:0!important;
  border-top-left-radius:5px!important;
  border-top-right-radius:16px!important;
 }
 html body #app #messages.messages>.bubble.incoming,
 html body #app.mobile-chat #messages.messages>.bubble.incoming{
- align-self:flex-end!important;
+ align-self:flex-start!important;
  margin-inline:0!important;
  border-top-left-radius:16px!important;
  border-top-right-radius:5px!important;
@@ -1093,8 +1093,8 @@ html body #app.mobile-chat #messages.messages>.bubble.incoming{
 #profilePhoto img{display:block;max-width:100%;max-height:100%;pointer-events:none}
 
 /* Permanent chat alignment for RTL flex-column layout */
-#messages .bubble.outgoing,#messages .texra-upload-bubble{align-self:flex-start!important;margin-inline:0!important}
-#messages .bubble.incoming{align-self:flex-end!important;margin-inline:0!important}
+#messages .bubble.outgoing,#messages .texra-upload-bubble{align-self:flex-end!important;margin-inline:0!important}
+#messages .bubble.incoming{align-self:flex-start!important;margin-inline:0!important}
 
 /* TEXRA message read receipts */
 .bubble time .message-read-ticks{display:inline-block;margin-inline-start:2px;color:currentColor;font-size:11px;font-weight:800;letter-spacing:-2px;direction:ltr;unicode-bidi:isolate}
