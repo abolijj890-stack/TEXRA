@@ -2891,3 +2891,20 @@ html body #app.mobile-chat>.conversation>.conversation-header .header-name-line 
 /* Hidden state must win over the profile-specific badge display override */
 #profileModal .profile-hero h2 #profileVerified.hidden,
 #profileModal.profile-own .profile-hero h2 #profileVerified.hidden{display:none!important}
+
+
+/* TEXRA — chat header online / last-seen indicator */
+#activeStatus.status-online{
+  color:#20b86a!important;
+  border-bottom:2px solid #20b86a!important;
+  padding-bottom:2px!important;
+  width:max-content!important;
+  font-weight:700!important;
+}
+#activeStatus.status-offline{
+  color:#9299a3!important;
+  border-bottom:2px solid #aeb4bd!important;
+  padding-bottom:2px!important;
+  width:max-content!important;
+  font-weight:500!important;
+}
