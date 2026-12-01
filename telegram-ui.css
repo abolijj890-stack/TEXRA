@@ -2203,3 +2203,28 @@ html[data-texra-theme="dark"] .utility-empty{background:#263442!important}
  .chat-options-sheet button{min-height:47px!important;padding:9px 12px!important}
 }
 @media(prefers-reduced-motion:reduce){.chat-options-sheet,.chat-options-sheet button{animation:none!important;transition:none!important}}
+
+
+/* Fix: chatMoreBtn had an older high-specificity white background */
+html[data-texra-theme="dark"] body #app>.conversation>.conversation-header #chatMoreBtn,
+html[data-texra-theme="dark"] body #app.mobile-chat>.conversation>.conversation-header #chatMoreBtn{
+  background:#263442!important;
+  background-color:#263442!important;
+  background-image:none!important;
+  color:#e4f1fb!important;
+  border:1px solid #405568!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.28)!important;
+}
+html[data-texra-theme="light"] body #app>.conversation>.conversation-header #chatMoreBtn,
+html[data-texra-theme="light"] body #app.mobile-chat>.conversation>.conversation-header #chatMoreBtn{
+  background:#edf5fb!important;
+  background-color:#edf5fb!important;
+  background-image:none!important;
+  color:#49677e!important;
+  border:1px solid #d4e4ef!important;
+  box-shadow:0 4px 13px rgba(37,82,112,.13)!important;
+}
+html[data-texra-theme="dark"] body #app>.conversation>.conversation-header #chatMoreBtn:active,
+html[data-texra-theme="dark"] body #app.mobile-chat>.conversation>.conversation-header #chatMoreBtn:active{
+  background:#31516a!important;
+}
