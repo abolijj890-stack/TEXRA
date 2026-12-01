@@ -2036,3 +2036,62 @@ html[data-texra-theme="light"] body #app>.conversation>.conversation-header .hea
   border-radius:13px!important;
  }
 }
+
+
+/* Header theme harmony — profile identity and menu button */
+html body #app>.conversation>.conversation-header .header-profile-hit,
+html body #app.mobile-chat>.conversation>.conversation-header .header-profile-hit{
+ color:#edf6fc!important;
+ background:transparent!important;
+}
+html body #app>.conversation>.conversation-header .header-info strong,
+html body #app.mobile-chat>.conversation>.conversation-header .header-info strong{
+ color:#f2f7fb!important;
+}
+html body #app>.conversation>.conversation-header .header-info small,
+html body #app.mobile-chat>.conversation>.conversation-header .header-info small{
+ color:#9fb3c4!important;
+}
+html body #app>.conversation>.conversation-header .chat-avatar,
+html body #app.mobile-chat>.conversation>.conversation-header .chat-avatar{
+ background:linear-gradient(145deg,#243d52,#172b3d)!important;
+ color:#e8f5ff!important;
+ border-color:rgba(93,177,221,.55)!important;
+}
+html body #app>.conversation>.conversation-header .header-actions button{
+ color:#dceaf5!important;
+ background:rgba(132,166,191,.13)!important;
+ border-color:rgba(151,183,205,.22)!important;
+}
+html body #app>.conversation>.conversation-header .header-actions button:hover{
+ color:#fff!important;background:rgba(55,157,211,.23)!important;
+}
+html[data-texra-theme="light"] body #app>.conversation>.conversation-header .header-profile-hit,
+html[data-texra-theme="light"] body #app.mobile-chat>.conversation>.conversation-header .header-profile-hit{
+ color:#172b3b!important;background:transparent!important;
+}
+html[data-texra-theme="light"] body #app>.conversation>.conversation-header .header-info strong,
+html[data-texra-theme="light"] body #app.mobile-chat>.conversation>.conversation-header .header-info strong{
+ color:#172b3b!important;
+}
+html[data-texra-theme="light"] body #app>.conversation>.conversation-header .header-info small,
+html[data-texra-theme="light"] body #app.mobile-chat>.conversation>.conversation-header .header-info small{
+ color:#71879a!important;
+}
+html[data-texra-theme="light"] body #app>.conversation>.conversation-header .chat-avatar,
+html[data-texra-theme="light"] body #app.mobile-chat>.conversation>.conversation-header .chat-avatar{
+ background:linear-gradient(145deg,#e7f4fc,#d5e9f7)!important;
+ color:#245b7e!important;
+ border-color:rgba(67,143,184,.38)!important;
+ box-shadow:0 2px 9px rgba(32,75,105,.13),0 0 0 3px rgba(67,151,192,.07)!important;
+}
+html[data-texra-theme="light"] body #app>.conversation>.conversation-header .header-actions button,
+html[data-texra-theme="light"] body #app.mobile-chat>.conversation>.conversation-header .header-actions button{
+ color:#49677e!important;
+ background:rgba(49,104,145,.085)!important;
+ border-color:rgba(90,132,164,.2)!important;
+}
+html[data-texra-theme="light"] body #app>.conversation>.conversation-header .header-actions button:hover,
+html[data-texra-theme="light"] body #app.mobile-chat>.conversation>.conversation-header .header-actions button:hover{
+ color:#155b87!important;background:rgba(45,145,201,.15)!important;
+}
