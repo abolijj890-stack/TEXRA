@@ -2095,3 +2095,111 @@ html[data-texra-theme="light"] body #app>.conversation>.conversation-header .hea
 html[data-texra-theme="light"] body #app.mobile-chat>.conversation>.conversation-header .header-actions button:hover{
  color:#155b87!important;background:rgba(45,145,201,.15)!important;
 }
+
+
+/* TEXRA — unified floating chat menu and all related action surfaces */
+.chat-options-overlay,
+.message-action-overlay,
+.message-dialog,
+.modal,
+.utility-overlay{
+  background:rgba(5,14,27,.48)!important;
+  backdrop-filter:blur(14px) saturate(135%)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(135%)!important;
+}
+.chat-options-overlay{
+  align-items:flex-end!important;
+  padding:16px 12px calc(14px + env(safe-area-inset-bottom))!important;
+}
+.chat-options-sheet{
+  width:min(100%,440px)!important;
+  max-height:min(82vh,720px)!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  padding:15px!important;
+  border:1px solid color-mix(in srgb,var(--tg-blue) 30%,var(--tg-line))!important;
+  border-radius:26px!important;
+  background:color-mix(in srgb,var(--tg-panel) 92%,transparent)!important;
+  color:var(--tg-text)!important;
+  box-shadow:0 24px 75px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.12)!important;
+  backdrop-filter:blur(24px) saturate(155%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(155%)!important;
+  animation:texraActionSheetIn .24s cubic-bezier(.2,.8,.2,1) both;
+}
+.chat-options-grip{background:var(--tg-muted)!important;opacity:.55;width:40px!important;margin-bottom:14px!important}
+.chat-options-sheet h3{color:var(--tg-text)!important;font-size:15px!important;font-weight:750!important;margin:3px 7px 13px!important}
+.chat-options-sheet button{
+  display:flex!important;align-items:center!important;gap:12px!important;
+  min-height:49px!important;width:100%!important;padding:10px 13px!important;
+  margin:5px 0!important;border:1px solid var(--tg-line)!important;
+  border-radius:15px!important;background:var(--tg-soft)!important;
+  color:var(--tg-text)!important;text-align:right!important;
+  font:500 13px Vazirmatn,sans-serif!important;
+  transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease!important;
+}
+.chat-options-sheet button .texra-icon{width:19px!important;height:19px!important;flex:0 0 19px;color:var(--tg-blue)!important}
+.chat-options-sheet button span{flex:1}
+.chat-options-sheet button:active{transform:scale(.985)!important;background:color-mix(in srgb,var(--tg-blue) 13%,var(--tg-soft))!important}
+.chat-options-sheet button.danger{color:#d94b55!important}
+.chat-options-sheet button.danger .texra-icon{color:#e15b65!important}
+.chat-options-sheet button.cancel{
+  justify-content:center!important;margin-top:12px!important;min-height:47px!important;
+  border:1px solid color-mix(in srgb,var(--tg-blue) 28%,var(--tg-line))!important;
+  background:color-mix(in srgb,var(--tg-blue) 11%,var(--tg-panel))!important;
+  color:var(--tg-blue)!important;font-weight:700!important;
+}
+.message-action-sheet,.message-dialog-card,.modal-card,.utility-sheet{
+  background:var(--tg-panel)!important;color:var(--tg-text)!important;
+  border:1px solid var(--tg-line)!important;
+  box-shadow:0 24px 75px rgba(0,0,0,.22)!important;
+  backdrop-filter:blur(22px) saturate(145%)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+}
+.message-action-sheet{border-radius:25px!important;padding:16px!important}
+.message-action-title,.message-dialog-card p,.modal-card p{color:var(--tg-muted)!important}
+.message-action-grid button,.wallpaper-option{
+  background:var(--tg-soft)!important;color:var(--tg-text)!important;
+  border:1px solid var(--tg-line)!important;border-radius:15px!important;
+}
+.message-action-grid button:active,.wallpaper-option:active{background:color-mix(in srgb,var(--tg-blue) 13%,var(--tg-soft))!important}
+.message-action-close,.close-modal,.message-dialog-actions button{
+  min-height:44px!important;border-radius:14px!important;
+  background:var(--tg-soft)!important;color:var(--tg-text)!important;
+  border:1px solid var(--tg-line)!important;font:600 13px Vazirmatn,sans-serif!important;
+}
+.message-dialog-card{border-radius:23px!important;padding:22px!important}
+.message-dialog-card h3,.modal-card h3{color:var(--tg-text)!important}
+.message-dialog-card label{color:var(--tg-text)!important}
+.message-dialog-actions button.confirm{background:linear-gradient(110deg,#168bd0,#24a1de)!important;color:#fff!important;border:0!important}
+.close-modal{background:var(--tg-soft)!important;color:var(--tg-blue)!important}
+.wallpaper-option.active{border-color:var(--tg-blue)!important;background:color-mix(in srgb,var(--tg-blue) 12%,var(--tg-panel))!important}
+.utility-overlay{background:rgba(5,14,27,.48)!important}
+.utility-sheet{border-radius:26px!important}
+.utility-close{background:var(--tg-soft)!important;color:var(--tg-blue)!important;border:1px solid var(--tg-line)!important}
+.utility-heading strong,.utility-record strong{color:var(--tg-text)!important}
+.utility-heading small,.utility-record small{color:var(--tg-muted)!important}
+.utility-menu-item{color:var(--tg-text)!important;border-color:var(--tg-line)!important}
+.utility-menu-icon{background:var(--tg-soft)!important;color:var(--tg-blue)!important}
+.utility-record{background:var(--tg-panel)!important;border-color:var(--tg-line)!important}
+.utility-record p{color:var(--tg-text)!important}
+.utility-empty{background:var(--tg-soft)!important;color:var(--tg-muted)!important;border-color:var(--tg-line)!important}
+html[data-texra-theme="dark"] .chat-options-sheet button{background:#263442!important;border-color:#354554!important;color:#edf5fb!important}
+html[data-texra-theme="dark"] .chat-options-sheet button.cancel{background:#17344a!important;color:#65c5f3!important;border-color:#31536a!important}
+html[data-texra-theme="dark"] .message-action-grid button,
+html[data-texra-theme="dark"] .wallpaper-option,
+html[data-texra-theme="dark"] .message-dialog-actions button,
+html[data-texra-theme="dark"] .message-action-close,
+html[data-texra-theme="dark"] .close-modal{background:#263442!important;color:#edf5fb!important;border-color:#354554!important}
+html[data-texra-theme="dark"] .utility-sheet{background:#202b36!important;color:#f2f5f7!important}
+html[data-texra-theme="dark"] .utility-record{background:#263442!important}
+html[data-texra-theme="dark"] .utility-record p{color:#dce6ee!important}
+html[data-texra-theme="dark"] .utility-menu-item{color:#edf5fb!important}
+html[data-texra-theme="dark"] .utility-empty{background:#263442!important}
+@keyframes texraActionSheetIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(min-width:851px){.chat-options-overlay{align-items:center!important;padding:20px!important}}
+@media(max-width:850px){
+ .chat-options-overlay{padding:10px 9px calc(10px + env(safe-area-inset-bottom))!important}
+ .chat-options-sheet{max-height:78vh!important;padding:13px!important;border-radius:23px!important}
+ .chat-options-sheet button{min-height:47px!important;padding:9px 12px!important}
+}
+@media(prefers-reduced-motion:reduce){.chat-options-sheet,.chat-options-sheet button{animation:none!important;transition:none!important}}
