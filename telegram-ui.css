@@ -1551,3 +1551,27 @@ html body #messageForm #recordingUI #recordingLock.voice-once-selected{
   border:1px solid #8bcfff!important;
   box-shadow:0 0 0 2px rgba(153,215,255,.28),0 0 13px rgba(125,200,255,.8),inset 0 1px 2px rgba(255,255,255,.9)!important;
 }
+
+
+/* RECORDER MOTION FIX — timer stays still and round; only the lock button nudges */
+.texra-recording-ui .recording-lock{
+  animation:none!important;
+}
+.texra-recording-ui:not(.locked) .recording-lock{
+  animation:texra-lock-nudge 1s ease-in-out infinite alternate!important;
+}
+.texra-recording-ui.locked .recording-lock{
+  animation:none!important;
+  width:44px!important;
+  min-width:44px!important;
+  height:44px!important;
+  min-height:44px!important;
+  aspect-ratio:1/1!important;
+  border-radius:50%!important;
+  transform:none!important;
+}
+.texra-recording-ui.locked .recording-lock svg{
+  display:block;
+  width:100%;
+  height:100%;
+}
