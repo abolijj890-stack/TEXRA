@@ -43,11 +43,11 @@ function updateOpenedProfilePresence(){
  const el=$('profilePresence'),uid=String(openedProfile?.user_id||'');
  if(!el||!uid||openedProfileIsMine)return;
  if(texraOnlineUsers.has(uid)){
-  el.textContent='● آنلاین';el.classList.add('profile-status-online');el.classList.remove('profile-status-offline');return;
+  el.textContent='● آنلاین';el.style.color='#20b86a';el.classList.add('profile-status-online');el.classList.remove('profile-status-offline');return;
  }
  const last=texraLastSeenCache.get(uid)||openedProfile?.last_seen_at||null;
  el.textContent=last?'● آخرین بازدید در '+new Date(last).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}):'● آخرین بازدید نامشخص';
- el.classList.add('profile-status-offline');el.classList.remove('profile-status-online');
+ el.style.color='#9299a3';el.classList.add('profile-status-offline');el.classList.remove('profile-status-online');
 }
 async function loadProfileLastSeen(userId,forceRefresh=false){
  const uid=String(userId||'');if(!uid)return;
