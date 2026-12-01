@@ -503,7 +503,7 @@ async function saveMyProfile(){
    $('publicProfileUsername').textContent='@'+data.username;
    $('publicProfileBio').textContent=data.bio||'هنوز توضیحی نوشته نشده است.';
    $('profileChannelEmpty').style.display=data.channel_id?'none':'block';
-   $('profileChannelContent').textContent=data.channel_id&&data.channel_name?('▣ '+data.channel_name+(data.channel_members?' · '+data.channel_members+' عضو':'')+(data.channel_last_post?' · '+data.channel_last_post:'')):'';
+   $('profileChannelContent').textContent=data.channel_id&&data.channel_name?data.channel_name:'';$('profileChannelMembers').textContent=data.channel_id&&data.channel_members?(data.channel_members+' مشترک'):'';$('profileChannelDate').textContent=data.channel_id?(data.channel_last_post||''):'';
    $('profileMusicPlayer').innerHTML='';$('profileMusicEmpty').style.display=data.music_url?'none':'block';
    if(data.music_url){const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=data.music_url;$('profileMusicPlayer').append(audio);if(data.music_name){const nm=document.createElement('div');nm.className='profile-note';nm.textContent='♫ '+data.music_name;$('profileMusicPlayer').append(nm)}}
    $('profileEditor').classList.add('hidden');$('profileEditFields').classList.remove('hidden');$('channelPickerPanel').classList.add('hidden');$('profileModal').classList.remove('profile-editing');applyBottomNavVisibility();$('saveProfileBtn').blur();
