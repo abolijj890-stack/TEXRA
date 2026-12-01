@@ -27,7 +27,7 @@ function renderActiveChatStatus(chat){
   el.textContent='آنلاین';el.classList.add('status-online');return;
  }
  const last=chat.lastSeenAt||texraLastSeenCache.get(uid);
- el.textContent=last?new Date(last).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
+ el.textContent=last?'آخرین بازدید در '+new Date(last).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}):'آخرین بازدید نامشخص';
  el.classList.add('status-offline');
 }
 function updateActiveChatStatus(){renderActiveChatStatus(activeConversation())}
