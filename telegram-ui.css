@@ -2284,3 +2284,26 @@ html body #app #messageForm.is-recording > .composer-send-wrap{visibility:hidden
   html body #app #messageForm > .composer-send-wrap > #micBtn,
   html body #app #messageForm > .composer-send-wrap > #sendMessageBtn{transition:none!important}
 }
+
+
+/* Android keyboard viewport: keep the chat header and composer inside the visible area */
+@media(max-width:850px){
+ html body #app.mobile-chat{
+  top:var(--texra-visible-top,0px)!important;
+  height:var(--texra-visible-height,100dvh)!important;
+  max-height:var(--texra-visible-height,100dvh)!important;
+  bottom:auto!important;
+ }
+ html body #app.mobile-chat>.conversation{
+  height:100%!important;max-height:100%!important;min-height:0!important;
+ }
+ html body #app.mobile-chat>.conversation>.conversation-header{flex:0 0 auto!important}
+ html body #app.mobile-chat>.conversation>#messages{
+  flex:1 1 0!important;min-height:0!important;height:0!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;
+ }
+ html body #app.mobile-chat>.conversation>#messageForm{
+  flex:0 0 auto!important;
+  margin-bottom:calc(6px + env(safe-area-inset-bottom))!important;
+ }
+}
