@@ -66,7 +66,7 @@ function renderMessages(){
     const player=document.createElement('div');player.className='texra-audio-player';
     const isTimedVoice=!!m.voice_once||m.voice_expiry_seconds!=null;
     const audio=document.createElement('audio');if(!isTimedVoice)audio.src=m.media_url;audio.preload='metadata';audio.setAttribute('aria-label','پیام صوتی');
-    let oneTimeVoice=false,voiceExpiryTimer=null,voiceFinishStarted=false;
+    let oneTimeVoice=false,oneTimeStarted=false,voiceExpiryTimer=null,voiceFinishStarted=false;
     const play=document.createElement('button');play.type='button';play.className='texra-audio-play';play.textContent='▶';play.setAttribute('aria-label','پخش پیام صوتی');
     const finishLimitedVoice=async()=>{
      if(voiceFinishStarted)return;voiceFinishStarted=true;
@@ -97,6 +97,8 @@ function renderMessages(){
        throw new Error(/VOICE_ALREADY_PLAYED/.test(failure)?'این ویس قبلاً پخش شده و حذف شده است.':/VOICE_EXPIRED/.test(failure)?'زمان پخش این ویس تمام شده است.':failure||'این ویس در دسترس نیست.');
       }
       oneTimeVoice=!!data.voice_once;
+      oneTimeStarted=oneTimeVoice;
+      if(oneTimeVoice){progress.disabled=true;progress.setAttribute('aria-label','موقعیت پخش در ویس یک‌بارمصرف قفل است');play.title='این ویس فقط یک بار پخش می‌شود';}
       audio.src=data.url;audio.preload='auto';
       if(data.expires_at){
        const remaining=new Date(data.expires_at).getTime()-Date.now();
@@ -105,9 +107,9 @@ function renderMessages(){
       }
      }
      await audio.play();play.textContent='Ⅱ';play.setAttribute('aria-label','توقف پخش')
-    }catch(err){if(!voiceFinishStarted){alert(err.message||'پخش ویس ممکن نشد.');play.textContent='▶'}}finally{play.disabled=voiceFinishStarted}}else{audio.pause();play.textContent='▶';play.setAttribute('aria-label','پخش پیام صوتی')}});
+    }catch(err){if(!voiceFinishStarted){alert(err.message||'پخش ویس ممکن نشد.');play.textContent='▶'}}finally{play.disabled=voiceFinishStarted}}else{if(oneTimeVoice&&oneTimeStarted)return;audio.pause();play.textContent='▶';play.setAttribute('aria-label','پخش پیام صوتی')}});
     progress.addEventListener('click',e=>e.stopPropagation());
-    progress.addEventListener('input',e=>{e.stopPropagation();if(audio.duration)audio.currentTime=(Number(progress.value)/1000)*audio.duration});
+    progress.addEventListener('input',e=>{e.stopPropagation();if(!oneTimeVoice&&audio.duration)audio.currentTime=(Number(progress.value)/1000)*audio.duration});
     audio.addEventListener('loadedmetadata',sync);audio.addEventListener('timeupdate',sync);
     audio.addEventListener('play',()=>{play.textContent='Ⅱ';play.setAttribute('aria-label','توقف پخش');player.classList.add('is-playing')});
     audio.addEventListener('pause',()=>{play.textContent='▶';play.setAttribute('aria-label','پخش پیام صوتی');player.classList.remove('is-playing')});
