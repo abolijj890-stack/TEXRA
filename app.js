@@ -623,7 +623,7 @@ async function beginRecording(){
    recordingStream?.getTracks().forEach(t=>t.stop());recordingStream=null;
    const shouldSend=recordingShouldSend;
    const voiceOptions=mode==='audio'&&(selectedVoiceOnce||selectedVoiceExpiry!==null)?{once:selectedVoiceOnce,expirySeconds:selectedVoiceExpiry}:null;
-   selectedVoiceOnce=false;selectedVoiceExpiry=null;recordingLock.classList.remove('voice-once-selected');$('voiceOptionsMenu').querySelector('[data-voice-option="once"]')?.classList.remove('voice-once-active');recordingLock.style.removeProperty('background');recordingLock.style.removeProperty('background-image');recordingLock.style.removeProperty('color');recordingLock.style.removeProperty('border');recordingLock.style.removeProperty('box-shadow');
+   selectedVoiceOnce=false;selectedVoiceExpiry=null;paintVoiceOnceLock(false);
    activeRecorder=null;recordingShouldSend=false;hideRecordingUI();
    if(shouldSend&&blob.size){
     const ext='webm';
@@ -673,7 +673,7 @@ recordingCancel.addEventListener('click',cancelRecording);
 recordingPause.addEventListener('click',toggleRecordingPause);
 recordingSend.addEventListener('click',()=>stopRecording(true));
 recordingLock.addEventListener('click',()=>{showRecordingUI(true);$('voiceOptionsMenu').classList.toggle('show')});
-$('voiceOptionsMenu').addEventListener('click',event=>{const option=event.target.closest('[data-voice-option="once"]');if(!option)return;selectedVoiceOnce=!selectedVoiceOnce;selectedVoiceExpiry=null;option.classList.toggle('voice-once-active',selectedVoiceOnce);recordingHint.textContent=selectedVoiceOnce?'فقط یک بار پخش':'برای لغو کردن، نوار را بکشید';});
+function paintVoiceOnceLock(active){recordingLock.classList.toggle('voice-once-selected',active);recordingLock.setAttribute('aria-pressed',String(active));if(active){recordingLock.style.setProperty('background','#bfe8ff','important');recordingLock.style.setProperty('background-color','#bfe8ff','important');recordingLock.style.setProperty('background-image','linear-gradient(145deg,#e4f7ff 0%,#a9ddff 100%)','important');recordingLock.style.setProperty('color','#075985','important');recordingLock.style.setProperty('border','1px solid #8bcfff','important');recordingLock.style.setProperty('box-shadow','0 0 0 2px rgba(153,215,255,.35),0 0 16px rgba(125,200,255,.95),inset 0 1px 3px rgba(255,255,255,.95)','important');}else{['background','background-color','background-image','color','border','box-shadow'].forEach(property=>recordingLock.style.removeProperty(property));}}\n$('voiceOptionsMenu').addEventListener('click',event=>{const option=event.target.closest('[data-voice-option="once"]');if(!option)return;selectedVoiceOnce=!selectedVoiceOnce;selectedVoiceExpiry=null;paintVoiceOnceLock(selectedVoiceOnce);recordingHint.textContent=selectedVoiceOnce?'فقط یک بار پخش':'برای لغو کردن، نوار را بکشید';});
 updateRecordButton();
 $('messageForm').addEventListener('submit',async event=>{
  event.preventDefault();if(messageSending)return;
