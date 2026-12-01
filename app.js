@@ -477,7 +477,7 @@ function setProfileAvatar(el,url,bgUrl){el.textContent='';el.style.backgroundIma
 function showProfileToast(message){let toast=document.getElementById('profileToast');if(!toast){toast=document.createElement('div');toast.id='profileToast';toast.className='profile-toast';document.body.append(toast)}toast.textContent=message;toast.classList.add('show');clearTimeout(toast._hideTimer);toast._hideTimer=setTimeout(()=>toast.classList.remove('show'),1800)}
 const TEXRA_CREATOR_USER_ID='755ce692-78cb-4f38-b87b-b053e96b8844';
 function isTexraVerifiedUser(userId){return userId===TEXRA_CREATOR_USER_ID;}
-function createVerifiedBadge(){const badge=document.createElement('span');badge.className='texra-verified-badge';badge.setAttribute('role','img');badge.setAttribute('aria-label','حساب تأییدشده');badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 12.4l3.1 3.1 6.7-7"/></svg>';return badge;}
+function createVerifiedBadge(){const badge=document.createElement('span');badge.className='verified-mark texra-verified-badge';badge.setAttribute('role','img');badge.setAttribute('aria-label','حساب تأییدشده');badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 12.4l3.1 3.1 6.7-7"/></svg>';return badge;}
 let profileScrollBeforeEdit=0;
 async function openProfile(userId){
  const {data:p,error}=await client.from('texra_profiles').select('user_id,username,display_name,bio,avatar_url,avatar_background_url,music_url,music_name,first_name,last_name,birth_date,channel_id,channel_name,channel_members,channel_last_post').eq('user_id',userId).maybeSingle();
