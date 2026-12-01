@@ -69,7 +69,7 @@ function connectTexraPresence(userId){
   .on('presence',{event:'leave'},refreshTexraOnlineUsers)
   .subscribe(status=>{
    if(status==='SUBSCRIBED'){
-    if(document.visibilityState==='visible')setOwnPresenceVisible(true);
+    if(document.visibilityState==='visible'){setOwnPresenceVisible(true);saveOwnLastSeen()}
     refreshTexraOnlineUsers();
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
     console.warn('[TEXRA Presence]',status);
