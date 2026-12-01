@@ -1659,3 +1659,27 @@ html body #app.mobile-chat #messageForm #recordingUI #voiceOptionsMenu .voice-on
   align-items:center!important;
   justify-content:center!important;
 }
+
+
+/* VOICE ONCE INFO POPUP — smaller and clear of the lock button */
+html body #messageForm #recordingUI #voiceOptionsMenu{
+  right:60px!important;
+  width:128px!important;
+  min-width:128px!important;
+  max-width:128px!important;
+  height:58px!important;
+  min-height:58px!important;
+  max-height:58px!important;
+  padding:3px!important;
+  box-sizing:border-box!important;
+}
+html body #messageForm #recordingUI #voiceOptionsMenu .voice-once-option{
+  width:100%!important;
+  height:50px!important;
+  min-height:50px!important;
+  max-height:50px!important;
+  padding:3px!important;
+  font-size:9px!important;
+  line-height:1.35!important;
+  overflow:hidden!important;
+}
