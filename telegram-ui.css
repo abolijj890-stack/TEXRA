@@ -1448,3 +1448,18 @@ html body #app.mobile-chat>.conversation>.composer.is-recording .recording-lock.
 .voice-options-menu strong{font-size:12px;padding:2px 4px 6px}
 .voice-options-menu button{border:0;border-radius:7px;background:#292929;color:#fff;text-align:right;padding:8px 9px;font:inherit;font-size:11px}
 .voice-options-menu p{font-size:10px;line-height:1.6;color:#ddd;margin:4px 2px 0}
+
+
+/* TEXRA FIX — recorder starts on the RIGHT; cancel gesture travels RIGHT to LEFT */
+html body #app>.conversation>.composer .composer-send-wrap .composer-mic-btn,
+html body #app.mobile-chat>.conversation>.composer .composer-send-wrap .composer-mic-btn{
+  left:auto!important;
+  right:0!important;
+}
+html body #app>.conversation>.composer .texra-recording-ui #recordingLock,
+html body #app.mobile-chat>.conversation>.composer .texra-recording-ui #recordingLock{
+  left:auto!important;
+  right:7px!important;
+  inset-inline-start:auto!important;
+  inset-inline-end:7px!important;
+}
