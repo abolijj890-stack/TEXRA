@@ -1463,3 +1463,23 @@ html body #app.mobile-chat>.conversation>.composer .texra-recording-ui #recordin
   inset-inline-start:auto!important;
   inset-inline-end:7px!important;
 }
+
+
+/* TEXRA FIX v2 — move the whole recorder button group to RTL main-start (right) */
+html[dir="rtl"] body #app>.conversation>.composer>.composer-send-wrap,
+html[dir="rtl"] body #app.mobile-chat>.conversation>.composer>.composer-send-wrap{
+  order:-1!important;
+  direction:ltr!important;
+  margin-inline:0!important;
+  justify-self:auto!important;
+}
+html[dir="rtl"] body #app>.conversation>.composer>.composer-send-wrap .composer-mic-btn,
+html[dir="rtl"] body #app.mobile-chat>.conversation>.composer>.composer-send-wrap .composer-mic-btn{
+  left:auto!important;
+  right:0!important;
+}
+html[dir="rtl"] body #app>.conversation>.composer #recordingUI #recordingLock,
+html[dir="rtl"] body #app.mobile-chat>.conversation>.composer #recordingUI #recordingLock{
+  left:auto!important;
+  right:7px!important;
+}
