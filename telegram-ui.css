@@ -1506,3 +1506,25 @@ html[dir="rtl"] body #app.mobile-chat>.conversation>.composer #recordingUI #reco
 
 /* Compact black one-time voice option */
 #recordingLock.voice-once-selected{background:#111!important;color:#fff!important;box-shadow:0 0 0 2px #fff3!important}
+
+
+/* VOICE ONCE POPUP — solid black surface and pure white text */
+html body #voiceOptionsMenu,
+html body .voice-options-menu#voiceOptionsMenu{
+  background-color:#000!important;
+  background-image:none!important;
+  color:#fff!important;
+  border-color:#000!important;
+  opacity:1!important;
+}
+html body #voiceOptionsMenu .voice-once-option,
+html body #voiceOptionsMenu .voice-once-option *{
+  background-color:#000!important;
+  background-image:none!important;
+  color:#fff!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body #voiceOptionsMenu .voice-once-option{
+  border-color:#000!important;
+}
