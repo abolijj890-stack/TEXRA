@@ -2407,3 +2407,30 @@ html body #app.mobile-chat>.conversation>#messages.messages>.bubble.incoming{
   margin-left:auto!important;
   margin-right:0!important;
 }
+
+
+/* TEXRA ALIGNMENT FIX v4: target the actual messages node; physical sides only */
+html body #messages.messages{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  direction:ltr!important;
+}
+html body #messages.messages > .bubble{
+  direction:rtl!important;
+  width:fit-content!important;
+  max-width:min(82%,420px)!important;
+  align-self:auto!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+html body #messages.messages > .bubble.outgoing{
+  align-self:auto!important;
+  margin-left:0!important;
+  margin-right:auto!important;
+}
+html body #messages.messages > .bubble.incoming{
+  align-self:auto!important;
+  margin-left:auto!important;
+  margin-right:0!important;
+}
