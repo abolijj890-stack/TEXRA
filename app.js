@@ -5,6 +5,7 @@ const $=id=>document.getElementById(id);
 let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false,selectedProfileChannel=null;
 let activeMessageChannel=null,activeMessageChannelConversationId=null;
 let messageToAnimateId=null;
+let lastRenderedConversationId=null,lastRenderedMessagesSignature=null;
 let texraPresenceChannel=null;
 const texraOnlineUsers=new Set();
 const texraLastSeenCache=new Map();
@@ -192,24 +193,27 @@ function renderChats(){
 }
 function renderMessages(){
  const chat=activeConversation(),area=$('messages');
+ const uploadState=[...pendingUploads.values()].filter(u=>u.conversationId===chat?.id&&!u.cancelled).map(u=>[u.id,u.progress,u.isVoice,u.file?.name||'']);
+ const signature=chat?JSON.stringify([
+  (chat.messages||[]).map(m=>[m.id,m.body,m.created_at,m.media_url,m.message_type,m.edited_at,m.forwarded_from,m.hidden_at,m.deleted_for_all_at,m.pinned_at,m.user_pinned_at,m.reactions]),
+  chat.polls||[],uploadState
+ ]):'no-active-chat';
+ if(chat&&lastRenderedConversationId===chat.id&&lastRenderedMessagesSignature===signature&&!messageToAnimateId){renderActiveChatStatus(chat);return}
+ lastRenderedConversationId=chat?.id||null;lastRenderedMessagesSignature=signature;
  const keepAtBottom=area.scrollHeight-area.scrollTop-area.clientHeight<110;
  const previousScrollTop=area.scrollTop;
  area.querySelectorAll('.bubble').forEach(e=>e.remove());
- if(!chat){$('activeName').textContent='گفتگوهای TEXRA';$('activeVerified')?.classList.add('hidden');$('activeAvatar').textContent='T';$('activeStatus').textContent='برای شروع، مخاطبی پیدا کن';return}
+ if(!chat){lastRenderedConversationId=null;lastRenderedMessagesSignature='no-active-chat';$('activeName').textContent='گفتگوهای TEXRA';$('activeVerified')?.classList.add('hidden');$('activeAvatar').textContent='T';$('activeStatus').textContent='برای شروع، مخاطبی پیدا کن';return}
  $('activeName').textContent=chat.name;$('activeVerified')?.classList.toggle('hidden',!(chat.type==='personal'&&chat.isVerified));$('activeAvatar').textContent=chat.avatar;renderActiveChatStatus(chat);
+ /* Set the message layout once per render, not once for every bubble. */
+ area.style.setProperty('display','grid','important');
+ area.style.setProperty('grid-template-columns','minmax(0,1fr)','important');
+ area.style.setProperty('grid-auto-rows','max-content','important');
+ area.style.setProperty('direction','ltr','important');
  chat.messages.forEach((m,i)=>{
   if(m.hidden_at||m.deleted_for_all_at)return;
   const b=document.createElement('div');b.className='bubble '+(m.mine?'outgoing':'incoming');
   b.dataset.messageId=m.id;
-  /* Pin each message to a physical screen side from its actual sender identity. */
-  area.style.setProperty('display','grid','important');
-  area.style.setProperty('grid-template-columns','minmax(0,1fr)','important');
-  area.style.setProperty('grid-auto-rows','max-content','important');
-  area.style.setProperty('direction','ltr','important');
-  b.style.setProperty('justify-self',m.mine?'end':'start','important');
-  b.style.setProperty('margin-left',m.mine?'auto':'0','important');
-  b.style.setProperty('margin-right',m.mine?'0':'auto','important');
-  b.style.setProperty('direction','rtl','important');
   const c=document.createElement('div');
   if(m.media_url){
    if((m.message_type||'').startsWith('image')){const img=document.createElement('img');img.src=m.media_url;img.alt=m.media_name||'تصویر';img.loading='lazy';img.style.cssText='max-width:min(260px,65vw);max-height:320px;border-radius:12px;display:block';c.append(img)}
