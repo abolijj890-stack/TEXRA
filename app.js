@@ -579,7 +579,7 @@ document.addEventListener('click',event=>{
  if(!event.target.closest('.composer-attach-wrap'))$('attachMenu').classList.remove('open');
  if(!event.target.closest('.composer-emoji-menu')&&!event.target.closest('#emojiBtn'))$('emojiMenu').classList.remove('open');
 });
-let activeRecorder=null,recordingChunks=[],recordingStream=null,recordingMode='audio',recordingStartedAt=0,recordingClock=null,recordingLocked=false,recordingPaused=false,recordingPointerId=null,recordingStartX=0,recordingStartY=0,recordingHoldTimer=null,recordingHoldStarted=false,recordingFingerDown=false;
+let activeRecorder=null,recordingChunks=[],recordingStream=null,recordingMode='audio',recordingStartedAt=0,recordingClock=null,recordingLocked=false,recordingPaused=false,recordingPointerId=null,recordingStartX=0,recordingStartY=0,recordingHoldTimer=null,recordingHoldStarted=false,recordingFingerDown=false,recordingLockRequested=false;
 let selectedVoiceExpiry=null,selectedVoiceOnce=false;
 const recordButton=$('micBtn'),recordingUI=$('recordingUI'),recordingTimer=$('recordingTimer'),recordingHint=$('recordingHint'),recordingCancel=$('recordingCancel'),recordingPause=$('recordingPause'),recordingSend=$('recordingSend'),recordingLock=$('recordingLock');
 function updateRecordButton(){
@@ -600,6 +600,7 @@ function showRecordingUI(locked=false){
  recordingSend.classList.toggle('hidden',!locked);
 }
 function hideRecordingUI(){
+ recordingLockRequested=false;
  recordingUI.classList.remove('active','locked');$('messageForm').classList.remove('is-recording');
  recordButton.classList.remove('recording');
  recordingLock.classList.add('hidden');$('voiceOptionsMenu').classList.remove('show');
@@ -630,7 +631,7 @@ async function beginRecording(){
     await sendAttachment(new File([blob],(mode==='video'?'video-message-':'voice-')+Date.now()+'.'+ext,{type:blob.type}),voiceOptions);
    }
   };
-  activeRecorder.start();recordingStartedAt=Date.now();showRecordingUI(false);recordButton.classList.add('recording');if(!recordingFingerDown)stopRecording(true);
+  activeRecorder.start();recordingStartedAt=Date.now();showRecordingUI(recordingLockRequested);recordButton.classList.add('recording');if(!recordingFingerDown&&!recordingLockRequested)stopRecording(true);
   recordingClock=setInterval(()=>{if(!recordingPaused)recordingTimer.textContent=formatRecordingTime(Date.now()-recordingStartedAt)},100);
  }catch(error){
   recordingStream?.getTracks().forEach(t=>t.stop());recordingStream=null;activeRecorder=null;recordingHoldStarted=false;hideRecordingUI();
@@ -651,23 +652,33 @@ function toggleRecordingPause(){
 }
 recordButton.addEventListener('pointerdown',event=>{
  if(event.button!==undefined&&event.button!==0)return;
- event.preventDefault();recordingFingerDown=true;recordingPointerId=event.pointerId;recordingStartX=event.clientX;recordingStartY=event.clientY;recordingHoldStarted=false;
- recordingHoldTimer=setTimeout(beginRecording,170);
+ if(recordingPointerId!==null)return;
+ event.preventDefault();
+ recordingFingerDown=true;recordingPointerId=event.pointerId;
+ recordingStartX=event.clientX;recordingStartY=event.clientY;
+ recordingHoldStarted=false;recordingLockRequested=false;
+ try{recordButton.setPointerCapture(event.pointerId)}catch(e){}
+ recordingHoldTimer=setTimeout(()=>{if(recordingFingerDown&&recordingPointerId===event.pointerId)beginRecording()},190);
 });
 document.addEventListener('pointermove',event=>{
- if(recordingPointerId===null||event.pointerId!==recordingPointerId||!recordingHoldStarted||recordingLocked)return;
+ if(recordingPointerId===null||event.pointerId!==recordingPointerId||!recordingHoldStarted||recordingLockRequested)return;
  const dy=event.clientY-recordingStartY,dx=event.clientX-recordingStartX;
- if(dy<-65){showRecordingUI(true);recordButton.classList.remove('recording')}
+ if(dy<-65){recordingLockRequested=true;showRecordingUI(true);recordButton.classList.remove('recording')}
  else if(dx <= -90){cancelRecording()}
 });
 document.addEventListener('pointerup',event=>{
  if(recordingPointerId===null||event.pointerId!==recordingPointerId)return;
- clearTimeout(recordingHoldTimer);recordingHoldTimer=null;recordingPointerId=null;recordingFingerDown=false;
+ clearTimeout(recordingHoldTimer);recordingHoldTimer=null;
+ recordingPointerId=null;recordingFingerDown=false;
  if(!recordingHoldStarted){recordingMode=recordingMode==='audio'?'video':'audio';updateRecordButton();return}
- if(!recordingLocked)stopRecording(true);
+ if(!recordingLockRequested)stopRecording(true);
 });
 document.addEventListener('pointercancel',event=>{
- if(recordingPointerId!==null&&event.pointerId===recordingPointerId){clearTimeout(recordingHoldTimer);recordingPointerId=null;recordingFingerDown=false;if(recordingHoldStarted&&!recordingLocked)cancelRecording()}
+ if(recordingPointerId!==null&&event.pointerId===recordingPointerId){
+  clearTimeout(recordingHoldTimer);recordingHoldTimer=null;
+  recordingPointerId=null;recordingFingerDown=false;
+  if(recordingHoldStarted&&!recordingLockRequested)cancelRecording();
+ }
 });
 recordingCancel.addEventListener('click',cancelRecording);
 recordingPause.addEventListener('click',toggleRecordingPause);
