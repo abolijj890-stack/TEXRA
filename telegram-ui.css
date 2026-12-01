@@ -1528,3 +1528,14 @@ html body #voiceOptionsMenu .voice-once-option *{
 html body #voiceOptionsMenu .voice-once-option{
   border-color:#000!important;
 }
+
+
+/* ONE-TIME VOICE — selected lock button lights up pale blue */
+html body #recordingLock.voice-once-selected{
+  background:#bfe8ff!important;
+  background-image:linear-gradient(145deg,#d9f3ff 0%,#a9ddff 100%)!important;
+  color:#075985!important;
+  border:1px solid #8bcfff!important;
+  box-shadow:0 0 0 2px rgba(153,215,255,.28),0 0 13px rgba(125,200,255,.8),inset 0 1px 2px rgba(255,255,255,.9)!important;
+  transition:background .18s ease,box-shadow .18s ease,color .18s ease!important;
+}
