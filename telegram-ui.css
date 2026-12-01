@@ -3040,3 +3040,7 @@ html[data-texra-theme="dark"] #app>.conversation .bubble{animation:none!importan
 @media(prefers-reduced-motion:reduce){
  html[data-texra-theme] button,html[data-texra-theme] [role="button"]{transition:none!important}
 }
+
+/* Preserve the established physical message sides after removing per-bubble inline styles. */
+html body #app #messages.messages>.bubble.outgoing{justify-self:end!important;margin-left:auto!important;margin-right:0!important;direction:rtl!important}
+html body #app #messages.messages>.bubble.incoming{justify-self:start!important;margin-left:0!important;margin-right:auto!important;direction:rtl!important}
