@@ -2523,3 +2523,36 @@ html body #app.mobile-chat #messages.messages > .bubble.incoming{
   margin-left:auto!important;
   margin-right:0!important;
 }
+
+
+/* TEXRA ALIGNMENT FIX v8: own outgoing messages on RIGHT, incoming on LEFT */
+html body #app #messages.messages,
+html body #app.mobile-chat #messages.messages{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-rows:max-content!important;
+  align-content:start!important;
+  justify-items:stretch!important;
+  direction:ltr!important;
+}
+html body #app #messages.messages > .bubble,
+html body #app.mobile-chat #messages.messages > .bubble{
+  width:fit-content!important;
+  max-width:min(82%,420px)!important;
+  min-width:0!important;
+  direction:rtl!important;
+  align-self:start!important;
+  margin:0!important;
+}
+html body #app #messages.messages > .bubble.outgoing,
+html body #app.mobile-chat #messages.messages > .bubble.outgoing{
+  justify-self:end!important;
+  margin-left:auto!important;
+  margin-right:0!important;
+}
+html body #app #messages.messages > .bubble.incoming,
+html body #app.mobile-chat #messages.messages > .bubble.incoming{
+  justify-self:start!important;
+  margin-left:0!important;
+  margin-right:auto!important;
+}
