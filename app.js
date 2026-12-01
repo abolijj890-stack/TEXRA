@@ -600,7 +600,7 @@ function showRecordingUI(locked=false){
  recordingSend.classList.toggle('hidden',!locked);
 }
 function hideRecordingUI(){
- recordingLockRequested=false;
+ recordingHoldStarted=false;recordingLockRequested=false;
  recordingUI.classList.remove('active','locked');$('messageForm').classList.remove('is-recording');
  recordButton.classList.remove('recording');
  recordingLock.classList.add('hidden');$('voiceOptionsMenu').classList.remove('show');
@@ -625,7 +625,7 @@ async function beginRecording(){
    const shouldSend=recordingShouldSend;
    const voiceOptions=mode==='audio'&&(selectedVoiceOnce||selectedVoiceExpiry!==null)?{once:selectedVoiceOnce,expirySeconds:selectedVoiceExpiry}:null;
    selectedVoiceOnce=false;selectedVoiceExpiry=null;paintVoiceOnceLock(false);
-   activeRecorder=null;recordingShouldSend=false;hideRecordingUI();
+   activeRecorder=null;recordingShouldSend=false;recordingHoldStarted=false;hideRecordingUI();
    if(shouldSend&&blob.size){
     const ext='webm';
     await sendAttachment(new File([blob],(mode==='video'?'video-message-':'voice-')+Date.now()+'.'+ext,{type:blob.type}),voiceOptions);
@@ -663,7 +663,7 @@ recordButton.addEventListener('pointerdown',event=>{
 document.addEventListener('pointermove',event=>{
  if(recordingPointerId===null||event.pointerId!==recordingPointerId||!recordingHoldStarted||recordingLockRequested)return;
  const dy=event.clientY-recordingStartY,dx=event.clientX-recordingStartX;
- if(dy<-65){recordingLockRequested=true;showRecordingUI(true);recordButton.classList.remove('recording')}
+ if(dy<-65){recordingLockRequested=true;if(activeRecorder&&activeRecorder.state==='recording'){showRecordingUI(true);recordButton.classList.remove('recording')}}
  else if(dx <= -90){cancelRecording()}
 });
 document.addEventListener('pointerup',event=>{
