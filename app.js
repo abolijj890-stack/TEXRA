@@ -296,7 +296,7 @@ async function loadConversationsNow(){
    if(other&&blockedIds.has(other))continue;
    const type=row.conversation_type==='personal'?'personal':row.conversation_type==='channel'?'channels':'groups';
    const profile=other?profileMap.get(other):null,last=latestByConversation.get(row.id);
-   nextChats.push({id:row.id,name:type==='personal'?(profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'':'',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,messages:[],messagesLoaded:false,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
+   nextChats.push({id:row.id,name:type==='personal'?(profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,messages:[],messagesLoaded:false,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
   }
  }
  // گفتگوهای تکراری خصوصی برای هر مخاطب یکی می‌شوند: اولویت با گفتگوی دارای پیام و سپس آخرین فعالیت است.
