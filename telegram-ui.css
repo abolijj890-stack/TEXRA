@@ -3044,3 +3044,16 @@ html[data-texra-theme="dark"] #app>.conversation .bubble{animation:none!importan
 /* Preserve the established physical message sides after removing per-bubble inline styles. */
 html body #app #messages.messages>.bubble.outgoing{justify-self:end!important;margin-left:auto!important;margin-right:0!important;direction:rtl!important}
 html body #app #messages.messages>.bubble.incoming{justify-self:start!important;margin-left:0!important;margin-right:auto!important;direction:rtl!important}
+
+
+/* Mobile rendering cost: retain the glass look with a lighter compositor blur. */
+@media(max-width:850px){
+ html[data-texra-theme] #app>.conversation .conversation-header,
+ html[data-texra-theme] #app>.conversation .composer,
+ html[data-texra-theme] #profileModal .profile-card,
+ html[data-texra-theme] .utility-sheet,
+ html[data-texra-theme] .chat-options-sheet{
+  -webkit-backdrop-filter:blur(10px) saturate(120%)!important;
+  backdrop-filter:blur(10px) saturate(120%)!important;
+ }
+}
