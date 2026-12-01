@@ -623,7 +623,7 @@ async function beginRecording(){
    recordingStream?.getTracks().forEach(t=>t.stop());recordingStream=null;
    const shouldSend=recordingShouldSend;
    const voiceOptions=mode==='audio'&&(selectedVoiceOnce||selectedVoiceExpiry!==null)?{once:selectedVoiceOnce,expirySeconds:selectedVoiceExpiry}:null;
-   selectedVoiceOnce=false;selectedVoiceExpiry=null;recordingLock.classList.remove('voice-once-selected');
+   selectedVoiceOnce=false;selectedVoiceExpiry=null;recordingLock.classList.remove('voice-once-selected');recordingLock.style.removeProperty('background');recordingLock.style.removeProperty('background-image');recordingLock.style.removeProperty('color');recordingLock.style.removeProperty('border');recordingLock.style.removeProperty('box-shadow');
    activeRecorder=null;recordingShouldSend=false;hideRecordingUI();
    if(shouldSend&&blob.size){
     const ext='webm';
@@ -673,7 +673,7 @@ recordingCancel.addEventListener('click',cancelRecording);
 recordingPause.addEventListener('click',toggleRecordingPause);
 recordingSend.addEventListener('click',()=>stopRecording(true));
 recordingLock.addEventListener('click',()=>{showRecordingUI(true);$('voiceOptionsMenu').classList.toggle('show')});
-$('voiceOptionsMenu').addEventListener('click',event=>{const option=event.target.closest('[data-voice-option="once"]');if(!option)return;selectedVoiceOnce=!selectedVoiceOnce;selectedVoiceExpiry=null;$('voiceOptionsMenu').classList.remove('show');recordingHint.textContent=selectedVoiceOnce?'فقط یک بار پخش':'برای لغو کردن، نوار را بکشید';recordingLock.classList.toggle('voice-once-selected',selectedVoiceOnce);});
+$('voiceOptionsMenu').addEventListener('click',event=>{const option=event.target.closest('[data-voice-option="once"]');if(!option)return;selectedVoiceOnce=!selectedVoiceOnce;selectedVoiceExpiry=null;$('voiceOptionsMenu').classList.remove('show');recordingHint.textContent=selectedVoiceOnce?'فقط یک بار پخش':'برای لغو کردن، نوار را بکشید';recordingLock.classList.toggle('voice-once-selected',selectedVoiceOnce);if(selectedVoiceOnce){recordingLock.style.setProperty('background','#bfe8ff','important');recordingLock.style.setProperty('background-image','linear-gradient(145deg,#d9f3ff 0%,#a9ddff 100%)','important');recordingLock.style.setProperty('color','#075985','important');recordingLock.style.setProperty('border','1px solid #8bcfff','important');recordingLock.style.setProperty('box-shadow','0 0 0 2px rgba(153,215,255,.28),0 0 13px rgba(125,200,255,.8),inset 0 1px 2px rgba(255,255,255,.9)','important');}else{['background','background-image','color','border','box-shadow'].forEach(property=>recordingLock.style.removeProperty(property));}});
 updateRecordButton();
 $('messageForm').addEventListener('submit',async event=>{
  event.preventDefault();if(messageSending)return;
