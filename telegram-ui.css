@@ -2321,3 +2321,30 @@ html body #app #messageForm.is-recording > .composer-send-wrap{visibility:hidden
   transform:none!important;
  }
 }
+
+
+/* TEXRA — fixed electric-blue composer controls in every theme */
+html body #app #messageForm #micBtn,
+html body #app #messageForm #sendMessageBtn,
+html body #app.mobile-chat #messageForm #micBtn,
+html body #app.mobile-chat #messageForm #sendMessageBtn{
+ background:linear-gradient(145deg,#168bff 0%,#0862e8 55%,#064bc5 100%)!important;
+ background-color:#0862e8!important;
+ background-image:linear-gradient(145deg,#168bff 0%,#0862e8 55%,#064bc5 100%)!important;
+ color:#fff!important;
+ border:1px solid #65b5ff!important;
+ box-shadow:0 0 0 2px rgba(30,136,255,.18),0 0 13px rgba(0,116,255,.78),0 0 25px rgba(0,91,255,.42),inset 0 1px 2px rgba(255,255,255,.38)!important;
+}
+html body #app #messageForm #micBtn svg,
+html body #app #messageForm #sendMessageBtn svg,
+html body #app.mobile-chat #messageForm #micBtn svg,
+html body #app.mobile-chat #messageForm #sendMessageBtn svg{
+ color:#fff!important;stroke:#fff!important;
+}
+html body #app #messageForm #micBtn:active,
+html body #app #messageForm #sendMessageBtn:active,
+html body #app.mobile-chat #messageForm #micBtn:active,
+html body #app.mobile-chat #messageForm #sendMessageBtn:active{
+ background:linear-gradient(145deg,#39a5ff,#0754d6)!important;
+ box-shadow:0 0 0 3px rgba(54,158,255,.25),0 0 18px rgba(0,126,255,.95),inset 0 1px 3px rgba(255,255,255,.45)!important;
+}
