@@ -5,6 +5,83 @@ const $=id=>document.getElementById(id);
 let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false,selectedProfileChannel=null;
 let activeMessageChannel=null,activeMessageChannelConversationId=null;
 let messageToAnimateId=null;
+let texraPresenceChannel=null;
+const texraOnlineUsers=new Set();
+const texraLastSeenCache=new Map();
+let presenceLifecycleBound=false;
+function refreshTexraOnlineUsers(){
+ texraOnlineUsers.clear();
+ if(texraPresenceChannel){
+  const state=texraPresenceChannel.presenceState()||{};
+  Object.values(state).flat().forEach(p=>{if(p?.user_id)texraOnlineUsers.add(String(p.user_id))});
+ }
+ updateActiveChatStatus();
+}
+function renderActiveChatStatus(chat){
+ const el=$('activeStatus');if(!el)return;
+ el.classList.remove('status-online','status-offline');
+ if(!chat){el.textContent='برای شروع، مخاطبی پیدا کن';return}
+ if(chat.type!=='personal'){el.textContent=chat.type==='groups'?'گفتگوی گروهی':'کانال';return}
+ const uid=String(chat.otherUserId||'');
+ if(uid&&texraOnlineUsers.has(uid)){
+  el.textContent='آنلاین';el.classList.add('status-online');return;
+ }
+ const last=chat.lastSeenAt||texraLastSeenCache.get(uid);
+ el.textContent=last?'آخرین بازدید '+faTime(last):'آفلاین';
+ el.classList.add('status-offline');
+}
+function updateActiveChatStatus(){renderActiveChatStatus(activeConversation())}
+async function loadChatLastSeen(chat){
+ if(!chat||chat.type!=='personal'||!chat.otherUserId)return;
+ const uid=String(chat.otherUserId);
+ if(texraOnlineUsers.has(uid)){updateActiveChatStatus();return}
+ if(texraLastSeenCache.has(uid)){chat.lastSeenAt=texraLastSeenCache.get(uid);updateActiveChatStatus();return}
+ const {data,error}=await client.from('texra_profiles').select('last_seen_at').eq('user_id',uid).maybeSingle();
+ if(error){console.warn('[TEXRA Presence] last seen read:',error.message);updateActiveChatStatus();return}
+ const value=data?.last_seen_at||null;
+ if(value)texraLastSeenCache.set(uid,value);
+ chat.lastSeenAt=value;updateActiveChatStatus();
+}
+async function saveOwnLastSeen(){
+ if(!currentUser?.id)return;
+ const stamp=new Date().toISOString();
+ const {error}=await client.from('texra_profiles').update({last_seen_at:stamp}).eq('user_id',currentUser.id);
+ if(error)console.warn('[TEXRA Presence] last seen update:',error.message);
+ else texraLastSeenCache.set(String(currentUser.id),stamp);
+}
+async function setOwnPresenceVisible(visible){
+ if(!texraPresenceChannel||!currentUser?.id)return;
+ if(visible){
+  try{await texraPresenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()})}
+  catch(error){console.warn('[TEXRA Presence] track failed:',error?.message||error)}
+ }else{
+  await saveOwnLastSeen();
+  try{await texraPresenceChannel.untrack()}catch(error){console.warn('[TEXRA Presence] untrack failed:',error?.message||error)}
+ }
+}
+function connectTexraPresence(userId){
+ if(texraPresenceChannel){client.removeChannel(texraPresenceChannel);texraPresenceChannel=null}
+ texraOnlineUsers.clear();
+ texraPresenceChannel=client.channel('texra-global-presence');
+ texraPresenceChannel
+  .on('presence',{event:'sync'},refreshTexraOnlineUsers)
+  .on('presence',{event:'join'},refreshTexraOnlineUsers)
+  .on('presence',{event:'leave'},refreshTexraOnlineUsers)
+  .subscribe(status=>{
+   if(status==='SUBSCRIBED'){
+    if(document.visibilityState==='visible')setOwnPresenceVisible(true);
+    refreshTexraOnlineUsers();
+   }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+    console.warn('[TEXRA Presence]',status);
+   }
+  });
+ if(!presenceLifecycleBound){
+  presenceLifecycleBound=true;
+  document.addEventListener('visibilitychange',()=>setOwnPresenceVisible(document.visibilityState==='visible'));
+  window.addEventListener('pagehide',()=>{saveOwnLastSeen();if(texraPresenceChannel)texraPresenceChannel.untrack()});
+ }
+}
+
 let dashboardInitPromise=null,dashboardInitUserId=null;
 let messageSending=false;
 const pendingUploads=new Map();
@@ -89,7 +166,7 @@ function renderMessages(){
  const previousScrollTop=area.scrollTop;
  area.querySelectorAll('.bubble').forEach(e=>e.remove());
  if(!chat){$('activeName').textContent='گفتگوهای TEXRA';$('activeVerified')?.classList.add('hidden');$('activeAvatar').textContent='T';$('activeStatus').textContent='برای شروع، مخاطبی پیدا کن';return}
- $('activeName').textContent=chat.name;$('activeVerified')?.classList.toggle('hidden',!(chat.type==='personal'&&chat.isVerified));$('activeAvatar').textContent=chat.avatar;$('activeStatus').textContent=chat.type==='groups'?'گفتگوی گروهی':chat.type==='channels'?'کانال':'گفتگوی خصوصی';
+ $('activeName').textContent=chat.name;$('activeVerified')?.classList.toggle('hidden',!(chat.type==='personal'&&chat.isVerified));$('activeAvatar').textContent=chat.avatar;renderActiveChatStatus(chat);
  chat.messages.forEach((m,i)=>{
   if(m.hidden_at||m.deleted_for_all_at)return;
   const b=document.createElement('div');b.className='bubble '+(m.mine?'outgoing':'incoming');
@@ -483,6 +560,7 @@ function openChat(i) {
 
   renderChats();
   renderMessages();
+  if(chats[i].type==='personal')loadChatLastSeen(chats[i]);
   if(!chats[i].messagesLoaded)loadMessages(chats[i].id);
 
   requestAnimationFrame(() => {
@@ -495,7 +573,7 @@ function openChat(i) {
 
 function openWallpaper(){$('wallpaperModal').classList.add('show');applyBottomNavVisibility()}
 function closeWallpaper(){$('wallpaperModal').classList.remove('show');applyBottomNavVisibility()}
-async function showDashboard(user){if(!user?.id)return;if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;if(dashboardInitPromise&&dashboardInitUserId===user.id)return dashboardInitPromise;dashboardInitUserId=user.id;dashboardInitPromise=(async()=>{currentUser=user;$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');const {data:myProfile}=await client.from('texra_profiles').select('username,display_name,avatar_url,avatar_background_url,bio,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(myProfile){$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;document.body.dataset.loaded='yes';setMainScreen('chats');await loadConversations();setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');connectTexraRealtime(user.id);await consumeInviteLink()})().finally(()=>{dashboardInitPromise=null;dashboardInitUserId=null});return dashboardInitPromise}
+async function showDashboard(user){if(!user?.id)return;if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;if(dashboardInitPromise&&dashboardInitUserId===user.id)return dashboardInitPromise;dashboardInitUserId=user.id;dashboardInitPromise=(async()=>{currentUser=user;$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');const {data:myProfile}=await client.from('texra_profiles').select('username,display_name,avatar_url,avatar_background_url,bio,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(myProfile){$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;document.body.dataset.loaded='yes';setMainScreen('chats');await loadConversations();setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');connectTexraRealtime(user.id);connectTexraPresence(user.id);await consumeInviteLink()})().finally(()=>{dashboardInitPromise=null;dashboardInitUserId=null});return dashboardInitPromise}
 
 async function consumeInviteLink(){
  const params=new URLSearchParams(location.search);
@@ -582,7 +660,7 @@ $('profileMessageBtn').addEventListener('click',async()=>{
 
 async function logout(){
  const {error}=await client.auth.signOut();if(error){alert('خطا در خروج: '+error.message);return}
- currentUser=null;document.body.dataset.loaded='';if(realtimeRefreshTimer){clearTimeout(realtimeRefreshTimer);realtimeRefreshTimer=null}for(const timer of realtimeMessageTimers.values())clearTimeout(timer);realtimeMessageTimers.clear();if(realtimeChannel){client.removeChannel(realtimeChannel);realtimeChannel=null}$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');applyBottomNavVisibility();showLogin('با موفقیت از حساب خارج شد.',true);
+ currentUser=null;document.body.dataset.loaded='';if(texraPresenceChannel){client.removeChannel(texraPresenceChannel);texraPresenceChannel=null}texraOnlineUsers.clear();if(realtimeRefreshTimer){clearTimeout(realtimeRefreshTimer);realtimeRefreshTimer=null}for(const timer of realtimeMessageTimers.values())clearTimeout(timer);realtimeMessageTimers.clear();if(realtimeChannel){client.removeChannel(realtimeChannel);realtimeChannel=null}$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');applyBottomNavVisibility();showLogin('با موفقیت از حساب خارج شد.',true);
 }
 $('sendBtn').addEventListener('click',async()=>{
  const email=$('email').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showLogin('لطفاً ایمیل معتبر وارد کن.');return}
