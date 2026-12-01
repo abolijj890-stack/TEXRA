@@ -1443,11 +1443,9 @@ html body #app.mobile-chat>.conversation>.composer.is-recording .recording-lock.
 /* Voice timer menu and lock affordance */
 .texra-recording-ui .recording-lock{right:7px!important;left:auto!important;direction:ltr!important;cursor:pointer!important;animation:texra-lock-nudge 1s ease-in-out infinite alternate}
 @keyframes texra-lock-nudge{from{transform:translateY(0)}to{transform:translateY(-7px)}}
-.voice-options-menu{display:none;position:absolute;right:4px;bottom:calc(100% + 9px);z-index:120;background:#111;color:#fff;border-radius:12px;padding:10px;width:min(230px,75vw);box-shadow:0 6px 24px rgba(0,0,0,.28);direction:rtl}
-.voice-options-menu.show{display:flex;flex-direction:column;gap:5px;pointer-events:auto}
-.voice-options-menu strong{font-size:12px;padding:2px 4px 6px}
-.voice-options-menu button{border:0;border-radius:7px;background:#292929;color:#fff;text-align:right;padding:8px 9px;font:inherit;font-size:11px}
-.voice-options-menu p{font-size:10px;line-height:1.6;color:#ddd;margin:4px 2px 0}
+.voice-options-menu{display:none;position:absolute;right:48px;bottom:calc(100% + 5px);z-index:120;background:#080808;color:#fff;border:1px solid #333;border-radius:7px;padding:5px;width:154px;min-height:64px;box-shadow:0 4px 12px rgba(0,0,0,.24);direction:rtl}
+.voice-options-menu.show{display:flex;align-items:stretch;justify-content:center;pointer-events:auto}
+.voice-options-menu .voice-once-option{width:100%;min-height:54px;border:0;border-radius:4px;background:#080808;color:#fff;text-align:center;padding:5px 6px;font:inherit;font-size:10px;font-weight:600;line-height:1.7;white-space:normal}
 
 
 /* TEXRA FIX — recorder starts on the RIGHT; cancel gesture travels RIGHT to LEFT */
@@ -1505,3 +1503,6 @@ html[dir="rtl"] body #app.mobile-chat>.conversation>.composer #recordingUI #reco
   inset-inline-start:auto!important;
   inset-inline-end:7px!important;
 }
+
+/* Compact black one-time voice option */
+#recordingLock.voice-once-selected{background:#111!important;color:#fff!important;box-shadow:0 0 0 2px #fff3!important}
