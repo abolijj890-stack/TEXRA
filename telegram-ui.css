@@ -2556,3 +2556,68 @@ html body #app.mobile-chat #messages.messages > .bubble.incoming{
   margin-left:0!important;
   margin-right:auto!important;
 }
+
+
+/* TEXRA profile refresh — Telegram Android contact layout */
+#profileModal.profile-modal{position:fixed!important;inset:0!important;z-index:220!important;padding:0!important;display:none!important;align-items:stretch!important;justify-content:stretch!important;background:#f0f0f4!important;backdrop-filter:none!important}
+#profileModal.profile-modal.show{display:flex!important}
+#profileModal .profile-card{position:relative!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;border:0!important;border-radius:0!important;padding:calc(76px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom))!important;background:#f0f0f4!important;color:#111!important;box-shadow:none!important}
+#profileModal .profile-toolbar{position:absolute!important;top:env(safe-area-inset-top)!important;left:0!important;right:0!important;z-index:8!important;height:64px!important;display:grid!important;grid-template-columns:58px 1fr 58px!important;align-items:center!important;padding:0 12px!important;background:transparent!important;border:0!important}
+#profileModal .profile-toolbar strong{display:none!important}
+#profileModal .profile-back-btn,#profileModal .profile-more-btn{display:grid!important;place-items:center!important;width:52px!important;height:52px!important;border:0!important;border-radius:50%!important;background:#fff!important;color:#111!important;box-shadow:0 2px 8px #00000008!important;font-size:0!important}
+#profileModal .profile-back-btn{grid-column:1;grid-row:1}
+#profileModal .profile-back-btn:before{content:"←";font:36px/1 Arial,sans-serif;color:#111}
+#profileModal .profile-more-btn{grid-column:3;grid-row:1;font-size:30px!important}
+#profileModal .profile-edit-top{grid-column:3;grid-row:1;z-index:2;justify-self:end;background:#fff!important;color:#111!important;border:0!important;border-radius:18px!important;padding:10px 12px!important}
+#profileModal .profile-hero{clear:none!important;margin:0 auto!important;padding:0 16px 18px!important;text-align:center!important;background:transparent!important}
+#profileModal .profile-photo-wrap{width:172px!important;height:172px!important;margin:0 auto 28px!important}
+#profileModal .profile-photo{width:172px!important;height:172px!important;margin:0!important;border:0!important;box-shadow:none!important;background:#ddd!important}
+#profileModal .profile-presence-dot{display:none!important}
+#profileModal .profile-hero h2{display:block!important;margin:0!important;font-size:27px!important;font-weight:500!important;line-height:1.5!important;color:#111!important}
+#profileModal .profile-hero h2 #profileVerified{display:none!important}
+#profileModal .profile-presence{display:block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:#777!important;font-size:17px!important}
+#profileModal .owner-label{margin:5px auto!important}
+#profileModal .profile-contact-toggle,#profileModal .profile-primary{display:none!important}
+#profileModal .profile-actions{width:calc(100% - 44px)!important;max-width:760px!important;margin:26px auto 28px!important;padding:0!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+#profileModal .profile-actions button,#profileModal .profile-actions button:first-child{min-width:0!important;min-height:98px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:10px 4px!important;border:0!important;border-radius:27px!important;background:#fff!important;color:#111!important;box-shadow:none!important;font:500 15px Vazirmatn,sans-serif!important}
+#profileModal .profile-actions button span{display:grid!important;place-items:center!important;width:36px!important;height:36px!important;color:#111!important}
+#profileModal .profile-actions button .texra-icon{width:34px!important;height:34px!important;color:#111!important;stroke:currentColor!important}
+#profileModal .profile-actions button.is-muted{color:#1688ce!important}
+#profileModal .profile-channel-card{width:calc(100% - 44px)!important;max-width:760px!important;min-height:174px!important;margin:0 auto 20px!important;padding:17px 19px!important;border:0!important;border-radius:24px!important;background:#fff!important;color:#111!important;box-shadow:none!important}
+#profileModal .profile-channel-top{display:flex!important;align-items:center!important;gap:8px!important;color:#3b8fb9!important;font-size:14px!important}
+#profileModal .profile-channel-top b{font-size:17px!important}
+#profileModal .profile-channel-top span{padding:3px 9px!important;border-radius:18px!important;background:#e4f2f8!important;color:#6b9eb6!important;font-size:12px!important}
+#profileModal .profile-channel-main{display:flex!important;align-items:center!important;gap:13px!important;min-height:94px!important;margin-top:8px!important}
+#profileModal .profile-channel-avatar{width:76px!important;height:76px!important;flex:0 0 76px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#eaf1f5!important;color:#438bb3!important;font-size:32px!important}
+#profileModal .profile-channel-main>div{min-width:0!important;flex:1!important;display:grid!important;gap:6px!important}
+#profileModal .profile-channel-main strong{font-size:18px!important;font-weight:650!important;color:#171717!important;overflow-wrap:anywhere}
+#profileModal .profile-channel-main small{font-size:13px!important;color:#888!important}
+#profileModal .profile-channel-date{align-self:flex-start!important;margin-top:9px!important;color:#999!important;font-size:13px!important;white-space:nowrap!important}
+#profileModal .profile-info-card{width:calc(100% - 44px)!important;max-width:760px!important;margin:0 auto 24px!important;padding:0 19px!important;border:0!important;border-radius:24px!important;background:#fff!important;color:#111!important;box-shadow:none!important}
+#profileModal .profile-info-row{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:7px!important;padding:17px 0!important;border-bottom:1px solid #f0f0f0!important}
+#profileModal .profile-info-row:last-child{border-bottom:0!important}
+#profileModal .profile-info-row>small{font-size:13px!important;color:#999!important}
+#profileModal .profile-info-row>strong{font-size:18px!important;font-weight:600!important;color:#171717!important;direction:ltr!important;text-align:right!important}
+#profileModal .profile-info-row .profile-bio{margin:0!important;max-width:none!important;color:#202020!important;font-size:17px!important;line-height:1.8!important;text-align:right!important}
+#profileModal .profile-username-row .profile-username-card{width:100%!important;min-height:0!important;margin:0!important;padding:0!important;display:flex!important;align-items:center!important;gap:0!important;border:0!important;background:transparent!important;color:#397da5!important;box-shadow:none!important}
+#profileModal .profile-username-row .profile-username-card b{font-size:17px!important;font-weight:500!important;color:#397da5!important}
+#profileModal .profile-username-row .profile-at{display:none!important}
+#profileModal .profile-username-row .profile-copy-icon{display:none!important}
+#profileModal .profile-media-section{width:100%!important;margin:0 auto!important;padding:0 0 12px!important}
+#profileModal .profile-media-tabs{position:sticky!important;top:0!important;z-index:5!important;width:calc(100% - 44px)!important;max-width:760px!important;height:66px!important;margin:0 auto 18px!important;padding:7px 9px!important;display:flex!important;align-items:center!important;gap:4px!important;overflow-x:auto!important;scrollbar-width:none!important;border-radius:24px!important;background:#fff!important;box-shadow:0 3px 15px #00000008!important}
+#profileModal .profile-media-tabs::-webkit-scrollbar{display:none!important}
+#profileModal .profile-media-tabs button{flex:1 0 auto!important;min-width:74px!important;height:48px!important;padding:0 13px!important;border:0!important;border-radius:19px!important;background:transparent!important;color:#777!important;font:600 14px Vazirmatn,sans-serif!important;white-space:nowrap!important}
+#profileModal .profile-media-tabs button.active{background:#e2f1f8!important;color:#428db4!important}
+#profileModal .profile-media-grid{width:100%!important;min-height:170px!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important;background:transparent!important}
+#profileModal .profile-media-grid>p{grid-column:1/-1!important;align-self:center!important;margin:25px!important;text-align:center!important;color:#999!important;font-size:14px!important}
+#profileModal .profile-option-list,#profileModal .profile-extra-sections{display:none!important}
+#profileModal.profile-editing .profile-card{padding-top:calc(70px + env(safe-area-inset-top))!important}
+#profileModal.profile-editing .profile-close{display:grid!important;position:fixed!important;top:calc(10px + env(safe-area-inset-top))!important;left:12px!important;z-index:12!important}
+@media(max-width:600px){
+ #profileModal .profile-card{padding-top:calc(76px + env(safe-area-inset-top))!important}
+ #profileModal .profile-photo-wrap,#profileModal .profile-photo{width:172px!important;height:172px!important}
+ #profileModal .profile-hero{padding-bottom:18px!important}
+ #profileModal .profile-actions{gap:10px!important}
+ #profileModal .profile-actions button{min-height:98px!important;border-radius:26px!important}
+ #profileModal .profile-channel-card,#profileModal .profile-info-card{width:calc(100% - 44px)!important}
+}
