@@ -12,7 +12,7 @@
 
 
 
-<link rel="stylesheet" href="telegram-ui.css?v=voice-once-glow-v4-20261201">
+<link rel="stylesheet" href="telegram-ui.css?v=voice-once-direct-v5-20261201">
 </head>
 <body>
 <section id="loginPage" class="hidden">
@@ -102,7 +102,7 @@
      <button type="submit" class="composer-icon-btn composer-send-btn" id="sendMessageBtn" title="ارسال پیام" aria-label="ارسال پیام"><svg viewBox="0 0 24 24"><path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z"/><path d="M9.7 13.3 21 3"/></svg></button>
     </div>
     <div class="texra-recording-ui" id="recordingUI" aria-live="polite">
-     <button type="button" class="recording-lock hidden" id="recordingLock" aria-label="یک‌بار گوش‌دادن">۱</button><div class="voice-options-menu" id="voiceOptionsMenu"><button type="button" class="voice-once-option" data-voice-option="once">با زدن روی این دکمه مخاطب فقط یکبار میتونه گوش بده.</button></div>
+     <button type="button" class="recording-lock hidden" id="recordingLock" aria-label="یک‌بار گوش‌دادن">۱</button><div class="voice-options-menu" id="voiceOptionsMenu"><div class="voice-once-option">با فعال کردن این دکمه، مخاطب فقط یک‌بار می‌تواند به ویس گوش بدهد.</div></div>
      <div class="recording-bar"><span class="recording-dot"></span><strong id="recordingTimer">0:00,0</strong><span class="recording-hint" id="recordingHint">برای لغو کردن، نوار را بکشید</span><button type="button" id="recordingCancel" class="recording-cancel"></button></div>
      <button type="button" class="recording-control hidden" id="recordingPause" aria-label="توقف موقت">Ⅱ</button>
      <button type="button" class="recording-control recording-send hidden" id="recordingSend" aria-label="ارسال ضبط"><svg viewBox="0 0 24 24"><path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z"/></svg></button>
@@ -213,5 +213,5 @@
  </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=voice-once-glow-v4-20261201"></script>
+<script src="app.js?v=voice-once-direct-v5-20261201"></script>
 </body></html>
