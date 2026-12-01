@@ -11,12 +11,18 @@ const texraLastSeenCache=new Map();
 let presenceLifecycleBound=false;
 let lastSeenHeartbeatTimer=null;
 function refreshTexraOnlineUsers(){
+ const previouslyOnline=new Set(texraOnlineUsers);
  texraOnlineUsers.clear();
  if(texraPresenceChannel){
   const state=texraPresenceChannel.presenceState()||{};
   Object.values(state).flat().forEach(p=>{if(p?.user_id)texraOnlineUsers.add(String(p.user_id))});
  }
  updateActiveChatStatus();
+ const chat=activeConversation();
+ if(chat?.type==='personal'&&chat.otherUserId){
+  const uid=String(chat.otherUserId);
+  if(previouslyOnline.has(uid)&&!texraOnlineUsers.has(uid))loadChatLastSeen(chat,true);
+ }
 }
 function renderActiveChatStatus(chat){
  const el=$('activeStatus');if(!el)return;
@@ -32,15 +38,15 @@ function renderActiveChatStatus(chat){
  el.classList.add('status-offline');
 }
 function updateActiveChatStatus(){renderActiveChatStatus(activeConversation())}
-async function loadChatLastSeen(chat){
+async function loadChatLastSeen(chat,forceRefresh=false){
  if(!chat||chat.type!=='personal'||!chat.otherUserId)return;
  const uid=String(chat.otherUserId);
  if(texraOnlineUsers.has(uid)){updateActiveChatStatus();return}
- if(texraLastSeenCache.has(uid)){chat.lastSeenAt=texraLastSeenCache.get(uid);updateActiveChatStatus();return}
+ if(!forceRefresh&&texraLastSeenCache.has(uid)){chat.lastSeenAt=texraLastSeenCache.get(uid);updateActiveChatStatus();return}
  const {data,error}=await client.from('texra_profiles').select('last_seen_at').eq('user_id',uid).maybeSingle();
  if(error){console.warn('[TEXRA Presence] last seen read:',error.message);updateActiveChatStatus();return}
  const value=data?.last_seen_at||null;
- if(value)texraLastSeenCache.set(uid,value);
+ if(value)texraLastSeenCache.set(uid,value);else texraLastSeenCache.delete(uid);
  chat.lastSeenAt=value;updateActiveChatStatus();
 }
 async function saveOwnLastSeen(){
