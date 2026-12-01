@@ -50,8 +50,8 @@ function chatInitialColor(chat){
 }
 function fillChatAvatar(el,chat){
  el.replaceChildren();el.classList.toggle('has-photo',!!chat.avatarUrl);
- if(chat.avatarUrl){const img=document.createElement('img');img.src=chat.avatarUrl;img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>{el.classList.remove('has-photo');el.style.background=chatInitialColor(chat);el.textContent=Array.from((chat.name||'T').trim())[0]||'T'};el.append(img);return}
- el.style.background=chatInitialColor(chat);el.textContent=Array.from((chat.name||'T').trim())[0]||'T';
+ if(chat.avatarUrl){const img=document.createElement('img');img.src=chat.avatarUrl;img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>{el.classList.remove('has-photo');el.style.setProperty('background',chatInitialColor(chat),'important');el.textContent=Array.from((chat.name||'T').trim())[0]||'T'};el.append(img);return}
+ el.style.setProperty('background',chatInitialColor(chat),'important');el.textContent=Array.from((chat.name||'T').trim())[0]||'T';
 }
 function renderChatStoryStack(){
  const stack=$('chatStoryStack');if(!stack)return;stack.replaceChildren();
