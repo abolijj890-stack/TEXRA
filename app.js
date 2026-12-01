@@ -44,11 +44,25 @@ const faTime=v=>new Date(v).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2
 const activeConversation=()=>chats[activeChat]||null;
 function showLogin(message,success=false){$('loginMessage').textContent=message;$('loginMessage').className='login-message'+(success?' success':'')}
 function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function chatInitialColor(chat){
+ const palette=['#35a86b','#e18a43','#8a72d6','#d76f91','#368dbb','#a18a42','#4d9b91','#ba6b58','#667fc4','#7b9b45'];
+ const key=String(chat.otherUserId||chat.id||chat.name||'T');let hash=0;for(let i=0;i<key.length;i++)hash=(hash*31+key.charCodeAt(i))>>>0;return palette[hash%palette.length];
+}
+function fillChatAvatar(el,chat){
+ el.replaceChildren();el.classList.toggle('has-photo',!!chat.avatarUrl);
+ if(chat.avatarUrl){const img=document.createElement('img');img.src=chat.avatarUrl;img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>{el.classList.remove('has-photo');el.style.background=chatInitialColor(chat);el.textContent=Array.from((chat.name||'T').trim())[0]||'T'};el.append(img);return}
+ el.style.background=chatInitialColor(chat);el.textContent=Array.from((chat.name||'T').trim())[0]||'T';
+}
+function renderChatStoryStack(){
+ const stack=$('chatStoryStack');if(!stack)return;stack.replaceChildren();
+ chats.slice(0,4).forEach((chat,index)=>{const chip=document.createElement('button');chip.type='button';chip.className='chat-story-avatar';chip.title=chat.name||'گفتگو';chip.setAttribute('aria-label','باز کردن گفتگوی '+(chat.name||''));fillChatAvatar(chip,chat);chip.addEventListener('click',()=>openChat(chats.indexOf(chat)));stack.append(chip)});
+}
 function renderChats(){
  const query=$('searchInput').value.trim().toLowerCase();$('chatList').innerHTML='';let visibleCount=0;
+ renderChatStoryStack();
  chats.forEach((chat,index)=>{const matches=(chat.name||'').toLowerCase().includes(query)||(chat.preview||'').toLowerCase().includes(query);const filter=currentFilter==='all'||(currentFilter==='unread'&&chat.unread>0)||(currentFilter==='groups'&&chat.type==='groups')||(currentFilter==='channels'&&chat.type==='channels');if(!matches||!filter)return;visibleCount++;
- const b=document.createElement('button');b.className='chat-item'+(index===activeChat?' selected':'');b.innerHTML='<div class="chat-avatar"></div><div class="chat-info"><div class="chat-name"></div><span class="chat-preview"></span></div><div class="chat-meta"><span></span><span class="unread"></span></div>';
- b.querySelector('.chat-avatar').textContent=chat.avatar||'T';b.querySelector('.chat-name').textContent=chat.name||'گفتگو';b.querySelector('.chat-preview').textContent=chat.preview||'هنوز پیامی ارسال نشده است';b.querySelector('.chat-meta span:first-child').textContent=chat.time||'';const badge=b.querySelector('.unread');if(chat.unread)badge.textContent=chat.unread;else badge.remove();b.addEventListener('click',()=>openChat(index));$('chatList').appendChild(b);
+ const b=document.createElement('button');b.className='chat-item'+(index===activeChat?' selected':'');b.innerHTML='<div class="chat-avatar" aria-hidden="true"></div><div class="chat-info"><div class="chat-title-line"><span class="chat-name"></span><span class="chat-kind"></span></div><span class="chat-preview"></span></div><div class="chat-meta"><span class="chat-time"></span><span class="unread"></span></div>';
+ fillChatAvatar(b.querySelector('.chat-avatar'),chat);b.querySelector('.chat-name').textContent=chat.name||'گفتگو';b.querySelector('.chat-kind').textContent=chat.type==='groups'?'گروه':chat.type==='channels'?'کانال':'';b.querySelector('.chat-preview').textContent=chat.preview||'هنوز پیامی ارسال نشده است';b.querySelector('.chat-time').textContent=chat.time||'';const badge=b.querySelector('.unread');if(chat.unread)badge.textContent=chat.unread;else badge.remove();b.addEventListener('click',()=>openChat(index));$('chatList').appendChild(b);
  });
  if(!visibleCount){const empty=document.createElement('div');empty.className='texra-empty-state';empty.innerHTML='<div class="texra-empty-orbit"><span>✦</span><b>T</b></div><strong>'+(chats.some(c=>c.type!=='personal'||c.hasMessages)?'گفتگویی پیدا نشد':'هنوز گفتگویی نداری')+'</strong><p>'+(chats.length?'عبارت جست‌وجو یا فیلتر دیگری را امتحان کن.':'برای شروع ارتباط، یک گفتگوی تازه بساز یا از بخش مخاطبین کسی را پیدا کن.')+'</p>';$('chatList').appendChild(empty);}
 }
@@ -271,7 +285,7 @@ async function loadConversationsNow(){
   const membersByConversation=new Map();
   for(const member of memberRows||[]){if(!membersByConversation.has(member.conversation_id))membersByConversation.set(member.conversation_id,[]);membersByConversation.get(member.conversation_id).push(member.user_id)}
   const otherIds=[...new Set(validRows.filter(row=>row.conversation_type==='personal').map(row=>(membersByConversation.get(row.id)||[]).find(id=>id!==currentUser.id)).filter(Boolean))];
-  const {data:profiles,error:profilesError}=otherIds.length?await client.from('texra_profiles').select('user_id,display_name,username').in('user_id',otherIds):{data:[],error:null};
+  const {data:profiles,error:profilesError}=otherIds.length?await client.from('texra_profiles').select('user_id,display_name,username,avatar_url').in('user_id',otherIds):{data:[],error:null};
   if(profilesError){alert('پروفایل مخاطبان دریافت نشد؛ فهرست قبلی حفظ شد. '+profilesError.message);return;}
   const profileMap=new Map((profiles||[]).map(p=>[p.user_id,p]));
   const latestByConversation=new Map();
@@ -282,7 +296,7 @@ async function loadConversationsNow(){
    if(other&&blockedIds.has(other))continue;
    const type=row.conversation_type==='personal'?'personal':row.conversation_type==='channel'?'channels':'groups';
    const profile=other?profileMap.get(other):null,last=latestByConversation.get(row.id);
-   nextChats.push({id:row.id,name:type==='personal'?(profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,messages:[],messagesLoaded:false,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
+   nextChats.push({id:row.id,name:type==='personal'?(profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'':'',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,messages:[],messagesLoaded:false,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
   }
  }
  // گفتگوهای تکراری خصوصی برای هر مخاطب یکی می‌شوند: اولویت با گفتگوی دارای پیام و سپس آخرین فعالیت است.
