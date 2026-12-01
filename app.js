@@ -18,6 +18,7 @@ function refreshTexraOnlineUsers(){
   Object.values(state).flat().forEach(p=>{if(p?.user_id)texraOnlineUsers.add(String(p.user_id))});
  }
  updateActiveChatStatus();
+ updateOpenedProfilePresence();
  const chat=activeConversation();
  if(chat?.type==='personal'&&chat.otherUserId){
   const uid=String(chat.otherUserId);
@@ -38,6 +39,27 @@ function renderActiveChatStatus(chat){
  el.classList.add('status-offline');
 }
 function updateActiveChatStatus(){renderActiveChatStatus(activeConversation())}
+function updateOpenedProfilePresence(){
+ const el=$('profilePresence'),uid=String(openedProfile?.user_id||'');
+ if(!el||!uid||openedProfileIsMine)return;
+ if(texraOnlineUsers.has(uid)){
+  el.textContent='● آنلاین';el.classList.add('profile-status-online');el.classList.remove('profile-status-offline');return;
+ }
+ const last=texraLastSeenCache.get(uid)||openedProfile?.last_seen_at||null;
+ el.textContent=last?'● آخرین بازدید در '+new Date(last).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}):'● آخرین بازدید نامشخص';
+ el.classList.add('profile-status-offline');el.classList.remove('profile-status-online');
+}
+async function loadProfileLastSeen(userId,forceRefresh=false){
+ const uid=String(userId||'');if(!uid)return;
+ if(texraOnlineUsers.has(uid)){updateOpenedProfilePresence();return}
+ if(!forceRefresh&&texraLastSeenCache.has(uid)){if(openedProfile?.user_id===uid)openedProfile.last_seen_at=texraLastSeenCache.get(uid);updateOpenedProfilePresence();return}
+ const {data,error}=await client.from('texra_profiles').select('last_seen_at').eq('user_id',uid).maybeSingle();
+ if(error){console.warn('[TEXRA Presence] profile last seen read:',error.message);return}
+ const value=data?.last_seen_at||null;
+ if(value)texraLastSeenCache.set(uid,value);else texraLastSeenCache.delete(uid);
+ if(openedProfile?.user_id===uid)openedProfile.last_seen_at=value;
+ updateOpenedProfilePresence();
+}
 async function loadChatLastSeen(chat,forceRefresh=false){
  if(!chat||chat.type!=='personal'||!chat.otherUserId)return;
  const uid=String(chat.otherUserId);
@@ -609,12 +631,12 @@ let profileScrollBeforeEdit=0;
 async function openProfile(userId){
  const {data:p,error}=await client.from('texra_profiles').select('user_id,username,display_name,bio,avatar_url,avatar_background_url,music_url,music_name,first_name,last_name,birth_date,channel_id,channel_name,channel_members,channel_last_post').eq('user_id',userId).maybeSingle();
  if(error||!p){alert('پروفایل دریافت نشد: '+(error?.message||'کاربر پیدا نشد'));return}
- openedProfile=p;openedProfileIsMine=userId===currentUser.id;document.querySelectorAll('[data-profile-tab]').forEach(tab=>tab.classList.toggle('active',openedProfileIsMine?tab.dataset.profileTab==='posts':tab.dataset.profileTab==='media'));$('profileMediaEmpty').textContent=openedProfileIsMine?'هنوز پستی منتشر نشده است.':'رسانه‌ای برای نمایش وجود ندارد.';$('profileChannelContext')?.classList.add('hidden');if(openedProfileIsMine)$('app').classList.remove('mobile-chat','chat-screen-open');const profileModal=$('profileModal');profileModal.classList.toggle('profile-own',openedProfileIsMine);$('profileBlockBtn')?.classList.toggle('hidden',openedProfileIsMine);document.querySelectorAll('[data-profile-panel]').forEach(el=>el.classList.toggle('hidden',openedProfileIsMine));$('profileNotificationsBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileToolbarTitle').textContent=openedProfileIsMine?'پروفایل من':'اطلاعات پروفایل';$('profileMoreBtn')?.classList.remove('hidden');$('profileEditTopBtn')?.classList.toggle('hidden',!openedProfileIsMine);$('profileOwnActions')?.classList.toggle('hidden',!openedProfileIsMine);$('profilePhone').textContent='';$('profilePresence').textContent=openedProfileIsMine?'⚠ رتبه منفی':'● وضعیت در دسترس نیست';$('profileBirthDate').textContent=p.birth_date?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'long'}).format(new Date(p.birth_date+'T12:00:00')):'';$('profileAboutLabel').textContent=openedProfileIsMine?'بیوگرافی من':'بیوگرافی';
+ openedProfile=p;openedProfileIsMine=userId===currentUser.id;document.querySelectorAll('[data-profile-tab]').forEach(tab=>tab.classList.toggle('active',openedProfileIsMine?tab.dataset.profileTab==='posts':tab.dataset.profileTab==='media'));$('profileMediaEmpty').textContent=openedProfileIsMine?'هنوز پستی منتشر نشده است.':'رسانه‌ای برای نمایش وجود ندارد.';$('profileChannelContext')?.classList.add('hidden');if(openedProfileIsMine)$('app').classList.remove('mobile-chat','chat-screen-open');const profileModal=$('profileModal');profileModal.classList.toggle('profile-own',openedProfileIsMine);$('profileBlockBtn')?.classList.toggle('hidden',openedProfileIsMine);document.querySelectorAll('[data-profile-panel]').forEach(el=>el.classList.toggle('hidden',openedProfileIsMine));$('profileNotificationsBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileToolbarTitle').textContent=openedProfileIsMine?'پروفایل من':'اطلاعات پروفایل';$('profileMoreBtn')?.classList.remove('hidden');$('profileEditTopBtn')?.classList.toggle('hidden',!openedProfileIsMine);$('profileOwnActions')?.classList.toggle('hidden',!openedProfileIsMine);$('profilePhone').textContent='';$('profilePresence').textContent=openedProfileIsMine?'⚠ رتبه منفی':'';$('profilePresence').classList.remove('profile-status-online','profile-status-offline');$('profileBirthDate').textContent=p.birth_date?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'long'}).format(new Date(p.birth_date+'T12:00:00')):'';$('profileAboutLabel').textContent=openedProfileIsMine?'بیوگرافی من':'بیوگرافی';
  const isCreator=isTexraVerifiedUser(p.user_id);$('profileVerified').classList.toggle('hidden',!isCreator);$('ownerLabel').classList.toggle('hidden',!isCreator);if(isCreator)$('ownerLabel').textContent='مالک تکسرا';
  setProfileAvatar($('profilePhoto'),p.avatar_url,p.avatar_background_url);$('publicProfileName').textContent=p.display_name||'کاربر TEXRA';$('publicProfileUsername').textContent=p.username||'username';$('copyProfileUsername').dataset.username='@'+(p.username||'');$('profileContactToggle').classList.remove('is-contact');$('profileContactToggle').querySelector('span').textContent='افزودن به مخاطبین';$('profileContactToggle').classList.toggle('hidden',openedProfileIsMine);$('profileRemoveContactBtn')?.classList.add('hidden');try{const saved=JSON.parse(localStorage.getItem('texra-contacts-'+currentUser.id)||'[]');if(saved.includes(userId)){ $('profileContactToggle').classList.add('hidden');$('profileRemoveContactBtn')?.classList.remove('hidden');}}catch(e){}$('publicProfileBio').textContent=p.bio||'بیو ندارد';$('profileChannelSection').classList.toggle('hidden',!p.channel_id);$('profileChannelEmpty').style.display=p.channel_id?'none':'block';$('profileChannelContent').textContent=p.channel_id&&p.channel_name?p.channel_name:'';$('profileChannelMembers').textContent=p.channel_id&&p.channel_members?(p.channel_members+' مشترک'):'';$('profileChannelDate').textContent=p.channel_id?(p.channel_last_post||''):'';const channelAvatar=$('profileChannelAvatar');channelAvatar.style.backgroundImage='';channelAvatar.textContent=(p.channel_name||'ک').trim().slice(0,1);if(p.channel_id){const {data:channelInfo}=await client.from('conversations').select('avatar_url').eq('id',p.channel_id).maybeSingle();if(channelInfo?.avatar_url){channelAvatar.textContent='';channelAvatar.style.backgroundImage='url("'+channelInfo.avatar_url.replace(/"/g,'%22')+'")';channelAvatar.style.backgroundSize='cover';channelAvatar.style.backgroundPosition='center'}}
  $('profileMusicPlayer').innerHTML='';$('profileMusicEmpty').style.display='none';const musicChip=$('profileMusicChip'),musicAudio=$('profileMusicAudio');musicAudio.pause();musicAudio.removeAttribute('src');musicChip.classList.toggle('hidden',!p.music_url);if(p.music_url){musicAudio.src=p.music_url;$('profileMusicTitle').textContent=p.music_name||'موسیقی پروفایل';musicChip.setAttribute('aria-label','پخش '+(p.music_name||'موسیقی پروفایل'))}
  $('publicProfileActions').classList.toggle('hidden',openedProfileIsMine);$('editMyProfileBtn').classList.toggle('hidden',!openedProfileIsMine);$('profileEditor').classList.add('hidden');$('profileModal').classList.remove('profile-editing');
- const profileLayer=$('profileModal');document.body.classList.add('texra-profile-open');profileLayer.classList.add('show');applyBottomNavVisibility();
+ const profileLayer=$('profileModal');document.body.classList.add('texra-profile-open');profileLayer.classList.add('show');applyBottomNavVisibility();if(!openedProfileIsMine)loadProfileLastSeen(userId,true);
  if(openedProfileIsMine){$('editDisplayName').value=p.display_name||'';$('editFirstName').value=p.first_name||'';$('editLastName').value=p.last_name||'';$('editBirthDate').value=p.birth_date||'';selectedProfileChannel=p.channel_id?{id:p.channel_id,title:p.channel_name||'کانال متصل'}:null;renderSelectedProfileChannel();$('profileEditFields').classList.remove('hidden');$('channelPickerPanel').classList.add('hidden');$('editUsername').value=p.username||'';$('editBio').value=p.bio||'';$('editUsername').readOnly=false;$('editUsername').title='شناسه کاربری قابل تغییر است'}
 }
 function returnToProfileView(){const modal=$('profileModal'),card=modal.querySelector('.profile-card');modal.classList.remove('profile-editing');$('profileEditor').classList.add('hidden');$('profileEditFields').classList.remove('hidden');$('channelPickerPanel').classList.add('hidden');$('profileSaveStatus').textContent='';applyBottomNavVisibility();requestAnimationFrame(()=>{card.scrollTop=profileScrollBeforeEdit})}
