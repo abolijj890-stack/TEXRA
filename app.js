@@ -153,6 +153,10 @@ function connectActiveConversationRealtime(conversationId){
    scheduleRealtimeMessageLoad(conversationId);
    scheduleRealtimeSync();
   })
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'conversation_members',filter:'conversation_id=eq.'+conversationId},()=>{
+   // A recipient opening this chat updates last_read_at; refresh outgoing read ticks.
+   scheduleRealtimeMessageLoad(conversationId);
+  })
   .subscribe((status,error)=>{
    if(status==='SUBSCRIBED')console.info('[TEXRA Chat Realtime] connected',conversationId);
    else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')console.warn('[TEXRA Chat Realtime]',status,error?.message||'connection issue',conversationId);
@@ -210,7 +214,7 @@ function renderMessages(){
  const chat=activeConversation(),area=$('messages');
  const uploadState=[...pendingUploads.values()].filter(u=>u.conversationId===chat?.id&&!u.cancelled).map(u=>[u.id,u.progress,u.isVoice,u.file?.name||'']);
  const signature=chat?JSON.stringify([
-  (chat.messages||[]).map(m=>[m.id,m.body,m.created_at,m.media_url,m.message_type,m.edited_at,m.forwarded_from,m.hidden_at,m.deleted_for_all_at,m.pinned_at,m.user_pinned_at,m.reactions]),
+  (chat.messages||[]).map(m=>[m.id,m.body,m.created_at,m.media_url,m.message_type,m.edited_at,m.forwarded_from,m.hidden_at,m.deleted_for_all_at,m.pinned_at,m.user_pinned_at,m.reactions,m.read]),
   chat.polls||[],uploadState
  ]):'no-active-chat';
  if(chat&&lastRenderedConversationId===chat.id&&lastRenderedMessagesSignature===signature&&!messageToAnimateId){renderActiveChatStatus(chat);return}
@@ -289,7 +293,7 @@ function renderMessages(){
    }
    else{const link=document.createElement('a');link.href=m.media_url;link.target='_blank';link.rel='noopener';link.textContent='📎 '+(m.media_name||'دریافت فایل');link.style.cssText='color:inherit;text-decoration:underline';c.append(link)}
   }else c.textContent=m.body;
-  const t=document.createElement('time');t.textContent=faTime(m.created_at)+(m.mine?'  ✓✓':'');b.append(c,t);
+  const t=document.createElement('time');t.textContent=faTime(m.created_at);if(m.mine){const ticks=document.createElement('span');ticks.className='message-read-ticks'+(m.read?' is-read':'');ticks.textContent=m.read?'  ✓✓':'  ✓';ticks.setAttribute('aria-label',m.read?'خوانده‌شده':'ارسال‌شده');t.append(ticks)}b.append(c,t);
   if(m.edited_at||m.forwarded_from){const f=document.createElement('div');f.className='message-flags';f.textContent=[m.edited_at?'ویرایش‌شده':'',m.forwarded_from?'فورواردشده':''].filter(Boolean).join(' · ');b.append(f)}
   if(m.reply_to){const r=chat.messages.find(x=>x.id===m.reply_to);if(r){const el=document.createElement('div');el.textContent='↩ '+r.body;el.style.cssText='padding:4px 7px;margin-bottom:5px;border-right:2px solid #63d9ff;color:#b8dcf5;font-size:10px;background:#061b35aa;border-radius:5px';b.insertBefore(el,c)}}
   if(m.pinned_at||m.user_pinned_at){const f=document.createElement('div');f.className='message-flags';f.textContent='📌 سنجاق‌شده';b.append(f)}
@@ -402,10 +406,17 @@ async function loadMessagesNow(cid){
   client.from('texra_polls').select('*').eq('conversation_id',cid).order('created_at',{ascending:true})
  ]);
  const sm=new Map((states||[]).map(x=>[x.message_id,x]));
+ let otherLastReadAt=null;
+ const activeChatForReceipts=chats.find(x=>x.id===cid);
+ if(activeChatForReceipts?.type==='personal'&&activeChatForReceipts.otherUserId){
+  const {data:otherMember,error:readStateError}=await client.from('conversation_members').select('last_read_at').eq('conversation_id',cid).eq('user_id',activeChatForReceipts.otherUserId).maybeSingle();
+  if(readStateError)console.warn('Message read status unavailable:',readStateError.message);
+  else otherLastReadAt=otherMember?.last_read_at||null;
+ }
  const reactionMap=new Map();for(const r of reactionRows||[]){if(!reactionMap.has(r.message_id))reactionMap.set(r.message_id,[]);const arr=reactionMap.get(r.message_id);let found=arr.find(x=>x.reaction===r.reaction);if(found)found.count++;else arr.push({reaction:r.reaction,count:1})}
  const votesByPoll={};if(pollRows?.length){const {data:votes}=await client.from('texra_poll_votes').select('poll_id,user_id,option_index').in('poll_id',pollRows.map(p=>p.id));for(const v of votes||[]){(votesByPoll[v.poll_id]??=[]).push(v)}}
  const c=chats.find(x=>x.id===cid);if(!c)return;
- c.messages=visibleRows.map(m=>({...m,mine:m.sender_id===currentUser.id,hidden_at:sm.get(m.id)?.hidden_at||null,user_pinned_at:sm.get(m.id)?.pinned_at||null,reactions:reactionMap.get(m.id)||[]}));
+ c.messages=visibleRows.map(m=>({...m,mine:m.sender_id===currentUser.id,read:!!(m.sender_id===currentUser.id&&otherLastReadAt&&Date.parse(otherLastReadAt)>=Date.parse(m.created_at)),hidden_at:sm.get(m.id)?.hidden_at||null,user_pinned_at:sm.get(m.id)?.pinned_at||null,reactions:reactionMap.get(m.id)||[]}));
  const hadMessages=!!c.hasMessages;c.hasMessages=hadMessages||rows.length>0;
  c.messagesLoaded=true;
  c.polls=(pollRows||[]).map(p=>({...p,votes:votesByPoll[p.id]||[]}));
