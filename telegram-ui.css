@@ -2286,24 +2286,38 @@ html body #app #messageForm.is-recording > .composer-send-wrap{visibility:hidden
 }
 
 
-/* Android keyboard viewport: keep the chat header and composer inside the visible area */
+/* Stable mobile chat viewport: keyboard resizes the layout viewport, not the chat's top offset. */
 @media(max-width:850px){
  html body #app.mobile-chat{
-  top:var(--texra-visible-top,0px)!important;
-  height:var(--texra-visible-height,100dvh)!important;
-  max-height:var(--texra-visible-height,100dvh)!important;
-  bottom:auto!important;
+  position:fixed!important;
+  inset:0 0 auto 0!important;
+  width:100%!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  overflow:hidden!important;
  }
  html body #app.mobile-chat>.conversation{
-  height:100%!important;max-height:100%!important;min-height:0!important;
+  height:100%!important;
+  max-height:100%!important;
+  min-height:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
  }
  html body #app.mobile-chat>.conversation>.conversation-header{flex:0 0 auto!important}
  html body #app.mobile-chat>.conversation>#messages{
-  flex:1 1 0!important;min-height:0!important;height:0!important;
-  overflow-y:auto!important;overscroll-behavior:contain!important;
+  flex:1 1 0!important;
+  min-height:0!important;
+  height:auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain!important;
  }
+ html body #app.mobile-chat>.conversation>.reply-preview{flex:0 0 auto!important}
  html body #app.mobile-chat>.conversation>#messageForm{
+  position:relative!important;
   flex:0 0 auto!important;
-  margin-bottom:calc(6px + env(safe-area-inset-bottom))!important;
+  transform:none!important;
  }
 }
