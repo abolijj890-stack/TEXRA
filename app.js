@@ -770,14 +770,17 @@ function paintVoiceOnceLock(active){recordingLock.classList.toggle('voice-once-s
 updateRecordButton();
 $('messageForm').addEventListener('submit',async event=>{
  event.preventDefault();if(messageSending)return;
- const input=$('messageInput'),value=input.value.trim(),chat=activeConversation();if(!value)return;
+ const input=$('messageInput');
+ // Keep the mobile keyboard open after tapping Send.
+ input.focus({preventScroll:true});
+ const value=input.value.trim(),chat=activeConversation();if(!value)return;
  if(!chat)return alert('اول از بخش مخاطبین یک گفتگو شروع کن.');
  if(!currentUser?.id)return alert('نشست شما معتبر نیست؛ دوباره وارد حساب شو.');
  messageSending=true;const submitButton=$('sendMessageBtn');if(submitButton)submitButton.disabled=true;
  try{
   const {error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:value,...(replyTarget?{reply_to:replyTarget.id}:{})});
   if(error)throw error;
-  input.value='';resizeMessageInput();replyTarget=null;$('replyPreview').classList.remove('show');await loadMessages(chat.id);
+  input.value='';resizeMessageInput();replyTarget=null;$('replyPreview').classList.remove('show');await loadMessages(chat.id);input.focus({preventScroll:true});
  }catch(error){alert('پیام ارسال نشد: '+(error?.message||'خطای ناشناخته'))}
  finally{messageSending=false;if(submitButton)submitButton.disabled=false}
 });
