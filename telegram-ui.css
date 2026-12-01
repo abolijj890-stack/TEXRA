@@ -2378,3 +2378,32 @@ html body #app #messages.messages>.bubble.outgoing,
 html body #app.mobile-chat #messages.messages>.bubble.outgoing{align-self:flex-start!important}
 html body #app #messages.messages>.bubble.incoming,
 html body #app.mobile-chat #messages.messages>.bubble.incoming{align-self:flex-end!important}
+
+
+/* TEXRA ALIGNMENT FIX v3: use physical auto-margins, not RTL flex-start semantics */
+html body #app>.conversation>#messages.messages,
+html body #app.mobile-chat>.conversation>#messages.messages{
+  display:flex!important;
+  flex-direction:column!important;
+}
+html body #app>.conversation>#messages.messages>.bubble,
+html body #app.mobile-chat>.conversation>#messages.messages>.bubble{
+  direction:rtl!important;
+  align-self:stretch!important;
+  width:fit-content!important;
+  max-width:min(82%,420px)!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+html body #app>.conversation>#messages.messages>.bubble.outgoing,
+html body #app.mobile-chat>.conversation>#messages.messages>.bubble.outgoing{
+  align-self:flex-start!important;
+  margin-left:0!important;
+  margin-right:auto!important;
+}
+html body #app>.conversation>#messages.messages>.bubble.incoming,
+html body #app.mobile-chat>.conversation>#messages.messages>.bubble.incoming{
+  align-self:flex-end!important;
+  margin-left:auto!important;
+  margin-right:0!important;
+}
