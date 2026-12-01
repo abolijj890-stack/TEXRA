@@ -1723,3 +1723,20 @@ html body #app.mobile-chat #messageForm > .composer-send-wrap > #micBtn{
   margin:0!important;
   box-sizing:border-box!important;
 }
+
+
+/* TEXRA recorder alignment — center the mic inside its exact 40px slot */
+html body #app #messageForm > .composer-send-wrap{
+ width:40px!important;min-width:40px!important;max-width:40px!important;flex:0 0 40px!important;
+ height:40px!important;position:relative!important;box-sizing:border-box!important;
+}
+html body #app #messageForm > .composer-send-wrap > #micBtn,
+html body #app.mobile-chat #messageForm > .composer-send-wrap > #micBtn{
+ position:absolute!important;top:0!important;bottom:auto!important;left:0!important;right:auto!important;
+ width:40px!important;height:40px!important;margin:0!important;box-sizing:border-box!important;
+}
+@media(max-width:850px){
+ html body #app #messageForm > .composer-send-wrap{width:36px!important;min-width:36px!important;max-width:36px!important;flex-basis:36px!important;height:36px!important}
+ html body #app #messageForm > .composer-send-wrap > #micBtn,
+ html body #app.mobile-chat #messageForm > .composer-send-wrap > #micBtn{width:36px!important;height:36px!important}
+}
