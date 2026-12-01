@@ -233,7 +233,7 @@ function renderMessages(){
   if(m.hidden_at||m.deleted_for_all_at)return;
   const b=document.createElement('div');b.className='bubble '+(m.mine?'outgoing':'incoming');
   /* Permanent horizontal alignment: own messages right, received messages left. */
-  b.style.setProperty('align-self',m.mine?'flex-start':'flex-end','important');
+  b.style.setProperty('align-self',m.mine?'flex-end':'flex-start','important');
   b.dataset.messageId=m.id;
   const c=document.createElement('div');
   if(m.media_url){
