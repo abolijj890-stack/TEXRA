@@ -2348,3 +2348,22 @@ html body #app.mobile-chat #messageForm #sendMessageBtn:active{
  background:linear-gradient(145deg,#39a5ff,#0754d6)!important;
  box-shadow:0 0 0 3px rgba(54,158,255,.25),0 0 18px rgba(0,126,255,.95),inset 0 1px 3px rgba(255,255,255,.45)!important;
 }
+
+
+/* TEXRA — requested chat alignment: sender left, receiver right */
+html body #app #messages.messages>.bubble.outgoing,
+html body #app.mobile-chat #messages.messages>.bubble.outgoing{
+ align-self:flex-start!important;
+ margin-left:0!important;
+ margin-right:auto!important;
+ border-top-left-radius:16px!important;
+ border-top-right-radius:5px!important;
+}
+html body #app #messages.messages>.bubble.incoming,
+html body #app.mobile-chat #messages.messages>.bubble.incoming{
+ align-self:flex-end!important;
+ margin-left:auto!important;
+ margin-right:0!important;
+ border-top-right-radius:16px!important;
+ border-top-left-radius:5px!important;
+}
