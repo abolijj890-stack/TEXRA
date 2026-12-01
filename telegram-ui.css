@@ -1483,3 +1483,25 @@ html[dir="rtl"] body #app.mobile-chat>.conversation>.composer #recordingUI #reco
   left:auto!important;
   right:7px!important;
 }
+
+
+/* TEXRA FINAL FIX — target the real composer form (html has no dir attribute) */
+#messageForm{
+  direction:rtl!important;
+  display:flex!important;
+}
+#messageForm > .composer-send-wrap{
+  order:-1!important;
+  direction:ltr!important;
+  margin:0!important;
+}
+#messageForm > .composer-send-wrap .composer-mic-btn{
+  left:auto!important;
+  right:0!important;
+}
+#messageForm #recordingUI #recordingLock{
+  left:auto!important;
+  right:7px!important;
+  inset-inline-start:auto!important;
+  inset-inline-end:7px!important;
+}
