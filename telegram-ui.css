@@ -3166,3 +3166,126 @@ html[data-texra-theme="dark"] body .chat-options-sheet,
 html[data-texra-theme="dark"] body .creation-step{background:linear-gradient(160deg,#192633,#101923)!important;color:#e8f0f7!important;border-color:#344656!important}
 html[data-texra-theme="dark"] body .creation-input,
 html[data-texra-theme="dark"] body .creation-textarea{background:#202f3e!important;color:#e8f0f7!important;border-color:#344656!important}
+
+
+/* Own profile — complete light/dark theme, preserving the existing layout */
+html[data-texra-theme="light"] body #profileModal.profile-own{
+ --tx-profile-bg:#eef3f8;--tx-profile-card:#ffffff;--tx-profile-text:#1b2b3b;
+ --tx-profile-muted:#718397;--tx-profile-border:#dbe5ee;--tx-profile-accent:#2489e8;
+}
+html[data-texra-theme="dark"] body #profileModal.profile-own{
+ --tx-profile-bg:#101923;--tx-profile-card:#192633;--tx-profile-text:#e8f0f7;
+ --tx-profile-muted:#9aabba;--tx-profile-border:#344656;--tx-profile-accent:#36a4f5;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-card{
+ background:var(--tx-profile-bg)!important;color:var(--tx-profile-text)!important;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-toolbar{
+ background:transparent!important;color:var(--tx-profile-text)!important;border-color:var(--tx-profile-border)!important;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-own-glass-icon,
+html[data-texra-theme] body #profileModal.profile-own .profile-more-btn,
+html[data-texra-theme] body #profileModal.profile-own .profile-close,
+html[data-texra-theme] body #profileModal.profile-own .profile-edit-top,
+html[data-texra-theme] body #profileModal.profile-own .profile-back-btn{
+ background:var(--tx-profile-card)!important;color:var(--tx-profile-text)!important;
+ border:1px solid var(--tx-profile-border)!important;box-shadow:var(--tx-ui-shadow)!important;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-hero,
+html[data-texra-theme] body #profileModal.profile-own .profile-hero h2{
+ color:var(--tx-profile-text)!important;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-presence,
+html[data-texra-theme] body #profileModal.profile-own .profile-info-row>small,
+html[data-texra-theme] body #profileModal.profile-own .profile-note,
+html[data-texra-theme] body #profileModal.profile-own .profile-channel-top span,
+html[data-texra-theme] body #profileModal.profile-own .profile-channel-main small{
+ color:var(--tx-profile-muted)!important;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-own-actions button,
+html[data-texra-theme] body #profileModal.profile-own .profile-music-chip,
+html[data-texra-theme] body #profileModal.profile-own #profileChannelSection,
+html[data-texra-theme] body #profileModal.profile-own .profile-info-card,
+html[data-texra-theme] body #profileModal.profile-own .profile-media-tabs,
+html[data-texra-theme] body #profileModal.profile-own .profile-media-grid{
+ background:var(--tx-profile-card)!important;color:var(--tx-profile-text)!important;
+ border:1px solid var(--tx-profile-border)!important;box-shadow:var(--tx-ui-shadow)!important;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-own-actions button,
+html[data-texra-theme] body #profileModal.profile-own .profile-own-actions b,
+html[data-texra-theme] body #profileModal.profile-own .own-action-icon,
+html[data-texra-theme] body #profileModal.profile-own .profile-info-row>strong,
+html[data-texra-theme] body #profileModal.profile-own .profile-channel-top b,
+html[data-texra-theme] body #profileModal.profile-own .profile-channel-main strong,
+html[data-texra-theme] body #profileModal.profile-own .profile-bio,
+html[data-texra-theme] body #profileModal.profile-own .profile-music-chip b{
+ color:var(--tx-profile-text)!important;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-info-row{
+ border-color:var(--tx-profile-border)!important;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-media-tabs button{
+ color:var(--tx-profile-muted)!important;background:transparent!important;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-media-tabs button.active,
+html[data-texra-theme] body #profileModal.profile-own .profile-media-tabs button[data-profile-tab="posts"]{
+ color:var(--tx-profile-accent)!important;background:color-mix(in srgb,var(--tx-profile-accent) 13%,var(--tx-profile-card))!important;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-media-grid>p,
+html[data-texra-theme] body #profileModal.profile-own .profile-media-empty{
+ color:var(--tx-profile-muted)!important;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-channel-avatar{
+ background-color:var(--tx-profile-bg)!important;color:var(--tx-profile-text)!important;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-channel-context{
+ background:var(--tx-profile-card)!important;border-color:var(--tx-profile-border)!important;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-channel-context button{
+ color:#e04444!important;background:transparent!important;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-editor,
+html[data-texra-theme] body #profileModal.profile-own #profileEditor,
+html[data-texra-theme] body #profileModal.profile-own #profileEditFields,
+html[data-texra-theme] body #profileModal.profile-own #channelPickerPanel{
+ background:var(--tx-profile-bg)!important;color:var(--tx-profile-text)!important;border-color:var(--tx-profile-border)!important;
+}
+html[data-texra-theme] body #profileModal.profile-own #profileEditor input,
+html[data-texra-theme] body #profileModal.profile-own #profileEditor textarea,
+html[data-texra-theme] body #profileModal.profile-own #profileEditFields input,
+html[data-texra-theme] body #profileModal.profile-own #profileEditFields textarea,
+html[data-texra-theme] body #profileModal.profile-own #channelPickerPanel input,
+html[data-texra-theme] body #profileModal.profile-own .profile-channel-choice{
+ background:var(--tx-profile-card)!important;color:var(--tx-profile-text)!important;border-color:var(--tx-profile-border)!important;
+}
+html[data-texra-theme] body #profileModal.profile-own input::placeholder,
+html[data-texra-theme] body #profileModal.profile-own textarea::placeholder{
+ color:var(--tx-profile-muted)!important;opacity:1;
+}
+html[data-texra-theme] body #profileModal.profile-own #profileEditor label,
+html[data-texra-theme] body #profileModal.profile-own #profileEditFields label,
+html[data-texra-theme] body #profileModal.profile-own .profile-edit-grid label,
+html[data-texra-theme] body #profileModal.profile-own .profile-channel-picker-head,
+html[data-texra-theme] body #profileModal.profile-own .profile-channel-choice small{
+ color:var(--tx-profile-muted)!important;
+}
+html[data-texra-theme] body #profileModal.profile-own #profileEditor button,
+html[data-texra-theme] body #profileModal.profile-own #profileEditFields button,
+html[data-texra-theme] body #profileModal.profile-own #channelPickerPanel button{
+ border-color:var(--tx-profile-border)!important;
+}
+html[data-texra-theme] body #profileModal.profile-own .profile-primary,
+html[data-texra-theme] body #profileModal.profile-own #saveProfileBtn{
+ background:var(--tx-profile-accent)!important;color:#fff!important;
+}
+html[data-texra-theme] body #profileModal.profile-own #profileSaveStatus{color:var(--tx-profile-muted)!important}
+html[data-texra-theme] body #profileImageViewer{
+ background:rgba(5,12,20,.97)!important;color:#fff!important;
+}
+html[data-texra-theme] body #profileImageViewer #profileImageBackBtn{
+ background:rgba(30,45,60,.9)!important;color:#fff!important;border-color:#536579!important;
+}
+
+/* Contact/message/mute/call controls belong only to another user's profile. */
+#profileModal.profile-own #publicProfileActions,
+#profileModal.profile-own #profileContactToggle{display:none!important}
