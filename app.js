@@ -72,12 +72,19 @@ async function loadChatLastSeen(chat,forceRefresh=false){
  if(value)texraLastSeenCache.set(uid,value);else texraLastSeenCache.delete(uid);
  chat.lastSeenAt=value;updateActiveChatStatus();
 }
+let lastSeenWritePromise=null;
 async function saveOwnLastSeen(){
  if(!currentUser?.id)return;
+ if(lastSeenWritePromise)return lastSeenWritePromise;
+ const uid=String(currentUser.id);
  const stamp=new Date().toISOString();
- const {error}=await client.from('texra_profiles').update({last_seen_at:stamp}).eq('user_id',currentUser.id);
- if(error)console.warn('[TEXRA Presence] last seen update:',error.message);
- else texraLastSeenCache.set(String(currentUser.id),stamp);
+ lastSeenWritePromise=(async()=>{
+  const {data,error}=await client.from('texra_profiles').update({last_seen_at:stamp}).eq('user_id',uid).select('user_id').maybeSingle();
+  if(error){console.warn('[TEXRA Presence] last seen update failed:',error.message);return}
+  if(!data?.user_id){console.warn('[TEXRA Presence] last seen was not saved: no matching profile row for',uid);return}
+  texraLastSeenCache.set(uid,stamp);
+ })();
+ try{await lastSeenWritePromise}finally{lastSeenWritePromise=null}
 }
 async function setOwnPresenceVisible(visible){
  if(!texraPresenceChannel||!currentUser?.id)return;
@@ -105,10 +112,18 @@ function connectTexraPresence(userId){
     console.warn('[TEXRA Presence]',status);
    }
   });
+ // Persist immediately; do not make last-seen writes depend on Realtime subscription success.
+ saveOwnLastSeen();
  if(!lastSeenHeartbeatTimer)lastSeenHeartbeatTimer=setInterval(()=>{if(document.visibilityState==='visible'&&currentUser?.id)saveOwnLastSeen()},30000);
  if(!presenceLifecycleBound){
   presenceLifecycleBound=true;
-  document.addEventListener('visibilitychange',()=>setOwnPresenceVisible(document.visibilityState==='visible'));
+  document.addEventListener('visibilitychange',()=>{
+   const visible=document.visibilityState==='visible';
+   if(visible)saveOwnLastSeen();
+   setOwnPresenceVisible(visible);
+  });
+  window.addEventListener('focus',()=>{if(currentUser?.id)saveOwnLastSeen()});
+  window.addEventListener('pageshow',()=>{if(document.visibilityState==='visible'&&currentUser?.id)saveOwnLastSeen()});
   window.addEventListener('pagehide',()=>{saveOwnLastSeen();if(texraPresenceChannel)texraPresenceChannel.untrack()});
  }
 }
