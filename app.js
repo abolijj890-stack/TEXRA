@@ -623,30 +623,7 @@ function resizeMessageInput(){
  input.style.overflowY=input.scrollHeight>120?'auto':'hidden';
  form.classList.toggle('has-text',!!input.value.trim());
 }
-// Keep the chat inside the visible mobile viewport without doing layout work during finger scrolling.
-let texraViewportHeight=-1,texraViewportTop=-1;
-const syncTexraVisualViewport=()=>{
- const viewport=window.visualViewport;
- if(!viewport||window.innerWidth>850)return;
- const height=Math.round(viewport.height);
- const top=Math.max(0,Math.round(viewport.offsetTop));
- const root=document.documentElement;
- if(height!==texraViewportHeight){
-  texraViewportHeight=height;
-  root.style.setProperty('--texra-visible-height',height+'px');
- }
- if(top!==texraViewportTop){
-  texraViewportTop=top;
-  root.style.setProperty('--texra-visible-top',top+'px');
- }
-};
-if(window.visualViewport){
- syncTexraVisualViewport();
- // Keyboard open/close changes the viewport size. Do not listen to visualViewport scroll:
- // that event fires during normal scrolling and would repeatedly recalculate the chat layout.
- window.visualViewport.addEventListener('resize',syncTexraVisualViewport,{passive:true});
- window.addEventListener('orientationchange',()=>setTimeout(syncTexraVisualViewport,180),{passive:true});
-}
+// Keyboard sizing is handled by the browser's resizes-content viewport; do not reposition the app using visualViewport.offsetTop.
 $('messageInput').addEventListener('input',resizeMessageInput);
 $('messageInput').addEventListener('keydown',event=>{
  if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit()}
