@@ -2887,3 +2887,7 @@ html body #app>.conversation>.conversation-header .header-name-line #activeName,
 html body #app.mobile-chat>.conversation>.conversation-header .header-name-line #activeName{
  min-width:0!important;max-width:100%!important;
 }
+
+/* Hidden state must win over the profile-specific badge display override */
+#profileModal .profile-hero h2 #profileVerified.hidden,
+#profileModal.profile-own .profile-hero h2 #profileVerified.hidden{display:none!important}
