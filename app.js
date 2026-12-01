@@ -66,7 +66,17 @@ function renderMessages(){
     const player=document.createElement('div');player.className='texra-audio-player';
     const isTimedVoice=!!m.voice_once||m.voice_expiry_seconds!=null;
     const audio=document.createElement('audio');if(!isTimedVoice)audio.src=m.media_url;audio.preload='metadata';audio.setAttribute('aria-label','پیام صوتی');
+    let oneTimeVoice=false,voiceExpiryTimer=null,voiceFinishStarted=false;
     const play=document.createElement('button');play.type='button';play.className='texra-audio-play';play.textContent='▶';play.setAttribute('aria-label','پخش پیام صوتی');
+    const finishLimitedVoice=async()=>{
+     if(voiceFinishStarted)return;voiceFinishStarted=true;
+     if(voiceExpiryTimer)clearTimeout(voiceExpiryTimer);
+     audio.pause();audio.removeAttribute('src');audio.load();
+     play.disabled=true;play.textContent='✓';play.setAttribute('aria-label','این ویس حذف شده است');
+     const {error:finishError}=await client.functions.invoke('texra-voice-play',{body:{message_id:m.id,action:'finish'}});
+     if(finishError)console.warn('Voice cleanup failed:',finishError.message);
+     await loadMessages(chat.id);
+    };
     const track=document.createElement('div');track.className='texra-audio-track';
     const wave=document.createElement('div');wave.className='texra-audio-wave';wave.setAttribute('aria-hidden','true');
     for(let n=0;n<28;n++){const bar=document.createElement('i');bar.style.setProperty('--bar-height',(18+((n*17)%24))+'px');wave.append(bar)}
@@ -77,13 +87,31 @@ function renderMessages(){
     track.append(wave,progress,meta);player.append(play,track,audio);c.append(player);
     const clock=value=>{if(!Number.isFinite(value))return '--:--';const sec=Math.max(0,Math.floor(value));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')};
     const sync=()=>{const total=audio.duration||0;elapsed.textContent=clock(audio.currentTime);duration.textContent=clock(total);progress.value=total?String(Math.round(audio.currentTime/total*1000)):'0';wave.style.setProperty('--audio-progress',(total?audio.currentTime/total:0)*100+'%')};
-    play.addEventListener('click',async e=>{e.stopPropagation();if(audio.paused){try{if(isTimedVoice&&!audio.src){play.disabled=true;const {data,error}=await client.functions.invoke('texra-voice-play',{body:{message_id:m.id}});if(error||!data?.url)throw new Error(data?.error||error?.message||'این ویس در دسترس نیست.');audio.src=data.url;audio.preload='auto';}await audio.play();play.textContent='Ⅱ';play.setAttribute('aria-label','توقف پخش')}catch(err){alert(err.message||'پخش ویس ممکن نشد.');play.textContent='▶'}finally{play.disabled=false}}else{audio.pause();play.textContent='▶';play.setAttribute('aria-label','پخش پیام صوتی')}});
+    play.addEventListener('click',async e=>{e.stopPropagation();if(audio.paused){try{
+     if(isTimedVoice&&!audio.src){
+      play.disabled=true;
+      const {data,error}=await client.functions.invoke('texra-voice-play',{body:{message_id:m.id}});
+      const failure=String(data?.error||error?.message||'');
+      if(error||!data?.url){
+       if(/VOICE_ALREADY_PLAYED|VOICE_EXPIRED/.test(failure))await loadMessages(chat.id);
+       throw new Error(/VOICE_ALREADY_PLAYED/.test(failure)?'این ویس قبلاً پخش شده و حذف شده است.':/VOICE_EXPIRED/.test(failure)?'زمان پخش این ویس تمام شده است.':failure||'این ویس در دسترس نیست.');
+      }
+      oneTimeVoice=!!data.voice_once;
+      audio.src=data.url;audio.preload='auto';
+      if(data.expires_at){
+       const remaining=new Date(data.expires_at).getTime()-Date.now();
+       if(remaining<=0){await finishLimitedVoice();throw new Error('زمان پخش این ویس تمام شده است.')}
+       voiceExpiryTimer=setTimeout(()=>finishLimitedVoice(),remaining+700);
+      }
+     }
+     await audio.play();play.textContent='Ⅱ';play.setAttribute('aria-label','توقف پخش')
+    }catch(err){if(!voiceFinishStarted){alert(err.message||'پخش ویس ممکن نشد.');play.textContent='▶'}}finally{play.disabled=voiceFinishStarted}}else{audio.pause();play.textContent='▶';play.setAttribute('aria-label','پخش پیام صوتی')}});
     progress.addEventListener('click',e=>e.stopPropagation());
     progress.addEventListener('input',e=>{e.stopPropagation();if(audio.duration)audio.currentTime=(Number(progress.value)/1000)*audio.duration});
     audio.addEventListener('loadedmetadata',sync);audio.addEventListener('timeupdate',sync);
     audio.addEventListener('play',()=>{play.textContent='Ⅱ';play.setAttribute('aria-label','توقف پخش');player.classList.add('is-playing')});
     audio.addEventListener('pause',()=>{play.textContent='▶';play.setAttribute('aria-label','پخش پیام صوتی');player.classList.remove('is-playing')});
-    audio.addEventListener('ended',()=>{play.textContent='▶';audio.currentTime=0;sync()});
+    audio.addEventListener('ended',()=>{if(oneTimeVoice){finishLimitedVoice();return}play.textContent='▶';audio.currentTime=0;sync()});
     player.addEventListener('click',e=>e.stopPropagation());
    }
    else{const link=document.createElement('a');link.href=m.media_url;link.target='_blank';link.rel='noopener';link.textContent='📎 '+(m.media_name||'دریافت فایل');link.style.cssText='color:inherit;text-decoration:underline';c.append(link)}
@@ -572,7 +600,7 @@ function showRecordingUI(locked=false){
 function hideRecordingUI(){
  recordingUI.classList.remove('active','locked');$('messageForm').classList.remove('is-recording');
  recordButton.classList.remove('recording');
- recordingLock.classList.add('hidden');
+ recordingLock.classList.add('hidden');$('voiceOptionsMenu').classList.remove('show');
  if(recordingClock){clearInterval(recordingClock);recordingClock=null}
  recordingTimer.textContent='0:00,0';
  recordingPaused=false;recordingLocked=false;recordingHint.textContent='برای لغو کردن، نوار را بکشید';
@@ -592,10 +620,12 @@ async function beginRecording(){
    const mode=recordingMode,blob=new Blob(recordingChunks,{type:activeRecorder?.mimeType||(mode==='video'?'video/webm':'audio/webm')});
    recordingStream?.getTracks().forEach(t=>t.stop());recordingStream=null;
    const shouldSend=recordingShouldSend;
+   const voiceOptions=mode==='audio'&&(selectedVoiceOnce||selectedVoiceExpiry!==null)?{once:selectedVoiceOnce,expirySeconds:selectedVoiceExpiry}:null;
+   selectedVoiceOnce=false;selectedVoiceExpiry=null;
    activeRecorder=null;recordingShouldSend=false;hideRecordingUI();
    if(shouldSend&&blob.size){
-    const ext=mode==='video'?'webm':'webm';
-    await sendAttachment(new File([blob],(mode==='video'?'video-message-':'voice-')+Date.now()+'.'+ext,{type:blob.type}),mode==='audio'&&(selectedVoiceOnce||selectedVoiceExpiry)?{once:selectedVoiceOnce,expirySeconds:selectedVoiceExpiry}:null);
+    const ext='webm';
+    await sendAttachment(new File([blob],(mode==='video'?'video-message-':'voice-')+Date.now()+'.'+ext,{type:blob.type}),voiceOptions);
    }
   };
   activeRecorder.start();recordingStartedAt=Date.now();showRecordingUI(false);recordButton.classList.add('recording');if(!recordingFingerDown)stopRecording(true);
