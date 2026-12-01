@@ -623,7 +623,7 @@ async function beginRecording(){
    recordingStream?.getTracks().forEach(t=>t.stop());recordingStream=null;
    const shouldSend=recordingShouldSend;
    const voiceOptions=mode==='audio'&&(selectedVoiceOnce||selectedVoiceExpiry!==null)?{once:selectedVoiceOnce,expirySeconds:selectedVoiceExpiry}:null;
-   selectedVoiceOnce=false;selectedVoiceExpiry=null;
+   selectedVoiceOnce=false;selectedVoiceExpiry=null;recordingLock.classList.remove('voice-once-selected');
    activeRecorder=null;recordingShouldSend=false;hideRecordingUI();
    if(shouldSend&&blob.size){
     const ext='webm';
@@ -673,7 +673,7 @@ recordingCancel.addEventListener('click',cancelRecording);
 recordingPause.addEventListener('click',toggleRecordingPause);
 recordingSend.addEventListener('click',()=>stopRecording(true));
 recordingLock.addEventListener('click',()=>{showRecordingUI(true);$('voiceOptionsMenu').classList.toggle('show')});
-$('voiceOptionsMenu').addEventListener('click',event=>{const option=event.target.closest('[data-voice-option]');if(!option)return;const value=option.dataset.voiceOption;selectedVoiceOnce=value==='once';selectedVoiceExpiry=value==='normal'?null:Number(value)||null;$('voiceOptionsMenu').classList.remove('show');recordingHint.textContent=selectedVoiceOnce?'فقط یک بار پخش':'ویس زمان‌دار';});
+$('voiceOptionsMenu').addEventListener('click',event=>{const option=event.target.closest('[data-voice-option="once"]');if(!option)return;selectedVoiceOnce=!selectedVoiceOnce;selectedVoiceExpiry=null;$('voiceOptionsMenu').classList.remove('show');recordingHint.textContent=selectedVoiceOnce?'فقط یک بار پخش':'برای لغو کردن، نوار را بکشید';recordingLock.classList.toggle('voice-once-selected',selectedVoiceOnce);});
 updateRecordButton();
 $('messageForm').addEventListener('submit',async event=>{
  event.preventDefault();if(messageSending)return;
