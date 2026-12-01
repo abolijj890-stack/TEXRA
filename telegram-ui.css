@@ -2908,3 +2908,135 @@ html body #app.mobile-chat>.conversation>.conversation-header .header-name-line 
   width:max-content!important;
   font-weight:500!important;
 }
+
+
+
+/* TEXRA unified theme + natural controls — layout intentionally unchanged */
+html[data-texra-theme="light"]{
+ color-scheme:light;
+ --tx-ui-bg:#edf3f8;--tx-ui-panel:#ffffff;--tx-ui-panel-soft:#f5f8fc;
+ --tx-ui-text:#1b2b3b;--tx-ui-muted:#718397;--tx-ui-border:#dbe5ee;
+ --tx-ui-accent:#2489e8;--tx-ui-hover:#eaf4ff;--tx-ui-focus:rgba(36,137,232,.2);
+ --tx-ui-shadow:0 5px 18px rgba(32,64,92,.08);
+}
+html[data-texra-theme="dark"]{
+ color-scheme:dark;
+ --tx-ui-bg:#101923;--tx-ui-panel:#192633;--tx-ui-panel-soft:#202f3e;
+ --tx-ui-text:#e8f0f7;--tx-ui-muted:#9aabba;--tx-ui-border:#344656;
+ --tx-ui-accent:#36a4f5;--tx-ui-hover:#263b4e;--tx-ui-focus:rgba(54,164,245,.25);
+ --tx-ui-shadow:0 6px 20px rgba(0,0,0,.2);
+}
+html[data-texra-theme] body{color:var(--tx-ui-text)}
+html[data-texra-theme] button,
+html[data-texra-theme] [role="button"]{
+ -webkit-tap-highlight-color:transparent;
+ transition:background-color .16s ease,color .16s ease,border-color .16s ease,box-shadow .16s ease,opacity .16s ease;
+}
+html[data-texra-theme] button:focus-visible,
+html[data-texra-theme] [role="button"]:focus-visible,
+html[data-texra-theme] input:focus-visible,
+html[data-texra-theme] textarea:focus-visible,
+html[data-texra-theme] select:focus-visible{
+ outline:2px solid var(--tx-ui-accent)!important;outline-offset:2px!important;
+}
+html[data-texra-theme] button:disabled{opacity:.52!important;cursor:not-allowed!important}
+html[data-texra-theme] .texra-icon,
+html[data-texra-theme] button svg.texra-icon{
+ color:inherit;stroke:currentColor;
+}
+html[data-texra-theme="light"] #dashboardPanel,
+html[data-texra-theme="light"] #contactsScreen,
+html[data-texra-theme="light"] #settingsScreen,
+html[data-texra-theme="light"] #savedMessagesScreen{
+ color:var(--tx-ui-text);
+}
+html[data-texra-theme="dark"] #dashboardPanel,
+html[data-texra-theme="dark"] #contactsScreen,
+html[data-texra-theme="dark"] #settingsScreen,
+html[data-texra-theme="dark"] #savedMessagesScreen{
+ background:var(--tx-ui-bg)!important;color:var(--tx-ui-text)!important;
+}
+html[data-texra-theme="light"] #dashboardPanel .search,
+html[data-texra-theme="light"] #dashboardPanel .tabs button,
+html[data-texra-theme="light"] #profileModal .profile-close,
+html[data-texra-theme="light"] .utility-sheet,
+html[data-texra-theme="light"] .chat-options-sheet,
+html[data-texra-theme="light"] .creation-step{
+ color:var(--tx-ui-text);
+}
+html[data-texra-theme="dark"] #dashboardPanel .search,
+html[data-texra-theme="dark"] #dashboardPanel .tabs button,
+html[data-texra-theme="dark"] #profileModal .profile-close,
+html[data-texra-theme="dark"] .utility-sheet,
+html[data-texra-theme="dark"] .chat-options-sheet,
+html[data-texra-theme="dark"] .creation-step,
+html[data-texra-theme="dark"] .settings-menu-card,
+html[data-texra-theme="dark"] .settings-account-card,
+html[data-texra-theme="dark"] .settings-support-row,
+html[data-texra-theme="dark"] .settings-logout-row{
+ background-color:var(--tx-ui-panel)!important;color:var(--tx-ui-text)!important;border-color:var(--tx-ui-border)!important;
+}
+html[data-texra-theme="dark"] #dashboardPanel .search input,
+html[data-texra-theme="dark"] #contactsScreen input,
+html[data-texra-theme="dark"] #settingsScreen input,
+html[data-texra-theme="dark"] #settingsScreen textarea,
+html[data-texra-theme="dark"] .utility-sheet input,
+html[data-texra-theme="dark"] .utility-sheet textarea,
+html[data-texra-theme="dark"] .creation-input,
+html[data-texra-theme="dark"] .creation-textarea{
+ background:var(--tx-ui-panel-soft)!important;color:var(--tx-ui-text)!important;border-color:var(--tx-ui-border)!important;
+}
+html[data-texra-theme="dark"] input::placeholder,
+html[data-texra-theme="dark"] textarea::placeholder{color:var(--tx-ui-muted)!important;opacity:1}
+html[data-texra-theme="dark"] .settings-menu-item,
+html[data-texra-theme="dark"] .settings-toggle-row,
+html[data-texra-theme="dark"] .utility-menu-item{color:var(--tx-ui-text)!important;border-color:var(--tx-ui-border)!important}
+html[data-texra-theme="light"] #app>.conversation{
+ background:linear-gradient(180deg,#f3f7fb,#e8eef4)!important;color:#1b2b3b!important;
+}
+html[data-texra-theme="light"] #app>.conversation .messages{
+ background-color:#e8eef4!important;
+ background-image:radial-gradient(circle,rgba(74,105,132,.07) 1px,transparent 1.5px)!important;
+}
+html[data-texra-theme="light"] #app>.conversation .bubble.incoming{background:#fff!important;color:#1b2b3b!important;border-color:#dce5ed!important}
+html[data-texra-theme="light"] #app>.conversation .bubble.outgoing{background:#dceeff!important;color:#173a56!important;border-color:#c6e2f8!important}
+html[data-texra-theme="light"] #app>.conversation .bubble time,
+html[data-texra-theme="light"] #app>.conversation .bubble .message-flags{color:#718397!important}
+html[data-texra-theme="light"] #app>.conversation .conversation-header,
+html[data-texra-theme="light"] #app>.conversation .composer{
+ background:rgba(255,255,255,.88)!important;border-color:#d9e4ed!important;color:#1b2b3b!important;
+}
+html[data-texra-theme="light"] #app>.conversation .composer-icon-btn{color:#52728f!important}
+html[data-texra-theme="light"] #app>.conversation .composer .composer-send-btn{color:#fff!important}
+html[data-texra-theme="dark"] #app>.conversation{
+ background:linear-gradient(180deg,#152330,#101923)!important;color:#e8f0f7!important;
+}
+html[data-texra-theme="dark"] #app>.conversation .messages{
+ background-color:#111d28!important;
+ background-image:radial-gradient(circle,rgba(145,176,202,.055) 1px,transparent 1.5px)!important;
+}
+html[data-texra-theme="dark"] #app>.conversation .bubble.incoming{background:#223342!important;color:#e8f0f7!important;border-color:#344858!important}
+html[data-texra-theme="dark"] #app>.conversation .bubble.outgoing{background:#24577a!important;color:#fff!important;border-color:#34749c!important}
+html[data-texra-theme="dark"] #app>.conversation .bubble time,
+html[data-texra-theme="dark"] #app>.conversation .bubble .message-flags{color:#b4c7d7!important}
+html[data-texra-theme="dark"] #app>.conversation .conversation-header,
+html[data-texra-theme="dark"] #app>.conversation .composer{
+ background:rgba(25,39,52,.94)!important;border-color:#344656!important;color:#e8f0f7!important;
+}
+html[data-texra-theme="dark"] #app>.conversation .header-info strong{color:#e8f0f7!important}
+html[data-texra-theme="dark"] #app>.conversation .header-info small{color:#82d8aa!important}
+html[data-texra-theme="dark"] #app>.conversation .composer textarea,
+html[data-texra-theme="dark"] #app>.conversation .composer input{color:#e8f0f7!important;background:transparent!important}
+html[data-texra-theme="dark"] #app>.conversation .composer-icon-btn{color:#b4c7d7!important}
+html[data-texra-theme="dark"] #app>.conversation .composer .composer-send-btn{color:#fff!important}
+html[data-texra-theme="light"] #app>.conversation .bubble,
+html[data-texra-theme="dark"] #app>.conversation .bubble{animation:none!important}
+#app>.conversation .messages>.bubble.outgoing{justify-self:end!important;direction:rtl!important}
+#app>.conversation .messages>.bubble.incoming{justify-self:start!important;direction:rtl!important}
+@media(hover:hover){
+ html[data-texra-theme] button:not(:disabled):hover{filter:brightness(1.035)}
+ html[data-texra-theme] button:not(:disabled):active{filter:brightness(.97)}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-texra-theme] button,html[data-texra-theme] [role="button"]{transition:none!important}
+}
