@@ -314,6 +314,7 @@ async function loadConversationsNow(){
  // گفتگوی خالیِ در حال استفاده را نگه دار، اما اگر برای همان مخاطب گفتگوی اصلی وجود دارد، نسخه تکراری نساز.
  if(previousActiveChat?.type==='personal'&&!dedupedChats.some(c=>c.type==='personal'&&(c.otherUserId===previousActiveChat.otherUserId||c.id===previousActiveChat.id)))dedupedChats.unshift(previousActiveChat);
  if(unreadError)console.warn('Unread count unavailable:',unreadError.message);
+ dedupedChats.sort((a,b)=>(Date.parse(b.lastMessageAt||b.createdAt||0)||0)-(Date.parse(a.lastMessageAt||a.createdAt||0)||0));
  chats=dedupedChats;
  activeChat=previousActiveId?chats.findIndex(c=>c.id===previousActiveId):-1;
  if(activeChat<0&&previousActiveChat?.type==='personal'&&previousActiveChat.otherUserId)activeChat=chats.findIndex(c=>c.type==='personal'&&c.otherUserId===previousActiveChat.otherUserId);
