@@ -53,7 +53,10 @@ function renderChats(){
  if(!visibleCount){const empty=document.createElement('div');empty.className='texra-empty-state';empty.innerHTML='<div class="texra-empty-orbit"><span>✦</span><b>T</b></div><strong>'+(chats.some(c=>c.type!=='personal'||c.hasMessages)?'گفتگویی پیدا نشد':'هنوز گفتگویی نداری')+'</strong><p>'+(chats.length?'عبارت جست‌وجو یا فیلتر دیگری را امتحان کن.':'برای شروع ارتباط، یک گفتگوی تازه بساز یا از بخش مخاطبین کسی را پیدا کن.')+'</p>';$('chatList').appendChild(empty);}
 }
 function renderMessages(){
- const chat=activeConversation(),area=$('messages');area.querySelectorAll('.bubble').forEach(e=>e.remove());
+ const chat=activeConversation(),area=$('messages');
+ const keepAtBottom=area.scrollHeight-area.scrollTop-area.clientHeight<110;
+ const previousScrollTop=area.scrollTop;
+ area.querySelectorAll('.bubble').forEach(e=>e.remove());
  if(!chat){$('activeName').textContent='گفتگوهای TEXRA';$('activeAvatar').textContent='T';$('activeStatus').textContent='برای شروع، مخاطبی پیدا کن';return}
  $('activeName').textContent=chat.name;$('activeAvatar').textContent=chat.avatar;$('activeStatus').textContent=chat.type==='groups'?'گفتگوی گروهی':chat.type==='channels'?'کانال':'گفتگوی خصوصی';
  chat.messages.forEach((m,i)=>{
@@ -157,7 +160,10 @@ function renderMessages(){
   cancel.addEventListener('click',event=>{event.stopPropagation();cancelPendingUpload(upload.id)});
   card.append(icon,details,cancel);bubble.append(card);area.append(bubble);
  });
- area.scrollTop=area.scrollHeight;
+ requestAnimationFrame(()=>{
+  if(keepAtBottom)area.scrollTop=area.scrollHeight;
+  else area.scrollTop=previousScrollTop;
+ });
 }
 function openMessageActions(index,bubble){
  selectedMessageIndex=index;
@@ -616,6 +622,19 @@ function resizeMessageInput(){
  input.style.height='24px';input.style.height=Math.min(input.scrollHeight,120)+'px';
  input.style.overflowY=input.scrollHeight>120?'auto':'hidden';
  form.classList.toggle('has-text',!!input.value.trim());
+}
+// Keep the chat inside the actually visible mobile viewport when the Android keyboard opens.
+const syncTexraVisualViewport=()=>{
+ const viewport=window.visualViewport;
+ if(!viewport||window.innerWidth>850)return;
+ document.documentElement.style.setProperty('--texra-visible-height',Math.round(viewport.height)+'px');
+ document.documentElement.style.setProperty('--texra-visible-top',Math.max(0,Math.round(viewport.offsetTop))+'px');
+};
+if(window.visualViewport){
+ syncTexraVisualViewport();
+ window.visualViewport.addEventListener('resize',syncTexraVisualViewport,{passive:true});
+ window.visualViewport.addEventListener('scroll',syncTexraVisualViewport,{passive:true});
+ window.addEventListener('orientationchange',()=>setTimeout(syncTexraVisualViewport,180),{passive:true});
 }
 $('messageInput').addEventListener('input',resizeMessageInput);
 $('messageInput').addEventListener('keydown',event=>{
