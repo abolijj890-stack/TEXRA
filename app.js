@@ -4,6 +4,7 @@ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{stora
 const $=id=>document.getElementById(id);
 let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false,selectedProfileChannel=null;
 let activeMessageChannel=null,activeMessageChannelConversationId=null;
+let messageToAnimateId=null;
 let dashboardInitPromise=null,dashboardInitUserId=null;
 let messageSending=false;
 const pendingUploads=new Map();
@@ -92,6 +93,7 @@ function renderMessages(){
  chat.messages.forEach((m,i)=>{
   if(m.hidden_at||m.deleted_for_all_at)return;
   const b=document.createElement('div');b.className='bubble '+(m.mine?'outgoing':'incoming');
+  b.dataset.messageId=m.id;
   /* Pin each message to a physical screen side from its actual sender identity. */
   area.style.setProperty('display','grid','important');
   area.style.setProperty('grid-template-columns','minmax(0,1fr)','important');
@@ -167,6 +169,19 @@ function renderMessages(){
   if(m.pinned_at||m.user_pinned_at){const f=document.createElement('div');f.className='message-flags';f.textContent='📌 سنجاق‌شده';b.append(f)}
   if(m.reactions?.length){const r=document.createElement('div');r.className='message-reactions';r.textContent=m.reactions.map(x=>x.reaction+' '+x.count).join('　');b.append(r)}
   b.addEventListener('click',()=>openMessageActions(i,b));area.append(b);
+  if(messageToAnimateId&&String(m.id)===String(messageToAnimateId)){
+   messageToAnimateId=null;
+   const composer=$('messageForm');
+   const from=composer?.getBoundingClientRect(),to=b.getBoundingClientRect();
+   if(from&&to&&typeof b.animate==='function'){
+    const startX=from.left+from.width/2-(to.left+to.width/2);
+    const startY=from.top+from.height/2-(to.top+to.height/2);
+    b.animate([
+     {transform:`translate(${startX}px,${startY}px) scale(.72)`,opacity:.35},
+     {transform:'translate(0,0) scale(1)',opacity:1}
+    ],{duration:480,easing:'cubic-bezier(.18,.75,.25,1)',fill:'both'});
+   }
+  }
  });
  (chat.polls||[]).forEach(p=>{
   const card=document.createElement('div');card.className='bubble poll-card';
@@ -647,6 +662,7 @@ async function sendAttachment(file,voiceOptions=null){
    return;
   }
   pendingUploads.delete(upload.id);
+  messageToAnimateId=inserted?.id||null;
   await loadMessages(chat.id);
  }catch(e){
   if(!upload.cancelled&&e?.name!=='AbortError')alert('ارسال فایل ناموفق بود: '+e.message);
@@ -820,8 +836,9 @@ $('messageForm').addEventListener('submit',async event=>{
  if(!currentUser?.id)return alert('نشست شما معتبر نیست؛ دوباره وارد حساب شو.');
  messageSending=true;const submitButton=$('sendMessageBtn');if(submitButton)submitButton.disabled=true;
  try{
-  const {error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:value,...(replyTarget?{reply_to:replyTarget.id}:{})});
+  const {data:sentMessage,error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:value,...(replyTarget?{reply_to:replyTarget.id}:{})}).select('id').single();
   if(error)throw error;
+  messageToAnimateId=sentMessage?.id||null;
   input.value='';resizeMessageInput();replyTarget=null;$('replyPreview').classList.remove('show');await loadMessages(chat.id);input.focus({preventScroll:true});
  }catch(error){alert('پیام ارسال نشد: '+(error?.message||'خطای ناشناخته'))}
  finally{messageSending=false;if(submitButton)submitButton.disabled=false}
