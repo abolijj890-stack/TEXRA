@@ -9,6 +9,7 @@ let texraPresenceChannel=null;
 const texraOnlineUsers=new Set();
 const texraLastSeenCache=new Map();
 let presenceLifecycleBound=false;
+let lastSeenHeartbeatTimer=null;
 function refreshTexraOnlineUsers(){
  texraOnlineUsers.clear();
  if(texraPresenceChannel){
@@ -75,6 +76,7 @@ function connectTexraPresence(userId){
     console.warn('[TEXRA Presence]',status);
    }
   });
+ if(!lastSeenHeartbeatTimer)lastSeenHeartbeatTimer=setInterval(()=>{if(document.visibilityState==='visible'&&currentUser?.id)saveOwnLastSeen()},30000);
  if(!presenceLifecycleBound){
   presenceLifecycleBound=true;
   document.addEventListener('visibilitychange',()=>setOwnPresenceVisible(document.visibilityState==='visible'));
@@ -660,7 +662,7 @@ $('profileMessageBtn').addEventListener('click',async()=>{
 
 async function logout(){
  const {error}=await client.auth.signOut();if(error){alert('خطا در خروج: '+error.message);return}
- currentUser=null;document.body.dataset.loaded='';if(texraPresenceChannel){client.removeChannel(texraPresenceChannel);texraPresenceChannel=null}texraOnlineUsers.clear();if(realtimeRefreshTimer){clearTimeout(realtimeRefreshTimer);realtimeRefreshTimer=null}for(const timer of realtimeMessageTimers.values())clearTimeout(timer);realtimeMessageTimers.clear();if(realtimeChannel){client.removeChannel(realtimeChannel);realtimeChannel=null}$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');applyBottomNavVisibility();showLogin('با موفقیت از حساب خارج شد.',true);
+ currentUser=null;document.body.dataset.loaded='';if(texraPresenceChannel){client.removeChannel(texraPresenceChannel);texraPresenceChannel=null}if(lastSeenHeartbeatTimer){clearInterval(lastSeenHeartbeatTimer);lastSeenHeartbeatTimer=null}texraOnlineUsers.clear();if(realtimeRefreshTimer){clearTimeout(realtimeRefreshTimer);realtimeRefreshTimer=null}for(const timer of realtimeMessageTimers.values())clearTimeout(timer);realtimeMessageTimers.clear();if(realtimeChannel){client.removeChannel(realtimeChannel);realtimeChannel=null}$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');applyBottomNavVisibility();showLogin('با موفقیت از حساب خارج شد.',true);
 }
 $('sendBtn').addEventListener('click',async()=>{
  const email=$('email').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showLogin('لطفاً ایمیل معتبر وارد کن.');return}
