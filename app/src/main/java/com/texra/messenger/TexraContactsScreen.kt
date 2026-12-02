@@ -116,9 +116,7 @@ fun TexraContactsScreen(userId: String, onOpenProfile: (TexraProfileDto, Boolean
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (query.trim().length >= 2) {
-                item {
-                    Text("نتایج جستجو", color = blue, fontWeight = FontWeight.Bold)
-                }
+                item { Text("نتایج جستجو", color = blue, fontWeight = FontWeight.Bold) }
                 if (searching) {
                     item { Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(color = blue)
@@ -172,9 +170,7 @@ fun TexraContactsScreen(userId: String, onOpenProfile: (TexraProfileDto, Boolean
                 item { Spacer(Modifier.height(8.dp)) }
             }
 
-            item {
-                Text("مخاطبین ذخیره‌شده", color = blue, fontWeight = FontWeight.Bold)
-            }
+            item { Text("مخاطبین ذخیره‌شده", color = blue, fontWeight = FontWeight.Bold) }
             if (loadingContacts) {
                 item { Box(Modifier.fillMaxWidth().padding(18.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = blue)
@@ -184,7 +180,7 @@ fun TexraContactsScreen(userId: String, onOpenProfile: (TexraProfileDto, Boolean
             } else {
                 items(contacts, key = { "saved-${it.userId}" }) { profile ->
                     Row(
-                        modifier = Modifier.fillMaxWidth().background(panel, RoundedCornerShape(16.dp)).clickable { onOpenProfile(profile) }.padding(12.dp),
+                        modifier = Modifier.fillMaxWidth().background(panel, RoundedCornerShape(16.dp)).clickable { onOpenProfile(profile, true) }.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
