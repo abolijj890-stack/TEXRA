@@ -178,7 +178,7 @@ fun TexraCreateConversationScreen(
                                 Switch(checked = isPublic, onCheckedChange = { isPublic = it })
                             }
                             if (isPublic) {
-                                OutlinedTextField(username, { username = it.lowercase().filter { ch -> ch in 'a'..'z' || ch in '0'..'9' || ch == '_' }.take(32) }, modifier = Modifier.fillMaxWidth(), label = { Text("شناسه عمومی کانال") }, prefix = { Text("@") }, singleLine = true)
+                                OutlinedTextField(username, { username = it.lowercase().filter { ch -> ch in 'a'..'z' || ch in '0'..'9' || ch == '_' }.take(32) }, modifier = Modifier.fillMaxWidth(), label = { Text("شناسه عمومی کانال") }, singleLine = true)
                                 Text("شناسه باید با حرف انگلیسی شروع شود و ۵ تا ۳۲ نویسه داشته باشد.", color = Color(0xFF9FB5D5), fontSize = 11.sp)
                             }
                         }
