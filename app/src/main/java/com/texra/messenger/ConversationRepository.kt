@@ -508,7 +508,7 @@ object ChatRepository {
         val extension = cleanName.substringAfterLast('.', "bin").lowercase().filter { it.isLetterOrDigit() }.take(10).ifBlank { "bin" }
         val path = "$senderId/$conversationId/${java.util.UUID.randomUUID()}.$extension"
         val bucket = TexraSupabase.client.storage["texra-private-media"]
-        bucket.upload(path, bytes, upsert = false)
+        bucket.upload(path, bytes) { upsert = false }
         val type = when {
             mimeType?.startsWith("image/") == true -> "image"
             mimeType?.startsWith("video/") == true -> "video"
