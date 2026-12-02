@@ -806,6 +806,7 @@ async function loadOwnerReports(){
  if(!d.reports?.length)return ownerEmpty(area,'گزارشی با این وضعیت ثبت نشده است.');
  const types={user:'کاربر',message:'پیام',conversation:'گروه / کانال / گفتگو'};
  const statusLabels={open:'باز',reviewing:'در حال بررسی',resolved:'رسیدگی‌شده',rejected:'ردشده'};
+ const actionLabels={report_status_changed:'تغییر وضعیت گزارش'};
  d.reports.forEach(r=>{
   const row=document.createElement('article');
   row.className='owner-admin-row owner-admin-report';
@@ -813,11 +814,12 @@ async function loadOwnerReports(){
   info.className='owner-admin-row-main';
   info.append(
    ownerText('b','گزارش '+(types[r.target_type]||r.target_type)),
+   ownerText('small','شناسه گزارش: '+r.id),
    ownerText('small','وضعیت فعلی: '+(statusLabels[r.status]||r.status)),
    ownerText('small','دلیل: '+r.reason),
-   ownerText('small','جزئیات: '+(r.details||'بدون توضیحات تکمیلی')),
+   ownerText('small','توضیحات کامل: '+(r.details||'بدون توضیحات تکمیلی')),
    ownerText('small','شناسه هدف: '+r.target_id),
-   ownerText('small','گزارش‌دهنده: '+r.reporter_id),
+   ownerText('small','شناسه گزارش‌دهنده: '+r.reporter_id),
    ownerText('small','زمان ثبت: '+new Date(r.created_at).toLocaleString('fa-IR'))
   );
   if(r.reviewed_at)info.append(ownerText('small','آخرین رسیدگی: '+new Date(r.reviewed_at).toLocaleString('fa-IR')));
@@ -841,8 +843,43 @@ async function loadOwnerReports(){
     await loadOwnerAdminTab('reports');
    }catch(e){ownerAdminStatus(e.message,true);btn.disabled=false}
   });
-  controls.append(sel,btn);
+  const historyBtn=ownerText('button','سوابق رسیدگی','owner-admin-action secondary');
+  historyBtn.type='button';
+  const historyArea=document.createElement('div');
+  historyArea.className='owner-admin-report-history';
+  historyArea.hidden=true;
+  let historyLoaded=false;
+  historyBtn.addEventListener('click',async()=>{
+   historyArea.hidden=!historyArea.hidden;
+   if(historyArea.hidden)return;
+   if(historyLoaded)return;
+   historyBtn.disabled=true;
+   historyArea.replaceChildren(ownerText('small','در حال دریافت سوابق...'));
+   try{
+    const history=await ownerAdminCall('report_history',{report_id:r.id});
+    historyArea.replaceChildren();
+    if(!history.history?.length){
+     historyArea.append(ownerText('small','هنوز سابقهٔ تغییر وضعیت برای این گزارش ثبت نشده است.'));
+    }else{
+     history.history.forEach(item=>{
+      const entry=document.createElement('div');
+      entry.className='owner-admin-report-history-entry';
+      entry.append(
+       ownerText('b',actionLabels[item.action]||item.action),
+       ownerText('small','مدیر: '+item.actor_id),
+       ownerText('small','زمان: '+new Date(item.created_at).toLocaleString('fa-IR')),
+       ownerText('small','جزئیات: '+JSON.stringify(item.details||{}))
+      );
+      historyArea.append(entry);
+     });
+    }
+    historyLoaded=true;
+   }catch(e){historyArea.replaceChildren(ownerText('small','دریافت سوابق ناموفق بود: '+e.message));}
+   finally{historyBtn.disabled=false}
+  });
+  controls.append(sel,btn,historyBtn);
   row.append(info,controls);
+  row.append(historyArea);
   area.append(row);
  });
 }async function loadOwnerSettings(){const d=await ownerAdminCall('list_settings'),area=$('ownerAdminSettings');area.replaceChildren();if(!d.settings?.length)return ownerEmpty(area,'تنظیمی ثبت نشده است.');d.settings.forEach(s=>{const row=document.createElement('article');row.className='owner-admin-row owner-admin-setting';const info=document.createElement('div');info.className='owner-admin-row-main';info.append(ownerText('b',s.description||s.key),ownerText('small',s.key));const label=document.createElement('label');label.className='owner-admin-switch';const input=document.createElement('input');input.type='checkbox';input.checked=s.value===true;input.setAttribute('aria-label',s.description||s.key);const slider=document.createElement('span');slider.className='owner-admin-switch-slider';label.append(input,slider);input.addEventListener('change',async()=>{input.disabled=true;try{await ownerAdminCall('update_setting',{key:s.key,value:input.checked});ownerAdminStatus('تنظیم ذخیره شد.')}catch(e){input.checked=!input.checked;ownerAdminStatus(e.message,true)}finally{input.disabled=false}});row.append(info,label);area.append(row)})}
