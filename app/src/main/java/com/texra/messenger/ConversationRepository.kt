@@ -428,6 +428,55 @@ object ChatRepository {
         )
     }
 
+    suspend fun loadPolls(conversationId: String, currentUserId: String): List<TexraPollView> {
+        val polls = TexraSupabase.client.from("texra_polls")
+            .select { filter { eq("conversation_id", conversationId) } }
+            .decodeList<TexraPollDto>()
+            .sortedBy { it.createdAt }
+        if (polls.isEmpty()) return emptyList()
+        val votes = TexraSupabase.client.from("texra_poll_votes")
+            .select { filter { isIn("poll_id", polls.map { poll -> poll.id }) } }
+            .decodeList<TexraPollVoteDto>()
+        return polls.map { poll ->
+            val pollVotes = votes.filter { it.pollId == poll.id }
+            val counts = poll.options.indices.map { index -> pollVotes.count { it.optionIndex == index } }
+            val mine = pollVotes.filter { it.userId == currentUserId }.map { it.optionIndex }.toSet()
+            TexraPollView(poll, counts, mine)
+        }
+    }
+
+    suspend fun createPoll(conversationId: String, creatorId: String, question: String, options: List<String>) {
+        require(question.isNotBlank()) { "سؤال نظرسنجی را وارد کن." }
+        require(options.size in 2..10) { "نظرسنجی باید بین ۲ تا ۱۰ گزینه داشته باشد." }
+        TexraSupabase.client.from("texra_polls").insert(
+            NewTexraPollDto(
+                conversationId = conversationId,
+                createdBy = creatorId,
+                question = question.trim(),
+                options = options.map { it.trim() },
+                isAnonymous = true,
+                multipleChoice = false
+            )
+        )
+    }
+
+    suspend fun togglePollVote(pollId: String, userId: String, optionIndex: Int, multipleChoice: Boolean) {
+        val existing = TexraSupabase.client.from("texra_poll_votes")
+            .select { filter { eq("poll_id", pollId); eq("user_id", userId); eq("option_index", optionIndex) } }
+            .decodeList<TexraPollVoteDto>()
+            .isNotEmpty()
+        if (!multipleChoice) {
+            TexraSupabase.client.from("texra_poll_votes").delete {
+                filter { eq("poll_id", pollId); eq("user_id", userId) }
+            }
+        }
+        if (!existing) {
+            TexraSupabase.client.from("texra_poll_votes").insert(
+                TexraPollVoteDto(pollId = pollId, userId = userId, optionIndex = optionIndex)
+            )
+        }
+    }
+
     suspend fun markRead(conversationId: String) {
         TexraSupabase.client.postgrest.rpc(
             "texra_mark_conversation_read",
@@ -449,6 +498,41 @@ object ChatRepository {
             .firstOrNull()?.lastReadAt
     }
 }
+
+@Serializable
+data class TexraPollDto(
+    val id: String,
+    @SerialName("conversation_id") val conversationId: String,
+    @SerialName("created_by") val createdBy: String,
+    val question: String,
+    val options: List<String>,
+    @SerialName("is_anonymous") val isAnonymous: Boolean = true,
+    @SerialName("multiple_choice") val multipleChoice: Boolean = false,
+    @SerialName("created_at") val createdAt: String
+)
+
+@Serializable
+data class TexraPollVoteDto(
+    @SerialName("poll_id") val pollId: String,
+    @SerialName("user_id") val userId: String,
+    @SerialName("option_index") val optionIndex: Int
+)
+
+@Serializable
+data class NewTexraPollDto(
+    @SerialName("conversation_id") val conversationId: String,
+    @SerialName("created_by") val createdBy: String,
+    val question: String,
+    val options: List<String>,
+    @SerialName("is_anonymous") val isAnonymous: Boolean = true,
+    @SerialName("multiple_choice") val multipleChoice: Boolean = false
+)
+
+data class TexraPollView(
+    val poll: TexraPollDto,
+    val counts: List<Int>,
+    val myVotes: Set<Int>
+)
 
 @Serializable
 data class PeerReadStateDto(
