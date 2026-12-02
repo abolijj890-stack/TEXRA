@@ -560,26 +560,11 @@ async function startConversation(uid){
  try{return await task}finally{if(personalConversationInFlight.get(uid)===task)personalConversationInFlight.delete(uid)}
 }
 function closeChatOptions(){$('chatOptionsOverlay').classList.remove('show');applyBottomNavVisibility()}
-function openChatOptions(){const chat=activeConversation();if(!chat)return alert('اول یک گفتگو را باز کن.');$('chatOptionsOverlay').querySelector('[data-chat-action="removeContact"]')?.classList.toggle('hidden',!(chat.type==='personal'&&chat.otherUserId));$('chatOptionsOverlay').classList.add('show');applyBottomNavVisibility()}
+function openChatOptions(){if(!activeConversation())return alert('اول یک گفتگو را باز کن.');$('chatOptionsOverlay').classList.add('show');applyBottomNavVisibility()}
 async function handleChatAction(action){
  const chat=activeConversation();if(!chat)return;closeChatOptions();
  if(action==='close')return;
- if(action==='removeContact'){
-  if(chat.type!=='personal'||!chat.otherUserId)return;
-  if(!confirm('این کاربر فقط از مخاطبین شما حذف شود؟ گفت‌وگو و پیام‌ها باقی می‌مانند.'))return;
-  const listKey='texra-contacts-'+currentUser.id;
-  const detailsKey='texra-contact-details-'+currentUser.id;
-  let contacts=[],details={};
-  try{contacts=JSON.parse(localStorage.getItem(listKey)||'[]');if(!Array.isArray(contacts))contacts=[]}catch(e){}
-  try{details=JSON.parse(localStorage.getItem(detailsKey)||'{}');if(!details||typeof details!=='object'||Array.isArray(details))details={}}catch(e){}
-  contacts=contacts.filter(id=>id!==chat.otherUserId);
-  delete details[chat.otherUserId];
-  try{localStorage.setItem(listKey,JSON.stringify(contacts));localStorage.setItem(detailsKey,JSON.stringify(details))}
-  catch(e){alert('حذف مخاطب انجام نشد؛ فضای ذخیره‌سازی مرورگر در دسترس نیست.');return}
-  alert('کاربر از مخاطبین شما حذف شد. گفت‌وگو همچنان باقی است.');
-  renderChats();
-  return;
- }
+
  if(action==='manage'){if(chat.type==='personal')return alert('مدیریت اعضا و تنظیمات فقط برای گروه‌ها و کانال‌هاست.');
   const {data:member}=await client.from('conversation_members').select('role').eq('conversation_id',chat.id).eq('user_id',currentUser.id).maybeSingle();
   if(!member||!['owner','admin'].includes(member.role))return alert('فقط مالک یا مدیر می‌تواند این بخش را مدیریت کند.');
@@ -1309,7 +1294,10 @@ renderChats();
  $('profileMusicChip')?.addEventListener('click',async()=>{const audio=$('profileMusicAudio');if(!audio.src)return;try{if(audio.paused)await audio.play();else audio.pause()}catch(e){showProfileToast('پخش موسیقی ممکن نشد')}});
 
  $('profileBackBtn')?.addEventListener('click',()=>{if($('profileModal').classList.contains('profile-editing'))returnToProfileView();else closeProfile()});
- $('profileMoreBtn')?.addEventListener('click',()=>showProfileToast('گزینه‌های بیشتر به‌زودی اضافه می‌شوند'));
+ const profileMoreMenu=$('profileMoreMenu');
+ $('profileMoreBtn')?.addEventListener('click',e=>{e.stopPropagation();if(openedProfileIsMine)return;profileMoreMenu?.classList.toggle('hidden');});
+ document.addEventListener('pointerdown',e=>{if(!profileMoreMenu?.contains(e.target)&&e.target!==$('profileMoreBtn'))profileMoreMenu?.classList.add('hidden')});
+ $('profileRemoveContactBtn')?.addEventListener('click',()=>profileMoreMenu?.classList.add('hidden'),{capture:true});
  let profileChannelHoldTimer=null;
  const profileChannelCard=$('profileChannelSection'),profileChannelMenu=$('profileChannelContext');
  function hideProfileChannelMenu(){profileChannelMenu?.classList.add('hidden')}
