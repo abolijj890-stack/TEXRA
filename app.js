@@ -683,7 +683,23 @@ function openChat(i) {
 
 function openWallpaper(){$('wallpaperModal').classList.add('show');applyBottomNavVisibility()}
 function closeWallpaper(){$('wallpaperModal').classList.remove('show');applyBottomNavVisibility()}
-async function showDashboard(user){if(!user?.id)return;if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;if(dashboardInitPromise&&dashboardInitUserId===user.id)return dashboardInitPromise;dashboardInitUserId=user.id;dashboardInitPromise=(async()=>{currentUser=user;$('ownerAdminSection')?.classList.toggle('hidden',!isTexraOwner(user));connectTexraPresence(user.id);$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');const {data:myProfile}=await client.from('texra_profiles').select('username,display_name,avatar_url,avatar_background_url,bio,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(myProfile){$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;document.body.dataset.loaded='yes';setMainScreen('chats');await loadConversations();setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');connectTexraRealtime(user.id);await consumeInviteLink()})().finally(()=>{dashboardInitPromise=null;dashboardInitUserId=null});return dashboardInitPromise}
+
+async function showPendingAdminWarnings(){
+ const {data,error}=await client.from('texra_admin_user_warnings')
+  .select('id,reason,created_at').is('acknowledged_at',null)
+  .order('created_at',{ascending:true}).limit(10);
+ if(error){console.warn('[TEXRA moderation] warning fetch failed:',error.message);return}
+ if(!data?.length)return;
+ const message='اخطار مدیریت TEXRA\\n\\n'+data.map((item,index)=>(index+1)+') '+item.reason).join('\\n')+
+  (data.length===10?'\\n\\nبرای مشاهدهٔ اخطارهای بیشتر، با پشتیبانی برنامه تماس بگیر.':'');
+ alert(message);
+ const ids=data.map(item=>item.id);
+ const {error:ackError}=await client.from('texra_admin_user_warnings')
+  .update({acknowledged_at:new Date().toISOString()}).in('id',ids);
+ if(ackError)console.warn('[TEXRA moderation] warning acknowledgement failed:',ackError.message);
+}
+
+async function showDashboard(user){if(!user?.id)return;if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;if(dashboardInitPromise&&dashboardInitUserId===user.id)return dashboardInitPromise;dashboardInitUserId=user.id;dashboardInitPromise=(async()=>{currentUser=user;$('ownerAdminSection')?.classList.toggle('hidden',!isTexraOwner(user));connectTexraPresence(user.id);$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');const {data:myProfile}=await client.from('texra_profiles').select('username,display_name,avatar_url,avatar_background_url,bio,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(myProfile){$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;document.body.dataset.loaded='yes';setMainScreen('chats');await loadConversations();await showPendingAdminWarnings();setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');connectTexraRealtime(user.id);await consumeInviteLink()})().finally(()=>{dashboardInitPromise=null;dashboardInitUserId=null});return dashboardInitPromise}
 
 async function consumeInviteLink(){
  const params=new URLSearchParams(location.search);
@@ -940,6 +956,43 @@ async function loadOwnerReports(){
    }catch(e){historyArea.replaceChildren(ownerText('small','دریافت سوابق ناموفق بود: '+e.message));}
    finally{historyBtn.disabled=false}
   });
+
+  if(r.target_type==='user'){
+   const moderationActions=document.createElement('div');
+   moderationActions.className='owner-admin-moderation-controls';
+   const runModeration=async(moderation,label,needsReason=false,needsDuration=false)=>{
+    let reason='';
+    if(needsReason){reason=prompt('دلیل '+label+' را وارد کن:')||'';if(reason.trim().length<2)return}
+    let durationHours;
+    if(needsDuration){
+     const raw=prompt('مدت را به ساعت وارد کن:\n۱ = یک ساعت\n۲۴ = یک روز\n۱۶۸ = هفت روز\n۷۲۰ = سی روز\n۰ = دائمی','24');
+     if(raw===null)return;
+     durationHours=Number(raw);
+     if(![0,1,24,168,720].includes(durationHours)){ownerAdminStatus('مدت واردشده معتبر نیست.',true);return}
+    }
+    if(!confirm('اقدام «'+label+'» برای این کاربر انجام شود؟'))return;
+    const buttons=[...moderationActions.querySelectorAll('button')];buttons.forEach(x=>x.disabled=true);
+    try{
+     await ownerAdminCall('moderate_user',{user_id:r.target_id,moderation,reason,duration_hours:durationHours});
+     ownerAdminStatus(label+' با موفقیت ثبت شد.');
+     await loadOwnerAdminTab('reports');
+    }catch(e){ownerAdminStatus(e.message,true);buttons.forEach(x=>x.disabled=false)}
+   };
+   const actions=[
+    ['ارسال اخطار','warn',true,false,'secondary'],
+    ['محدودیت ارسال پیام','restrict_messaging',true,true,'danger'],
+    ['مسدودسازی حساب','ban',true,true,'danger'],
+    ['رفع محدودیت پیام','lift_messaging',false,false,'secondary'],
+    ['رفع مسدودی حساب','unban',false,false,'secondary']
+   ];
+   actions.forEach(([label,action,needsReason,needsDuration,style])=>{
+    const actionButton=ownerText('button',label,'owner-admin-action '+style);
+    actionButton.type='button';
+    actionButton.addEventListener('click',()=>runModeration(action,label,needsReason,needsDuration));
+    moderationActions.append(actionButton);
+   });
+   controls.append(moderationActions);
+  }
   controls.append(targetBtn,sel,btn,historyBtn);
   row.append(info,controls,targetArea,historyArea);
   area.append(row);
