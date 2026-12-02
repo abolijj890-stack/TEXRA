@@ -3369,3 +3369,19 @@ html[data-texra-theme="light"] .owner-admin-card{--text-primary:#17263b;--text-s
 .blocked-composer-notice{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;padding:5px 10px;background:#fff;border:1px solid #e8e8e8;border-radius:12px;box-sizing:border-box}
 .blocked-composer-notice[hidden]{display:none!important}
 .blocked-composer-notice button{width:100%;min-height:38px;border:0;border-radius:9px;background:#fff;color:#e53945;font:700 14px Vazirmatn,sans-serif;cursor:pointer}
+
+
+/* Telegram-like report reason sheet, opened from another user's profile menu. */
+.user-report-overlay{position:fixed;inset:0;z-index:12500;background:rgba(0,0,0,.28);display:none;align-items:flex-end;justify-content:center}
+.user-report-overlay.show{display:flex}
+.user-report-sheet{width:100%;max-height:min(88dvh,820px);overflow:auto;background:#fff;color:#202124;border-radius:22px 22px 0 0;padding:22px 0 max(18px,env(safe-area-inset-bottom));box-shadow:0 -8px 32px rgba(0,0,0,.12);direction:rtl}
+.user-report-header{display:flex;align-items:center;justify-content:space-between;padding:0 20px 20px}
+.user-report-header h2{margin:0;font-size:23px;font-weight:800;color:#171717}
+.user-report-header button{width:32px;height:32px;border:0;border-radius:50%;background:#f1f2f4;color:#555;font-size:23px;display:none}
+.user-report-sheet h3{margin:8px 20px 24px;color:#3988b7;font-size:17px;font-weight:700}
+.user-report-choices{display:grid}
+.user-report-choices button{min-height:59px;margin:0 20px;padding:0;border:0;border-bottom:1px solid #e8e8e8;background:transparent;color:#242424;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:right;font:500 16px Vazirmatn,sans-serif;cursor:pointer}
+.user-report-choices button:last-child{border-bottom:0}
+.user-report-choices button i{font-style:normal;color:#a0a0a0;font-size:27px;font-weight:300}
+.user-report-choices button:disabled{opacity:.55}
+@media(min-width:650px){.user-report-overlay{align-items:center;padding:20px}.user-report-sheet{max-width:560px;border-radius:20px}}
