@@ -70,6 +70,7 @@ fun TexraHomeScreen(
     var openedConversation by remember { mutableStateOf<ConversationItem?>(null) }
     var selectedProfile by remember { mutableStateOf<TexraProfileDto?>(null) }
     var selectedProfileIsContact by remember { mutableStateOf(false) }
+    var selectedProfileIsOwn by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val userId = TexraSupabase.client.auth.currentUserOrNull()?.id
 
@@ -94,6 +95,7 @@ fun TexraHomeScreen(
         TexraProfileScreen(
             profile = selectedProfile!!,
             isContact = selectedProfileIsContact,
+            isOwnProfile = selectedProfileIsOwn,
             onBack = { selectedProfile = null },
             onToggleContact = {
                 val target = selectedProfile!!
@@ -168,7 +170,21 @@ fun TexraHomeScreen(
                         }
                         NavigationBarItem(
                             selected = selectedTab == tab,
-                            onClick = { selectedTab = tab },
+                            onClick = {
+                                selectedTab = tab
+                                if (tab == HomeTab.Profile && userId != null) {
+                                    scope.launch {
+                                        try {
+                                            selectedProfile = ConversationRepository.loadProfile(userId)
+                                            selectedProfileIsOwn = true
+                                            selectedProfileIsContact = false
+                                        } catch (e: Exception) {
+                                            if (e is CancellationException) throw e
+                                            error = e.message ?: "دریافت پروفایل ناموفق بود."
+                                        }
+                                    }
+                                }
+                            },
                             icon = { Icon(icon, contentDescription = tab.title) },
                             label = { Text(tab.title, fontSize = 10.sp) }
                         )
@@ -257,7 +273,18 @@ fun TexraHomeScreen(
                             }
                         }
                     }
-                    HomeTab.Contacts -> if (userId != null) TexraContactsScreen(userId, onOpenProfile = { profile, saved -> selectedProfile = profile; selectedProfileIsContact = saved }) else SectionPlaceholder("مخاطبین", "ابتدا وارد حساب شو.")
+                    HomeTab.Contacts -> if (userId != null) TexraContactsScreen(userId, onOpenProfile = { profile, saved ->
+                        scope.launch {
+                            try {
+                                selectedProfile = ConversationRepository.loadProfile(profile.userId)
+                                selectedProfileIsContact = saved
+                                selectedProfileIsOwn = false
+                            } catch (e: Exception) {
+                                if (e is CancellationException) throw e
+                                error = e.message ?: "دریافت پروفایل ناموفق بود."
+                            }
+                        }
+                    }) else SectionPlaceholder("مخاطبین", "ابتدا وارد حساب شو.")
                     HomeTab.Settings -> SectionPlaceholder("تنظیمات", "تنظیمات اعلان‌ها، حریم خصوصی و ظاهر در حال انتقال به نسخهٔ بومی است.")
                     HomeTab.Profile -> {
                         SectionPlaceholder("حساب TEXRA", userEmail)
