@@ -1,7 +1,6 @@
 package com.texra.messenger
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -157,7 +156,6 @@ fun TexraHomeScreen(
                                     Row(
                                         modifier = Modifier.fillMaxWidth()
                                             .background(panel, RoundedCornerShape(18.dp))
-                                            .clickable { /* Conversation screen is the next migration step. */ }
                                             .padding(14.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
@@ -197,7 +195,7 @@ fun TexraHomeScreen(
 
 @Composable
 private fun SectionPlaceholder(title: String, subtitle: String) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
