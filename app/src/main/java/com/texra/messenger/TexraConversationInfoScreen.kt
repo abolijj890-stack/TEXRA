@@ -328,11 +328,11 @@ fun TexraConversationInfoScreen(
                                 require(wanted.isNotBlank()) { "شناسه کاربر را وارد کن." }
                                 ConversationRepository.searchUsers(wanted)
                                     .firstOrNull { it.username.equals(wanted, ignoreCase = true) }?.userId
-                                    ?: error("کاربر با این شناسه پیدا نشد.")
+                                    ?: throw IllegalStateException("کاربر با این شناسه پیدا نشد.")
                             } else null
                             val value = when (action) {
                                 "title", "description", "topic" -> manageInput.trim().takeIf { it.isNotBlank() }
-                                    ?: error("این فیلد نمی‌تواند خالی باشد.")
+                                    ?: throw IllegalArgumentException("این فیلد نمی‌تواند خالی باشد.")
                                 "promote" -> "admin"
                                 "demote" -> "member"
                                 else -> null
