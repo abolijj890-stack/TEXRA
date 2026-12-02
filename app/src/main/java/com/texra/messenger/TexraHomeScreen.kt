@@ -73,6 +73,23 @@ fun TexraHomeScreen(
     val scope = rememberCoroutineScope()
     val userId = TexraSupabase.client.auth.currentUserOrNull()?.id
 
+    suspend fun refreshConversations() {
+        if (userId == null) {
+            loading = false
+            return
+        }
+        if (conversations.isEmpty()) loading = true
+        error = null
+        try {
+            conversations = ConversationRepository.loadForUser(userId)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            error = e.message ?: "دریافت گفتگوها ناموفق بود."
+        } finally {
+            loading = false
+        }
+    }
+
     if (selectedProfile != null && userId != null) {
         TexraProfileScreen(
             profile = selectedProfile!!,
@@ -131,22 +148,7 @@ fun TexraHomeScreen(
         return
     }
 
-    suspend fun refreshConversations() {
-        if (userId == null) {
-            loading = false
-            return
-        }
-        if (conversations.isEmpty()) loading = true
-        error = null
-        try {
-            conversations = ConversationRepository.loadForUser(userId)
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
-            error = e.message ?: "دریافت گفتگوها ناموفق بود."
-        } finally {
-            loading = false
-        }
-    }
+
 
     LaunchedEffect(userId) {
         refreshConversations()
