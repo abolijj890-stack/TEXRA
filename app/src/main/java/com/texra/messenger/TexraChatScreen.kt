@@ -1,6 +1,10 @@
 package com.texra.messenger
 
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +26,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Poll
+import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
@@ -44,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,6 +62,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import coil.compose.AsyncImage
 import kotlinx.coroutines.yield
 import java.time.Instant
 import java.time.ZoneId
@@ -73,12 +80,14 @@ fun TexraChatScreen(
     val listState = rememberLazyListState()
     val refreshMutex = remember(conversation.id) { Mutex() }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var messages by remember(conversation.id) { mutableStateOf<List<ChatMessage>>(emptyList()) }
     var polls by remember(conversation.id) { mutableStateOf<List<TexraPollView>>(emptyList()) }
     var showPollDialog by remember(conversation.id) { mutableStateOf(false) }
     var pollQuestion by remember(conversation.id) { mutableStateOf("") }
     var pollOptionsText by remember(conversation.id) { mutableStateOf("") }
     var creatingPoll by remember { mutableStateOf(false) }
+    var uploadingAttachment by remember { mutableStateOf(false) }
     var draft by remember(conversation.id) { mutableStateOf("") }
     var loading by remember(conversation.id) { mutableStateOf(true) }
     var sending by remember { mutableStateOf(false) }
@@ -87,6 +96,30 @@ fun TexraChatScreen(
     var messagesLoaded by remember(conversation.id) { mutableStateOf(false) }
     var showConversationInfo by remember(conversation.id) { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val attachmentPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                uploadingAttachment = true
+                error = null
+                try {
+                    val mime = context.contentResolver.getType(uri)
+                    val name = runCatching {
+                        context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                            ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+                    }.getOrNull() ?: "attachment"
+                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                        ?: throw IllegalStateException("خواندن فایل انتخاب‌شده ممکن نشد.")
+                    ChatRepository.sendAttachment(conversation.id, currentUserId, name, mime, bytes)
+                    refreshMessages()
+                } catch (e: Exception) {
+                    error = e.message ?: "ارسال فایل ناموفق بود."
+                } finally {
+                    uploadingAttachment = false
+                }
+            }
+        }
+    }
+
 
     suspend fun refreshMessages() = refreshMutex.withLock {
         val latestMessages = ChatRepository.loadMessages(conversation.id, currentUserId)
@@ -279,7 +312,53 @@ fun TexraChatScreen(
                                 )
                                 .padding(horizontal = 13.dp, vertical = 9.dp)
                         ) {
+                            if (message.mediaUrl != null) {
+                            when {
+                                message.messageType == "image" -> AsyncImage(
+                                    model = message.mediaUrl,
+                                    contentDescription = message.mediaName ?: "تصویر",
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        runCatching {
+                                            context.startActivity(Intent(Intent.ACTION_VIEW).apply {
+                                                setDataAndType(android.net.Uri.parse(message.mediaUrl), message.mediaMimeType ?: "image/*")
+                                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            })
+                                        }
+                                    }
+                                )
+                                else -> Row(
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        runCatching {
+                                            context.startActivity(Intent(Intent.ACTION_VIEW).apply {
+                                                setDataAndType(android.net.Uri.parse(message.mediaUrl), message.mediaMimeType ?: "*/*")
+                                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            })
+                                        }.onFailure { error = "برنامه‌ای برای باز کردن این فایل پیدا نشد." }
+                                    }.padding(vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        when (message.messageType) {
+                                            "video" -> "🎬"
+                                            "audio" -> "🎵"
+                                            else -> "📎"
+                                        },
+                                        fontSize = 22.sp
+                                    )
+                                    Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                                        Text(message.mediaName ?: message.body, color = Color.White, fontSize = 13.sp)
+                                        Text(
+                                            message.mediaSize?.let { String.format("%.1f MB", it / (1024f * 1024f)) } ?: "فایل پیوست",
+                                            color = Color(0xFF9FB5D5),
+                                            fontSize = 10.sp
+                                        )
+                                    }
+                                    Text("بازکردن", color = blue, fontSize = 11.sp)
+                                }
+                            }
+                        } else {
                             Text(message.body, color = Color.White, fontSize = 14.sp)
+                        }
                             Row(
                                 modifier = Modifier.align(Alignment.End),
                                 verticalAlignment = Alignment.CenterVertically
@@ -324,6 +403,13 @@ fun TexraChatScreen(
             }
             IconButton(onClick = { showPollDialog = true }) {
                 Icon(Icons.Default.Poll, contentDescription = "ساخت نظرسنجی", tint = blue)
+            }
+            IconButton(
+                onClick = { attachmentPicker.launch(arrayOf("*/*")) },
+                enabled = !uploadingAttachment
+            ) {
+                if (uploadingAttachment) CircularProgressIndicator(modifier = Modifier.size(20.dp), color = blue, strokeWidth = 2.dp)
+                else Icon(Icons.Default.AttachFile, contentDescription = "ارسال فایل", tint = blue)
             }
             IconButton(
                 enabled = draft.isNotBlank() && !sending,
