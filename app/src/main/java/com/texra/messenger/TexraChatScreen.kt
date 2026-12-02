@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import io.github.jan.supabase.realtime.PostgresAction
 import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.postgresChangeFlow
+import io.github.jan.supabase.realtime.realtime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -155,8 +156,8 @@ fun TexraChatScreen(
         } finally {
             messageJob.cancel()
             memberJob.cancel()
-            client.removeChannel(messageChannel)
-            client.removeChannel(memberChannel)
+            client.realtime.removeChannel(messageChannel)
+            client.realtime.removeChannel(memberChannel)
         }
     }
 
