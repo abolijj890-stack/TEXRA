@@ -68,6 +68,17 @@ data class TexraProfileEditDto(
 )
 
 object ConversationRepository {
+    suspend fun uploadProfileMedia(userId: String, bytes: ByteArray, extension: String): String {
+        require(bytes.isNotEmpty()) { "فایل انتخاب‌شده خالی است." }
+        require(bytes.size <= 15 * 1024 * 1024) { "حجم فایل نباید بیشتر از ۱۵ مگابایت باشد." }
+        val safeExtension = extension.lowercase().filter { it.isLetterOrDigit() }.take(8)
+        require(safeExtension.isNotBlank()) { "فرمت فایل معتبر نیست." }
+        val path = "${userId}/profile/${java.util.UUID.randomUUID()}.${safeExtension}"
+        val bucket = TexraSupabase.client.storage["texra-media"]
+        bucket.upload(path, bytes, upsert = false)
+        return bucket.publicUrl(path)
+    }
+
     suspend fun updateProfile(userId: String, edit: TexraProfileEditDto): TexraProfileDto {
         TexraSupabase.client.from("texra_profiles").update({
             set("display_name", edit.displayName)
