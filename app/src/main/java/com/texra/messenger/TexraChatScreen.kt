@@ -89,6 +89,7 @@ fun TexraChatScreen(
     var creatingPoll by remember { mutableStateOf(false) }
     var uploadingAttachment by remember { mutableStateOf(false) }
     var draft by remember(conversation.id) { mutableStateOf("") }
+    var replyingTo by remember(conversation.id) { mutableStateOf<ChatMessage?>(null) }
     var loading by remember(conversation.id) { mutableStateOf(true) }
     var sending by remember { mutableStateOf(false) }
     var error by remember(conversation.id) { mutableStateOf<String?>(null) }
@@ -310,9 +311,18 @@ fun TexraChatScreen(
                                         bottomEnd = if (message.mine) 4.dp else 16.dp
                                     )
                                 )
+                                .clickable { replyingTo = message }
                                 .padding(horizontal = 13.dp, vertical = 9.dp)
                         ) {
-                            if (message.mediaUrl != null) {
+                            if (message.replyPreview != null) {
+                            Text(
+                                "↩ ${message.replyPreview}",
+                                color = Color(0xFF9EDCF4),
+                                fontSize = 11.sp,
+                                modifier = Modifier.fillMaxWidth().background(Color(0x22000000), RoundedCornerShape(6.dp)).padding(6.dp)
+                            )
+                        }
+                        if (message.mediaUrl != null) {
                             when {
                                 message.messageType == "image" -> AsyncImage(
                                     model = message.mediaUrl,
@@ -413,6 +423,21 @@ fun TexraChatScreen(
             }
         }
 
+        if (replyingTo != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth().background(Color(0xFF14243A)).padding(horizontal = 14.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("در پاسخ به ${if (replyingTo?.mine == true) "پیام شما" else "پیام کاربر"}", color = blue, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(replyingTo?.body ?: replyingTo?.mediaName ?: "", color = Color.White, fontSize = 12.sp, maxLines = 1)
+                }
+                IconButton(onClick = { replyingTo = null }) {
+                    Text("✕", color = Color(0xFFFFB4AB))
+                }
+            }
+        }
+
         Row(
             modifier = Modifier.fillMaxWidth().background(panel).padding(horizontal = 10.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -449,8 +474,9 @@ fun TexraChatScreen(
                     if (value.isNotEmpty()) scope.launch {
                         sending = true
                         try {
-                            ChatRepository.sendMessage(conversation.id, currentUserId, value)
+                            ChatRepository.sendMessage(conversation.id, currentUserId, value, replyingTo?.id)
                             draft = ""
+                            replyingTo = null
                         } catch (e: Exception) {
                             error = e.message ?: "ارسال پیام ناموفق بود."
                         } finally { sending = false }
