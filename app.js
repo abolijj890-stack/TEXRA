@@ -671,6 +671,12 @@ async function markConversationReadIfVisible(conversationId){
   if(error)console.warn('Read receipt:',error.message);
  }finally{readReceiptInFlight.delete(conversationId)}
 }
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'){
+  const chat=activeConversation();
+  if(chat?.messagesLoaded)markConversationReadIfVisible(chat.id);
+ }
+});
 function applyLiveReadReceipt(conversationId,memberRow){
  const chat=chats.find(item=>item.id===conversationId);
  if(!chat||chat.type!=='personal'||!memberRow||memberRow.user_id!==chat.otherUserId)return;
