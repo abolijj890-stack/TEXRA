@@ -259,9 +259,15 @@ function renderMessages(){
  lastRenderedConversationId=chat?.id||null;lastRenderedMessagesSignature=signature;
  const keepAtBottom=area.scrollHeight-area.scrollTop-area.clientHeight<110;
  const previousScrollTop=area.scrollTop;
+ const areaRect=area.getBoundingClientRect();
+ const anchor=[...area.querySelectorAll('.bubble[data-message-id]')].find(el=>{
+  const rect=el.getBoundingClientRect();return rect.bottom>areaRect.top+2;
+ });
+ const anchorOffset=anchor?anchor.getBoundingClientRect().top-areaRect.top:0;
  const reusableBubbles=new Map([...area.querySelectorAll('.bubble[data-message-id]')].map(el=>[String(el.dataset.messageId),el]));
- area.querySelectorAll('.bubble').forEach(e=>e.remove());
- if(!chat){lastRenderedConversationId=null;lastRenderedMessagesSignature='no-active-chat';$('activeName').textContent='گفتگوهای TEXRA';$('activeVerified')?.classList.add('hidden');$('activeAvatar').textContent='T';$('activeStatus').textContent='برای شروع، مخاطبی پیدا کن';return}
+ const orderedMessageBubbles=[];
+ area.querySelectorAll('.poll-card,.texra-upload-bubble').forEach(el=>el.remove());
+ if(!chat){lastRenderedConversationId=null;lastRenderedMessagesSignature='no-active-chat';area.replaceChildren();$('activeName').textContent='گفتگوهای TEXRA';$('activeVerified')?.classList.add('hidden');$('activeAvatar').textContent='T';$('activeStatus').textContent='برای شروع، مخاطبی پیدا کن';return}
  $('activeName').textContent=chat.name;$('activeVerified')?.classList.toggle('hidden',!(chat.type==='personal'&&chat.isVerified));$('activeAvatar').textContent=chat.avatar;renderActiveChatStatus(chat);
  /* Keep a single LTR grid so outgoing bubbles stay physically right and incoming bubbles left. */
  area.style.setProperty('display','grid','important');
@@ -270,6 +276,9 @@ function renderMessages(){
  area.style.setProperty('direction','ltr','important');
  chat.messages.forEach((m,i)=>{
   if(m.hidden_at||m.deleted_for_all_at)return;
+  const renderKey=JSON.stringify([m.body,m.created_at,m.media_url,m.message_type,m.edited_at,m.forwarded_from,m.hidden_at,m.deleted_for_all_at,m.pinned_at,m.user_pinned_at,m.reactions,m.read]);
+  const reusable=reusableBubbles.get(String(m.id));
+  if(reusable&&reusable.dataset.renderKey===renderKey){orderedMessageBubbles.push(reusable);return}
   const b=document.createElement('div');b.className='bubble '+(m.mine?'outgoing':'incoming');
   /* Own (green) messages on the physical right; received (white) messages on the physical left. */
   b.style.setProperty('justify-self',m.mine?'end':'start','important');
@@ -339,26 +348,21 @@ function renderMessages(){
   if(m.reply_to){const r=chat.messages.find(x=>x.id===m.reply_to);if(r){const el=document.createElement('div');el.textContent='↩ '+r.body;el.style.cssText='padding:4px 7px;margin-bottom:5px;border-right:2px solid #63d9ff;color:#b8dcf5;font-size:10px;background:#061b35aa;border-radius:5px';b.insertBefore(el,c)}}
   if(m.pinned_at||m.user_pinned_at){const f=document.createElement('div');f.className='message-flags';f.textContent='📌 سنجاق‌شده';b.append(f)}
   if(m.reactions?.length){const r=document.createElement('div');r.className='message-reactions';r.textContent=m.reactions.map(x=>x.reaction+' '+x.count).join('　');b.append(r)}
-  b.addEventListener('click',()=>openMessageActions(i,b));
-  const renderKey=JSON.stringify([m.body,m.created_at,m.media_url,m.message_type,m.edited_at,m.forwarded_from,m.hidden_at,m.deleted_for_all_at,m.pinned_at,m.user_pinned_at,m.reactions,m.read]);
   b.dataset.renderKey=renderKey;
-  const reusable=reusableBubbles.get(String(m.id));
-  const renderedBubble=reusable&&reusable.dataset.renderKey===renderKey?reusable:b;
-  area.append(renderedBubble);
-  if(messageToAnimateId&&String(m.id)===String(messageToAnimateId)){
-   messageToAnimateId=null;
-   const composer=$('messageForm');
-   const from=composer?.getBoundingClientRect(),to=b.getBoundingClientRect();
-   if(from&&to&&typeof b.animate==='function'){
-    const startX=from.left+from.width/2-(to.left+to.width/2);
-    const startY=from.top+from.height/2-(to.top+to.height/2);
-    b.animate([
-     {transform:`translate(${startX}px,${startY}px) scale(.72)`,opacity:.35},
-     {transform:'translate(0,0) scale(1)',opacity:1}
-    ],{duration:480,easing:'cubic-bezier(.18,.75,.25,1)',fill:'both'});
-   }
-  }
+  b.addEventListener('click',()=>{
+   const currentChat=activeConversation();
+   const currentIndex=currentChat?.messages?.findIndex(x=>String(x.id)===String(m.id))??-1;
+   if(currentIndex>=0)openMessageActions(currentIndex,b);
+  });
+  orderedMessageBubbles.push(b);
  });
+ const wantedMessages=new Set(orderedMessageBubbles);
+ for(const oldBubble of reusableBubbles.values())if(!wantedMessages.has(oldBubble))oldBubble.remove();
+ orderedMessageBubbles.forEach((bubble,index)=>{
+  const current=area.children[index]||null;
+  if(current!==bubble)area.insertBefore(bubble,current);
+ });
+ messageToAnimateId=null;
  (chat.polls||[]).forEach(p=>{
   const card=document.createElement('div');card.className='bubble poll-card';
   const title=document.createElement('strong');title.textContent='📊 '+p.question;card.append(title);
@@ -392,6 +396,7 @@ function renderMessages(){
  });
  requestAnimationFrame(()=>{
   if(keepAtBottom)area.scrollTop=area.scrollHeight;
+  else if(anchor?.isConnected)area.scrollTop+=anchor.getBoundingClientRect().top-area.getBoundingClientRect().top-anchorOffset;
   else area.scrollTop=previousScrollTop;
  });
 }
