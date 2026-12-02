@@ -993,6 +993,29 @@ async function loadOwnerReports(){
    });
    controls.append(moderationActions);
   }
+  else if(r.target_type==='conversation'){
+   const conversationActions=document.createElement('div');
+   conversationActions.className='owner-admin-moderation-controls';
+   const setConversationLock=async(locked)=>{
+    const label=locked?'محدودسازی گفتگو':'رفع محدودیت گفتگو';
+    let reason='';
+    if(locked){reason=prompt('دلیل محدودسازی گروه یا کانال را وارد کن:')||'';if(reason.trim().length<2)return}
+    if(!confirm('«'+label+'» انجام شود؟'))return;
+    const buttons=[...conversationActions.querySelectorAll('button')];buttons.forEach(x=>x.disabled=true);
+    try{
+     await ownerAdminCall('set_conversation_state',{conversation_id:r.target_id,locked,reason});
+     ownerAdminStatus(label+' با موفقیت ثبت شد.');
+     await loadOwnerAdminTab('reports');
+    }catch(e){ownerAdminStatus(e.message,true);buttons.forEach(x=>x.disabled=false)}
+   };
+   [['محدودسازی ارسال پیام',true,'danger'],['رفع محدودیت ارسال پیام',false,'secondary']].forEach(([label,locked,style])=>{
+    const actionButton=ownerText('button',label,'owner-admin-action '+style);
+    actionButton.type='button';
+    actionButton.addEventListener('click',()=>setConversationLock(locked));
+    conversationActions.append(actionButton);
+   });
+   controls.append(conversationActions);
+  }
   controls.append(targetBtn,sel,btn,historyBtn);
   row.append(info,controls,targetArea,historyArea);
   area.append(row);
