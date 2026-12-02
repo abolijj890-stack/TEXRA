@@ -421,7 +421,9 @@ data class ChatMessage(
     val mediaMimeType: String? = null,
     val mediaSize: Long? = null,
     val reactionCounts: Map<String, Int> = emptyMap(),
-    val myReactions: Set<String> = emptySet()
+    val myReactions: Set<String> = emptySet(),
+    val replyTo: String? = null,
+    val replyPreview: String? = null
 )
 
 object ChatRepository {
@@ -457,7 +459,9 @@ object ChatRepository {
                 mediaMimeType = message.mediaMimeType,
                 mediaSize = message.mediaSize,
                 reactionCounts = messageReactions.groupingBy { it.reaction }.eachCount(),
-                myReactions = messageReactions.filter { it.userId == currentUserId }.map { it.reaction }.toSet()
+                myReactions = messageReactions.filter { it.userId == currentUserId }.map { it.reaction }.toSet(),
+                replyTo = message.replyTo,
+                replyPreview = rawMessages.firstOrNull { it.id == message.replyTo }?.body
             )
         }
     }
@@ -478,12 +482,13 @@ object ChatRepository {
         }
     }
 
-    suspend fun sendMessage(conversationId: String, senderId: String, body: String) {
+    suspend fun sendMessage(conversationId: String, senderId: String, body: String, replyTo: String? = null) {
         TexraSupabase.client.from("messages").insert(
             NewTexraMessageDto(
                 conversationId = conversationId,
                 senderId = senderId,
-                body = body
+                body = body,
+                replyTo = replyTo
             )
         )
     }
