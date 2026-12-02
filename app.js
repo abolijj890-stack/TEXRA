@@ -3,6 +3,7 @@ const SUPABASE_KEY='sb_publishable_7Q27_Dpb7msTgltOYh7BKQ_yQJyzKHB';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'texra-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
 const $=id=>document.getElementById(id);
 let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false,selectedProfileChannel=null;
+let blockedUserIds=new Set();
 let activeMessageChannel=null,activeMessageChannelConversationId=null;
 let messageToAnimateId=null;
 let lastRenderedConversationId=null,lastRenderedMessagesSignature=null;
@@ -238,10 +239,19 @@ async function searchPublicTexraChannels(rawQuery){
   list.append(button);
  });
 }
+function syncBlockedComposer(chat){
+ const form=$('messageForm'),notice=$('blockedComposerNotice');
+ if(!form||!notice)return;
+ const isBlocked=!!(chat?.type==='personal'&&chat.otherUserId&&blockedUserIds.has(String(chat.otherUserId)));
+ [...form.children].forEach(child=>{if(child!==notice)child.hidden=isBlocked});
+ notice.hidden=!isBlocked;
+ if(isBlocked){notice.querySelector('button')?.removeAttribute('disabled')}
+}
 function renderMessages(){
  const chat=activeConversation(),area=$('messages');
+ syncBlockedComposer(chat);
  const uploadState=[...pendingUploads.values()].filter(u=>u.conversationId===chat?.id&&!u.cancelled).map(u=>[u.id,u.progress,u.isVoice,u.file?.name||'']);
- const signature=chat?JSON.stringify([
+ const signature=chat?JSON.stringify([blockedUserIds.has(String(chat.otherUserId||'')),
   (chat.messages||[]).map(m=>[m.id,m.body,m.created_at,m.media_url,m.message_type,m.edited_at,m.forwarded_from,m.hidden_at,m.deleted_for_all_at,m.pinned_at,m.user_pinned_at,m.reactions,m.read]),
   chat.polls||[],uploadState
  ]):'no-active-chat';
@@ -471,7 +481,7 @@ async function loadConversationsNow(){
   client.from('texra_user_blocks').select('blocked_id').eq('blocker_id',currentUser.id),
   client.rpc('texra_unread_counts')
  ]);
- const blockedIds=new Set((blockRows||[]).map(x=>x.blocked_id));
+ blockedUserIds=new Set((blockRows||[]).map(x=>x.blocked_id));
  // فهرست مسدودسازی فقط از دیتابیس خوانده می‌شود؛ کش محلی قدیمی نباید گفتگوهای معتبر را پنهان کند.
  const unreadMap=new Map((unreadRows||[]).map(x=>[x.conversation_id,Number(x.unread_count)||0]));
  const nextChats=[];
@@ -500,7 +510,7 @@ async function loadConversationsNow(){
   // همه گفتگوهای خصوصی در حافظه می‌مانند؛ گفتگوهای بدون پیام فقط در رابط کاربری پنهان هستند.
   for(const row of validRows){
    const other=(membersByConversation.get(row.id)||[]).find(id=>id!==currentUser.id);
-   if(other&&blockedIds.has(other))continue;
+   // گفتگوها حتی با مخاطب مسدودشده در فهرست باقی می‌مانند؛ فقط نوار ارسال جایگزین می‌شود.
    const type=row.conversation_type==='personal'?'personal':row.conversation_type==='channel'?'channels':'groups';
    const profile=other?profileMap.get(other):null,last=latestByConversation.get(row.id);
    nextChats.push({id:row.id,name:type==='personal'?(profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,isVerified:type==='personal'&&isTexraVerifiedUser(other),messages:[],messagesLoaded:false,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
@@ -843,7 +853,7 @@ function uploadWithProgress(upload){
  });
 }
 async function sendAttachment(file,voiceOptions=null){
- const chat=activeConversation();if(!chat||!file)return;
+ const chat=activeConversation();if(!chat||!file)return;if(chat.type==='personal'&&blockedUserIds.has(String(chat.otherUserId||'')))return;
  if(file.size>15*1024*1024)return alert('حداکثر حجم فایل ۱۵ مگابایت است.');
  const status=$('messageInput');status.placeholder='در حال بارگذاری فایل...';
  const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
@@ -1028,12 +1038,21 @@ recordingLock.addEventListener('click',()=>{showRecordingUI(true);selectedVoiceO
 function paintVoiceOnceLock(active){recordingLock.classList.toggle('voice-once-selected',active);recordingLock.setAttribute('aria-pressed',String(active));if(active){recordingLock.style.setProperty('background','#bfe8ff','important');recordingLock.style.setProperty('background-color','#bfe8ff','important');recordingLock.style.setProperty('background-image','linear-gradient(145deg,#e4f7ff 0%,#a9ddff 100%)','important');recordingLock.style.setProperty('color','#075985','important');recordingLock.style.setProperty('border','1px solid #8bcfff','important');recordingLock.style.setProperty('box-shadow','0 0 0 2px rgba(153,215,255,.35),0 0 16px rgba(125,200,255,.95),inset 0 1px 3px rgba(255,255,255,.95)','important');}else{['background','background-color','background-image','color','border','box-shadow'].forEach(property=>recordingLock.style.removeProperty(property));}}
 
 updateRecordButton();
+$('unblockFromComposerBtn')?.addEventListener('click',async()=>{
+ const chat=activeConversation(),targetId=String(chat?.otherUserId||'');
+ if(!chat||!targetId||!blockedUserIds.has(targetId))return;
+ const button=$('unblockFromComposerBtn');button.disabled=true;
+ const {error}=await client.from('texra_user_blocks').delete().eq('blocker_id',currentUser.id).eq('blocked_id',targetId);
+ button.disabled=false;
+ if(error){showProfileToast('رفع مسدودی انجام نشد: '+error.message);return}
+ blockedUserIds.delete(targetId);showProfileToast('مسدودی کاربر برداشته شد');renderChats();renderMessages();
+});
 $('messageForm').addEventListener('submit',async event=>{
  event.preventDefault();if(messageSending)return;
  const input=$('messageInput');
  // Keep the mobile keyboard open after tapping Send.
  input.focus({preventScroll:true});
- const value=input.value.trim(),chat=activeConversation();if(!value)return;
+ const value=input.value.trim(),chat=activeConversation();if(!value)return;if(chat?.type==='personal'&&blockedUserIds.has(String(chat.otherUserId||'')))return;
  if(!chat)return alert('اول از بخش مخاطبین یک گفتگو شروع کن.');
  if(!currentUser?.id)return alert('نشست شما معتبر نیست؛ دوباره وارد حساب شو.');
  messageSending=true;const submitButton=$('sendMessageBtn');if(submitButton)submitButton.disabled=true;
@@ -1356,19 +1375,18 @@ $('addContactSaveBtn')?.addEventListener('click',()=>{
    if(!confirm('این کاربر از فهرست مسدودشده‌ها خارج شود؟'))return;
    const {error}=await client.from('texra_user_blocks').delete().eq('blocker_id',currentUser.id).eq('blocked_id',targetId);
    if(error){showProfileToast('رفع مسدودی انجام نشد: '+error.message);return}
+   blockedUserIds.delete(String(targetId));
    $('profileBlockBtn').querySelector('b').textContent='مسدود کردن کاربر';
    showProfileToast('مسدودی کاربر برداشته شد');
-   await loadConversations();
+   renderChats();renderMessages();
    return;
   }
   if(!confirm('این کاربر در حساب TEXRA مسدود شود؟'))return;
   const {error}=await client.from('texra_user_blocks').upsert({blocker_id:currentUser.id,blocked_id:targetId},{onConflict:'blocker_id,blocked_id'});
   if(error){showProfileToast('مسدودسازی انجام نشد: '+error.message);return}
   $('profileBlockBtn').querySelector('b').textContent='رفع مسدودی کاربر';
-  chats=chats.filter(chat=>chat.otherUserId!==targetId);
-  activeChat=chats.length?0:-1;
+  blockedUserIds.add(String(targetId));
   renderChats();renderMessages();
-  if(innerWidth<=850)$('app').classList.remove('mobile-chat');
   showProfileToast('کاربر در TEXRA مسدود شد');
  });
  $('profileRemoveContactBtn')?.addEventListener('click',()=>{if(!openedProfile?.user_id||openedProfileIsMine)return;let list=[];try{list=JSON.parse(localStorage.getItem('texra-contacts-'+currentUser.id)||'[]')}catch(e){}if(!list.includes(openedProfile.user_id))return;list=list.filter(id=>id!==openedProfile.user_id);try{localStorage.setItem('texra-contacts-'+currentUser.id,JSON.stringify(list));const details=JSON.parse(localStorage.getItem('texra-contact-details-'+currentUser.id)||'{}');delete details[openedProfile.user_id];localStorage.setItem('texra-contact-details-'+currentUser.id,JSON.stringify(details))}catch(e){return showProfileToast('حذف مخاطب ممکن نشد')}$('profileRemoveContactBtn').classList.add('hidden');$('profileContactToggle').classList.remove('hidden');$('profileContactToggle').querySelector('span').textContent='افزودن به مخاطبین';showProfileToast('از مخاطبین حذف شد')});
