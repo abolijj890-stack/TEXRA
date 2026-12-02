@@ -21,13 +21,19 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +53,9 @@ fun TexraProfileScreen(
     profile: TexraProfileDto,
     isContact: Boolean,
     isOwnProfile: Boolean = false,
+    isBlocked: Boolean = false,
+    onToggleBlock: () -> Unit = {},
+    onReport: (String) -> Unit = {},
     onToggleContact: () -> Unit,
     onBack: () -> Unit,
     onMessage: () -> Unit
@@ -57,6 +66,7 @@ fun TexraProfileScreen(
     var player by remember(profile.musicUrl) { mutableStateOf<MediaPlayer?>(null) }
     var playing by remember(profile.musicUrl) { mutableStateOf(false) }
     var musicError by remember(profile.musicUrl) { mutableStateOf(false) }
+    var showReportDialog by remember { mutableStateOf(false) }
 
     DisposableEffect(profile.musicUrl) {
         onDispose {
@@ -194,6 +204,20 @@ fun TexraProfileScreen(
                 Text(if (isContact) "حذف از مخاطبین" else "افزودن به مخاطبین", fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(10.dp))
+            if (!isOwnProfile) {
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = onToggleBlock,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3A2630), contentColor = Color.White)
+                ) { Text(if (isBlocked) "رفع مسدودی کاربر" else "مسدود کردن کاربر", fontWeight = FontWeight.Bold) }
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = { showReportDialog = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF26364A), contentColor = Color(0xFFFFC2B8))
+                ) { Text("گزارش کاربر", fontWeight = FontWeight.Bold) }
+            }
             if (!isOwnProfile) Button(
                 onClick = onMessage,
                 modifier = Modifier.fillMaxWidth(),
@@ -204,6 +228,25 @@ fun TexraProfileScreen(
                 Text("ارسال پیام", fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(28.dp))
+            if (showReportDialog) {
+                AlertDialog(
+                    onDismissRequest = { showReportDialog = false },
+                    title = { Text("گزارش کاربر") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            listOf("به این کاربر علاقه ندارم", "کودک‌آزاری", "خشونت", "کالاها و خدمات غیر مجاز", "محتوای بزرگسالان غیر مجاز", "داده‌های شخصی", "کلاهبرداری یا تقلب", "حق تکثیر", "هرزنامه", "دیگر").forEach { reason ->
+                                TextButton(onClick = { showReportDialog = false; onReport(reason) }) {
+                                    Text(reason, modifier = Modifier.fillMaxWidth(), color = Color.White)
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { showReportDialog = false }) { Text("بستن") } },
+                    containerColor = panel,
+                    titleContentColor = Color.White,
+                    textContentColor = Color.White
+                )
+            }
         }
     }
 }
