@@ -1,6 +1,7 @@
 package com.texra.messenger
 
 import android.media.MediaPlayer
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +31,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -81,6 +85,61 @@ fun TexraProfileScreen(
     var editMusicUrl by remember(profile.userId) { mutableStateOf(profile.musicUrl.orEmpty()) }
     var editMusicName by remember(profile.userId) { mutableStateOf(profile.musicName.orEmpty()) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var uploadingMedia by remember(profile.userId) { mutableStateOf<String?>(null) }
+
+    fun uploadProfileAsset(uri: Uri?, field: String) {
+        if (uri == null) return
+        scope.launch {
+            uploadingMedia = field
+            saveError = null
+            try {
+                val mime = context.contentResolver.getType(uri)?.lowercase()
+                    ?: error("نوع فایل قابل تشخیص نیست.")
+                val isImage = mime in setOf("image/jpeg", "image/png", "image/webp", "image/gif")
+                val isAudio = mime in setOf("audio/mpeg", "audio/mp4", "audio/aac", "audio/ogg", "audio/wav", "audio/x-wav", "audio/webm")
+                require(if (field == "music") isAudio else isImage) {
+                    if (field == "music") "برای موسیقی یک فایل صوتی مجاز انتخاب کن." else "برای تصویر، فایل JPG، PNG، WEBP یا GIF انتخاب کن."
+                }
+                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: error("خواندن فایل انتخاب‌شده ممکن نشد.")
+                require(bytes.size <= 15 * 1024 * 1024) { "حجم فایل نباید بیشتر از ۱۵ مگابایت باشد." }
+                val extension = when (mime) {
+                    "image/jpeg" -> "jpg"
+                    "image/png" -> "png"
+                    "image/webp" -> "webp"
+                    "image/gif" -> "gif"
+                    "audio/mpeg" -> "mp3"
+                    "audio/mp4" -> "m4a"
+                    "audio/aac" -> "aac"
+                    "audio/ogg" -> "ogg"
+                    "audio/wav", "audio/x-wav" -> "wav"
+                    "audio/webm" -> "webm"
+                    else -> error("فرمت فایل پشتیبانی نمی‌شود.")
+                }
+                val url = ConversationRepository.uploadProfileMedia(profile.userId, bytes, extension)
+                when (field) {
+                    "avatar" -> editAvatar = url
+                    "background" -> editBackground = url
+                    "music" -> editMusicUrl = url
+                }
+            } catch (e: Exception) {
+                saveError = e.message ?: "آپلود فایل انجام نشد."
+            } finally {
+                uploadingMedia = null
+            }
+        }
+    }
+
+    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
+        uploadProfileAsset(it, "avatar")
+    }
+    val backgroundPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
+        uploadProfileAsset(it, "background")
+    }
+    val musicPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
+        uploadProfileAsset(it, "music")
+    }
 
     DisposableEffect(player) {
         onDispose {
@@ -153,8 +212,11 @@ fun TexraProfileScreen(
                         OutlinedTextField(editUsername, { editUsername = it }, modifier = Modifier.fillMaxWidth(), label = { Text("شناسه کاربری") }, singleLine = true, readOnly = profile.username.equals("Abolfazl", ignoreCase = true))
                         OutlinedTextField(editBio, { editBio = it }, modifier = Modifier.fillMaxWidth(), label = { Text("بیوگرافی") }, minLines = 2)
                         OutlinedTextField(editAvatar, { editAvatar = it }, modifier = Modifier.fillMaxWidth(), label = { Text("آدرس تصویر پروفایل") }, singleLine = true)
+                        Button(onClick = { avatarPicker.launch(arrayOf("image/jpeg", "image/png", "image/webp", "image/gif")) }, enabled = uploadingMedia == null, modifier = Modifier.fillMaxWidth()) { Text(if (uploadingMedia == "avatar") "در حال آپلود تصویر..." else "انتخاب تصویر از گوشی") }
                         OutlinedTextField(editBackground, { editBackground = it }, modifier = Modifier.fillMaxWidth(), label = { Text("آدرس پس‌زمینه پروفایل") }, singleLine = true)
+                        Button(onClick = { backgroundPicker.launch(arrayOf("image/jpeg", "image/png", "image/webp", "image/gif")) }, enabled = uploadingMedia == null, modifier = Modifier.fillMaxWidth()) { Text(if (uploadingMedia == "background") "در حال آپلود پس‌زمینه..." else "انتخاب پس‌زمینه از گوشی") }
                         OutlinedTextField(editMusicUrl, { editMusicUrl = it }, modifier = Modifier.fillMaxWidth(), label = { Text("آدرس فایل موسیقی") }, singleLine = true)
+                        Button(onClick = { musicPicker.launch(arrayOf("audio/mpeg", "audio/mp4", "audio/aac", "audio/ogg", "audio/wav", "audio/webm")) }, enabled = uploadingMedia == null, modifier = Modifier.fillMaxWidth()) { Text(if (uploadingMedia == "music") "در حال آپلود موسیقی..." else "انتخاب موسیقی از گوشی") }
                         OutlinedTextField(editMusicName, { editMusicName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام موسیقی") }, singleLine = true)
                         if (saveError != null) Text(saveError!!, color = Color(0xFFFFB4AB), fontSize = 12.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
