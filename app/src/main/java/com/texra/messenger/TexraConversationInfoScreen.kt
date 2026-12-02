@@ -21,12 +21,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,8 +67,12 @@ fun TexraConversationInfoScreen(
     var inviteUrl by remember(conversation.id) { mutableStateOf<String?>(null) }
     var makingInvite by remember { mutableStateOf(false) }
     var copied by remember { mutableStateOf(false) }
+    var manageDialogAction by remember { mutableStateOf<String?>(null) }
+    var manageInput by remember { mutableStateOf("") }
+    var manageError by remember { mutableStateOf<String?>(null) }
+    var reloadToken by remember(conversation.id) { mutableStateOf(0) }
 
-    LaunchedEffect(conversation.id) {
+    LaunchedEffect(conversation.id, reloadToken) {
         loading = true
         try {
             val result = ConversationRepository.loadConversationInfo(conversation.id)
@@ -156,6 +163,72 @@ fun TexraConversationInfoScreen(
                     item {
                         Surface(color = panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("مدیریت گفتگو", color = Color.White, fontWeight = FontWeight.Bold)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    Button(
+                                        onClick = { manageInput = details?.title.orEmpty(); manageDialogAction = "title"; manageError = null },
+                                        modifier = Modifier.weight(1f),
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF203B5E))
+                                    ) { Text("تغییر نام") }
+                                    Button(
+                                        onClick = { manageInput = details?.description.orEmpty(); manageDialogAction = "description"; manageError = null },
+                                        modifier = Modifier.weight(1f),
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF203B5E))
+                                    ) { Text("توضیحات") }
+                                }
+                                if (isChannel) {
+                                    Button(
+                                        onClick = {
+                                            scope.launch {
+                                                try {
+                                                    ConversationRepository.manageConversation(conversation.id, "public", value = if (details?.isPublic == true) "false" else "true")
+                                                    reloadToken++
+                                                } catch (e: Exception) { error = e.message ?: "تغییر وضعیت کانال ناموفق بود." }
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF203B5E))
+                                    ) { Text(if (details?.isPublic == true) "خصوصی کردن کانال" else "عمومی کردن کانال") }
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                    Button(
+                                        onClick = { manageInput = ""; manageDialogAction = "add_member"; manageError = null },
+                                        modifier = Modifier.weight(1f),
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF203B5E))
+                                    ) { Text("افزودن عضو") }
+                                    Button(
+                                        onClick = { manageInput = ""; manageDialogAction = "remove_member"; manageError = null },
+                                        modifier = Modifier.weight(1f),
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF203B5E))
+                                    ) { Text("حذف عضو") }
+                                }
+                                if (myRole == "owner") {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                        Button(
+                                            onClick = { manageInput = ""; manageDialogAction = "promote"; manageError = null },
+                                            modifier = Modifier.weight(1f),
+                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF203B5E))
+                                        ) { Text("تعیین مدیر") }
+                                        Button(
+                                            onClick = { manageInput = ""; manageDialogAction = "demote"; manageError = null },
+                                            modifier = Modifier.weight(1f),
+                                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF203B5E))
+                                        ) { Text("لغو مدیریت") }
+                                    }
+                                }
+                                Button(
+                                    onClick = { manageInput = ""; manageDialogAction = "topic"; manageError = null },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF203B5E))
+                                ) { Text("ساخت موضوع گفتگو") }
+                            }
+                        }
+                    }
+                }
+                if (canInvite) {
+                    item {
+                        Surface(color = panel, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("لینک دعوت", color = Color.White, fontWeight = FontWeight.Bold)
                                 Text("فقط مالک یا مدیر می‌تواند لینک دعوت بسازد.", color = Color(0xFF9FB5D5), fontSize = 12.sp)
                                 Button(
@@ -217,6 +290,69 @@ fun TexraConversationInfoScreen(
                 item { Spacer(Modifier.height(20.dp)) }
             }
         }
+    }
+
+    val action = manageDialogAction
+    if (action != null) {
+        val needsUsername = action in setOf("add_member", "remove_member", "promote", "demote")
+        val dialogTitle = when (action) {
+            "title" -> "تغییر نام"
+            "description" -> "ویرایش توضیحات"
+            "topic" -> "ساخت موضوع"
+            "add_member" -> "افزودن عضو"
+            "remove_member" -> "حذف عضو"
+            "promote" -> "تعیین مدیر"
+            else -> "لغو مدیریت"
+        }
+        AlertDialog(
+            onDismissRequest = { manageDialogAction = null },
+            title = { Text(dialogTitle) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = manageInput,
+                        onValueChange = { manageInput = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = !needsUsername,
+                        label = { Text(if (needsUsername) "شناسه کاربر بدون @" else if (action == "title") "نام جدید" else if (action == "topic") "عنوان موضوع" else "توضیحات") }
+                    )
+                    if (manageError != null) Text(manageError ?: "", color = Color(0xFFB3261E), fontSize = 12.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    scope.launch {
+                        try {
+                            val targetId = if (needsUsername) {
+                                val wanted = manageInput.trim().removePrefix("@")
+                                require(wanted.isNotBlank()) { "شناسه کاربر را وارد کن." }
+                                ConversationRepository.searchUsers(wanted)
+                                    .firstOrNull { it.username.equals(wanted, ignoreCase = true) }?.userId
+                                    ?: error("کاربر با این شناسه پیدا نشد.")
+                            } else null
+                            val value = when (action) {
+                                "title", "description", "topic" -> manageInput.trim().takeIf { it.isNotBlank() }
+                                    ?: error("این فیلد نمی‌تواند خالی باشد.")
+                                "promote" -> "admin"
+                                "demote" -> "member"
+                                else -> null
+                            }
+                            val rpcAction = when (action) {
+                                "promote", "demote" -> "role"
+                                else -> action
+                            }
+                            ConversationRepository.manageConversation(conversation.id, rpcAction, targetId, value)
+                            manageDialogAction = null
+                            manageError = null
+                            reloadToken++
+                        } catch (e: Exception) {
+                            manageError = e.message ?: "عملیات ناموفق بود."
+                        }
+                    }
+                }) { Text("ثبت") }
+            },
+            dismissButton = { TextButton(onClick = { manageDialogAction = null }) { Text("انصراف") } }
+        )
     }
 }
 
