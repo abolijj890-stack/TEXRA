@@ -37,6 +37,16 @@ android {
     }
 }
 
+
+configurations.configureEach {
+    resolutionStrategy.force(
+        "androidx.lifecycle:lifecycle-runtime-compose:2.8.7",
+        "androidx.lifecycle:lifecycle-runtime-compose-android:2.8.7",
+        "androidx.lifecycle:lifecycle-runtime-ktx:2.8.7",
+        "androidx.lifecycle:lifecycle-runtime:2.8.7"
+    )
+}
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.activity:activity:1.9.3")
