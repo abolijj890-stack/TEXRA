@@ -69,13 +69,32 @@ fun TexraHomeScreen(
     var search by remember { mutableStateOf("") }
     var openedConversation by remember { mutableStateOf<ConversationItem?>(null) }
     var selectedProfile by remember { mutableStateOf<TexraProfileDto?>(null) }
+    var selectedProfileIsContact by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val userId = TexraSupabase.client.auth.currentUserOrNull()?.id
 
     if (selectedProfile != null && userId != null) {
         TexraProfileScreen(
             profile = selectedProfile!!,
+            isContact = selectedProfileIsContact,
             onBack = { selectedProfile = null },
+            onToggleContact = {
+                val target = selectedProfile!!
+                scope.launch {
+                    try {
+                        if (selectedProfileIsContact) {
+                            ConversationRepository.removeContact(userId, target.userId)
+                            selectedProfileIsContact = false
+                        } else {
+                            ConversationRepository.addContact(userId, target.userId)
+                            selectedProfileIsContact = true
+                        }
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        error = e.message ?: "تغییر مخاطب ناموفق بود."
+                    }
+                }
+            },
             onMessage = {
                 val target = selectedProfile!!
                 scope.launch {
@@ -236,7 +255,7 @@ fun TexraHomeScreen(
                             }
                         }
                     }
-                    HomeTab.Contacts -> if (userId != null) TexraContactsScreen(userId, onOpenProfile = { selectedProfile = it }) else SectionPlaceholder("مخاطبین", "ابتدا وارد حساب شو.")
+                    HomeTab.Contacts -> if (userId != null) TexraContactsScreen(userId, onOpenProfile = { profile, saved -> selectedProfile = profile; selectedProfileIsContact = saved }) else SectionPlaceholder("مخاطبین", "ابتدا وارد حساب شو.")
                     HomeTab.Settings -> SectionPlaceholder("تنظیمات", "تنظیمات اعلان‌ها، حریم خصوصی و ظاهر در حال انتقال به نسخهٔ بومی است.")
                     HomeTab.Profile -> {
                         SectionPlaceholder("حساب TEXRA", userEmail)
