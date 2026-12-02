@@ -80,6 +80,42 @@ object ConversationRepository {
         return bucket.publicUrl(path)
     }
 
+    suspend fun uploadConversationAvatar(userId: String, bytes: ByteArray, extension: String): String {
+        require(bytes.isNotEmpty()) { "فایل انتخاب‌شده خالی است." }
+        require(bytes.size <= 5 * 1024 * 1024) { "حجم تصویر نباید بیشتر از ۵ مگابایت باشد." }
+        val safeExtension = extension.lowercase().filter { it.isLetterOrDigit() }.take(8)
+        require(safeExtension.isNotBlank()) { "فرمت فایل معتبر نیست." }
+        val path = "${userId}/conversations/${java.util.UUID.randomUUID()}.${safeExtension}"
+        val bucket = TexraSupabase.client.storage["texra-media"]
+        bucket.upload(path, bytes) { upsert = false }
+        return bucket.publicUrl(path)
+    }
+
+    suspend fun createConversation(
+        memberIds: List<String>,
+        title: String,
+        type: String,
+        description: String?,
+        avatarUrl: String?,
+        isPublic: Boolean,
+        username: String?
+    ): String {
+        require(type == "group" || type == "channel") { "نوع گفتگو معتبر نیست." }
+        val params = buildJsonObject {
+            put("p_member_ids", kotlinx.serialization.json.JsonArray(memberIds.map { kotlinx.serialization.json.JsonPrimitive(it) }))
+            put("p_title", title)
+            put("p_type", type)
+            put("p_description", description?.let { kotlinx.serialization.json.JsonPrimitive(it) } ?: kotlinx.serialization.json.JsonNull)
+            put("p_avatar_url", avatarUrl?.let { kotlinx.serialization.json.JsonPrimitive(it) } ?: kotlinx.serialization.json.JsonNull)
+            put("p_is_public", isPublic)
+            put("p_username", username?.let { kotlinx.serialization.json.JsonPrimitive(it) } ?: kotlinx.serialization.json.JsonNull)
+        }
+        return TexraSupabase.client.postgrest.rpc(
+            "texra_create_conversation_v2",
+            parameters = params
+        ).decodeAs<String>()
+    }
+
     suspend fun updateProfile(userId: String, edit: TexraProfileEditDto): TexraProfileDto {
         TexraSupabase.client.from("texra_profiles").update({
             set("display_name", edit.displayName)
