@@ -98,6 +98,7 @@ fun TexraHomeScreen(
             isContact = selectedProfileIsContact,
             isOwnProfile = selectedProfileIsOwn,
             isBlocked = selectedProfileIsBlocked,
+            onProfileUpdated = { updated -> selectedProfile = updated },
             onToggleBlock = {
                 val target = selectedProfile!!
                 scope.launch {
