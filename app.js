@@ -1330,7 +1330,8 @@ $('messageForm').addEventListener('submit',async event=>{
  try{
   const {data:sentMessage,error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:value,...(replyTarget?{reply_to:replyTarget.id}:{})}).select('id').single();
   if(error)throw error;
-  messageToAnimateId=sentMessage?.id||null;
+  // Render the confirmed message without the 480ms fly-in animation that made the chat feel like it jumped.
+  messageToAnimateId=null;
   input.value='';resizeMessageInput();replyTarget=null;$('replyPreview').classList.remove('show');await loadMessages(chat.id);input.focus({preventScroll:true});
  }catch(error){alert('پیام ارسال نشد: '+(error?.message||'خطای ناشناخته'))}
  finally{messageSending=false;if(submitButton)submitButton.disabled=false}
