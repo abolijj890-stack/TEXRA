@@ -15,7 +15,7 @@ This inventory is derived from the current web client source and live Supabase s
 - [x] Resolve personal-chat names from the other member's TEXRA profile
 - [ ] Search public channels and start new conversations
 - [ ] Offline/retry and richer loading states
-- [ ] Open conversation and message timeline
+- [x] Open conversation and native message timeline
 
 ## C. Conversations
 - [ ] Groups and channels management
@@ -25,10 +25,10 @@ This inventory is derived from the current web client source and live Supabase s
 - [ ] Chat wallpaper selection
 
 ## D. Messaging
-- [ ] Message timeline and chronological ordering
-- [ ] Realtime updates and reconnect/resync
-- [ ] Instant read receipts: mark only after incoming messages are displayed while app foregrounded; reflect the other member's last_read_at live without reloading messages
-- [ ] Send text and resize composer
+- [x] Text message timeline and chronological ordering
+- [x] Realtime message inserts and live refresh (reconnect/resync still pending)
+- [x] Basic native read receipt: call existing RPC after initial chat load; observe peer last_read_at updates and render single/double ticks (foreground/resume edge-case verification pending)
+- [x] Send text message from native composer (multiline/resize polish pending)
 - [ ] Reply, edit, delete, forward, copy
 - [ ] Pin, save, react, message context actions
 - [ ] Attach image, file, and location
