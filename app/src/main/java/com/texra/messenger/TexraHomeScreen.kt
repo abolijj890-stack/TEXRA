@@ -62,7 +62,17 @@ fun TexraHomeScreen(
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var search by remember { mutableStateOf("") }
+    var openedConversation by remember { mutableStateOf<ConversationItem?>(null) }
     val userId = TexraSupabase.client.auth.currentUserOrNull()?.id
+
+    if (openedConversation != null && userId != null) {
+        TexraChatScreen(
+            conversation = openedConversation!!,
+            currentUserId = userId,
+            onBack = { openedConversation = null }
+        )
+        return
+    }
 
     LaunchedEffect(userId) {
         if (userId == null) {
@@ -157,6 +167,7 @@ fun TexraHomeScreen(
                                     Row(
                                         modifier = Modifier.fillMaxWidth()
                                             .background(panel, RoundedCornerShape(18.dp))
+                                            .clickable { openedConversation = item }
                                             .padding(14.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
