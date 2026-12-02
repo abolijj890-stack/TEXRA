@@ -28,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +36,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,6 +55,7 @@ fun TexraProfileScreen(
     isBlocked: Boolean = false,
     onToggleBlock: () -> Unit = {},
     onReport: (String) -> Unit = {},
+    onProfileUpdated: (TexraProfileDto) -> Unit = {},
     onToggleContact: () -> Unit,
     onBack: () -> Unit,
     onMessage: () -> Unit
@@ -63,6 +67,20 @@ fun TexraProfileScreen(
     var playing by remember(profile.musicUrl) { mutableStateOf(false) }
     var musicError by remember(profile.musicUrl) { mutableStateOf(false) }
     var showReportDialog by remember { mutableStateOf(false) }
+    var editing by remember(profile.userId) { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var saveError by remember { mutableStateOf<String?>(null) }
+    var editDisplay by remember(profile.userId) { mutableStateOf(profile.displayName.orEmpty()) }
+    var editFirst by remember(profile.userId) { mutableStateOf(profile.firstName.orEmpty()) }
+    var editLast by remember(profile.userId) { mutableStateOf(profile.lastName.orEmpty()) }
+    var editBirth by remember(profile.userId) { mutableStateOf(profile.birthDate.orEmpty()) }
+    var editUsername by remember(profile.userId) { mutableStateOf(profile.username.orEmpty()) }
+    var editBio by remember(profile.userId) { mutableStateOf(profile.bio.orEmpty()) }
+    var editAvatar by remember(profile.userId) { mutableStateOf(profile.avatarUrl.orEmpty()) }
+    var editBackground by remember(profile.userId) { mutableStateOf(profile.avatarBackgroundUrl.orEmpty()) }
+    var editMusicUrl by remember(profile.userId) { mutableStateOf(profile.musicUrl.orEmpty()) }
+    var editMusicName by remember(profile.userId) { mutableStateOf(profile.musicName.orEmpty()) }
+    val scope = rememberCoroutineScope()
 
     DisposableEffect(player) {
         onDispose {
@@ -124,7 +142,51 @@ fun TexraProfileScreen(
             Text("@${profile.username ?: "بدون شناسه"}", color = Color(0xFF9FB5D5), fontSize = 14.sp)
 
             Spacer(Modifier.height(18.dp))
-            Surface(color = panel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+            if (isOwnProfile && editing) {
+                Surface(color = panel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("ویرایش پروفایل", color = blue, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        OutlinedTextField(editDisplay, { editDisplay = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام نمایشی") }, singleLine = true)
+                        OutlinedTextField(editFirst, { editFirst = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام") }, singleLine = true)
+                        OutlinedTextField(editLast, { editLast = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام خانوادگی") }, singleLine = true)
+                        OutlinedTextField(editBirth, { editBirth = it }, modifier = Modifier.fillMaxWidth(), label = { Text("تاریخ تولد (YYYY-MM-DD)") }, singleLine = true)
+                        OutlinedTextField(editUsername, { editUsername = it }, modifier = Modifier.fillMaxWidth(), label = { Text("شناسه کاربری") }, singleLine = true, readOnly = profile.username.equals("Abolfazl", ignoreCase = true))
+                        OutlinedTextField(editBio, { editBio = it }, modifier = Modifier.fillMaxWidth(), label = { Text("بیوگرافی") }, minLines = 2)
+                        OutlinedTextField(editAvatar, { editAvatar = it }, modifier = Modifier.fillMaxWidth(), label = { Text("آدرس تصویر پروفایل") }, singleLine = true)
+                        OutlinedTextField(editBackground, { editBackground = it }, modifier = Modifier.fillMaxWidth(), label = { Text("آدرس پس‌زمینه پروفایل") }, singleLine = true)
+                        OutlinedTextField(editMusicUrl, { editMusicUrl = it }, modifier = Modifier.fillMaxWidth(), label = { Text("آدرس فایل موسیقی") }, singleLine = true)
+                        OutlinedTextField(editMusicName, { editMusicName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام موسیقی") }, singleLine = true)
+                        if (saveError != null) Text(saveError!!, color = Color(0xFFFFB4AB), fontSize = 12.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { editing = false; saveError = null }, enabled = !saving, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF34445A))) { Text("انصراف") }
+                            Button(onClick = {
+                                val cleanUsername = editUsername.trim().removePrefix("@")
+                                if (editDisplay.trim().length < 2) { saveError = "نام نمایشی باید حداقل ۲ حرف باشد."; return@Button }
+                                if (!Regex("^[A-Za-z0-9_]{3,24}$").matches(cleanUsername)) { saveError = "شناسه باید ۳ تا ۲۴ حرف انگلیسی، عدد یا زیرخط باشد."; return@Button }
+                                if (editBirth.isNotBlank() && !Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(editBirth.trim())) { saveError = "تاریخ تولد را با قالب YYYY-MM-DD وارد کن."; return@Button }
+                                scope.launch {
+                                    saving = true
+                                    saveError = null
+                                    try {
+                                        val updated = ConversationRepository.updateProfile(profile.userId, TexraProfileEditDto(
+                                            displayName = editDisplay.trim(), firstName = editFirst.trim(), lastName = editLast.trim(),
+                                            birthDate = editBirth.trim().ifBlank { null }, username = cleanUsername, bio = editBio.trim(),
+                                            avatarUrl = editAvatar.trim().ifBlank { null }, avatarBackgroundUrl = editBackground.trim().ifBlank { null },
+                                            musicUrl = editMusicUrl.trim().ifBlank { null }, musicName = editMusicName.trim().ifBlank { null }
+                                        ))
+                                        onProfileUpdated(updated)
+                                        editing = false
+                                    } catch (e: Exception) { saveError = e.message ?: "ذخیره پروفایل ناموفق بود." }
+                                    finally { saving = false }
+                                }
+                            }, enabled = !saving, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = blue, contentColor = navy)) { Text(if (saving) "در حال ذخیره..." else "ذخیره تغییرات") }
+                        }
+                    }
+                }
+            } else if (isOwnProfile) {
+                Button(onClick = { editing = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = blue, contentColor = navy)) { Text("ویرایش پروفایل", fontWeight = FontWeight.Bold) }
+            }
+            if (!editing) Surface(color = panel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     ProfileInfoRow("نام", listOfNotNull(profile.firstName, profile.lastName).joinToString(" ").ifBlank { "ثبت نشده" })
                     ProfileInfoRow("تاریخ تولد", profile.birthDate ?: "ثبت نشده")
