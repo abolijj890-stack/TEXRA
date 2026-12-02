@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -48,8 +51,29 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        TexraSupabase.client.handleDeeplinks(intent)
-        setContent { TexraNativeApp() }
+        TexraCrashReporter.install(this)
+        val previousCrash = TexraCrashReporter.read(this)
+        if (previousCrash != null) {
+            setContent {
+                TexraCrashScreen(previousCrash) {
+                    TexraCrashReporter.clear(this)
+                    recreate()
+                }
+            }
+            return
+        }
+        try {
+            TexraSupabase.client.handleDeeplinks(intent)
+            setContent { TexraNativeApp() }
+        } catch (error: Throwable) {
+            TexraCrashReporter.save(this, Thread.currentThread(), error)
+            setContent {
+                TexraCrashScreen(TexraCrashReporter.read(this) ?: error.stackTraceToString()) {
+                    TexraCrashReporter.clear(this)
+                    recreate()
+                }
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -165,6 +189,49 @@ private fun TexraNativeApp() {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun TexraCrashScreen(report: String, onRetry: () -> Unit) {
+    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF080E1B)) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("TEXRA — گزارش خطای اجرا", color = Color(0xFF55C8FF), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(12.dp))
+            Text(
+                "برنامه در اجرای قبلی با خطا بسته شده. این گزارش کمک می‌کند علت دقیق را پیدا و اصلاح کنم. لطفاً از متن پایین اسکرین‌شات بگیر و همین‌جا بفرست.",
+                color = Color.White,
+                textAlign = TextAlign.Center,
+                fontSize = 14.sp
+            )
+            Spacer(Modifier.height(16.dp))
+            Surface(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                color = Color(0xFF111D30),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                SelectionContainer {
+                    Text(
+                        report,
+                        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+                        color = Color(0xFFD5E3F7),
+                        fontSize = 11.sp
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Button(
+                onClick = onRetry,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF55C8FF), contentColor = Color(0xFF080E1B))
+            ) {
+                Text("تلاش دوباره برای اجرای TEXRA", fontWeight = FontWeight.Bold)
             }
         }
     }
