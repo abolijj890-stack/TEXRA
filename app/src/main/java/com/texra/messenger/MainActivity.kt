@@ -74,36 +74,35 @@ private fun TexraNativeApp() {
     LaunchedEffect(Unit) { auth.awaitInitialization() }
 
     MaterialTheme {
-        Surface(modifier = Modifier.fillMaxSize(), color = navy) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Brush.verticalGradient(listOf(Color(0xFF142746), navy, Color(0xFF080E1B)))),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+        val user = auth.currentUserOrNull()
+        if (user != null) {
+            TexraHomeScreen(
+                userEmail = user.email ?: "حساب TEXRA",
+                onSignOut = {
+                    scope.launch {
+                        auth.signOut()
+                        sent = false
+                        message = "از حساب خارج شدی."
+                    }
+                }
+            )
+        } else {
+            Surface(modifier = Modifier.fillMaxSize(), color = navy) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Brush.verticalGradient(listOf(Color(0xFF142746), navy, Color(0xFF080E1B)))),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text("T", color = blue, fontSize = 76.sp, fontWeight = FontWeight.Black)
-                    Text("TEXRA", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                    Text("THE FUTURE OF CONNECTION", color = Color(0xFF9FB5D5), fontSize = 10.sp, letterSpacing = 2.sp)
-                    Spacer(Modifier.height(34.dp))
-
-                    val user = auth.currentUserOrNull()
-                    if (user != null) {
-                        Text("ورود با موفقیت انجام شد", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.height(10.dp))
-                        Text(user.email ?: "حساب TEXRA", color = Color(0xFFB7C7E2), fontSize = 14.sp)
-                        Spacer(Modifier.height(20.dp))
-                        Text("اتصال حساب برقرار است. مرحلهٔ بعد، انتقال فهرست گفتگوهاست.", color = Color(0xFFB7C7E2), textAlign = TextAlign.Center)
-                        Spacer(Modifier.height(20.dp))
-                        Button(
-                            onClick = { scope.launch { auth.signOut(); sent = false; message = "از حساب خارج شدی." } },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF203B5E))
-                        ) { Text("خروج از حساب") }
-                    } else {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text("T", color = blue, fontSize = 76.sp, fontWeight = FontWeight.Black)
+                        Text("TEXRA", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                        Text("THE FUTURE OF CONNECTION", color = Color(0xFF9FB5D5), fontSize = 10.sp, letterSpacing = 2.sp)
+                        Spacer(Modifier.height(34.dp))
                         Text("ورود به حساب کاربری", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
                         Text(
