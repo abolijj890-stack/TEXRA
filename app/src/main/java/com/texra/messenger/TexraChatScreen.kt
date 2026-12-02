@@ -21,7 +21,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Poll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -68,6 +74,11 @@ fun TexraChatScreen(
     val refreshMutex = remember(conversation.id) { Mutex() }
     val scope = rememberCoroutineScope()
     var messages by remember(conversation.id) { mutableStateOf<List<ChatMessage>>(emptyList()) }
+    var polls by remember(conversation.id) { mutableStateOf<List<TexraPollView>>(emptyList()) }
+    var showPollDialog by remember(conversation.id) { mutableStateOf(false) }
+    var pollQuestion by remember(conversation.id) { mutableStateOf("") }
+    var pollOptionsText by remember(conversation.id) { mutableStateOf("") }
+    var creatingPoll by remember { mutableStateOf(false) }
     var draft by remember(conversation.id) { mutableStateOf("") }
     var loading by remember(conversation.id) { mutableStateOf(true) }
     var sending by remember { mutableStateOf(false) }
@@ -81,14 +92,11 @@ fun TexraChatScreen(
         val latestMessages = ChatRepository.loadMessages(conversation.id, currentUserId)
 
         // Ignore transient empty responses after a populated conversation is visible.
-        if (latestMessages.isEmpty() && messages.isNotEmpty()) {
-            messagesLoaded = true
-            error = null
-            return@withLock
+        if (!(latestMessages.isEmpty() && messages.isNotEmpty())) {
+            // Serialize refreshes so an older overlapping response cannot overwrite newer data.
+            if (latestMessages != messages) messages = latestMessages
         }
-
-        // Serialize refreshes so an older overlapping response cannot overwrite newer data.
-        if (latestMessages != messages) messages = latestMessages
+        polls = ChatRepository.loadPolls(conversation.id, currentUserId)
         messagesLoaded = true
         error = null
     }
@@ -213,7 +221,7 @@ fun TexraChatScreen(
             error != null && messages.isEmpty() -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text(error ?: "خطا", color = Color(0xFFFFB4AB))
             }
-            messages.isEmpty() -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            messages.isEmpty() && polls.isEmpty() -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text("هنوز پیامی در این گفتگو نیست. اولین پیام را بفرست!", color = Color(0xFF9FB5D5), fontSize = 13.sp)
             }
             else -> LazyColumn(
@@ -221,6 +229,39 @@ fun TexraChatScreen(
                 state = listState,
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
+                items(polls, key = { "poll-${it.poll.id}" }) { pollView ->
+                    Column(
+                        Modifier.fillMaxWidth().background(Color(0xFF14243A), RoundedCornerShape(16.dp)).padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        Text("📊 ${pollView.poll.question}", color = Color.White, fontWeight = FontWeight.Bold)
+                        pollView.poll.options.forEachIndexed { index, option ->
+                            val selected = index in pollView.myVotes
+                            Button(
+                                onClick = {
+                                    scope.launch {
+                                        try {
+                                            ChatRepository.togglePollVote(pollView.poll.id, currentUserId, index, pollView.poll.multipleChoice)
+                                            refreshMessages()
+                                        } catch (e: Exception) { error = e.message ?: "ثبت رأی ناموفق بود." }
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (selected) Color(0xFF1E6171) else panel,
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text("${if (selected) "✓ " else ""}$option · ${pollView.counts.getOrElse(index) { 0 }}")
+                            }
+                        }
+                        Text(
+                            "${pollView.counts.sum()} رأی · ${if (pollView.poll.isAnonymous) "ناشناس" else "نمایش هویت رأی‌دهندگان"}",
+                            color = Color(0xFF9FB5D5),
+                            fontSize = 10.sp
+                        )
+                    }
+                }
                 items(messages, key = { it.id }) { message ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -281,6 +322,9 @@ fun TexraChatScreen(
                     }
                 )
             }
+            IconButton(onClick = { showPollDialog = true }) {
+                Icon(Icons.Default.Poll, contentDescription = "ساخت نظرسنجی", tint = blue)
+            }
             IconButton(
                 enabled = draft.isNotBlank() && !sending,
                 onClick = {
@@ -300,6 +344,57 @@ fun TexraChatScreen(
                 else Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "ارسال پیام", tint = blue)
             }
         }
+    }
+
+    if (showPollDialog) {
+        AlertDialog(
+            onDismissRequest = { if (!creatingPoll) showPollDialog = false },
+            title = { Text("ساخت نظرسنجی") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = pollQuestion,
+                        onValueChange = { pollQuestion = it.take(180) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("سؤال نظرسنجی") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = pollOptionsText,
+                        onValueChange = { pollOptionsText = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("گزینه‌ها؛ هر گزینه در یک خط") },
+                        minLines = 3
+                    )
+                    Text("۲ تا ۱۰ گزینه · رأی‌گیری ناشناس و تک‌انتخابی", color = Color(0xFF9FB5D5), fontSize = 11.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !creatingPoll,
+                    onClick = {
+                        val options = pollOptionsText.lines().map { it.trim() }.filter { it.isNotBlank() }.distinct().take(10)
+                        if (pollQuestion.isBlank() || options.size < 2) {
+                            error = "سؤال و حداقل دو گزینهٔ متفاوت وارد کن."
+                            return@TextButton
+                        }
+                        scope.launch {
+                            creatingPoll = true
+                            try {
+                                ChatRepository.createPoll(conversation.id, currentUserId, pollQuestion, options)
+                                pollQuestion = ""
+                                pollOptionsText = ""
+                                showPollDialog = false
+                                refreshMessages()
+                            } catch (e: Exception) {
+                                error = e.message ?: "ساخت نظرسنجی ناموفق بود."
+                            } finally { creatingPoll = false }
+                        }
+                    }
+                ) { Text(if (creatingPoll) "در حال ساخت..." else "ایجاد") }
+            },
+            dismissButton = { TextButton(onClick = { showPollDialog = false }, enabled = !creatingPoll) { Text("انصراف") } }
+        )
     }
 }
 
