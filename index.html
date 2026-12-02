@@ -39,6 +39,10 @@
    <div class="view-screen texra-settings" id="settingsScreen">
     <div class="settings-topline"><div><span class="settings-eyebrow">TEXRA ACCOUNT</span><h2>تنظیمات</h2><p>حساب و تجربهٔ پیام‌رسانی خودت را مدیریت کن.</p></div></div>
     <button class="settings-account-card" id="settingsProfileCard" type="button"><div class="settings-account-avatar avatar">T</div><div class="settings-account-copy"><strong id="settingsName">کاربر TEXRA</strong><small id="settingsEmail"></small><span>مشاهده و ویرایش پروفایل</span></div><b>‹</b></button>
+    <div class="owner-admin-entry hidden" id="ownerAdminSection">
+     <div class="owner-admin-entry-copy"><span class="owner-admin-entry-icon">✦</span><span><b>پنل مالک TEXRA</b><small>مدیریت و نمای کلی سامانه</small></span></div>
+     <button type="button" id="ownerAdminBtn">باز کردن پنل <span>‹</span></button>
+    </div>
     <div class="settings-section-title">حساب و امنیت</div>
     <div class="settings-menu-card">
      <button class="settings-menu-item" data-setting="profile"><span class="settings-menu-icon blue"><svg class="texra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span><b>ویرایش پروفایل</b><small>نام، تصویر، شناسه و اطلاعات شخصی</small></span><i>‹</i></button>
@@ -113,6 +117,21 @@
    </form>
  </section>
 </main>
+<div class="owner-admin-overlay" id="ownerAdminPanel" role="dialog" aria-modal="true" aria-labelledby="ownerAdminTitle">
+ <section class="owner-admin-card">
+  <header class="owner-admin-header"><div><span class="owner-admin-eyebrow">TEXRA CONTROL CENTER</span><h2 id="ownerAdminTitle">پنل مالک</h2><p>نمای کلی و مدیریت حساب‌های TEXRA</p></div><button type="button" id="ownerAdminClose" aria-label="بستن پنل">×</button></header>
+  <div class="owner-admin-status" id="ownerAdminStatus" role="status">برای دریافت اطلاعات، تازه‌سازی را بزن.</div>
+  <div class="owner-admin-stats">
+   <article><span>حساب‌های ثبت‌شده</span><strong id="ownerUsersCount">—</strong></article>
+   <article><span>گفتگوها</span><strong id="ownerChatsCount">—</strong></article>
+   <article><span>پیام‌ها</span><strong id="ownerMessagesCount">—</strong></article>
+  </div>
+  <div class="owner-admin-list-head"><div><h3>فهرست کاربران</h3><small>نمایش حداکثر ۱۰۰ پروفایل</small></div><button type="button" id="ownerAdminRefresh">↻ تازه‌سازی</button></div>
+  <label class="owner-admin-search"><span>⌕</span><input id="ownerUserSearch" type="search" placeholder="جستجو با نام یا شناسه کاربری..."></label>
+  <div class="owner-admin-users" id="ownerAdminUsers"><p class="owner-admin-empty">هنوز اطلاعاتی بارگذاری نشده است.</p></div>
+  <footer class="owner-admin-footnote">این نسخه فقط اطلاعات را نمایش می‌دهد؛ عملیات حساس کاربران پس از اتصال به توابع امن سرور اضافه می‌شود.</footer>
+ </section>
+</div>
 <div class="chat-options-overlay" id="chatOptionsOverlay" role="dialog" aria-modal="true" aria-label="گزینه‌های گفتگو">
  <div class="chat-options-sheet"><div class="chat-options-grip"></div><h3>گزینه‌های گفتگو</h3>
   <button data-chat-action="report"><svg class="texra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>گزارش کاربر</span></button>
