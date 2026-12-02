@@ -402,6 +402,13 @@ data class NewTexraMessageDto(
     @SerialName("media_size") val mediaSize: Long? = null
 )
 
+@Serializable
+data class TexraMessageReactionDto(
+    @SerialName("message_id") val messageId: String,
+    @SerialName("user_id") val userId: String,
+    val reaction: String
+)
+
 data class ChatMessage(
     val id: String,
     val senderId: String,
@@ -412,37 +419,63 @@ data class ChatMessage(
     val mediaUrl: String? = null,
     val mediaName: String? = null,
     val mediaMimeType: String? = null,
-    val mediaSize: Long? = null
+    val mediaSize: Long? = null,
+    val reactionCounts: Map<String, Int> = emptyMap(),
+    val myReactions: Set<String> = emptySet()
 )
 
 object ChatRepository {
     suspend fun loadMessages(conversationId: String, currentUserId: String): List<ChatMessage> {
-        return TexraSupabase.client.from("messages")
+        val rawMessages = TexraSupabase.client.from("messages")
             .select { filter { eq("conversation_id", conversationId) } }
             .decodeList<TexraMessageDto>()
             .filter { it.deletedForAllAt == null }
             .sortedBy { it.createdAt }
-            .map { message ->
-                val resolvedMediaUrl = message.mediaUrl?.let { path ->
-                    if (path.startsWith("http://") || path.startsWith("https://")) path
-                    else try {
-                        TexraSupabase.client.storage["texra-private-media"]
-                            .createSignedUrl(path = path, expiresIn = 60.minutes)
-                    } catch (_: Exception) { null }
-                }
-                ChatMessage(
-                    id = message.id,
-                    senderId = message.senderId,
-                    body = message.body,
-                    createdAt = message.createdAt,
-                    mine = message.senderId == currentUserId,
-                    messageType = message.messageType,
-                    mediaUrl = resolvedMediaUrl,
-                    mediaName = message.mediaName,
-                    mediaMimeType = message.mediaMimeType,
-                    mediaSize = message.mediaSize
-                )
+        if (rawMessages.isEmpty()) return emptyList()
+        val reactionRows = TexraSupabase.client.from("texra_message_reactions")
+            .select { filter { isIn("message_id", rawMessages.map { it.id }) } }
+            .decodeList<TexraMessageReactionDto>()
+        val reactionsByMessage = reactionRows.groupBy { it.messageId }
+        return rawMessages.map { message ->
+            val resolvedMediaUrl = message.mediaUrl?.let { path ->
+                if (path.startsWith("http://") || path.startsWith("https://")) path
+                else try {
+                    TexraSupabase.client.storage["texra-private-media"]
+                        .createSignedUrl(path = path, expiresIn = 60.minutes)
+                } catch (_: Exception) { null }
             }
+            val messageReactions = reactionsByMessage[message.id].orEmpty()
+            ChatMessage(
+                id = message.id,
+                senderId = message.senderId,
+                body = message.body,
+                createdAt = message.createdAt,
+                mine = message.senderId == currentUserId,
+                messageType = message.messageType,
+                mediaUrl = resolvedMediaUrl,
+                mediaName = message.mediaName,
+                mediaMimeType = message.mediaMimeType,
+                mediaSize = message.mediaSize,
+                reactionCounts = messageReactions.groupingBy { it.reaction }.eachCount(),
+                myReactions = messageReactions.filter { it.userId == currentUserId }.map { it.reaction }.toSet()
+            )
+        }
+    }
+
+    suspend fun toggleReaction(messageId: String, userId: String, reaction: String) {
+        val existing = TexraSupabase.client.from("texra_message_reactions")
+            .select { filter { eq("message_id", messageId); eq("user_id", userId); eq("reaction", reaction) } }
+            .decodeList<TexraMessageReactionDto>()
+            .isNotEmpty()
+        if (existing) {
+            TexraSupabase.client.from("texra_message_reactions").delete {
+                filter { eq("message_id", messageId); eq("user_id", userId); eq("reaction", reaction) }
+            }
+        } else {
+            TexraSupabase.client.from("texra_message_reactions").insert(
+                TexraMessageReactionDto(messageId = messageId, userId = userId, reaction = reaction)
+            )
+        }
     }
 
     suspend fun sendMessage(conversationId: String, senderId: String, body: String) {
