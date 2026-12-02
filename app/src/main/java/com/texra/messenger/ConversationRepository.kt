@@ -187,5 +187,5 @@ object ChatRepository {
 
 @Serializable
 data class PeerReadStateDto(
-    @SerialName("last_read_at") val lastReadAt: String
+    @SerialName("last_read_at") val lastReadAt: String? = null
 )
