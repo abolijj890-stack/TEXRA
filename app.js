@@ -798,6 +798,38 @@ async function loadOwnerOverview(){const d=await ownerAdminCall('overview');$('o
 function renderOwnerUsers(){const area=$('ownerAdminUsers');if(!area)return;const q=($('ownerUserSearch')?.value||'').trim().toLowerCase(),list=ownerAdminUsersData.filter(u=>[u.email,u.profile?.display_name,u.profile?.username,u.id].some(v=>String(v||'').toLowerCase().includes(q)));area.replaceChildren();if(!list.length)return ownerEmpty(area,'کاربری با این عبارت پیدا نشد.');list.forEach(u=>{const row=document.createElement('article');row.className='owner-admin-row';const info=document.createElement('div');info.className='owner-admin-row-main';info.append(ownerText('b',u.profile?.display_name||'کاربر TEXRA'),ownerText('small',u.profile?.username?'@'+u.profile.username:u.email||'بدون ایمیل'),ownerText('small','شناسه: '+u.id),ownerText('span',u.is_owner?'مالک اصلی':u.ban?'مسدود':'فعال','owner-admin-state '+(u.is_owner?'owner':u.ban?'banned':'active')));row.append(info);const btn=ownerText('button',u.is_owner?'حساب مالک':u.ban?'رفع مسدودی':'مسدودسازی','owner-admin-action '+(u.ban?'secondary':'danger'));btn.type='button';btn.disabled=!!u.is_owner;btn.addEventListener('click',async()=>{if(u.is_owner)return;const ban=!u.ban,reason=ban?prompt('دلیل مسدودسازی این حساب را وارد کن:'):'';if(ban&&!reason?.trim())return;if(!confirm(ban?'این حساب در TEXRA مسدود شود؟':'مسدودی این حساب برداشته شود؟'))return;btn.disabled=true;try{await ownerAdminCall('set_ban',{user_id:u.id,ban,reason:reason||''});ownerAdminStatus(ban?'حساب با موفقیت مسدود شد.':'مسدودی حساب برداشته شد.');await loadOwnerAdminTab('users')}catch(e){ownerAdminStatus(e.message,true);btn.disabled=false}});row.append(btn);area.append(row)})}
 async function loadOwnerUsers(){const d=await ownerAdminCall('list_users',{page:1,per_page:100});ownerAdminUsersData=d.users||[];renderOwnerUsers()}
 async function loadOwnerConversations(){const d=await ownerAdminCall('list_conversations'),area=$('ownerAdminConversations');area.replaceChildren();if(!d.conversations?.length)return ownerEmpty(area,'هنوز گفتگویی ثبت نشده است.');d.conversations.forEach(c=>{const row=document.createElement('article');row.className='owner-admin-row';const info=document.createElement('div');info.className='owner-admin-row-main';info.append(ownerText('b',c.title||c.username||({personal:'گفتگوی شخصی',group:'گروه',channel:'کانال'}[c.conversation_type]||'گفتگو')),ownerText('small','نوع: '+c.conversation_type+' · '+new Date(c.created_at).toLocaleDateString('fa-IR')),ownerText('small','شناسه: '+c.id),ownerText('span',c.control?.status==='locked'?'قفل مدیریتی فعال':'وضعیت عادی','owner-admin-state '+(c.control?.status==='locked'?'banned':'active')));const btn=ownerText('button',c.control?.status==='locked'?'بازکردن گفتگو':'قفل گفتگو','owner-admin-action '+(c.control?.status==='locked'?'secondary':'danger'));btn.type='button';btn.addEventListener('click',async()=>{const locked=c.control?.status!=='locked',reason=locked?(prompt('دلیل قفل‌کردن گفتگو:')||''):'';if(locked&&!reason.trim())return;if(!confirm(locked?'ارسال پیام در این گفتگو متوقف شود؟':'ارسال پیام در این گفتگو دوباره فعال شود؟'))return;btn.disabled=true;try{await ownerAdminCall('set_conversation_state',{conversation_id:c.id,locked,reason});ownerAdminStatus(locked?'گفتگو قفل شد.':'قفل گفتگو برداشته شد.');await loadOwnerAdminTab('conversations')}catch(e){ownerAdminStatus(e.message,true);btn.disabled=false}});row.append(info,btn);area.append(row)})}
+function openOwnerReportedConversation(conversation){
+ const content=$('utilityContent');
+ const isChannel=conversation.conversation_type==='channel';
+ $('utilityTitle').textContent=isChannel?'اطلاعات کانال':'اطلاعات گروه';
+ $('utilitySubtitle').textContent='مشاهدهٔ مشخصات هدف گزارش‌شده';
+ content.replaceChildren();
+ const card=document.createElement('section');card.className='utility-record';
+ if(conversation.avatar_url&&/^https:\/\//i.test(conversation.avatar_url)){
+  const avatar=document.createElement('img');avatar.src=conversation.avatar_url;avatar.alt='تصویر '+(conversation.title||'گفتگو');avatar.style.cssText='width:76px;height:76px;border-radius:22px;object-fit:cover;display:block;margin:0 auto 12px';card.append(avatar);
+ }
+ const title=document.createElement('strong');title.textContent=conversation.title||'بدون عنوان';
+ const description=document.createElement('p');description.textContent=conversation.description||'توضیحی ثبت نشده است.';
+ const kind=document.createElement('small');kind.textContent=(isChannel?'کانال':'گروه')+' · '+(conversation.is_public?'عمومی':'خصوصی');
+ card.append(title,description,kind);content.append(card);
+ if(conversation.username){
+  const username=document.createElement('article');username.className='utility-record';
+  const label=document.createElement('strong');label.textContent='شناسه عمومی';
+  const value=document.createElement('p');value.textContent='@'+conversation.username;
+  username.append(label,value);content.append(username);
+ }
+ const idRow=document.createElement('article');idRow.className='utility-record';
+ const idLabel=document.createElement('strong');idLabel.textContent='شناسه گفتگو';
+ const idValue=document.createElement('small');idValue.textContent=conversation.id;
+ idRow.append(idLabel,idValue);content.append(idRow);
+ if(conversation.created_at){
+  const dateRow=document.createElement('article');dateRow.className='utility-record';
+  const dateLabel=document.createElement('strong');dateLabel.textContent='تاریخ ایجاد';
+  const dateValue=document.createElement('small');dateValue.textContent=new Date(conversation.created_at).toLocaleString('fa-IR');
+  dateRow.append(dateLabel,dateValue);content.append(dateRow);
+ }
+ $('utilityOverlay').classList.add('show');applyBottomNavVisibility();
+}
 async function loadOwnerReports(){
  const status=$('ownerReportFilter')?.value||'all';
  const d=await ownerAdminCall('list_reports',{status});
@@ -851,43 +883,21 @@ async function loadOwnerReports(){
   targetArea.hidden=true;
   let targetLoaded=false;
   targetBtn.addEventListener('click',async()=>{
-   targetArea.hidden=!targetArea.hidden;
-   if(targetArea.hidden||targetLoaded)return;
    targetBtn.disabled=true;
-   targetArea.replaceChildren(ownerText('small','در حال دریافت اطلاعات هدف گزارش...'));
+   const oldLabel=targetBtn.textContent;targetBtn.textContent='در حال باز کردن...';
    try{
     const result=await ownerAdminCall('report_target',{report_id:r.id});
-    targetArea.replaceChildren();
-    if(!result.target){
-     targetArea.append(ownerText('b','اطلاعات هدف در دسترس نیست.'),ownerText('small','ممکن است حساب یا گفتگو حذف شده باشد.'));
+    if(!result.target){ownerAdminStatus('هدف گزارش پیدا نشد؛ ممکن است حذف شده باشد.',true);return}
+    if(result.target_type==='user'){
+     closeUtility();
+     await openProfile(result.target.user_id);
+    }else if(result.target_type==='conversation'){
+     openOwnerReportedConversation(result.target);
     }else{
-     const t=result.target;
-     const heading=result.target_type==='user'?(t.display_name||t.username||'کاربر TEXRA'):(t.title||t.username||'گفتگو');
-     const top=document.createElement('div');top.className='owner-admin-report-target-top';
-     if(t.avatar_url&&/^https:\/\//i.test(t.avatar_url)){
-      const avatar=document.createElement('img');avatar.src=t.avatar_url;avatar.alt='تصویر نمایه';avatar.loading='lazy';top.append(avatar);
-     }
-     const titleBox=document.createElement('div');
-     titleBox.append(ownerText('b',heading));
-     if(result.target_type==='user'&&t.username)titleBox.append(ownerText('small','@'+t.username));
-     if(result.target_type==='conversation'&&t.username)titleBox.append(ownerText('small','شناسه عمومی: @'+t.username));
-     top.append(titleBox);targetArea.append(top);
-     if(result.target_type==='user'){
-      targetArea.append(ownerText('small','شناسه کاربر: '+t.user_id));
-      if(t.bio)targetArea.append(ownerText('small','درباره: '+t.bio));
-      if(t.created_at)targetArea.append(ownerText('small','عضویت از: '+new Date(t.created_at).toLocaleDateString('fa-IR')));
-     }else{
-      const kind={group:'گروه',channel:'کانال',personal:'گفتگوی شخصی'};
-      targetArea.append(ownerText('small','نوع: '+(kind[t.conversation_type]||t.conversation_type)));
-      targetArea.append(ownerText('small','شناسه گفتگو: '+t.id));
-      targetArea.append(ownerText('small','دسترسی: '+(t.is_public?'عمومی':'خصوصی')));
-      if(t.description)targetArea.append(ownerText('small','توضیحات: '+t.description));
-      if(t.created_at)targetArea.append(ownerText('small','ایجاد شده در: '+new Date(t.created_at).toLocaleDateString('fa-IR')));
-     }
+     ownerAdminStatus('نوع هدف گزارش پشتیبانی نمی‌شود.',true);
     }
-    targetLoaded=true;
-   }catch(e){targetArea.replaceChildren(ownerText('small','دریافت اطلاعات هدف ناموفق بود: '+e.message));}
-   finally{targetBtn.disabled=false}
+   }catch(e){ownerAdminStatus('باز کردن هدف گزارش ناموفق بود: '+e.message,true)}
+   finally{targetBtn.disabled=false;targetBtn.textContent=oldLabel}
   });
   const historyBtn=ownerText('button','سوابق رسیدگی','owner-admin-action secondary');
   historyBtn.type='button';
