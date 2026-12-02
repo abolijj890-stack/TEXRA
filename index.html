@@ -39,6 +39,7 @@
    <div class="view-screen texra-settings" id="settingsScreen">
     <div class="settings-topline"><div><span class="settings-eyebrow">TEXRA ACCOUNT</span><h2>تنظیمات</h2><p>حساب و تجربهٔ پیام‌رسانی خودت را مدیریت کن.</p></div></div>
     <button class="settings-account-card" id="settingsProfileCard" type="button"><div class="settings-account-avatar avatar">T</div><div class="settings-account-copy"><strong id="settingsName">کاربر TEXRA</strong><small id="settingsEmail"></small><span>مشاهده و ویرایش پروفایل</span></div><b>‹</b></button>
+    <button class="texra-manage-accounts-btn" id="manageAccountsBtn" type="button"><span>⇄</span><span><b>مدیریت حساب‌ها</b><small>افزودن حساب دوم و جابه‌جایی بین حساب‌ها</small></span><i>‹</i></button>
     <div class="owner-admin-entry hidden" id="ownerAdminSection">
      <div class="owner-admin-entry-copy"><span class="owner-admin-entry-icon">✦</span><span><b>پنل مالک TEXRA</b><small>مدیریت و نمای کلی سامانه</small></span></div>
      <button type="button" id="ownerAdminBtn">باز کردن پنل <span>‹</span></button>
@@ -195,7 +196,15 @@
 <div class="utility-overlay" id="utilityOverlay" role="dialog" aria-modal="true" aria-label="بخش‌های بیشتر">
  <div class="utility-sheet"><button class="utility-close" id="utilityClose" aria-label="بستن">×</button><div class="utility-heading"><strong id="utilityTitle">بخش‌های بیشتر</strong><small id="utilitySubtitle">فضای شخصی TEXRA</small></div><div id="utilityContent" class="utility-content"></div></div>
 </div>
-<div class="add-contact-page" id="addContactPage" role="dialog" aria-modal="true" aria-labelledby="addContactTitle">
+<div class="account-switch-overlay" id="accountSwitchOverlay" role="dialog" aria-modal="true" aria-labelledby="accountSwitchTitle">
+  <section class="account-switch-card">
+   <header><div><small>TEXRA ACCOUNTS</small><h2 id="accountSwitchTitle">مدیریت حساب‌ها</h2></div><button type="button" id="accountSwitchClose" aria-label="بستن">×</button></header>
+   <p class="account-switch-note" id="accountSwitchNote">حساب‌های ذخیره‌شده روی این دستگاه</p>
+   <div id="accountSwitchList" class="account-switch-list"></div>
+   <div class="account-switch-security">نشست هر حساب جداگانه ذخیره می‌شود؛ خروج از یک حساب، حساب دیگر را خارج نمی‌کند.</div>
+  </section>
+ </div>
+ <div class="add-contact-page" id="addContactPage" role="dialog" aria-modal="true" aria-labelledby="addContactTitle">
  <div class="add-contact-screen">
   <header class="add-contact-toolbar"><button id="addContactBackBtn" type="button" aria-label="بازگشت">‹</button><strong id="addContactTitle">افزودن مخاطب</strong><span></span></header>
   <div class="add-contact-content">
@@ -256,4 +265,19 @@
 <div class="profile-image-viewer" id="profileImageViewer" aria-hidden="true"><div class="profile-image-viewer-toolbar"><button type="button" id="profileImageBackBtn" aria-label="بازگشت"><span aria-hidden="true">‹</span> بازگشت</button><div class="profile-image-viewer-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>عکس پروفایل</span></div></div><div class="profile-image-viewer-stage"><img id="profileImageFull" alt="عکس کامل پروفایل"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js?v=report-status-20261202-1"></script>
+<style>
+.texra-manage-accounts-btn{width:100%;display:flex;align-items:center;gap:12px;margin:10px 0 16px;padding:13px 15px;border:1px solid rgba(95,174,255,.2);border-radius:16px;background:linear-gradient(120deg,rgba(43,106,164,.18),rgba(22,35,58,.65));color:inherit;text-align:right;cursor:pointer}
+.texra-manage-accounts-btn>span:first-child{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:rgba(85,200,255,.13);color:#55c8ff;font-size:23px}
+.texra-manage-accounts-btn>span:nth-child(2){display:grid;gap:4px;flex:1}.texra-manage-accounts-btn b{font-size:13px}.texra-manage-accounts-btn small{font-size:11px;color:#91a9c9}.texra-manage-accounts-btn i{font-style:normal;color:#91a9c9;font-size:22px}
+.account-switch-overlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,8,18,.72);backdrop-filter:blur(12px)}.account-switch-overlay.show{display:flex}
+.account-switch-card{width:min(100%,440px);max-height:min(80vh,620px);overflow:auto;padding:22px;border:1px solid rgba(112,177,255,.22);border-radius:24px;background:linear-gradient(155deg,#172943,#0b1424 75%);color:#f4f8ff;box-shadow:0 24px 80px rgba(0,0,0,.42)}
+.account-switch-card header{display:flex;align-items:center;justify-content:space-between}.account-switch-card header small{font-size:10px;letter-spacing:2px;color:#55c8ff}.account-switch-card h2{margin:5px 0 0;font-size:20px}.account-switch-card header>button{width:36px;height:36px;border:0;border-radius:12px;background:rgba(255,255,255,.08);color:white;font-size:24px;cursor:pointer}
+.account-switch-note{font-size:12px;color:#9eb3d1;margin:14px 0}.account-switch-list{display:grid;gap:9px}
+.account-switch-item{width:100%;display:flex;align-items:center;gap:11px;padding:12px;border:1px solid rgba(151,184,225,.13);border-radius:16px;background:rgba(255,255,255,.035);color:inherit;text-align:right;cursor:pointer}.account-switch-item.active{border-color:rgba(85,200,255,.65);background:rgba(85,200,255,.09)}
+.account-switch-avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#28618d,#172f50);color:#7edaff;font-weight:800}
+.account-switch-copy{min-width:0;display:grid;gap:4px;flex:1}.account-switch-copy strong{font-size:13px}.account-switch-copy small{font-size:11px;color:#9eb3d1;overflow-wrap:anywhere}.account-switch-state{font-size:11px;color:#70d5ff;white-space:nowrap}
+.account-switch-security{margin-top:14px;padding:11px;border-radius:12px;background:rgba(255,255,255,.045);font-size:11px;line-height:1.9;color:#9eb3d1}
+@media(max-width:520px){.account-switch-overlay{align-items:flex-end;padding:10px}.account-switch-card{border-radius:24px 24px 18px 18px;padding:19px}}
+</style>
+
 </body></html>
