@@ -19,6 +19,12 @@ android {
         versionName = "1.2.0"
     }
 
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".launchtest"
+        }
+    }
+
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
