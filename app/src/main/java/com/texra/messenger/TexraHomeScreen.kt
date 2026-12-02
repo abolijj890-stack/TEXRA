@@ -68,8 +68,40 @@ fun TexraHomeScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var search by remember { mutableStateOf("") }
     var openedConversation by remember { mutableStateOf<ConversationItem?>(null) }
+    var selectedProfile by remember { mutableStateOf<TexraProfileDto?>(null) }
     val scope = rememberCoroutineScope()
     val userId = TexraSupabase.client.auth.currentUserOrNull()?.id
+
+    if (selectedProfile != null && userId != null) {
+        TexraProfileScreen(
+            profile = selectedProfile!!,
+            onBack = { selectedProfile = null },
+            onMessage = {
+                val target = selectedProfile!!
+                scope.launch {
+                    try {
+                        val conversationId = ConversationRepository.openPersonalConversation(target.userId)
+                        refreshConversations()
+                        openedConversation = conversations.firstOrNull { it.id == conversationId }
+                            ?: ConversationItem(
+                                conversationId,
+                                target.displayName ?: target.username ?: "گفتگوی خصوصی",
+                                "گفتگوی خصوصی",
+                                "personal",
+                                target.avatarUrl,
+                                target.userId
+                            )
+                        selectedProfile = null
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        error = e.message ?: "شروع گفتگوی خصوصی ناموفق بود."
+                        selectedProfile = null
+                    }
+                }
+            }
+        )
+        return
+    }
 
     if (openedConversation != null && userId != null) {
         TexraChatScreen(
@@ -204,7 +236,7 @@ fun TexraHomeScreen(
                             }
                         }
                     }
-                    HomeTab.Contacts -> if (userId != null) TexraContactsScreen(userId) else SectionPlaceholder("مخاطبین", "ابتدا وارد حساب شو.")
+                    HomeTab.Contacts -> if (userId != null) TexraContactsScreen(userId, onOpenProfile = { selectedProfile = it }) else SectionPlaceholder("مخاطبین", "ابتدا وارد حساب شو.")
                     HomeTab.Settings -> SectionPlaceholder("تنظیمات", "تنظیمات اعلان‌ها، حریم خصوصی و ظاهر در حال انتقال به نسخهٔ بومی است.")
                     HomeTab.Profile -> {
                         SectionPlaceholder("حساب TEXRA", userEmail)
