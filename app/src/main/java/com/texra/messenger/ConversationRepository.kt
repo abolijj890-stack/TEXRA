@@ -68,6 +68,35 @@ data class TexraProfileEditDto(
     @SerialName("music_name") val musicName: String?
 )
 
+@Serializable
+data class TexraConversationDetailsDto(
+    val id: String,
+    val title: String? = null,
+    @SerialName("conversation_type") val conversationType: String,
+    val description: String? = null,
+    val username: String? = null,
+    @SerialName("is_public") val isPublic: Boolean = false,
+    @SerialName("invite_code") val inviteCode: String? = null,
+    @SerialName("avatar_url") val avatarUrl: String? = null,
+    @SerialName("created_by") val createdBy: String
+)
+
+@Serializable
+data class TexraConversationMemberDto(
+    @SerialName("user_id") val userId: String,
+    val role: String,
+    @SerialName("joined_at") val joinedAt: String
+)
+
+data class TexraConversationMemberView(
+    val userId: String,
+    val role: String,
+    val joinedAt: String,
+    val displayName: String,
+    val username: String?,
+    val avatarUrl: String?
+)
+
 object ConversationRepository {
     suspend fun uploadProfileMedia(userId: String, bytes: ByteArray, extension: String): String {
         require(bytes.isNotEmpty()) { "فایل انتخاب‌شده خالی است." }
@@ -113,6 +142,47 @@ object ConversationRepository {
         return TexraSupabase.client.postgrest.rpc(
             "texra_create_conversation_v2",
             parameters = params
+        ).decodeAs<String>()
+    }
+
+    suspend fun loadConversationInfo(conversationId: String): Pair<TexraConversationDetailsDto, List<TexraConversationMemberView>> {
+        val details = TexraSupabase.client.from("conversations")
+            .select { filter { eq("id", conversationId) } }
+            .decodeList<TexraConversationDetailsDto>()
+            .firstOrNull() ?: error("گفتگو پیدا نشد.")
+        val members = TexraSupabase.client.from("conversation_members")
+            .select { filter { eq("conversation_id", conversationId) } }
+            .decodeList<TexraConversationMemberDto>()
+            .sortedBy { it.joinedAt }
+        val ids = members.map { it.userId }
+        val profiles = if (ids.isEmpty()) emptyList() else TexraSupabase.client.from("texra_profiles")
+            .select { filter { isIn("user_id", ids) } }
+            .decodeList<TexraProfileDto>()
+        val byId = profiles.associateBy { it.userId }
+        val views = members.map { member ->
+            val profile = byId[member.userId]
+            TexraConversationMemberView(
+                userId = member.userId,
+                role = member.role,
+                joinedAt = member.joinedAt,
+                displayName = profile?.displayName?.takeIf { it.isNotBlank() }
+                    ?: profile?.username?.takeIf { it.isNotBlank() } ?: "کاربر TEXRA",
+                username = profile?.username,
+                avatarUrl = profile?.avatarUrl
+            )
+        }
+        return details to views
+    }
+
+    suspend fun createConversationInvite(conversationId: String): String {
+        return TexraSupabase.client.postgrest.rpc(
+            "texra_manage_conversation",
+            parameters = buildJsonObject {
+                put("p_conversation_id", conversationId)
+                put("p_action", "invite")
+                put("p_target_user_id", kotlinx.serialization.json.JsonNull)
+                put("p_value", kotlinx.serialization.json.JsonNull)
+            }
         ).decodeAs<String>()
     }
 
