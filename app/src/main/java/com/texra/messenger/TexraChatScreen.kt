@@ -376,6 +376,37 @@ fun TexraChatScreen(
                                     )
                                 }
                             }
+                            Row(
+                                modifier = Modifier.align(Alignment.Start),
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                listOf("👍", "❤️", "😂", "😮").forEach { emoji ->
+                                    val count = message.reactionCounts[emoji] ?: 0
+                                    val selected = emoji in message.myReactions
+                                    Text(
+                                        if (count > 0) "$emoji $count" else emoji,
+                                        color = if (selected) blue else Color(0xFF9FB5D5),
+                                        fontSize = 10.sp,
+                                        modifier = Modifier
+                                            .background(
+                                                if (selected) Color(0xFF1E6171) else Color(0xFF203047),
+                                                RoundedCornerShape(10.dp)
+                                            )
+                                            .clickable {
+                                                scope.launch {
+                                                    try {
+                                                        ChatRepository.toggleReaction(message.id, currentUserId, emoji)
+                                                        refreshMessages()
+                                                    } catch (e: Exception) {
+                                                        error = e.message ?: "ثبت واکنش ناموفق بود."
+                                                    }
+                                                }
+                                            }
+                                            .padding(horizontal = 6.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
