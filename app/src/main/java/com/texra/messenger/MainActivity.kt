@@ -1,56 +1,44 @@
 package com.texra.messenger
 
+import android.app.Activity
+import android.graphics.Color
 import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
+import android.view.Gravity
+import android.widget.LinearLayout
+import android.widget.TextView
 
-class MainActivity : ComponentActivity() {
+class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            MaterialTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = Color(0xFF080E1B)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(Color(0xFF080E1B)),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = "TEXRA",
-                            color = Color(0xFF55C8FF),
-                            fontSize = 38.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "صفحهٔ آزمایشی اجرا",
-                            color = Color.White,
-                            fontSize = 18.sp
-                        )
-                        Text(
-                            text = "اگر این صفحه را می‌بینی، اجرای پایهٔ اندروید و Compose سالم است.",
-                            color = Color(0xFFB7C7E2),
-                            fontSize = 13.sp
-                        )
-                    }
-                }
-            }
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.rgb(8, 14, 27))
+            setPadding(32, 32, 32, 32)
         }
+
+        root.addView(TextView(this).apply {
+            text = "TEXRA"
+            textSize = 38f
+            setTextColor(Color.rgb(85, 200, 255))
+            gravity = Gravity.CENTER
+        })
+
+        root.addView(TextView(this).apply {
+            text = "آزمایش پایهٔ اندروید"
+            textSize = 18f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+        })
+
+        root.addView(TextView(this).apply {
+            text = "اگر این صفحه باز شود، اجرای Activity و رابط بومی اندروید سالم است."
+            textSize = 14f
+            setTextColor(Color.LTGRAY)
+            gravity = Gravity.CENTER
+        })
+
+        setContentView(root)
     }
 }
