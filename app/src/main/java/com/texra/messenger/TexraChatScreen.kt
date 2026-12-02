@@ -73,7 +73,17 @@ fun TexraChatScreen(
 
     suspend fun refreshMessages() {
         val latestMessages = ChatRepository.loadMessages(conversation.id, currentUserId)
-        // Avoid replacing the LazyColumn data when the server response is unchanged.
+
+        // Realtime can occasionally trigger a refresh while the backend is returning
+        // a transient empty result. Never clear a conversation that already has
+        // visible messages because of that one response.
+        if (latestMessages.isEmpty() && messages.isNotEmpty()) {
+            messagesLoaded = true
+            error = null
+            return
+        }
+
+        // Keep the existing LazyColumn items and their keys when nothing changed.
         if (latestMessages != messages) messages = latestMessages
         messagesLoaded = true
         error = null
@@ -149,9 +159,8 @@ fun TexraChatScreen(
         }
     }
 
-    LaunchedEffect(messages.size) {
-        // Jump directly to the newest message; an animated scroll here looked like
-        // the whole conversation briefly jumped after every send/realtime update.
+    LaunchedEffect(messages.lastOrNull()?.id) {
+        // Scroll only when the newest message changes, not for unrelated state updates.
         if (messages.isNotEmpty()) listState.scrollToItem(messages.lastIndex)
     }
 
