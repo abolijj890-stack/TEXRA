@@ -204,7 +204,7 @@ fun TexraHomeScreen(
                             }
                         }
                     }
-                    HomeTab.Contacts -> SectionPlaceholder("مخاطبین", "فهرست مخاطبین ابری در مرحلهٔ بعد به همین حساب متصل می‌شود.")
+                    HomeTab.Contacts -> if (userId != null) TexraContactsScreen(userId) else SectionPlaceholder("مخاطبین", "ابتدا وارد حساب شو.")
                     HomeTab.Settings -> SectionPlaceholder("تنظیمات", "تنظیمات اعلان‌ها، حریم خصوصی و ظاهر در حال انتقال به نسخهٔ بومی است.")
                     HomeTab.Profile -> {
                         SectionPlaceholder("حساب TEXRA", userEmail)
