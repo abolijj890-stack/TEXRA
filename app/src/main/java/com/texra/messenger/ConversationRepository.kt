@@ -81,6 +81,36 @@ object ConversationRepository {
             .decodeList<TexraProfileDto>()
     }
 
+    suspend fun isUserBlocked(blockerId: String, blockedId: String): Boolean {
+        return TexraSupabase.client.from("texra_user_blocks")
+            .select { filter { eq("blocker_id", blockerId); eq("blocked_id", blockedId) } }
+            .decodeList<TexraBlockDto>().isNotEmpty()
+    }
+
+    suspend fun blockUser(blockerId: String, blockedId: String) {
+        TexraSupabase.client.from("texra_user_blocks").insert(
+            NewTexraBlockDto(blockerId = blockerId, blockedId = blockedId)
+        )
+    }
+
+    suspend fun unblockUser(blockerId: String, blockedId: String) {
+        TexraSupabase.client.from("texra_user_blocks").delete {
+            filter { eq("blocker_id", blockerId); eq("blocked_id", blockedId) }
+        }
+    }
+
+    suspend fun submitUserReport(reporterId: String, targetId: String, targetName: String, reason: String) {
+        TexraSupabase.client.from("texra_admin_reports").insert(
+            NewTexraAdminReportDto(
+                reporterId = reporterId,
+                targetType = "user",
+                targetId = targetId,
+                reason = reason.take(120),
+                details = "گزارش از پروفایل کاربر: $targetName"
+            )
+        )
+    }
+
     suspend fun addContact(ownerId: String, contactUserId: String) {
         TexraSupabase.client.from("texra_contacts").insert(
             NewTexraContactDto(ownerId = ownerId, contactUserId = contactUserId)
@@ -258,4 +288,24 @@ object ChatRepository {
 @Serializable
 data class PeerReadStateDto(
     @SerialName("last_read_at") val lastReadAt: String? = null
+)
+
+@Serializable
+data class TexraBlockDto(
+    @SerialName("blocked_id") val blockedId: String
+)
+
+@Serializable
+data class NewTexraBlockDto(
+    @SerialName("blocker_id") val blockerId: String,
+    @SerialName("blocked_id") val blockedId: String
+)
+
+@Serializable
+data class NewTexraAdminReportDto(
+    @SerialName("reporter_id") val reporterId: String,
+    @SerialName("target_type") val targetType: String,
+    @SerialName("target_id") val targetId: String,
+    val reason: String,
+    val details: String
 )
