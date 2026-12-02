@@ -888,11 +888,20 @@ async function loadOwnerReports(){
    try{
     const result=await ownerAdminCall('report_target',{report_id:r.id});
     if(!result.target){ownerAdminStatus('هدف گزارش پیدا نشد؛ ممکن است حذف شده باشد.',true);return}
+    // Close every management/report overlay before navigating to the actual destination.
+    $('ownerAdminPanel')?.classList.remove('show');
+    closeUtility();
     if(result.target_type==='user'){
-     closeUtility();
      await openProfile(result.target.user_id);
     }else if(result.target_type==='conversation'){
-     openOwnerReportedConversation(result.target);
+     setMainScreen('chats');
+     await loadConversations();
+     const targetIndex=chats.findIndex(chat=>chat.id===result.target.id);
+     if(targetIndex<0){
+      ownerAdminStatus('این گروه یا کانال در فهرست گفتگوهای شما نیست؛ برای باز کردن صفحه گفتگو ابتدا باید عضو آن باشید.',true);
+      return;
+     }
+     openChat(targetIndex);
     }else{
      ownerAdminStatus('نوع هدف گزارش پشتیبانی نمی‌شود.',true);
     }
