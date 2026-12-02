@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.texra.messenger"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.texra.messenger"
@@ -22,6 +22,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+}
+
+configurations.configureEach {
+    resolutionStrategy.force(
+        "androidx.lifecycle:lifecycle-runtime:2.8.7",
+        "androidx.lifecycle:lifecycle-runtime-ktx:2.8.7",
+        "androidx.lifecycle:lifecycle-runtime-compose:2.8.7",
+        "androidx.lifecycle:lifecycle-viewmodel:2.8.7",
+        "androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7"
+    )
 }
 
 dependencies {
