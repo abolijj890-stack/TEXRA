@@ -8,6 +8,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlin.time.Duration.Companion.minutes
 
 @Serializable
 data class MembershipDto(
@@ -382,6 +383,10 @@ data class TexraMessageDto(
     val body: String,
     @SerialName("created_at") val createdAt: String,
     @SerialName("message_type") val messageType: String = "text",
+    @SerialName("media_url") val mediaUrl: String? = null,
+    @SerialName("media_name") val mediaName: String? = null,
+    @SerialName("media_mime_type") val mediaMimeType: String? = null,
+    @SerialName("media_size") val mediaSize: Long? = null,
     @SerialName("deleted_for_all_at") val deletedForAllAt: String? = null
 )
 
@@ -389,7 +394,12 @@ data class TexraMessageDto(
 data class NewTexraMessageDto(
     @SerialName("conversation_id") val conversationId: String,
     @SerialName("sender_id") val senderId: String,
-    val body: String
+    val body: String,
+    @SerialName("message_type") val messageType: String = "text",
+    @SerialName("media_url") val mediaUrl: String? = null,
+    @SerialName("media_name") val mediaName: String? = null,
+    @SerialName("media_mime_type") val mediaMimeType: String? = null,
+    @SerialName("media_size") val mediaSize: Long? = null
 )
 
 data class ChatMessage(
@@ -397,7 +407,12 @@ data class ChatMessage(
     val senderId: String,
     val body: String,
     val createdAt: String,
-    val mine: Boolean
+    val mine: Boolean,
+    val messageType: String = "text",
+    val mediaUrl: String? = null,
+    val mediaName: String? = null,
+    val mediaMimeType: String? = null,
+    val mediaSize: Long? = null
 )
 
 object ChatRepository {
@@ -405,15 +420,27 @@ object ChatRepository {
         return TexraSupabase.client.from("messages")
             .select { filter { eq("conversation_id", conversationId) } }
             .decodeList<TexraMessageDto>()
-            .filter { it.deletedForAllAt == null && it.messageType == "text" }
+            .filter { it.deletedForAllAt == null }
             .sortedBy { it.createdAt }
-            .map {
+            .map { message ->
+                val resolvedMediaUrl = message.mediaUrl?.let { path ->
+                    if (path.startsWith("http://") || path.startsWith("https://")) path
+                    else try {
+                        TexraSupabase.client.storage["texra-private-media"]
+                            .createSignedUrl(path = path, expiresIn = 60.minutes)
+                    } catch (_: Exception) { null }
+                }
                 ChatMessage(
-                    id = it.id,
-                    senderId = it.senderId,
-                    body = it.body,
-                    createdAt = it.createdAt,
-                    mine = it.senderId == currentUserId
+                    id = message.id,
+                    senderId = message.senderId,
+                    body = message.body,
+                    createdAt = message.createdAt,
+                    mine = message.senderId == currentUserId,
+                    messageType = message.messageType,
+                    mediaUrl = resolvedMediaUrl,
+                    mediaName = message.mediaName,
+                    mediaMimeType = message.mediaMimeType,
+                    mediaSize = message.mediaSize
                 )
             }
     }
@@ -426,6 +453,45 @@ object ChatRepository {
                 body = body
             )
         )
+    }
+
+    suspend fun sendAttachment(
+        conversationId: String,
+        senderId: String,
+        fileName: String,
+        mimeType: String?,
+        bytes: ByteArray
+    ) {
+        require(bytes.isNotEmpty()) { "فایل انتخاب‌شده خالی است." }
+        require(bytes.size <= 15 * 1024 * 1024) { "حداکثر حجم فایل ۱۵ مگابایت است." }
+        val cleanName = fileName.substringAfterLast('/').substringAfterLast('\\').take(120).ifBlank { "attachment" }
+        val extension = cleanName.substringAfterLast('.', "bin").lowercase().filter { it.isLetterOrDigit() }.take(10).ifBlank { "bin" }
+        val path = "$senderId/$conversationId/${java.util.UUID.randomUUID()}.$extension"
+        val bucket = TexraSupabase.client.storage["texra-private-media"]
+        bucket.upload(path, bytes, upsert = false)
+        val type = when {
+            mimeType?.startsWith("image/") == true -> "image"
+            mimeType?.startsWith("video/") == true -> "video"
+            mimeType?.startsWith("audio/") == true -> "audio"
+            else -> "file"
+        }
+        try {
+            TexraSupabase.client.from("messages").insert(
+                NewTexraMessageDto(
+                    conversationId = conversationId,
+                    senderId = senderId,
+                    body = cleanName,
+                    messageType = type,
+                    mediaUrl = path,
+                    mediaName = cleanName,
+                    mediaMimeType = mimeType,
+                    mediaSize = bytes.size.toLong()
+                )
+            )
+        } catch (e: Exception) {
+            try { bucket.delete(path) } catch (_: Exception) { }
+            throw e
+        }
     }
 
     suspend fun loadPolls(conversationId: String, currentUserId: String): List<TexraPollView> {
