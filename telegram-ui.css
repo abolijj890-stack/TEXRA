@@ -2578,6 +2578,7 @@ html body #app.mobile-chat #messages.messages > .bubble.incoming{
 #profileModal .profile-presence{display:block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:#777!important;font-size:17px!important}
 #profileModal .owner-label{margin:5px auto!important}
 #profileModal .profile-contact-toggle,#profileModal .profile-primary{display:none!important}
+#profileModal .profile-contact-toggle:not(.hidden){display:flex!important}
 #profileModal .profile-actions{width:calc(100% - 44px)!important;max-width:760px!important;margin:26px auto 28px!important;padding:0!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
 #profileModal .profile-actions button,#profileModal .profile-actions button:first-child{min-width:0!important;min-height:98px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:10px 4px!important;border:0!important;border-radius:27px!important;background:#fff!important;color:#111!important;box-shadow:none!important;font:500 15px Vazirmatn,sans-serif!important}
 #profileModal .profile-actions button span{display:grid!important;place-items:center!important;width:36px!important;height:36px!important;color:#111!important}
