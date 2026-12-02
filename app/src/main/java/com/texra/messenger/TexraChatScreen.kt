@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -73,6 +74,7 @@ fun TexraChatScreen(
     var error by remember(conversation.id) { mutableStateOf<String?>(null) }
     var peerLastReadAt by remember(conversation.id) { mutableStateOf<String?>(null) }
     var messagesLoaded by remember(conversation.id) { mutableStateOf(false) }
+    var showConversationInfo by remember(conversation.id) { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
 
     suspend fun refreshMessages() = refreshMutex.withLock {
@@ -166,6 +168,15 @@ fun TexraChatScreen(
         if (messages.isNotEmpty()) listState.scrollToItem(messages.lastIndex)
     }
 
+    if (showConversationInfo && conversation.type != "personal") {
+        TexraConversationInfoScreen(
+            conversation = conversation,
+            currentUserId = currentUserId,
+            onBack = { showConversationInfo = false }
+        )
+        return
+    }
+
     Column(modifier = Modifier.fillMaxSize().background(navy).imePadding()) {
         Row(
             modifier = Modifier.fillMaxWidth().background(panel).padding(horizontal = 8.dp, vertical = 12.dp),
@@ -181,6 +192,11 @@ fun TexraChatScreen(
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
                 Text(conversation.title, color = Color.White, fontWeight = FontWeight.Bold)
                 Text(conversation.subtitle, color = Color(0xFF9FB5D5), fontSize = 11.sp)
+            }
+            if (conversation.type != "personal") {
+                IconButton(onClick = { showConversationInfo = true }) {
+                    Icon(Icons.Default.Info, contentDescription = "اطلاعات گروه یا کانال", tint = blue)
+                }
             }
             IconButton(onClick = {
                 scope.launch {
