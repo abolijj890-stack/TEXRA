@@ -1118,3 +1118,11 @@ html body #app.mobile-chat #messages.messages>.bubble.incoming{
 .profile-image-viewer-stage img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:5px;user-select:none;-webkit-user-drag:none}
 body.profile-image-open{overflow:hidden!important}
 @media(max-width:600px){.profile-image-viewer{padding-left:10px;padding-right:10px}.profile-image-viewer-toolbar{height:50px;min-height:50px}.profile-image-viewer-stage{padding:12px 0}}
+
+
+/* Keep manual message-scroll anchoring as the only scroll compensation mechanism. */
+#app #messages.messages,
+#app.mobile-chat #messages.messages{
+  overflow-anchor:none!important;
+  scroll-behavior:auto!important;
+}
