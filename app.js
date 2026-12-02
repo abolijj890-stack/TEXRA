@@ -224,7 +224,7 @@ function renderMessages(){
  area.querySelectorAll('.bubble').forEach(e=>e.remove());
  if(!chat){lastRenderedConversationId=null;lastRenderedMessagesSignature='no-active-chat';$('activeName').textContent='گفتگوهای TEXRA';$('activeVerified')?.classList.add('hidden');$('activeAvatar').textContent='T';$('activeStatus').textContent='برای شروع، مخاطبی پیدا کن';return}
  $('activeName').textContent=chat.name;$('activeVerified')?.classList.toggle('hidden',!(chat.type==='personal'&&chat.isVerified));$('activeAvatar').textContent=chat.avatar;renderActiveChatStatus(chat);
- /* Set the message layout once per render, not once for every bubble. */
+ /* Keep a single LTR grid so outgoing bubbles stay physically right and incoming bubbles left. */
  area.style.setProperty('display','grid','important');
  area.style.setProperty('grid-template-columns','minmax(0,1fr)','important');
  area.style.setProperty('grid-auto-rows','max-content','important');
@@ -232,8 +232,8 @@ function renderMessages(){
  chat.messages.forEach((m,i)=>{
   if(m.hidden_at||m.deleted_for_all_at)return;
   const b=document.createElement('div');b.className='bubble '+(m.mine?'outgoing':'incoming');
-  /* Permanent horizontal alignment: own messages right, received messages left. */
-  b.style.setProperty('justify-self',m.mine?'start':'end','important');
+  /* Own (green) messages on the physical right; received (white) messages on the physical left. */
+  b.style.setProperty('justify-self',m.mine?'end':'start','important');
   b.dataset.messageId=m.id;
   const c=document.createElement('div');
   if(m.media_url){
@@ -334,7 +334,7 @@ function renderMessages(){
  });
  pendingUploads.forEach(upload=>{
   if(upload.conversationId!==chat.id||upload.cancelled)return;
-  const bubble=document.createElement('div');bubble.className='bubble outgoing texra-upload-bubble';bubble.style.setProperty('justify-self','start','important');bubble.dataset.uploadId=upload.id;
+  const bubble=document.createElement('div');bubble.className='bubble outgoing texra-upload-bubble';bubble.style.setProperty('justify-self','end','important');bubble.dataset.uploadId=upload.id;
   const card=document.createElement('div');card.className='texra-upload-card';
   const icon=document.createElement('span');icon.className='texra-upload-icon';icon.textContent=upload.isVoice?'🎙️':'📎';
   const details=document.createElement('div');details.className='texra-upload-details';
