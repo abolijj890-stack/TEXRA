@@ -174,6 +174,23 @@ object ConversationRepository {
         return details to views
     }
 
+    suspend fun manageConversation(
+        conversationId: String,
+        action: String,
+        targetUserId: String? = null,
+        value: String? = null
+    ): String {
+        return TexraSupabase.client.postgrest.rpc(
+            "texra_manage_conversation",
+            parameters = buildJsonObject {
+                put("p_conversation_id", conversationId)
+                put("p_action", action)
+                put("p_target_user_id", targetUserId?.let { kotlinx.serialization.json.JsonPrimitive(it) } ?: kotlinx.serialization.json.JsonNull)
+                put("p_value", value?.let { kotlinx.serialization.json.JsonPrimitive(it) } ?: kotlinx.serialization.json.JsonNull)
+            }
+        ).decodeAs<String>()
+    }
+
     suspend fun createConversationInvite(conversationId: String): String {
         return TexraSupabase.client.postgrest.rpc(
             "texra_manage_conversation",
