@@ -69,6 +69,13 @@ object ConversationRepository {
         )
     }
 
+    suspend fun openPersonalConversation(otherUserId: String): String {
+        return TexraSupabase.client.postgrest.rpc(
+            "texra_open_personal_conversation",
+            parameters = buildJsonObject { put("p_other_user_id", otherUserId) }
+        ).decodeAs<String>()
+    }
+
     suspend fun loadForUser(userId: String): List<ConversationItem> {
         val client = TexraSupabase.client
         val memberships = client.from("conversation_members")
