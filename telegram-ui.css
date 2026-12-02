@@ -93,6 +93,12 @@ html[data-texra-theme="dark"] .profile-presence-dot{background:#8b9aa7}
 .profile-toolbar strong{font-size:15px;font-weight:600;color:#fff}
 .profile-back-btn,.profile-more-btn{width:36px;height:36px;border:0;background:transparent;color:#d7e0e8;font-size:25px;border-radius:50%;cursor:pointer}
 .profile-more-btn{font-size:24px}
+.profile-toolbar{position:sticky}
+.profile-more-menu{position:absolute;top:48px;right:12px;z-index:30;min-width:190px;padding:6px;background:var(--tg-panel,#17212b);border:1px solid var(--tg-line,#2b3945);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.profile-more-menu-item{width:100%;min-height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--tg-text,#e8edf2);text-align:right;font:500 13px Vazirmatn,sans-serif;cursor:pointer}
+.profile-more-menu-item.danger{color:#e45d67}
+.profile-more-menu-item:hover{background:var(--tg-hover,rgba(120,140,160,.12))}
+
 .profile-edit-top{font-size:12px!important}
 .profile-hero{padding:24px 18px 14px!important}
 .profile-photo-wrap,.profile-photo{width:120px!important;height:120px!important}
@@ -2578,7 +2584,6 @@ html body #app.mobile-chat #messages.messages > .bubble.incoming{
 #profileModal .profile-presence{display:block!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:#777!important;font-size:17px!important}
 #profileModal .owner-label{margin:5px auto!important}
 #profileModal .profile-contact-toggle,#profileModal .profile-primary{display:none!important}
-#profileModal .profile-contact-toggle:not(.hidden){display:flex!important}
 #profileModal .profile-actions{width:calc(100% - 44px)!important;max-width:760px!important;margin:26px auto 28px!important;padding:0!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
 #profileModal .profile-actions button,#profileModal .profile-actions button:first-child{min-width:0!important;min-height:98px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:10px 4px!important;border:0!important;border-radius:27px!important;background:#fff!important;color:#111!important;box-shadow:none!important;font:500 15px Vazirmatn,sans-serif!important}
 #profileModal .profile-actions button span{display:grid!important;place-items:center!important;width:36px!important;height:36px!important;color:#111!important}
