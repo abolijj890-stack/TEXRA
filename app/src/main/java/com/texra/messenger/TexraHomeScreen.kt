@@ -20,10 +20,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
@@ -36,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 private enum class HomeTab(val title: String) {
     Chats("گفتگوها"), Contacts("مخاطبین"), Settings("تنظیمات"), Profile("پروفایل")
@@ -63,6 +67,7 @@ fun TexraHomeScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var search by remember { mutableStateOf("") }
     var openedConversation by remember { mutableStateOf<ConversationItem?>(null) }
+    val scope = rememberCoroutineScope()
     val userId = TexraSupabase.client.auth.currentUserOrNull()?.id
 
     if (openedConversation != null && userId != null) {
@@ -74,12 +79,12 @@ fun TexraHomeScreen(
         return
     }
 
-    LaunchedEffect(userId) {
+    suspend fun refreshConversations() {
         if (userId == null) {
             loading = false
-            return@LaunchedEffect
+            return
         }
-        loading = true
+        if (conversations.isEmpty()) loading = true
         error = null
         try {
             conversations = ConversationRepository.loadForUser(userId)
@@ -89,6 +94,10 @@ fun TexraHomeScreen(
         } finally {
             loading = false
         }
+    }
+
+    LaunchedEffect(userId) {
+        refreshConversations()
     }
 
     MaterialTheme {
@@ -127,11 +136,19 @@ fun TexraHomeScreen(
                         Text("TEXRA", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
                         Text(selectedTab.title, color = Color(0xFF9FB5D5), fontSize = 13.sp)
                     }
-                    Box(
-                        modifier = Modifier.size(42.dp).background(Color(0xFF173451), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("T", color = blue, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = { scope.launch { refreshConversations() } },
+                            enabled = !loading
+                        ) {
+                            Icon(Icons.Default.Refresh, contentDescription = "تازه‌سازی گفتگوها", tint = blue)
+                        }
+                        Box(
+                            modifier = Modifier.size(42.dp).background(Color(0xFF173451), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("T", color = blue, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                        }
                     }
                 }
                 Spacer(Modifier.height(18.dp))
