@@ -3363,3 +3363,5 @@ html[data-texra-theme="light"] .owner-admin-card{--text-primary:#17263b;--text-s
 .owner-admin-switch input:checked+.owner-admin-switch-slider{background:#1677d2}.owner-admin-switch input:checked+.owner-admin-switch-slider:before{transform:translateX(19px)}
 .owner-admin-status.is-error{background:rgba(220,70,70,.1);color:#d84d58}
 @media(max-width:520px){.owner-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-admin-row{align-items:flex-start}.owner-admin-action{padding:8px 9px}.owner-admin-report{flex-direction:column}.owner-admin-report-controls{width:100%;grid-template-columns:1fr 1fr}.owner-admin-system time{display:none}}
+
+#profileModal .profile-contact-toggle:not(.hidden){display:flex!important}
