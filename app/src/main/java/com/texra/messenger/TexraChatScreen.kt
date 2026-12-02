@@ -113,10 +113,15 @@ fun TexraChatScreen(
                         context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
                             ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
                     }.getOrNull() ?: "attachment"
+                    val knownSize = context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: -1L
+                    require(knownSize <= 15L * 1024 * 1024 || knownSize < 0) { "حداکثر حجم فایل ۱۵ مگابایت است." }
                     val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                         ?: throw IllegalStateException("خواندن فایل انتخاب‌شده ممکن نشد.")
                     ChatRepository.sendAttachment(conversation.id, currentUserId, name, mime, bytes)
-                    refreshMessages()
+                    refreshMutex.withLock {
+                        messages = ChatRepository.loadMessages(conversation.id, currentUserId)
+                        polls = ChatRepository.loadPolls(conversation.id, currentUserId)
+                    }
                 } catch (e: Exception) {
                     error = e.message ?: "ارسال فایل ناموفق بود."
                 } finally {
