@@ -46,6 +46,8 @@ import io.github.jan.supabase.realtime.postgresChangeFlow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.yield
 import java.time.Instant
 import java.time.ZoneId
@@ -61,6 +63,7 @@ fun TexraChatScreen(
     val panel = Color(0xFF111D30)
     val blue = Color(0xFF55C8FF)
     val listState = rememberLazyListState()
+    val refreshMutex = remember(conversation.id) { Mutex() }
     val scope = rememberCoroutineScope()
     var messages by remember(conversation.id) { mutableStateOf<List<ChatMessage>>(emptyList()) }
     var draft by remember(conversation.id) { mutableStateOf("") }
@@ -71,19 +74,17 @@ fun TexraChatScreen(
     var messagesLoaded by remember(conversation.id) { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    suspend fun refreshMessages() {
+    suspend fun refreshMessages() = refreshMutex.withLock {
         val latestMessages = ChatRepository.loadMessages(conversation.id, currentUserId)
 
-        // Realtime can occasionally trigger a refresh while the backend is returning
-        // a transient empty result. Never clear a conversation that already has
-        // visible messages because of that one response.
+        // Ignore transient empty responses after a populated conversation is visible.
         if (latestMessages.isEmpty() && messages.isNotEmpty()) {
             messagesLoaded = true
             error = null
-            return
+            return@withLock
         }
 
-        // Keep the existing LazyColumn items and their keys when nothing changed.
+        // Serialize refreshes so an older overlapping response cannot overwrite newer data.
         if (latestMessages != messages) messages = latestMessages
         messagesLoaded = true
         error = null
