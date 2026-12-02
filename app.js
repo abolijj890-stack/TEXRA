@@ -1436,7 +1436,15 @@ $('addContactSaveBtn')?.addEventListener('click',async()=>{
   showProfileToast('کاربر در TEXRA مسدود شد');
  });
  $('profileRemoveContactBtn')?.addEventListener('click',async()=>{if(!openedProfile?.user_id||openedProfileIsMine||!currentUser?.id)return;const {error}=await client.from('texra_contacts').delete().eq('owner_id',currentUser.id).eq('contact_user_id',openedProfile.user_id);if(error)return showProfileToast('حذف مخاطب ناموفق بود: '+error.message);$('profileRemoveContactBtn').classList.add('hidden');$('profileContactToggle').classList.remove('hidden');$('profileContactToggle').querySelector('span').textContent='افزودن به مخاطبین';showProfileToast('از مخاطبین حذف شد');if($('app').dataset.mainScreen==='contacts')await renderContacts($('contactSearch').value||'')});
- $('profileReportBtn')?.addEventListener('click',()=>{profileMoreMenu?.classList.add('hidden');if(!openedProfile?.user_id||openedProfileIsMine)return;openUserReportSheet({type:'user',id:openedProfile.user_id,name:openedProfile.display_name||openedProfile.username||openedProfile.user_id})});
+ profileMoreMenu?.addEventListener('click',e=>{
+  const reportButton=e.target.closest('#profileReportBtn');
+  if(!reportButton)return;
+  e.preventDefault();e.stopPropagation();
+  profileMoreMenu.classList.add('hidden');
+  const targetId=openedProfile?.user_id;
+  if(!targetId||openedProfileIsMine){showProfileToast('پروفایل کاربر برای گزارش در دسترس نیست');return}
+  openUserReportSheet({type:'user',id:targetId,name:openedProfile.display_name||openedProfile.username||targetId});
+ });
  $('userReportOverlay')?.addEventListener('click',e=>{if(e.target===$('userReportOverlay'))closeUserReportSheet()});
  $('userReportClose')?.addEventListener('click',closeUserReportSheet);
  $('userReportChoices')?.addEventListener('click',async e=>{
