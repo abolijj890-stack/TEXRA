@@ -69,6 +69,15 @@ object ConversationRepository {
         )
     }
 
+    suspend fun removeContact(ownerId: String, contactUserId: String) {
+        TexraSupabase.client.from("texra_contacts").delete {
+            filter {
+                eq("owner_id", ownerId)
+                eq("contact_user_id", contactUserId)
+            }
+        }
+    }
+
     suspend fun openPersonalConversation(otherUserId: String): String {
         return TexraSupabase.client.postgrest.rpc(
             "texra_open_personal_conversation",
