@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
@@ -72,6 +73,7 @@ fun TexraHomeScreen(
     var selectedProfileIsContact by remember { mutableStateOf(false) }
     var selectedProfileIsOwn by remember { mutableStateOf(false) }
     var selectedProfileIsBlocked by remember { mutableStateOf(false) }
+    var creatingConversation by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val userId = TexraSupabase.client.auth.currentUserOrNull()?.id
 
@@ -168,6 +170,27 @@ fun TexraHomeScreen(
         return
     }
 
+    if (creatingConversation && userId != null) {
+        TexraCreateConversationScreen(
+            userId = userId,
+            onBack = { creatingConversation = false },
+            onCreated = { id, title, type, avatarUrl ->
+                scope.launch {
+                    refreshConversations()
+                    openedConversation = ConversationItem(
+                        id = id,
+                        title = title,
+                        subtitle = if (type == "group") "گروه" else "کانال",
+                        type = type,
+                        avatarUrl = avatarUrl
+                    )
+                    creatingConversation = false
+                }
+            }
+        )
+        return
+    }
+
     if (openedConversation != null && userId != null) {
         TexraChatScreen(
             conversation = openedConversation!!,
@@ -235,6 +258,12 @@ fun TexraHomeScreen(
                         Text(selectedTab.title, color = Color(0xFF9FB5D5), fontSize = 13.sp)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = { creatingConversation = true },
+                            enabled = userId != null
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = "ساخت گروه یا کانال", tint = blue)
+                        }
                         IconButton(
                             onClick = { scope.launch { refreshConversations() } },
                             enabled = !loading
