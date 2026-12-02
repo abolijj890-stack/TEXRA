@@ -61,9 +61,15 @@ private fun TexraApp() {
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "نسخهٔ بومی اندروید در حال ساخت است",
+                        text = "پیام‌رسان آینده‌نگر شما",
                         color = Color(0xFFB7C7E2),
                         fontSize = 14.sp
+                    )
+                    Text(
+                        text = "NATIVE ANDROID • 1.0.0",
+                        color = Color(0xFF6D8BAF),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Medium
                     )
                 }
             }
