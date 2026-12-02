@@ -39,7 +39,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun TexraContactsScreen(userId: String) {
+fun TexraContactsScreen(userId: String, onOpenProfile: (TexraProfileDto) -> Unit) {
     val navy = Color(0xFF080E1B)
     val panel = Color(0xFF111D30)
     val blue = Color(0xFF55C8FF)
@@ -128,7 +128,7 @@ fun TexraContactsScreen(userId: String) {
                 } else {
                     items(results, key = { it.userId }) { profile ->
                         Row(
-                            modifier = Modifier.fillMaxWidth().background(panel, RoundedCornerShape(16.dp)).padding(12.dp),
+                            modifier = Modifier.fillMaxWidth().background(panel, RoundedCornerShape(16.dp)).clickable { onOpenProfile(profile) }.padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
@@ -184,7 +184,7 @@ fun TexraContactsScreen(userId: String) {
             } else {
                 items(contacts, key = { "saved-${it.userId}" }) { profile ->
                     Row(
-                        modifier = Modifier.fillMaxWidth().background(panel, RoundedCornerShape(16.dp)).padding(12.dp),
+                        modifier = Modifier.fillMaxWidth().background(panel, RoundedCornerShape(16.dp)).clickable { onOpenProfile(profile) }.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
