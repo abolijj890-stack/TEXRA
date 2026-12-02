@@ -30,7 +30,18 @@ data class TexraProfileDto(
     @SerialName("user_id") val userId: String,
     val username: String? = null,
     @SerialName("display_name") val displayName: String? = null,
-    @SerialName("avatar_url") val avatarUrl: String? = null
+    @SerialName("avatar_url") val avatarUrl: String? = null,
+    val bio: String? = null,
+    @SerialName("avatar_background_url") val avatarBackgroundUrl: String? = null,
+    @SerialName("music_url") val musicUrl: String? = null,
+    @SerialName("music_name") val musicName: String? = null,
+    @SerialName("first_name") val firstName: String? = null,
+    @SerialName("last_name") val lastName: String? = null,
+    @SerialName("birth_date") val birthDate: String? = null,
+    @SerialName("channel_id") val channelId: String? = null,
+    @SerialName("channel_name") val channelName: String? = null,
+    @SerialName("channel_members") val channelMembers: Int? = null,
+    @SerialName("channel_last_post") val channelLastPost: String? = null
 )
 
 data class ConversationItem(
@@ -43,6 +54,13 @@ data class ConversationItem(
 )
 
 object ConversationRepository {
+    suspend fun loadProfile(userId: String): TexraProfileDto {
+        return TexraSupabase.client.from("texra_profiles")
+            .select { filter { eq("user_id", userId) } }
+            .decodeList<TexraProfileDto>()
+            .firstOrNull() ?: error("پروفایل کاربر پیدا نشد.")
+    }
+
     suspend fun searchUsers(query: String): List<TexraProfileDto> {
         val cleanQuery = query.trim().removePrefix("@")
         if (cleanQuery.length < 2) return emptyList()
