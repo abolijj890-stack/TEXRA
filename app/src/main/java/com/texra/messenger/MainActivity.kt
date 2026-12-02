@@ -13,11 +13,11 @@ class MainActivity : ComponentActivity() {
             setPadding(48, 64, 48, 48)
         }
         root.addView(TextView(this).apply {
-            text = "TEXRA — ComponentActivity test"
+            text = "TEXRA — ComponentActivity 1.9.3 test"
             textSize = 22f
         })
         root.addView(TextView(this).apply {
-            text = "این نسخه فقط ComponentActivity است و Compose را اجرا نمی‌کند."
+            text = "این نسخه فقط ComponentActivity نسخه 1.9.3 است؛ Compose اجرا نمی‌شود."
             textSize = 16f
         })
         setContentView(root)
