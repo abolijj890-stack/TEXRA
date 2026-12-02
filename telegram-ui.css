@@ -3329,3 +3329,5 @@ html[data-texra-theme] body #profileImageViewer #profileImageBackBtn{
 @media(max-width:520px){.owner-admin-card{padding:16px;border-radius:19px}.owner-admin-stats{gap:7px}.owner-admin-stats article{padding:11px 8px}.owner-admin-stats article span{font-size:10px}.owner-admin-stats article strong{font-size:21px}.owner-admin-entry{align-items:flex-start;flex-direction:column}.owner-admin-entry button{align-self:stretch}}
 html[data-texra-theme="dark"] .owner-admin-card{--text-primary:#eef4fc;--text-secondary:#9eafc4;--panel-bg:#111d2d}
 html[data-texra-theme="light"] .owner-admin-card{--text-primary:#17263b;--text-secondary:#78869a;--panel-bg:#fff}
+
+.owner-admin-entry.hidden{display:none!important}
