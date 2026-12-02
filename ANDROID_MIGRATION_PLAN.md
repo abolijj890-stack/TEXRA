@@ -38,6 +38,11 @@ Build a native Android application that reproduces the existing TEXRA website's 
 4. Build and validate incrementally; do not ship a partial APK as a complete replacement.
 5. Keep account identity and backend data compatible with the existing TEXRA service.
 
+## Branding asset approved
+- User supplied the official TEXRA MESSENGER logo artwork: a square, blue-neon space-themed emblem.
+- Use this artwork as the visual source for the Android launcher icon and app splash screen.
+- Preserve the supplied logo artwork; prepare Android-specific adaptive-icon crops and splash sizing from the same source without redesigning the mark.
+
 ## Initial status
 - Migration branch created from `main`: `texra-android-native`.
 - Initial inspection confirms the current repository client is a web app. No existing Gradle/Android project was found in the initial code search.
