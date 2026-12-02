@@ -1,6 +1,8 @@
 const SUPABASE_URL='https://tmyjubzteykpthtrroef.supabase.co';
 const SUPABASE_KEY='sb_publishable_7Q27_Dpb7msTgltOYh7BKQ_yQJyzKHB';
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'texra-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+const ACTIVE_ACCOUNT_SLOT=localStorage.getItem('texra-active-account')==='second'?'second':'main';
+const ACTIVE_AUTH_STORAGE_KEY=ACTIVE_ACCOUNT_SLOT==='second'?'texra-auth-v2':'texra-auth-v1';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:ACTIVE_AUTH_STORAGE_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
 const $=id=>document.getElementById(id);
 let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false,selectedProfileChannel=null;
 let blockedUserIds=new Set();
@@ -762,7 +764,7 @@ async function showPendingAdminWarnings(){
  if(ackError)console.warn('[TEXRA moderation] warning acknowledgement failed:',ackError.message);
 }
 
-async function showDashboard(user){if(!user?.id)return;if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;if(dashboardInitPromise&&dashboardInitUserId===user.id)return dashboardInitPromise;dashboardInitUserId=user.id;dashboardInitPromise=(async()=>{currentUser=user;$('ownerAdminSection')?.classList.toggle('hidden',!isTexraOwner(user));connectTexraPresence(user.id);$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');const {data:myProfile}=await client.from('texra_profiles').select('username,display_name,avatar_url,avatar_background_url,bio,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(myProfile){$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;document.body.dataset.loaded='yes';setMainScreen('chats');await loadConversations();await showPendingAdminWarnings();setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');connectTexraRealtime(user.id);await consumeInviteLink()})().finally(()=>{dashboardInitPromise=null;dashboardInitUserId=null});return dashboardInitPromise}
+async function showDashboard(user){if(!user?.id)return;try{localStorage.setItem('texra-account-meta-'+ACTIVE_ACCOUNT_SLOT,JSON.stringify({id:user.id,email:user.email||'',name:user.user_metadata?.display_name||(user.email?user.email.split('@')[0]:'کاربر TEXRA')}))}catch(e){}if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;if(dashboardInitPromise&&dashboardInitUserId===user.id)return dashboardInitPromise;dashboardInitUserId=user.id;dashboardInitPromise=(async()=>{currentUser=user;$('ownerAdminSection')?.classList.toggle('hidden',!isTexraOwner(user));connectTexraPresence(user.id);$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');const {data:myProfile}=await client.from('texra_profiles').select('username,display_name,avatar_url,avatar_background_url,bio,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(myProfile){$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;document.body.dataset.loaded='yes';setMainScreen('chats');await loadConversations();await showPendingAdminWarnings();setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');connectTexraRealtime(user.id);await consumeInviteLink()})().finally(()=>{dashboardInitPromise=null;dashboardInitUserId=null});return dashboardInitPromise}
 
 async function consumeInviteLink(){
  const params=new URLSearchParams(location.search);
@@ -1610,7 +1612,32 @@ document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('c
  if(screen==='settings'){$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;}
  setMainScreen(screen)
 }));
-$('focusSearchBtn').addEventListener('click',()=>$('searchInput').focus());$('settingsLogout').addEventListener('click',logout);$('settingsWallpaper').addEventListener('click',openWallpaper);$('settingsSupport').addEventListener('click',()=>location.href='mailto:texra.ir@gmail.com?subject=TEXRA%20Support');
+$('focusSearchBtn').addEventListener('click',()=>$('searchInput').focus());$('settingsLogout').addEventListener('click',logout);
+function readTexraAccountMeta(slot){try{const raw=localStorage.getItem('texra-account-meta-'+slot);return raw?JSON.parse(raw):null}catch(e){return null}}
+function openTexraAccountManager(){
+ const overlay=$('accountSwitchOverlay');if(!overlay)return;
+ const list=$('accountSwitchList');list.replaceChildren();
+ [{slot:'main',label:'حساب اول'},{slot:'second',label:'حساب دوم'}].forEach(entry=>{
+  const meta=readTexraAccountMeta(entry.slot);
+  const card=document.createElement('button');card.type='button';card.className='account-switch-item'+(entry.slot===ACTIVE_ACCOUNT_SLOT?' active':'');
+  const avatar=document.createElement('span');avatar.className='account-switch-avatar';avatar.textContent=(meta?.name||entry.label||'T').trim().slice(0,1).toUpperCase();
+  const copy=document.createElement('span');copy.className='account-switch-copy';
+  const name=document.createElement('strong');name.textContent=meta?.name||entry.label;
+  const detail=document.createElement('small');detail.textContent=meta?.email||(entry.slot==='second'?'برای افزودن، اینجا بزن':'حساب اصلی');
+  copy.append(name,detail);
+  const state=document.createElement('span');state.className='account-switch-state';state.textContent=entry.slot===ACTIVE_ACCOUNT_SLOT?'فعال':meta?'تعویض':'افزودن';
+  card.append(avatar,copy,state);
+  card.addEventListener('click',()=>{if(entry.slot===ACTIVE_ACCOUNT_SLOT){overlay.classList.remove('show');return}localStorage.setItem('texra-active-account',entry.slot);location.reload()});
+  list.append(card);
+ });
+ const note=$('accountSwitchNote');
+ if(note)note.textContent=readTexraAccountMeta('second')?'هر حساب نشست ورود مستقل خودش را دارد.':'با انتخاب حساب دوم، صفحه ورود باز می‌شود؛ ایمیل حساب دومت را وارد کن.';
+ overlay.classList.add('show');
+}
+$('manageAccountsBtn')?.addEventListener('click',openTexraAccountManager);
+$('accountSwitchClose')?.addEventListener('click',()=>$('accountSwitchOverlay').classList.remove('show'));
+$('accountSwitchOverlay')?.addEventListener('click',e=>{if(e.target===$('accountSwitchOverlay'))$('accountSwitchOverlay').classList.remove('show')});
+$('settingsWallpaper').addEventListener('click',openWallpaper);$('settingsSupport').addEventListener('click',()=>location.href='mailto:texra.ir@gmail.com?subject=TEXRA%20Support');
 $('chatMoreBtn').addEventListener('click',openChatOptions);
 $('chatOptionsOverlay').addEventListener('click',e=>{if(e.target===$('chatOptionsOverlay'))closeChatOptions()});
 $('chatOptionsOverlay').querySelectorAll('[data-chat-action]').forEach(b=>b.addEventListener('click',()=>handleChatAction(b.dataset.chatAction)));
