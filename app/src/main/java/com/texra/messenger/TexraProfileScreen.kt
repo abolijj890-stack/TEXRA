@@ -1,5 +1,6 @@
 package com.texra.messenger
 
+import android.media.MediaPlayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,23 +12,35 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 
 @Composable
 fun TexraProfileScreen(
@@ -40,57 +53,164 @@ fun TexraProfileScreen(
     val navy = Color(0xFF080E1B)
     val panel = Color(0xFF111D30)
     val blue = Color(0xFF55C8FF)
+    var player by remember(profile.musicUrl) { mutableStateOf<MediaPlayer?>(null) }
+    var playing by remember(profile.musicUrl) { mutableStateOf(false) }
+    var musicError by remember(profile.musicUrl) { mutableStateOf(false) }
+
+    DisposableEffect(profile.musicUrl) {
+        onDispose {
+            player?.release()
+            player = null
+        }
+    }
+
     Column(
-        modifier = Modifier.fillMaxSize().background(navy).padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier = Modifier.fillMaxSize().background(navy)
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت", tint = Color.White)
             }
-            Text("پروفایل کاربر", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text("اطلاعات پروفایل", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
         }
-        Spacer(Modifier.height(42.dp))
-        Box(
-            Modifier.size(104.dp).background(Color(0xFF1C3B5C), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Text((profile.displayName ?: profile.username ?: "T").take(1), color = blue, fontSize = 38.sp, fontWeight = FontWeight.Bold)
-        }
-        Spacer(Modifier.height(18.dp))
-        Text(profile.displayName ?: "کاربر TEXRA", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(6.dp))
-        Text("@${profile.username ?: "بدون شناسه"}", color = Color(0xFF9FB5D5), fontSize = 14.sp)
-        Spacer(Modifier.height(24.dp))
+
         Column(
-            Modifier.fillMaxWidth().background(panel, RoundedCornerShape(18.dp)).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("شناسه کاربری", color = Color(0xFF9FB5D5), fontSize = 12.sp)
-            Text("@${profile.username ?: "ثبت نشده"}", color = Color.White, fontWeight = FontWeight.Medium)
-            Text("شناسه حساب", color = Color(0xFF9FB5D5), fontSize = 12.sp)
-            Text(profile.userId, color = Color.White, fontSize = 12.sp)
+            Box(
+                Modifier.fillMaxWidth().height(150.dp).background(Color(0xFF152A43), RoundedCornerShape(22.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (!profile.avatarBackgroundUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = profile.avatarBackgroundUrl,
+                        contentDescription = "پس‌زمینه پروفایل",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Text("TEXRA", color = Color(0xFF294766), fontSize = 30.sp, fontWeight = FontWeight.Black)
+                }
+                Box(
+                    Modifier.size(112.dp).background(Color(0xFF1C3B5C), CircleShape).padding(3.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (!profile.avatarUrl.isNullOrBlank()) {
+                        AsyncImage(
+                            model = profile.avatarUrl,
+                            contentDescription = "تصویر پروفایل",
+                            modifier = Modifier.fillMaxSize().background(Color(0xFF1C3B5C), CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Text((profile.displayName ?: profile.username ?: "T").take(1), color = blue, fontSize = 40.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(profile.displayName?.takeIf { it.isNotBlank() } ?: "کاربر TEXRA", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(5.dp))
+            Text("@${profile.username ?: "بدون شناسه"}", color = Color(0xFF9FB5D5), fontSize = 14.sp)
+
+            Spacer(Modifier.height(18.dp))
+            Surface(color = panel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ProfileInfoRow("نام", listOfNotNull(profile.firstName, profile.lastName).joinToString(" ").ifBlank { "ثبت نشده" })
+                    ProfileInfoRow("تاریخ تولد", profile.birthDate ?: "ثبت نشده")
+                    ProfileInfoRow("شناسه کاربری", "@${profile.username ?: "ثبت نشده"}")
+                    ProfileInfoRow("بیوگرافی", profile.bio?.takeIf { it.isNotBlank() } ?: "بیو ندارد")
+                }
+            }
+
+            if (!profile.musicUrl.isNullOrBlank()) {
+                Spacer(Modifier.height(12.dp))
+                Surface(color = panel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        IconButton(
+                            onClick = {
+                                try {
+                                    if (playing) {
+                                        player?.pause()
+                                        playing = false
+                                    } else if (player != null) {
+                                        player?.start()
+                                        playing = true
+                                    } else {
+                                        val mp = MediaPlayer()
+                                        player = mp
+                                        mp.setDataSource(profile.musicUrl)
+                                        mp.setOnPreparedListener { it.start(); playing = true }
+                                        mp.setOnCompletionListener { playing = false }
+                                        mp.setOnErrorListener { _, _, _ -> playing = false; musicError = true; true }
+                                        mp.prepareAsync()
+                                    }
+                                } catch (_: Exception) {
+                                    musicError = true
+                                    playing = false
+                                }
+                            }
+                        ) {
+                            Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = "پخش موسیقی", tint = blue)
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text("موسیقی پروفایل", color = blue, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(profile.musicName?.takeIf { it.isNotBlank() } ?: "موسیقی انتخاب‌شده", color = Color.White)
+                            if (musicError) Text("پخش موسیقی ممکن نشد.", color = Color(0xFFFFB4AB), fontSize = 11.sp)
+                        }
+                    }
+                }
+            }
+
+            if (!profile.channelId.isNullOrBlank()) {
+                Spacer(Modifier.height(12.dp))
+                Surface(color = panel, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text("کانال متصل", color = blue, fontWeight = FontWeight.Bold)
+                        Text(profile.channelName ?: "کانال TEXRA", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                        if (profile.channelMembers != null) Text("${profile.channelMembers} مشترک", color = Color(0xFF9FB5D5), fontSize = 12.sp)
+                        if (!profile.channelLastPost.isNullOrBlank()) Text("آخرین فعالیت: ${profile.channelLastPost}", color = Color(0xFF9FB5D5), fontSize = 12.sp)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(18.dp))
+            Button(
+                onClick = onToggleContact,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isContact) Color(0xFF3A2630) else Color(0xFF203B5E),
+                    contentColor = Color.White
+                )
+            ) {
+                Text(if (isContact) "حذف از مخاطبین" else "افزودن به مخاطبین", fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(10.dp))
+            Button(
+                onClick = onMessage,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = blue, contentColor = navy)
+            ) {
+                Icon(Icons.Default.Chat, contentDescription = null)
+                Spacer(Modifier.size(8.dp))
+                Text("ارسال پیام", fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(28.dp))
         }
-        Spacer(Modifier.height(22.dp))
-        Button(
-            onClick = onToggleContact,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = if (isContact) Color(0xFF3A2630) else Color(0xFF203B5E),
-                contentColor = Color.White
-            )
-        ) {
-            Text(if (isContact) "حذف از مخاطبین" else "افزودن به مخاطبین", fontWeight = FontWeight.Bold)
-        }
-        Spacer(Modifier.height(10.dp))
-        Button(
-            onClick = onMessage,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = blue, contentColor = navy)
-        ) {
-            Icon(Icons.Default.Chat, contentDescription = null)
-            Spacer(Modifier.size(8.dp))
-            Text("ارسال پیام", fontWeight = FontWeight.Bold)
-        }
+    }
+}
+
+@Composable
+private fun ProfileInfoRow(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(label, color = Color(0xFF9FB5D5), fontSize = 12.sp)
+        Text(value, color = Color.White, fontSize = 14.sp)
     }
 }
