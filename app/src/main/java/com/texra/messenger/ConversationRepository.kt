@@ -1,6 +1,8 @@
 package com.texra.messenger
 
 import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.query.filter.eq
+import io.github.jan.supabase.postgrest.query.filter.neq
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
