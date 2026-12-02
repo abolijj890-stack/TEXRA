@@ -264,19 +264,24 @@
 </div>
 <div class="profile-image-viewer" id="profileImageViewer" aria-hidden="true"><div class="profile-image-viewer-toolbar"><button type="button" id="profileImageBackBtn" aria-label="بازگشت"><span aria-hidden="true">‹</span> بازگشت</button><div class="profile-image-viewer-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>عکس پروفایل</span></div></div><div class="profile-image-viewer-stage"><img id="profileImageFull" alt="عکس کامل پروفایل"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=multi-account-owner-20261203-2"></script>
+<script src="app.js?v=account-manager-theme-fix-20261203-3"></script>
 <style>
-.texra-manage-accounts-btn{width:100%;display:flex;align-items:center;gap:12px;margin:10px 0 16px;padding:13px 15px;border:1px solid rgba(95,174,255,.2);border-radius:16px;background:linear-gradient(120deg,rgba(43,106,164,.18),rgba(22,35,58,.65));color:inherit;text-align:right;cursor:pointer}
-.texra-manage-accounts-btn>span:first-child{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:rgba(85,200,255,.13);color:#55c8ff;font-size:23px}
-.texra-manage-accounts-btn>span:nth-child(2){display:grid;gap:4px;flex:1}.texra-manage-accounts-btn b{font-size:13px}.texra-manage-accounts-btn small{font-size:11px;color:#91a9c9}.texra-manage-accounts-btn i{font-style:normal;color:#91a9c9;font-size:22px}
-.account-switch-overlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,8,18,.72);backdrop-filter:blur(12px)}.account-switch-overlay.show{display:flex}
-.account-switch-card{width:min(100%,440px);max-height:min(80vh,620px);overflow:auto;padding:22px;border:1px solid rgba(112,177,255,.22);border-radius:24px;background:linear-gradient(155deg,#172943,#0b1424 75%);color:#f4f8ff;box-shadow:0 24px 80px rgba(0,0,0,.42)}
-.account-switch-card header{display:flex;align-items:center;justify-content:space-between}.account-switch-card header small{font-size:10px;letter-spacing:2px;color:#55c8ff}.account-switch-card h2{margin:5px 0 0;font-size:20px}.account-switch-card header>button{width:36px;height:36px;border:0;border-radius:12px;background:rgba(255,255,255,.08);color:white;font-size:24px;cursor:pointer}
-.account-switch-note{font-size:12px;color:#9eb3d1;margin:14px 0}.account-switch-list{display:grid;gap:9px}
-.account-switch-item{width:100%;display:flex;align-items:center;gap:11px;padding:12px;border:1px solid rgba(151,184,225,.13);border-radius:16px;background:rgba(255,255,255,.035);color:inherit;text-align:right;cursor:pointer}.account-switch-item.active{border-color:rgba(85,200,255,.65);background:rgba(85,200,255,.09)}
-.account-switch-avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#28618d,#172f50);color:#7edaff;font-weight:800}
-.account-switch-copy{min-width:0;display:grid;gap:4px;flex:1}.account-switch-copy strong{font-size:13px}.account-switch-copy small{font-size:11px;color:#9eb3d1;overflow-wrap:anywhere}.account-switch-state{font-size:11px;color:#70d5ff;white-space:nowrap}
-.account-switch-security{margin-top:14px;padding:11px;border-radius:12px;background:rgba(255,255,255,.045);font-size:11px;line-height:1.9;color:#9eb3d1}
+/* TEXRA account manager — inherits the active messenger theme */
+.texra-manage-accounts-btn{width:100%;display:flex;align-items:center;gap:12px;margin:10px 0 16px;padding:13px 15px;border:1px solid var(--tx-ui-border,rgba(95,174,255,.2));border-radius:16px;background:var(--tx-ui-bg,rgba(22,35,58,.65));color:var(--tx-ui-text,inherit);text-align:right;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.texra-manage-accounts-btn:active{transform:scale(.99)}
+.texra-manage-accounts-btn>span:first-child{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--tx-ui-accent,#2489e8) 13%,transparent);color:var(--tx-ui-accent,#2489e8);font-size:23px}
+.texra-manage-accounts-btn>span:nth-child(2){display:grid;gap:4px;flex:1}.texra-manage-accounts-btn b{font-size:13px}.texra-manage-accounts-btn small{font-size:11px;color:var(--tx-ui-muted,#718397)}.texra-manage-accounts-btn i{font-style:normal;color:var(--tx-ui-muted,#718397);font-size:22px}
+.account-switch-overlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,8,18,.48);backdrop-filter:blur(12px)}
+.account-switch-overlay.show{display:flex}
+.account-switch-card{--account-accent:var(--tx-ui-accent,#2489e8);width:min(100%,440px);max-height:min(80vh,620px);overflow:auto;padding:22px;border:1px solid var(--tx-ui-border,#dbe5ee);border-radius:24px;background:var(--tx-profile-card,var(--tx-surface,#fff));color:var(--tx-profile-text,var(--tx-ui-text,#17212b));box-shadow:0 24px 80px rgba(0,0,0,.24)}
+.account-switch-card header{display:flex;align-items:center;justify-content:space-between}.account-switch-card header small{font-size:10px;letter-spacing:2px;color:var(--account-accent)}.account-switch-card h2{margin:5px 0 0;font-size:20px;color:inherit}.account-switch-card header>button{width:36px;height:36px;border:1px solid var(--tx-ui-border,#dbe5ee);border-radius:12px;background:var(--tx-ui-bg,#edf3f8);color:var(--tx-ui-text,#17212b);font-size:24px;cursor:pointer}
+.account-switch-note{font-size:12px;color:var(--tx-ui-muted,#718397);margin:14px 0}.account-switch-list{display:grid;gap:9px}
+.account-switch-item{width:100%;display:flex;align-items:center;gap:11px;padding:12px;border:1px solid var(--tx-ui-border,#dbe5ee);border-radius:16px;background:var(--tx-ui-bg,#edf3f8);color:var(--tx-ui-text,#17212b);text-align:right;cursor:pointer;transition:border-color .2s,background .2s}
+.account-switch-item.active{border-color:var(--account-accent);background:color-mix(in srgb,var(--account-accent) 9%,var(--tx-ui-bg,#edf3f8))}
+.account-switch-avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--account-accent) 16%,var(--tx-ui-bg,#edf3f8));color:var(--account-accent);font-weight:800}
+.account-switch-copy{min-width:0;display:grid;gap:4px;flex:1}.account-switch-copy strong{font-size:13px;color:var(--tx-ui-text,#17212b)}.account-switch-copy small{font-size:11px;color:var(--tx-ui-muted,#718397);overflow-wrap:anywhere}.account-switch-state{font-size:11px;color:var(--account-accent);white-space:nowrap}
+.account-switch-security{margin-top:14px;padding:11px;border-radius:12px;background:var(--tx-ui-bg,#edf3f8);font-size:11px;line-height:1.9;color:var(--tx-ui-muted,#718397)}
+html[data-texra-theme="dark"] .account-switch-card{background:var(--tx-profile-card,#17212b);color:var(--tx-profile-text,#f2f5f7)}
 @media(max-width:520px){.account-switch-overlay{align-items:flex-end;padding:10px}.account-switch-card{border-radius:24px 24px 18px 18px;padding:19px}}
 </style>
 
