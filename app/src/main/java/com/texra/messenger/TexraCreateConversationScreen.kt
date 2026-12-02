@@ -80,7 +80,7 @@ fun TexraCreateConversationScreen(
             error = null
             try {
                 val mime = context.contentResolver.getType(uri)?.lowercase()
-                    ?: error("نوع تصویر قابل تشخیص نیست.")
+                    ?: throw IllegalStateException("نوع تصویر قابل تشخیص نیست.")
                 require(mime in setOf("image/jpeg", "image/png", "image/webp", "image/gif")) {
                     "فقط تصویر JPG، PNG، WEBP یا GIF قابل انتخاب است."
                 }
