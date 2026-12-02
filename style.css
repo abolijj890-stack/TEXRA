@@ -1067,11 +1067,10 @@ html #app>.conversation .composer{
 }
 
 
-/* Permanent RTL alignment: own messages on physical left, incoming on physical right.
-   The messages column inherits RTL direction: flex-start is right, flex-end is left. */
+/* Own (green) messages stay on the physical right; incoming (white) messages stay on the physical left. */
 html body #app #messages.messages>.bubble.outgoing,
 html body #app.mobile-chat #messages.messages>.bubble.outgoing{
- justify-self:start!important;
+ justify-self:end!important;
  align-self:flex-end!important;
  margin-inline:0!important;
  border-top-left-radius:5px!important;
@@ -1079,7 +1078,7 @@ html body #app.mobile-chat #messages.messages>.bubble.outgoing{
 }
 html body #app #messages.messages>.bubble.incoming,
 html body #app.mobile-chat #messages.messages>.bubble.incoming{
- justify-self:end!important;
+ justify-self:start!important;
  align-self:flex-start!important;
  margin-inline:0!important;
  border-top-left-radius:16px!important;
@@ -1094,9 +1093,9 @@ html body #app.mobile-chat #messages.messages>.bubble.incoming{
 #profilePhoto{position:relative;z-index:4;display:grid;place-items:center;cursor:zoom-in!important;pointer-events:auto!important;touch-action:manipulation}
 #profilePhoto img{display:block;max-width:100%;max-height:100%;pointer-events:none}
 
-/* Permanent horizontal alignment for the LTR one-column CSS grid used by renderMessages */
-#messages .bubble.outgoing,#messages .texra-upload-bubble{justify-self:start!important;align-self:flex-end!important;margin-inline:0!important}
-#messages .bubble.incoming{justify-self:end!important;align-self:flex-start!important;margin-inline:0!important}
+/* LTR grid alignment: own messages and uploads right, received messages left. */
+#messages .bubble.outgoing,#messages .texra-upload-bubble{justify-self:end!important;align-self:flex-end!important;margin-inline:0!important}
+#messages .bubble.incoming{justify-self:start!important;align-self:flex-start!important;margin-inline:0!important}
 
 /* TEXRA message read receipts */
 .bubble time .message-read-ticks{display:inline-block;margin-inline-start:2px;color:currentColor;font-size:11px;font-weight:800;letter-spacing:-2px;direction:ltr;unicode-bidi:isolate}
