@@ -399,7 +399,8 @@ data class NewTexraMessageDto(
     @SerialName("media_url") val mediaUrl: String? = null,
     @SerialName("media_name") val mediaName: String? = null,
     @SerialName("media_mime_type") val mediaMimeType: String? = null,
-    @SerialName("media_size") val mediaSize: Long? = null
+    @SerialName("media_size") val mediaSize: Long? = null,
+    @SerialName("reply_to") val replyTo: String? = null
 )
 
 @Serializable
