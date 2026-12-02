@@ -583,6 +583,38 @@ object ChatRepository {
         }
     }
 
+    suspend fun editMessage(messageId: String, newBody: String) {
+        require(newBody.isNotBlank()) { "متن پیام نمی‌تواند خالی باشد." }
+        TexraSupabase.client.postgrest.rpc(
+            "texra_edit_message",
+            parameters = buildJsonObject {
+                put("p_message_id", messageId)
+                put("p_new_body", newBody.trim())
+            }
+        )
+    }
+
+    suspend fun deleteMessage(messageId: String, forEveryone: Boolean) {
+        TexraSupabase.client.postgrest.rpc(
+            "texra_delete_message",
+            parameters = buildJsonObject {
+                put("p_message_id", messageId)
+                put("p_for_everyone", forEveryone)
+            }
+        )
+    }
+
+    suspend fun pinMessage(messageId: String, forEveryone: Boolean, pinned: Boolean) {
+        TexraSupabase.client.postgrest.rpc(
+            "texra_pin_message",
+            parameters = buildJsonObject {
+                put("p_message_id", messageId)
+                put("p_for_everyone", forEveryone)
+                put("p_pinned", pinned)
+            }
+        )
+    }
+
     suspend fun markRead(conversationId: String) {
         TexraSupabase.client.postgrest.rpc(
             "texra_mark_conversation_read",
