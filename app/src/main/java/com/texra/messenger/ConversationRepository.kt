@@ -53,7 +53,37 @@ data class ConversationItem(
     val peerUserId: String? = null
 )
 
+@Serializable
+data class TexraProfileEditDto(
+    @SerialName("display_name") val displayName: String,
+    @SerialName("first_name") val firstName: String,
+    @SerialName("last_name") val lastName: String,
+    @SerialName("birth_date") val birthDate: String?,
+    val username: String,
+    val bio: String,
+    @SerialName("avatar_url") val avatarUrl: String?,
+    @SerialName("avatar_background_url") val avatarBackgroundUrl: String?,
+    @SerialName("music_url") val musicUrl: String?,
+    @SerialName("music_name") val musicName: String?
+)
+
 object ConversationRepository {
+    suspend fun updateProfile(userId: String, edit: TexraProfileEditDto): TexraProfileDto {
+        TexraSupabase.client.from("texra_profiles").update({
+            set("display_name", edit.displayName)
+            set("first_name", edit.firstName)
+            set("last_name", edit.lastName)
+            set("birth_date", edit.birthDate)
+            set("username", edit.username)
+            set("bio", edit.bio)
+            set("avatar_url", edit.avatarUrl)
+            set("avatar_background_url", edit.avatarBackgroundUrl)
+            set("music_url", edit.musicUrl)
+            set("music_name", edit.musicName)
+        }) { filter { eq("user_id", userId) } }
+        return loadProfile(userId)
+    }
+
     suspend fun loadProfile(userId: String): TexraProfileDto {
         return TexraSupabase.client.from("texra_profiles")
             .select { filter { eq("user_id", userId) } }
