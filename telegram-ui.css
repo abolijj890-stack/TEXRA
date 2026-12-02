@@ -3385,3 +3385,9 @@ html[data-texra-theme="light"] .owner-admin-card{--text-primary:#17263b;--text-s
 .user-report-choices button i{font-style:normal;color:#a0a0a0;font-size:27px;font-weight:300}
 .user-report-choices button:disabled{opacity:.55}
 @media(min-width:650px){.user-report-overlay{align-items:center;padding:20px}.user-report-sheet{max-width:560px;border-radius:20px}}
+
+.owner-admin-report-history{flex:1 0 100%;width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:1px solid var(--border-color,rgba(128,150,180,.25));border-radius:12px;background:var(--panel-bg,rgba(128,150,180,.06));display:grid;gap:9px;min-width:0}
+.owner-admin-report-history[hidden]{display:none}
+.owner-admin-report-history-entry{display:grid;gap:4px;padding-bottom:8px;border-bottom:1px solid var(--border-color,rgba(128,150,180,.2));overflow-wrap:anywhere}
+.owner-admin-report-history-entry:last-child{padding-bottom:0;border-bottom:0}
+.owner-admin-report-history-entry small{font-size:11px;line-height:1.7;color:var(--text-secondary,#78869a)}
