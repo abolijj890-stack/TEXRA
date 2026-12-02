@@ -72,7 +72,9 @@ fun TexraChatScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
 
     suspend fun refreshMessages() {
-        messages = ChatRepository.loadMessages(conversation.id, currentUserId)
+        val latestMessages = ChatRepository.loadMessages(conversation.id, currentUserId)
+        // Avoid replacing the LazyColumn data when the server response is unchanged.
+        if (latestMessages != messages) messages = latestMessages
         messagesLoaded = true
         error = null
     }
@@ -148,7 +150,9 @@ fun TexraChatScreen(
     }
 
     LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
+        // Jump directly to the newest message; an animated scroll here looked like
+        // the whole conversation briefly jumped after every send/realtime update.
+        if (messages.isNotEmpty()) listState.scrollToItem(messages.lastIndex)
     }
 
     Column(modifier = Modifier.fillMaxSize().background(navy).imePadding()) {
@@ -169,9 +173,8 @@ fun TexraChatScreen(
             }
             IconButton(onClick = {
                 scope.launch {
-                    loading = true
+                    // Refresh in the background without replacing the chat with a spinner.
                     try { refreshMessages() } catch (e: Exception) { error = e.message }
-                    finally { loading = false }
                 }
             }) { Icon(Icons.Default.Refresh, contentDescription = "بارگذاری دوباره", tint = blue) }
         }
