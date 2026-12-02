@@ -91,6 +91,7 @@ fun TexraChatScreen(
     var draft by remember(conversation.id) { mutableStateOf("") }
     var replyingTo by remember(conversation.id) { mutableStateOf<ChatMessage?>(null) }
     var selectedMessage by remember(conversation.id) { mutableStateOf<ChatMessage?>(null) }
+    var pendingActionMessage by remember(conversation.id) { mutableStateOf<ChatMessage?>(null) }
     var showEditMessageDialog by remember { mutableStateOf(false) }
     var showDeleteMessageDialog by remember { mutableStateOf(false) }
     var editMessageText by remember { mutableStateOf("") }
@@ -561,6 +562,7 @@ fun TexraChatScreen(
                         TextButton(
                             onClick = {
                                 editMessageText = message.body
+                                pendingActionMessage = message
                                 selectedMessage = null
                                 showEditMessageDialog = true
                             },
@@ -569,6 +571,7 @@ fun TexraChatScreen(
                     }
                     TextButton(
                         onClick = {
+                            pendingActionMessage = message
                             selectedMessage = null
                             showDeleteMessageDialog = true
                         },
@@ -595,14 +598,14 @@ fun TexraChatScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val target = selectedMessage
-                    val message = messages.firstOrNull { it.id == target?.id }
+                    val message = pendingActionMessage?.let { target -> messages.firstOrNull { it.id == target.id } }
                     if (message == null || editMessageText.isBlank()) {
                         showEditMessageDialog = false
                     } else scope.launch {
                         try {
                             ChatRepository.editMessage(message.id, editMessageText)
                             showEditMessageDialog = false
+                            pendingActionMessage = null
                             refreshMessages()
                         } catch (e: Exception) { error = e.message ?: "ویرایش پیام ناموفق بود." }
                     }
@@ -620,11 +623,12 @@ fun TexraChatScreen(
             confirmButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     TextButton(onClick = {
-                        val target = selectedMessage
+                        val target = pendingActionMessage
                         if (target != null) scope.launch {
                             try {
                                 ChatRepository.deleteMessage(target.id, false)
                                 showDeleteMessageDialog = false
+                                pendingActionMessage = null
                                 refreshMessages()
                             } catch (e: Exception) { error = e.message ?: "حذف پیام ناموفق بود." }
                         }
