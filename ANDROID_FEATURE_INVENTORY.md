@@ -91,3 +91,8 @@ This inventory is derived from the current web client source (`index.html` and `
 - [ ] Native authentication
 - [ ] Native conversation shell and data layer
 - [ ] Remaining feature migration and Android testing
+
+
+## Native read-receipt implementation note
+
+The current native Android scaffold contains authentication only; it does not yet contain a conversation list, message timeline, or chat screen. Therefore the read-receipt behavior cannot honestly be marked implemented or tested in the APK yet. When the native chat screen is added, it must call `texra_mark_conversation_read` only after incoming messages are displayed while the app is foregrounded, subscribe to `conversation_members` UPDATE events for the active conversation, filter the other participant's `user_id`, and update outgoing message tick state directly from `last_read_at` without reloading the full message list. The web client already implements this live-update path on `main`.
