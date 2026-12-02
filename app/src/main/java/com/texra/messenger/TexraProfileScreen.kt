@@ -64,7 +64,7 @@ fun TexraProfileScreen(
     var musicError by remember(profile.musicUrl) { mutableStateOf(false) }
     var showReportDialog by remember { mutableStateOf(false) }
 
-    DisposableEffect(profile.musicUrl) {
+    DisposableEffect(player) {
         onDispose {
             player?.release()
             player = null
