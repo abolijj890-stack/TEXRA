@@ -154,9 +154,9 @@ function connectActiveConversationRealtime(conversationId){
    scheduleRealtimeMessageLoad(conversationId);
    scheduleRealtimeSync();
   })
-  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'conversation_members',filter:'conversation_id=eq.'+conversationId},()=>{
-   // A recipient opening this chat updates last_read_at; refresh outgoing read ticks.
-   scheduleRealtimeMessageLoad(conversationId);
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'conversation_members',filter:'conversation_id=eq.'+conversationId},payload=>{
+   // Update read ticks directly from the live row; do not reload the whole message history.
+   applyLiveReadReceipt(conversationId,payload.new);
   })
   .subscribe((status,error)=>{
    if(status==='SUBSCRIBED')console.info('[TEXRA Chat Realtime] connected',conversationId);
@@ -456,12 +456,17 @@ async function loadMessagesNow(cid){
  const reactionMap=new Map();for(const r of reactionRows||[]){if(!reactionMap.has(r.message_id))reactionMap.set(r.message_id,[]);const arr=reactionMap.get(r.message_id);let found=arr.find(x=>x.reaction===r.reaction);if(found)found.count++;else arr.push({reaction:r.reaction,count:1})}
  const votesByPoll={};if(pollRows?.length){const {data:votes}=await client.from('texra_poll_votes').select('poll_id,user_id,option_index').in('poll_id',pollRows.map(p=>p.id));for(const v of votes||[]){(votesByPoll[v.poll_id]??=[]).push(v)}}
  const c=chats.find(x=>x.id===cid);if(!c)return;
+ c.otherLastReadAt=otherLastReadAt;
  c.messages=visibleRows.map(m=>({...m,mine:m.sender_id===currentUser.id,read:!!(m.sender_id===currentUser.id&&otherLastReadAt&&Date.parse(otherLastReadAt)>=Date.parse(m.created_at)),hidden_at:sm.get(m.id)?.hidden_at||null,user_pinned_at:sm.get(m.id)?.pinned_at||null,reactions:reactionMap.get(m.id)||[]}));
  const hadMessages=!!c.hasMessages;c.hasMessages=hadMessages||rows.length>0;
  c.messagesLoaded=true;
  c.polls=(pollRows||[]).map(p=>({...p,votes:votesByPoll[p.id]||[]}));
  const last=[...c.messages].reverse().find(x=>!x.deleted_for_all_at&&!x.hidden_at);const nextPreview=last?.body||'هنوز پیامی ارسال نشده',nextTime=last?faTime(last.created_at):'';const previewChanged=c.preview!==nextPreview||c.time!==nextTime;c.preview=nextPreview;c.time=nextTime;
- if(activeConversation()?.id===cid)renderMessages();if(previewChanged||hadMessages!==c.hasMessages)renderChats();
+ if(activeConversation()?.id===cid){
+  renderMessages();
+  markConversationReadIfVisible(cid);
+ }
+ if(previewChanged||hadMessages!==c.hasMessages)renderChats();
 }
 let conversationsLoadPromise=null,conversationsLoadAgain=false;
 async function loadConversations(){
@@ -656,13 +661,37 @@ async function handleChatAction(action){
  }
 }
 
+const readReceiptInFlight=new Set();
+async function markConversationReadIfVisible(conversationId){
+ if(!conversationId||!currentUser?.id||activeConversation()?.id!==conversationId||document.visibilityState!=='visible')return;
+ if(readReceiptInFlight.has(conversationId))return;
+ readReceiptInFlight.add(conversationId);
+ try{
+  const {error}=await client.rpc('texra_mark_conversation_read',{p_conversation_id:conversationId});
+  if(error)console.warn('Read receipt:',error.message);
+ }finally{readReceiptInFlight.delete(conversationId)}
+}
+function applyLiveReadReceipt(conversationId,memberRow){
+ const chat=chats.find(item=>item.id===conversationId);
+ if(!chat||chat.type!=='personal'||!memberRow||memberRow.user_id!==chat.otherUserId)return;
+ const next=memberRow.last_read_at||null;
+ if(chat.otherLastReadAt===next)return;
+ chat.otherLastReadAt=next;
+ const stamp=next?Date.parse(next):0;
+ let changed=false;
+ for(const message of chat.messages||[]){
+  if(!message.mine)continue;
+  const read=!!(stamp&&Date.parse(message.created_at)<=stamp);
+  if(message.read!==read){message.read=read;changed=true}
+ }
+ if(changed&&activeConversation()?.id===conversationId)renderMessages();
+}
 function openChat(i) {
   if (i < 0 || !chats[i]) return;
 
   activeChat = i;
   connectActiveConversationRealtime(chats[i].id);
   chats[i].unread = 0;
-  client.rpc('texra_mark_conversation_read',{p_conversation_id:chats[i].id}).then(({error})=>{if(error)console.warn('Read receipt:',error.message)});
 
   $('app').classList.add('chat-screen-open');
   if (window.innerWidth <= 850) $('app').classList.add('mobile-chat');
@@ -671,7 +700,8 @@ function openChat(i) {
   renderChats();
   renderMessages();
   if(chats[i].type==='personal')loadChatLastSeen(chats[i]);
-  if(!chats[i].messagesLoaded)loadMessages(chats[i].id);
+  if(chats[i].messagesLoaded)markConversationReadIfVisible(chats[i].id);
+  else loadMessages(chats[i].id).then(()=>markConversationReadIfVisible(chats[i].id));
 
   requestAnimationFrame(() => {
     const area = $('messages');
