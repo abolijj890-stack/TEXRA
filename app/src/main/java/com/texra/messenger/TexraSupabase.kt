@@ -5,6 +5,7 @@ import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.FlowType
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.realtime.Realtime
 
 /**
  * Public client configuration only. Never put a Supabase service-role/secret key in an Android app.
@@ -26,5 +27,6 @@ object TexraSupabase {
             autoSaveToStorage = true
         }
         install(Postgrest)
+        install(Realtime)
     }
 }
