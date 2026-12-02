@@ -259,6 +259,7 @@ function renderMessages(){
  lastRenderedConversationId=chat?.id||null;lastRenderedMessagesSignature=signature;
  const keepAtBottom=area.scrollHeight-area.scrollTop-area.clientHeight<110;
  const previousScrollTop=area.scrollTop;
+ const reusableBubbles=new Map([...area.querySelectorAll('.bubble[data-message-id]')].map(el=>[String(el.dataset.messageId),el]));
  area.querySelectorAll('.bubble').forEach(e=>e.remove());
  if(!chat){lastRenderedConversationId=null;lastRenderedMessagesSignature='no-active-chat';$('activeName').textContent='گفتگوهای TEXRA';$('activeVerified')?.classList.add('hidden');$('activeAvatar').textContent='T';$('activeStatus').textContent='برای شروع، مخاطبی پیدا کن';return}
  $('activeName').textContent=chat.name;$('activeVerified')?.classList.toggle('hidden',!(chat.type==='personal'&&chat.isVerified));$('activeAvatar').textContent=chat.avatar;renderActiveChatStatus(chat);
@@ -338,7 +339,12 @@ function renderMessages(){
   if(m.reply_to){const r=chat.messages.find(x=>x.id===m.reply_to);if(r){const el=document.createElement('div');el.textContent='↩ '+r.body;el.style.cssText='padding:4px 7px;margin-bottom:5px;border-right:2px solid #63d9ff;color:#b8dcf5;font-size:10px;background:#061b35aa;border-radius:5px';b.insertBefore(el,c)}}
   if(m.pinned_at||m.user_pinned_at){const f=document.createElement('div');f.className='message-flags';f.textContent='📌 سنجاق‌شده';b.append(f)}
   if(m.reactions?.length){const r=document.createElement('div');r.className='message-reactions';r.textContent=m.reactions.map(x=>x.reaction+' '+x.count).join('　');b.append(r)}
-  b.addEventListener('click',()=>openMessageActions(i,b));area.append(b);
+  b.addEventListener('click',()=>openMessageActions(i,b));
+  const renderKey=JSON.stringify([m.body,m.created_at,m.media_url,m.message_type,m.edited_at,m.forwarded_from,m.hidden_at,m.deleted_for_all_at,m.pinned_at,m.user_pinned_at,m.reactions,m.read]);
+  b.dataset.renderKey=renderKey;
+  const reusable=reusableBubbles.get(String(m.id));
+  const renderedBubble=reusable&&reusable.dataset.renderKey===renderKey?reusable:b;
+  area.append(renderedBubble);
   if(messageToAnimateId&&String(m.id)===String(messageToAnimateId)){
    messageToAnimateId=null;
    const composer=$('messageForm');
