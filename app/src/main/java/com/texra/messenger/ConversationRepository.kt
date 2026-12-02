@@ -387,6 +387,7 @@ data class TexraMessageDto(
     @SerialName("media_name") val mediaName: String? = null,
     @SerialName("media_mime_type") val mediaMimeType: String? = null,
     @SerialName("media_size") val mediaSize: Long? = null,
+    @SerialName("reply_to") val replyTo: String? = null,
     @SerialName("deleted_for_all_at") val deletedForAllAt: String? = null
 )
 
