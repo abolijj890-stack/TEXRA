@@ -27,6 +27,7 @@ This inventory is derived from the current web client source (`index.html` and `
 ## D. Messaging
 - [ ] Message timeline and chronological ordering
 - [ ] Realtime updates and reconnect/resync
+- [ ] Instant read receipts: when the recipient actually opens/views incoming messages, update `conversation_members.last_read_at` immediately; sender sees the double-check live through Realtime without polling, manual refresh, or reopening the chat. Do not mark messages read merely because the recipient is online or has the app open elsewhere.
 - [ ] Send text and resize composer
 - [ ] Reply, edit, delete (self / both where authorized), forward, copy
 - [ ] Pin, save, react, message context actions
