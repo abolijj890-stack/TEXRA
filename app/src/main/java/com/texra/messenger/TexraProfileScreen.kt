@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun TexraProfileScreen(
     profile: TexraProfileDto,
+    isContact: Boolean,
+    onToggleContact: () -> Unit,
     onBack: () -> Unit,
     onMessage: () -> Unit
 ) {
@@ -70,6 +72,17 @@ fun TexraProfileScreen(
             Text(profile.userId, color = Color.White, fontSize = 12.sp)
         }
         Spacer(Modifier.height(22.dp))
+        Button(
+            onClick = onToggleContact,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (isContact) Color(0xFF3A2630) else Color(0xFF203B5E),
+                contentColor = Color.White
+            )
+        ) {
+            Text(if (isContact) "حذف از مخاطبین" else "افزودن به مخاطبین", fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(10.dp))
         Button(
             onClick = onMessage,
             modifier = Modifier.fillMaxWidth(),
