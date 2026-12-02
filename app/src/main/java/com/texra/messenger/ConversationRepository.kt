@@ -76,7 +76,7 @@ object ConversationRepository {
         require(safeExtension.isNotBlank()) { "فرمت فایل معتبر نیست." }
         val path = "${userId}/profile/${java.util.UUID.randomUUID()}.${safeExtension}"
         val bucket = TexraSupabase.client.storage["texra-media"]
-        bucket.upload(path, bytes, upsert = false)
+        bucket.upload(path, bytes) { upsert = false }
         return bucket.publicUrl(path)
     }
 
