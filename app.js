@@ -690,8 +690,8 @@ async function showPendingAdminWarnings(){
   .order('created_at',{ascending:true}).limit(10);
  if(error){console.warn('[TEXRA moderation] warning fetch failed:',error.message);return}
  if(!data?.length)return;
- const message='اخطار مدیریت TEXRA\\n\\n'+data.map((item,index)=>(index+1)+') '+item.reason).join('\\n')+
-  (data.length===10?'\\n\\nبرای مشاهدهٔ اخطارهای بیشتر، با پشتیبانی برنامه تماس بگیر.':'');
+ const message='اخطار مدیریت TEXRA\n\n'+data.map((item,index)=>(index+1)+') '+item.reason).join('\n')+
+  (data.length===10?'\n\nبرای مشاهدهٔ اخطارهای بیشتر، با پشتیبانی برنامه تماس بگیر.':'');
  alert(message);
  const ids=data.map(item=>item.id);
  const {error:ackError}=await client.from('texra_admin_user_warnings')
