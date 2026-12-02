@@ -90,6 +90,10 @@ fun TexraChatScreen(
     var uploadingAttachment by remember { mutableStateOf(false) }
     var draft by remember(conversation.id) { mutableStateOf("") }
     var replyingTo by remember(conversation.id) { mutableStateOf<ChatMessage?>(null) }
+    var selectedMessage by remember(conversation.id) { mutableStateOf<ChatMessage?>(null) }
+    var showEditMessageDialog by remember { mutableStateOf(false) }
+    var showDeleteMessageDialog by remember { mutableStateOf(false) }
+    var editMessageText by remember { mutableStateOf("") }
     var loading by remember(conversation.id) { mutableStateOf(true) }
     var sending by remember { mutableStateOf(false) }
     var error by remember(conversation.id) { mutableStateOf<String?>(null) }
@@ -311,7 +315,7 @@ fun TexraChatScreen(
                                         bottomEnd = if (message.mine) 4.dp else 16.dp
                                     )
                                 )
-                                .clickable { replyingTo = message }
+                                .clickable { selectedMessage = message }
                                 .padding(horizontal = 13.dp, vertical = 9.dp)
                         ) {
                             if (message.replyPreview != null) {
@@ -539,6 +543,108 @@ fun TexraChatScreen(
             dismissButton = { TextButton(onClick = { showPollDialog = false }, enabled = !creatingPoll) { Text("انصراف") } }
         )
     }
+    selectedMessage?.let { message ->
+        AlertDialog(
+            onDismissRequest = { selectedMessage = null },
+            title = { Text("عملیات پیام") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(message.body, color = Color(0xFF53657D), maxLines = 3)
+                    TextButton(
+                        onClick = {
+                            replyingTo = message
+                            selectedMessage = null
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("پاسخ به پیام") }
+                    if (message.mine && message.messageType == "text") {
+                        TextButton(
+                            onClick = {
+                                editMessageText = message.body
+                                selectedMessage = null
+                                showEditMessageDialog = true
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("ویرایش پیام") }
+                    }
+                    TextButton(
+                        onClick = {
+                            selectedMessage = null
+                            showDeleteMessageDialog = true
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("حذف پیام", color = Color(0xFFB3261E)) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { selectedMessage = null }) { Text("بستن") } }
+        )
+    }
+
+    if (showEditMessageDialog) {
+        AlertDialog(
+            onDismissRequest = { showEditMessageDialog = false },
+            title = { Text("ویرایش پیام") },
+            text = {
+                OutlinedTextField(
+                    value = editMessageText,
+                    onValueChange = { editMessageText = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 2,
+                    label = { Text("متن جدید") }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val target = selectedMessage
+                    val message = messages.firstOrNull { it.id == target?.id }
+                    if (message == null || editMessageText.isBlank()) {
+                        showEditMessageDialog = false
+                    } else scope.launch {
+                        try {
+                            ChatRepository.editMessage(message.id, editMessageText)
+                            showEditMessageDialog = false
+                            refreshMessages()
+                        } catch (e: Exception) { error = e.message ?: "ویرایش پیام ناموفق بود." }
+                    }
+                }) { Text("ذخیره") }
+            },
+            dismissButton = { TextButton(onClick = { showEditMessageDialog = false }) { Text("انصراف") } }
+        )
+    }
+
+    if (showDeleteMessageDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteMessageDialog = false },
+            title = { Text("حذف پیام") },
+            text = { Text("پیام را فقط از گفتگوی خودت حذف می‌کنی یا برای همه؟") },
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TextButton(onClick = {
+                        val target = selectedMessage
+                        if (target != null) scope.launch {
+                            try {
+                                ChatRepository.deleteMessage(target.id, false)
+                                showDeleteMessageDialog = false
+                                refreshMessages()
+                            } catch (e: Exception) { error = e.message ?: "حذف پیام ناموفق بود." }
+                        }
+                    }) { Text("فقط برای من") }
+                    TextButton(onClick = {
+                        val target = selectedMessage
+                        if (target != null) scope.launch {
+                            try {
+                                ChatRepository.deleteMessage(target.id, true)
+                                showDeleteMessageDialog = false
+                                refreshMessages()
+                            } catch (e: Exception) { error = e.message ?: "حذف برای همه ناموفق بود." }
+                        }
+                    }) { Text("برای همه", color = Color(0xFFB3261E)) }
+                }
+            },
+            dismissButton = { TextButton(onClick = { showDeleteMessageDialog = false }) { Text("انصراف") } }
+        )
+    }
+
 }
 
 private fun isAtOrBefore(messageTime: String, readTime: String): Boolean =
