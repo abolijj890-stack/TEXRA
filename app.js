@@ -864,6 +864,13 @@ async function loadOwnerReports(){
    ownerText('b','گزارش '+(types[r.target_type]||r.target_type)),
    ownerText('small','شناسه گزارش: '+r.id),
    ownerText('small','وضعیت فعلی: '+(statusLabels[r.status]||r.status)),
+   ownerText('small',(()=>{
+    const m=r.moderation_state||{type:'unknown'};
+    if(m.type==='banned')return 'وضعیت حساب: مسدود'+(m.expires_at?' تا '+new Date(m.expires_at).toLocaleString('fa-IR'):' · دائمی')+' · دلیل: '+(m.reason||'ثبت نشده');
+    if(m.type==='restricted')return 'وضعیت حساب: محدودیت ارسال پیام فعال'+(m.expires_at?' تا '+new Date(m.expires_at).toLocaleString('fa-IR'):' · دائمی')+' · دلیل: '+(m.reason||'ثبت نشده');
+    if(m.type==='locked')return 'وضعیت گفتگو: ارسال پیام محدود شده · دلیل: '+(m.reason||'ثبت نشده');
+    return m.type==='normal'?'وضعیت محدودیت: بدون محدودیت فعال':'وضعیت محدودیت: نامشخص';
+   })()),
    ownerText('small','دلیل: '+r.reason),
    ownerText('small','توضیحات کامل: '+(r.details||'بدون توضیحات تکمیلی')),
    ownerText('small','شناسه هدف: '+r.target_id),
