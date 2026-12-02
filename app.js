@@ -4,6 +4,8 @@ const ACTIVE_ACCOUNT_SLOT=localStorage.getItem('texra-active-account')==='second
 const ACTIVE_AUTH_STORAGE_KEY=ACTIVE_ACCOUNT_SLOT==='second'?'texra-auth-v2':'texra-auth-v1';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:ACTIVE_AUTH_STORAGE_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
 const $=id=>document.getElementById(id);
+// Keep the account manager responsive even if another startup handler fails.
+document.addEventListener('click',event=>{const trigger=event.target?.closest?.('#manageAccountsBtn');if(!trigger)return;event.preventDefault();event.stopPropagation();openTexraAccountManager()},true);
 let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false,selectedProfileChannel=null;
 let blockedUserIds=new Set();
 let activeMessageChannel=null,activeMessageChannelConversationId=null;
@@ -1634,7 +1636,7 @@ function openTexraAccountManager(){
  if(note)note.textContent=readTexraAccountMeta('second')?'هر حساب نشست ورود مستقل خودش را دارد.':'با انتخاب حساب دوم، صفحه ورود باز می‌شود؛ ایمیل حساب دومت را وارد کن.';
  overlay.classList.add('show');
 }
-$('manageAccountsBtn')?.addEventListener('click',openTexraAccountManager);
+// Account-manager click is handled by the capture-phase listener near the top of this file.
 $('accountSwitchClose')?.addEventListener('click',()=>$('accountSwitchOverlay').classList.remove('show'));
 $('accountSwitchOverlay')?.addEventListener('click',e=>{if(e.target===$('accountSwitchOverlay'))$('accountSwitchOverlay').classList.remove('show')});
 $('settingsWallpaper').addEventListener('click',openWallpaper);$('settingsSupport').addEventListener('click',()=>location.href='mailto:texra.ir@gmail.com?subject=TEXRA%20Support');
