@@ -71,6 +71,7 @@ fun TexraHomeScreen(
     var selectedProfile by remember { mutableStateOf<TexraProfileDto?>(null) }
     var selectedProfileIsContact by remember { mutableStateOf(false) }
     var selectedProfileIsOwn by remember { mutableStateOf(false) }
+    var selectedProfileIsBlocked by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val userId = TexraSupabase.client.auth.currentUserOrNull()?.id
 
@@ -96,6 +97,31 @@ fun TexraHomeScreen(
             profile = selectedProfile!!,
             isContact = selectedProfileIsContact,
             isOwnProfile = selectedProfileIsOwn,
+            isBlocked = selectedProfileIsBlocked,
+            onToggleBlock = {
+                val target = selectedProfile!!
+                scope.launch {
+                    try {
+                        if (selectedProfileIsBlocked) ConversationRepository.unblockUser(userId, target.userId)
+                        else ConversationRepository.blockUser(userId, target.userId)
+                        selectedProfileIsBlocked = !selectedProfileIsBlocked
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        error = e.message ?: "تغییر وضعیت مسدودی ناموفق بود."
+                    }
+                }
+            },
+            onReport = { reason ->
+                val target = selectedProfile!!
+                scope.launch {
+                    try {
+                        ConversationRepository.submitUserReport(userId, target.userId, target.displayName ?: target.username ?: target.userId, reason)
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        error = e.message ?: "ثبت گزارش ناموفق بود."
+                    }
+                }
+            },
             onBack = { selectedProfile = null },
             onToggleContact = {
                 val target = selectedProfile!!
@@ -178,6 +204,7 @@ fun TexraHomeScreen(
                                             selectedProfile = ConversationRepository.loadProfile(userId)
                                             selectedProfileIsOwn = true
                                             selectedProfileIsContact = false
+                                            selectedProfileIsBlocked = false
                                         } catch (e: Exception) {
                                             if (e is CancellationException) throw e
                                             error = e.message ?: "دریافت پروفایل ناموفق بود."
@@ -279,6 +306,7 @@ fun TexraHomeScreen(
                                 selectedProfile = ConversationRepository.loadProfile(profile.userId)
                                 selectedProfileIsContact = saved
                                 selectedProfileIsOwn = false
+                                selectedProfileIsBlocked = ConversationRepository.isUserBlocked(userId, profile.userId)
                             } catch (e: Exception) {
                                 if (e is CancellationException) throw e
                                 error = e.message ?: "دریافت پروفایل ناموفق بود."
