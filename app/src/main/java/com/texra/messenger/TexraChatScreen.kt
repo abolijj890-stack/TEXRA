@@ -25,6 +25,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +46,7 @@ import io.github.jan.supabase.realtime.postgresChangeFlow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -65,9 +68,12 @@ fun TexraChatScreen(
     var sending by remember { mutableStateOf(false) }
     var error by remember(conversation.id) { mutableStateOf<String?>(null) }
     var peerLastReadAt by remember(conversation.id) { mutableStateOf<String?>(null) }
+    var messagesLoaded by remember(conversation.id) { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
 
     suspend fun refreshMessages() {
         messages = ChatRepository.loadMessages(conversation.id, currentUserId)
+        messagesLoaded = true
         error = null
     }
 
@@ -78,12 +84,22 @@ fun TexraChatScreen(
             if (conversation.type == "personal" && conversation.peerUserId != null) {
                 peerLastReadAt = ChatRepository.loadPeerLastReadAt(conversation.id, conversation.peerUserId)
             }
-            ChatRepository.markRead(conversation.id)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             error = e.message ?: "بارگذاری گفتگو ناموفق بود."
         } finally {
             loading = false
+        }
+    }
+
+    LaunchedEffect(conversation.id, messagesLoaded, lifecycleOwner) {
+        if (messagesLoaded) {
+            lifecycleOwner.lifecycle.currentStateFlow.collect { state ->
+                if (state.isAtLeast(Lifecycle.State.RESUMED)) {
+                    yield()
+                    try { ChatRepository.markRead(conversation.id) } catch (_: Exception) { }
+                }
+            }
         }
     }
 
@@ -104,7 +120,9 @@ fun TexraChatScreen(
             messageChanges.collect {
                 try {
                     refreshMessages()
-                    if (conversation.type == "personal") ChatRepository.markRead(conversation.id)
+                    if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        ChatRepository.markRead(conversation.id)
+                    }
                 } catch (_: Exception) { }
             }
         }
