@@ -3,8 +3,11 @@ package com.texra.messenger
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.filter.eq
 import io.github.jan.supabase.postgrest.query.filter.neq
+import io.github.jan.supabase.postgrest.rpc
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 @Serializable
 data class MembershipDto(
@@ -36,30 +39,28 @@ data class ConversationItem(
     val title: String,
     val subtitle: String,
     val type: String,
-    val avatarUrl: String?
+    val avatarUrl: String?,
+    val peerUserId: String? = null
 )
 
 object ConversationRepository {
     suspend fun loadForUser(userId: String): List<ConversationItem> {
         val client = TexraSupabase.client
         val memberships = client.from("conversation_members")
-            .select {
-                filter { eq("user_id", userId) }
-            }
+            .select { filter { eq("user_id", userId) } }
             .decodeList<MembershipDto>()
 
         val items = mutableListOf<ConversationItem>()
         for (membership in memberships) {
             val conversation = client.from("conversations")
-                .select {
-                    filter { eq("id", membership.conversationId) }
-                }
+                .select { filter { eq("id", membership.conversationId) } }
                 .decodeList<ConversationDto>()
                 .firstOrNull() ?: continue
 
             val type = conversation.conversationType
             var title = conversation.title?.takeIf { it.isNotBlank() }
             var avatar = conversation.avatarUrl
+            var peerUserId: String? = null
 
             if (type == "personal") {
                 val peerMembership = client.from("conversation_members")
@@ -72,11 +73,10 @@ object ConversationRepository {
                     .decodeList<MembershipDto>()
                     .firstOrNull()
 
-                if (peerMembership != null) {
+                peerUserId = peerMembership?.userId
+                if (peerUserId != null) {
                     val peer = client.from("texra_profiles")
-                        .select {
-                            filter { eq("user_id", peerMembership.userId) }
-                        }
+                        .select { filter { eq("user_id", peerUserId) } }
                         .decodeList<TexraProfileDto>()
                         .firstOrNull()
                     title = peer?.displayName?.takeIf { it.isNotBlank() }
@@ -101,9 +101,91 @@ object ConversationRepository {
                 title = resolvedTitle,
                 subtitle = subtitle,
                 type = type,
-                avatarUrl = avatar
+                avatarUrl = avatar,
+                peerUserId = peerUserId
             )
         }
         return items
     }
 }
+
+@Serializable
+data class TexraMessageDto(
+    val id: String,
+    @SerialName("conversation_id") val conversationId: String,
+    @SerialName("sender_id") val senderId: String,
+    val body: String,
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("message_type") val messageType: String = "text",
+    @SerialName("deleted_for_all_at") val deletedForAllAt: String? = null
+)
+
+@Serializable
+data class NewTexraMessageDto(
+    @SerialName("conversation_id") val conversationId: String,
+    @SerialName("sender_id") val senderId: String,
+    val body: String
+)
+
+data class ChatMessage(
+    val id: String,
+    val senderId: String,
+    val body: String,
+    val createdAt: String,
+    val mine: Boolean
+)
+
+object ChatRepository {
+    suspend fun loadMessages(conversationId: String, currentUserId: String): List<ChatMessage> {
+        return TexraSupabase.client.from("messages")
+            .select { filter { eq("conversation_id", conversationId) } }
+            .decodeList<TexraMessageDto>()
+            .filter { it.deletedForAllAt == null && it.messageType == "text" }
+            .sortedBy { it.createdAt }
+            .map {
+                ChatMessage(
+                    id = it.id,
+                    senderId = it.senderId,
+                    body = it.body,
+                    createdAt = it.createdAt,
+                    mine = it.senderId == currentUserId
+                )
+            }
+    }
+
+    suspend fun sendMessage(conversationId: String, senderId: String, body: String) {
+        TexraSupabase.client.from("messages").insert(
+            NewTexraMessageDto(
+                conversationId = conversationId,
+                senderId = senderId,
+                body = body
+            )
+        )
+    }
+
+    suspend fun markRead(conversationId: String) {
+        TexraSupabase.client.postgrest.rpc(
+            "texra_mark_conversation_read",
+            parameters = buildJsonObject {
+                put("p_conversation_id", conversationId)
+            }
+        )
+    }
+
+    suspend fun loadPeerLastReadAt(conversationId: String, peerUserId: String): String? {
+        return TexraSupabase.client.from("conversation_members")
+            .select {
+                filter {
+                    eq("conversation_id", conversationId)
+                    eq("user_id", peerUserId)
+                }
+            }
+            .decodeList<PeerReadStateDto>()
+            .firstOrNull()?.lastReadAt
+    }
+}
+
+@Serializable
+data class PeerReadStateDto(
+    @SerialName("last_read_at") val lastReadAt: String
+)
