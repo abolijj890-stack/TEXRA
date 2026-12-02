@@ -798,8 +798,54 @@ async function loadOwnerOverview(){const d=await ownerAdminCall('overview');$('o
 function renderOwnerUsers(){const area=$('ownerAdminUsers');if(!area)return;const q=($('ownerUserSearch')?.value||'').trim().toLowerCase(),list=ownerAdminUsersData.filter(u=>[u.email,u.profile?.display_name,u.profile?.username,u.id].some(v=>String(v||'').toLowerCase().includes(q)));area.replaceChildren();if(!list.length)return ownerEmpty(area,'کاربری با این عبارت پیدا نشد.');list.forEach(u=>{const row=document.createElement('article');row.className='owner-admin-row';const info=document.createElement('div');info.className='owner-admin-row-main';info.append(ownerText('b',u.profile?.display_name||'کاربر TEXRA'),ownerText('small',u.profile?.username?'@'+u.profile.username:u.email||'بدون ایمیل'),ownerText('small','شناسه: '+u.id),ownerText('span',u.is_owner?'مالک اصلی':u.ban?'مسدود':'فعال','owner-admin-state '+(u.is_owner?'owner':u.ban?'banned':'active')));row.append(info);const btn=ownerText('button',u.is_owner?'حساب مالک':u.ban?'رفع مسدودی':'مسدودسازی','owner-admin-action '+(u.ban?'secondary':'danger'));btn.type='button';btn.disabled=!!u.is_owner;btn.addEventListener('click',async()=>{if(u.is_owner)return;const ban=!u.ban,reason=ban?prompt('دلیل مسدودسازی این حساب را وارد کن:'):'';if(ban&&!reason?.trim())return;if(!confirm(ban?'این حساب در TEXRA مسدود شود؟':'مسدودی این حساب برداشته شود؟'))return;btn.disabled=true;try{await ownerAdminCall('set_ban',{user_id:u.id,ban,reason:reason||''});ownerAdminStatus(ban?'حساب با موفقیت مسدود شد.':'مسدودی حساب برداشته شد.');await loadOwnerAdminTab('users')}catch(e){ownerAdminStatus(e.message,true);btn.disabled=false}});row.append(btn);area.append(row)})}
 async function loadOwnerUsers(){const d=await ownerAdminCall('list_users',{page:1,per_page:100});ownerAdminUsersData=d.users||[];renderOwnerUsers()}
 async function loadOwnerConversations(){const d=await ownerAdminCall('list_conversations'),area=$('ownerAdminConversations');area.replaceChildren();if(!d.conversations?.length)return ownerEmpty(area,'هنوز گفتگویی ثبت نشده است.');d.conversations.forEach(c=>{const row=document.createElement('article');row.className='owner-admin-row';const info=document.createElement('div');info.className='owner-admin-row-main';info.append(ownerText('b',c.title||c.username||({personal:'گفتگوی شخصی',group:'گروه',channel:'کانال'}[c.conversation_type]||'گفتگو')),ownerText('small','نوع: '+c.conversation_type+' · '+new Date(c.created_at).toLocaleDateString('fa-IR')),ownerText('small','شناسه: '+c.id),ownerText('span',c.control?.status==='locked'?'قفل مدیریتی فعال':'وضعیت عادی','owner-admin-state '+(c.control?.status==='locked'?'banned':'active')));const btn=ownerText('button',c.control?.status==='locked'?'بازکردن گفتگو':'قفل گفتگو','owner-admin-action '+(c.control?.status==='locked'?'secondary':'danger'));btn.type='button';btn.addEventListener('click',async()=>{const locked=c.control?.status!=='locked',reason=locked?(prompt('دلیل قفل‌کردن گفتگو:')||''):'';if(locked&&!reason.trim())return;if(!confirm(locked?'ارسال پیام در این گفتگو متوقف شود؟':'ارسال پیام در این گفتگو دوباره فعال شود؟'))return;btn.disabled=true;try{await ownerAdminCall('set_conversation_state',{conversation_id:c.id,locked,reason});ownerAdminStatus(locked?'گفتگو قفل شد.':'قفل گفتگو برداشته شد.');await loadOwnerAdminTab('conversations')}catch(e){ownerAdminStatus(e.message,true);btn.disabled=false}});row.append(info,btn);area.append(row)})}
-async function loadOwnerReports(){const status=$('ownerReportFilter')?.value||'all',d=await ownerAdminCall('list_reports',{status}),area=$('ownerAdminReports');area.replaceChildren();if(!d.reports?.length)return ownerEmpty(area,'گزارشی با این وضعیت ثبت نشده است.');const types={user:'کاربر',message:'پیام',conversation:'گفتگو'};d.reports.forEach(r=>{const row=document.createElement('article');row.className='owner-admin-row owner-admin-report';const info=document.createElement('div');info.className='owner-admin-row-main';info.append(ownerText('b','گزارش '+(types[r.target_type]||r.target_type)),ownerText('small','دلیل: '+r.reason),ownerText('small',r.details||'بدون توضیحات تکمیلی'),ownerText('small','شناسه هدف: '+r.target_id),ownerText('small','ثبت‌شده: '+new Date(r.created_at).toLocaleString('fa-IR')));const controls=document.createElement('div');controls.className='owner-admin-report-controls';const sel=document.createElement('select');[['open','باز'],['reviewing','در حال بررسی'],['resolved','رسیدگی‌شده'],['rejected','ردشده']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;sel.append(o)});sel.value=r.status;const btn=ownerText('button','ذخیره وضعیت','owner-admin-action');btn.type='button';btn.addEventListener('click',async()=>{btn.disabled=true;try{await ownerAdminCall('update_report',{report_id:r.id,status:sel.value});ownerAdminStatus('وضعیت گزارش ذخیره شد.');await loadOwnerAdminTab('reports')}catch(e){ownerAdminStatus(e.message,true);btn.disabled=false}});controls.append(sel,btn);row.append(info,controls);area.append(row)})}
-async function loadOwnerSettings(){const d=await ownerAdminCall('list_settings'),area=$('ownerAdminSettings');area.replaceChildren();if(!d.settings?.length)return ownerEmpty(area,'تنظیمی ثبت نشده است.');d.settings.forEach(s=>{const row=document.createElement('article');row.className='owner-admin-row owner-admin-setting';const info=document.createElement('div');info.className='owner-admin-row-main';info.append(ownerText('b',s.description||s.key),ownerText('small',s.key));const label=document.createElement('label');label.className='owner-admin-switch';const input=document.createElement('input');input.type='checkbox';input.checked=s.value===true;input.setAttribute('aria-label',s.description||s.key);const slider=document.createElement('span');slider.className='owner-admin-switch-slider';label.append(input,slider);input.addEventListener('change',async()=>{input.disabled=true;try{await ownerAdminCall('update_setting',{key:s.key,value:input.checked});ownerAdminStatus('تنظیم ذخیره شد.')}catch(e){input.checked=!input.checked;ownerAdminStatus(e.message,true)}finally{input.disabled=false}});row.append(info,label);area.append(row)})}
+async function loadOwnerReports(){
+ const status=$('ownerReportFilter')?.value||'all';
+ const d=await ownerAdminCall('list_reports',{status});
+ const area=$('ownerAdminReports');
+ area.replaceChildren();
+ if(!d.reports?.length)return ownerEmpty(area,'گزارشی با این وضعیت ثبت نشده است.');
+ const types={user:'کاربر',message:'پیام',conversation:'گروه / کانال / گفتگو'};
+ const statusLabels={open:'باز',reviewing:'در حال بررسی',resolved:'رسیدگی‌شده',rejected:'ردشده'};
+ d.reports.forEach(r=>{
+  const row=document.createElement('article');
+  row.className='owner-admin-row owner-admin-report';
+  const info=document.createElement('div');
+  info.className='owner-admin-row-main';
+  info.append(
+   ownerText('b','گزارش '+(types[r.target_type]||r.target_type)),
+   ownerText('small','وضعیت فعلی: '+(statusLabels[r.status]||r.status)),
+   ownerText('small','دلیل: '+r.reason),
+   ownerText('small','جزئیات: '+(r.details||'بدون توضیحات تکمیلی')),
+   ownerText('small','شناسه هدف: '+r.target_id),
+   ownerText('small','گزارش‌دهنده: '+r.reporter_id),
+   ownerText('small','زمان ثبت: '+new Date(r.created_at).toLocaleString('fa-IR'))
+  );
+  if(r.reviewed_at)info.append(ownerText('small','آخرین رسیدگی: '+new Date(r.reviewed_at).toLocaleString('fa-IR')));
+  if(r.reviewed_by)info.append(ownerText('small','شناسه مدیر رسیدگی‌کننده: '+r.reviewed_by));
+  const controls=document.createElement('div');
+  controls.className='owner-admin-report-controls';
+  const sel=document.createElement('select');
+  sel.setAttribute('aria-label','وضعیت گزارش');
+  [['open','باز'],['reviewing','در حال بررسی'],['resolved','رسیدگی‌شده'],['rejected','ردشده']].forEach(([v,l])=>{
+   const o=document.createElement('option');o.value=v;o.textContent=l;sel.append(o);
+  });
+  sel.value=r.status;
+  const btn=ownerText('button','ذخیره وضعیت','owner-admin-action');
+  btn.type='button';
+  btn.addEventListener('click',async()=>{
+   if(sel.value===r.status){ownerAdminStatus('وضعیت گزارش تغییری نکرده است.');return}
+   btn.disabled=true;
+   try{
+    await ownerAdminCall('update_report',{report_id:r.id,status:sel.value});
+    ownerAdminStatus('وضعیت گزارش ذخیره شد و سابقه رسیدگی ثبت شد.');
+    await loadOwnerAdminTab('reports');
+   }catch(e){ownerAdminStatus(e.message,true);btn.disabled=false}
+  });
+  controls.append(sel,btn);
+  row.append(info,controls);
+  area.append(row);
+ });
+}async function loadOwnerSettings(){const d=await ownerAdminCall('list_settings'),area=$('ownerAdminSettings');area.replaceChildren();if(!d.settings?.length)return ownerEmpty(area,'تنظیمی ثبت نشده است.');d.settings.forEach(s=>{const row=document.createElement('article');row.className='owner-admin-row owner-admin-setting';const info=document.createElement('div');info.className='owner-admin-row-main';info.append(ownerText('b',s.description||s.key),ownerText('small',s.key));const label=document.createElement('label');label.className='owner-admin-switch';const input=document.createElement('input');input.type='checkbox';input.checked=s.value===true;input.setAttribute('aria-label',s.description||s.key);const slider=document.createElement('span');slider.className='owner-admin-switch-slider';label.append(input,slider);input.addEventListener('change',async()=>{input.disabled=true;try{await ownerAdminCall('update_setting',{key:s.key,value:input.checked});ownerAdminStatus('تنظیم ذخیره شد.')}catch(e){input.checked=!input.checked;ownerAdminStatus(e.message,true)}finally{input.disabled=false}});row.append(info,label);area.append(row)})}
 async function loadOwnerAdminTab(tab){if(!isTexraOwner(currentUser))return;ownerAdminStatus('در حال دریافت اطلاعات...');$('ownerAdminRefresh').disabled=true;try{if(tab==='overview')await loadOwnerOverview();else if(tab==='users')await loadOwnerUsers();else if(tab==='conversations')await loadOwnerConversations();else if(tab==='reports')await loadOwnerReports();else if(tab==='settings')await loadOwnerSettings();ownerAdminStatus('اطلاعات با موفقیت به‌روزرسانی شد.')}catch(e){ownerAdminStatus(e.message,true)}finally{$('ownerAdminRefresh').disabled=false}}
 $('ownerAdminBtn')?.addEventListener('click',()=>{if(!isTexraOwner(currentUser))return;$('ownerAdminPanel').classList.add('show');ownerSetTab('overview')});
 $('ownerAdminClose')?.addEventListener('click',()=>$('ownerAdminPanel').classList.remove('show'));
