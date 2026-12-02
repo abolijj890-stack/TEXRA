@@ -635,7 +635,7 @@ function openChat(i) {
 
 function openWallpaper(){$('wallpaperModal').classList.add('show');applyBottomNavVisibility()}
 function closeWallpaper(){$('wallpaperModal').classList.remove('show');applyBottomNavVisibility()}
-async function showDashboard(user){if(!user?.id)return;if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;if(dashboardInitPromise&&dashboardInitUserId===user.id)return dashboardInitPromise;dashboardInitUserId=user.id;dashboardInitPromise=(async()=>{currentUser=user;connectTexraPresence(user.id);$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');const {data:myProfile}=await client.from('texra_profiles').select('username,display_name,avatar_url,avatar_background_url,bio,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(myProfile){$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;document.body.dataset.loaded='yes';setMainScreen('chats');await loadConversations();setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');connectTexraRealtime(user.id);await consumeInviteLink()})().finally(()=>{dashboardInitPromise=null;dashboardInitUserId=null});return dashboardInitPromise}
+async function showDashboard(user){if(!user?.id)return;if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;if(dashboardInitPromise&&dashboardInitUserId===user.id)return dashboardInitPromise;dashboardInitUserId=user.id;dashboardInitPromise=(async()=>{currentUser=user;$('ownerAdminSection')?.classList.toggle('hidden',!isTexraOwner(user));connectTexraPresence(user.id);$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');const {data:myProfile}=await client.from('texra_profiles').select('username,display_name,avatar_url,avatar_background_url,bio,music_url,music_name,first_name,last_name,birth_date,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(myProfile){$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;document.body.dataset.loaded='yes';setMainScreen('chats');await loadConversations();setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');connectTexraRealtime(user.id);await consumeInviteLink()})().finally(()=>{dashboardInitPromise=null;dashboardInitUserId=null});return dashboardInitPromise}
 
 async function consumeInviteLink(){
  const params=new URLSearchParams(location.search);
@@ -737,6 +737,59 @@ $('sendBtn').addEventListener('click',async()=>{
  try{const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});if(error)throw error;showLogin('لینک ورود به ایمیلت ارسال شد. ایمیلت رو بررسی کن.',true)}
  catch(error){showLogin('خطا در ارسال ایمیل: '+error.message)}finally{$('sendBtn').disabled=false}
 });
+
+function isTexraOwner(user){
+ return !!user&&user.id===TEXRA_CREATOR_USER_ID&&user.app_metadata?.app_role==='owner'&&user.app_metadata?.is_owner===true;
+}
+let ownerAdminProfiles=[];
+function renderOwnerAdminUsers(){
+ const area=$('ownerAdminUsers');if(!area)return;
+ const q=($('ownerUserSearch')?.value||'').trim().toLowerCase();
+ const filtered=ownerAdminProfiles.filter(p=>(p.display_name||'').toLowerCase().includes(q)||(p.username||'').toLowerCase().includes(q)||String(p.user_id||'').toLowerCase().includes(q));
+ area.replaceChildren();
+ if(!filtered.length){const empty=document.createElement('p');empty.className='owner-admin-empty';empty.textContent=q?'کاربری با این عبارت پیدا نشد.':'هنوز پروفایلی ثبت نشده است.';area.append(empty);return}
+ filtered.forEach(p=>{
+  const row=document.createElement('article');row.className='owner-admin-user';
+  const avatar=document.createElement('span');avatar.className='owner-admin-user-avatar';avatar.textContent=(p.display_name||p.username||'T').trim().slice(0,1).toUpperCase();
+  const copy=document.createElement('span');copy.className='owner-admin-user-copy';
+  const name=document.createElement('strong');name.textContent=p.display_name||'کاربر TEXRA';
+  const username=document.createElement('small');username.textContent=p.username?'@'+p.username:'بدون شناسه';
+  const id=document.createElement('small');id.textContent='شناسه: '+String(p.user_id||'').slice(0,8)+'…';
+  copy.append(name,username,id);row.append(avatar,copy);area.append(row);
+ });
+}
+async function loadOwnerAdmin(){
+ if(!isTexraOwner(currentUser)){ $('ownerAdminPanel')?.classList.remove('show');$('ownerAdminSection')?.classList.add('hidden');return}
+ const status=$('ownerAdminStatus');status.textContent='در حال دریافت اطلاعات از دیتابیس...';
+ $('ownerAdminRefresh').disabled=true;
+ try{
+  const [usersCount,chatsCount,messagesCount,profiles]=await Promise.all([
+   client.from('texra_profiles').select('*',{count:'exact',head:true}),
+   client.from('conversations').select('*',{count:'exact',head:true}),
+   client.from('messages').select('*',{count:'exact',head:true}),
+   client.from('texra_profiles').select('user_id,username,display_name,avatar_url').order('username',{ascending:true}).limit(100)
+  ]);
+  const errors=[usersCount.error,chatsCount.error,messagesCount.error,profiles.error].filter(Boolean);
+  if(errors.length)throw new Error(errors.map(e=>e.message).join(' · '));
+  $('ownerUsersCount').textContent=usersCount.count??'—';
+  $('ownerChatsCount').textContent=chatsCount.count??'—';
+  $('ownerMessagesCount').textContent=messagesCount.count??'—';
+  ownerAdminProfiles=profiles.data||[];renderOwnerAdminUsers();
+  status.textContent='اطلاعات با موفقیت به‌روزرسانی شد.';
+ }catch(error){status.textContent='دریافت اطلاعات ناموفق بود: '+error.message}
+ finally{$('ownerAdminRefresh').disabled=false}
+}
+$('ownerAdminBtn')?.addEventListener('click',async()=>{
+ if(!isTexraOwner(currentUser))return;
+ $('ownerAdminPanel').classList.add('show');
+ $('ownerUserSearch').value='';
+ await loadOwnerAdmin();
+});
+$('ownerAdminClose')?.addEventListener('click',()=>$('ownerAdminPanel').classList.remove('show'));
+$('ownerAdminPanel')?.addEventListener('click',e=>{if(e.target===$('ownerAdminPanel'))$('ownerAdminPanel').classList.remove('show')});
+$('ownerAdminRefresh')?.addEventListener('click',loadOwnerAdmin);
+$('ownerUserSearch')?.addEventListener('input',renderOwnerAdminUsers);
+
 client.auth.onAuthStateChange((event,session)=>{if(session?.user){$('loginPage').classList.add('hidden');setTimeout(()=>showDashboard(session.user),0)}else if(event==='SIGNED_OUT'){$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');applyBottomNavVisibility()}});
 async function checkSession(){try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){await showDashboard(data.session.user)}else if(!currentUser&&document.body.dataset.loaded!=='yes'){$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');applyBottomNavVisibility()}}catch(error){console.warn('TEXRA session check:',error);if(currentUser||document.body.dataset.loaded==='yes'){return}$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');applyBottomNavVisibility();showLogin('برای ادامه، دوباره وضعیت ورود را بررسی کن.')}}
 checkSession();
