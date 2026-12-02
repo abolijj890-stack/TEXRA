@@ -46,6 +46,7 @@ import coil.compose.AsyncImage
 fun TexraProfileScreen(
     profile: TexraProfileDto,
     isContact: Boolean,
+    isOwnProfile: Boolean = false,
     onToggleContact: () -> Unit,
     onBack: () -> Unit,
     onMessage: () -> Unit
@@ -182,7 +183,7 @@ fun TexraProfileScreen(
             }
 
             Spacer(Modifier.height(18.dp))
-            Button(
+            if (!isOwnProfile) Button(
                 onClick = onToggleContact,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
@@ -193,7 +194,7 @@ fun TexraProfileScreen(
                 Text(if (isContact) "حذف از مخاطبین" else "افزودن به مخاطبین", fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(10.dp))
-            Button(
+            if (!isOwnProfile) Button(
                 onClick = onMessage,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = blue, contentColor = navy)
