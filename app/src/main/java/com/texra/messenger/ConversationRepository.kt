@@ -43,6 +43,32 @@ data class ConversationItem(
 )
 
 object ConversationRepository {
+    suspend fun searchUsers(query: String): List<TexraProfileDto> {
+        val cleanQuery = query.trim().removePrefix("@")
+        if (cleanQuery.length < 2) return emptyList()
+        return TexraSupabase.client.postgrest.rpc(
+            "texra_search_users",
+            parameters = buildJsonObject { put("p_query", cleanQuery) }
+        ).decodeList<TexraProfileDto>()
+    }
+
+    suspend fun loadContacts(userId: String): List<TexraProfileDto> {
+        val ids = TexraSupabase.client.from("texra_contacts")
+            .select { filter { eq("owner_id", userId) } }
+            .decodeList<TexraContactDto>()
+            .map { it.contactUserId }
+        if (ids.isEmpty()) return emptyList()
+        return TexraSupabase.client.from("texra_profiles")
+            .select { filter { isIn("user_id", ids) } }
+            .decodeList<TexraProfileDto>()
+    }
+
+    suspend fun addContact(ownerId: String, contactUserId: String) {
+        TexraSupabase.client.from("texra_contacts").insert(
+            NewTexraContactDto(ownerId = ownerId, contactUserId = contactUserId)
+        )
+    }
+
     suspend fun loadForUser(userId: String): List<ConversationItem> {
         val client = TexraSupabase.client
         val memberships = client.from("conversation_members")
@@ -107,6 +133,17 @@ object ConversationRepository {
         return items
     }
 }
+
+@Serializable
+data class TexraContactDto(
+    @SerialName("contact_user_id") val contactUserId: String
+)
+
+@Serializable
+data class NewTexraContactDto(
+    @SerialName("owner_id") val ownerId: String,
+    @SerialName("contact_user_id") val contactUserId: String
+)
 
 @Serializable
 data class TexraMessageDto(
