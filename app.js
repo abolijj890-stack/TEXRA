@@ -569,12 +569,25 @@ async function startConversation(uid){
  personalConversationInFlight.set(uid,task);
  try{return await task}finally{if(personalConversationInFlight.get(uid)===task)personalConversationInFlight.delete(uid)}
 }
-function closeUserReportSheet(){$('userReportOverlay')?.classList.remove('show');applyBottomNavVisibility()}
+let pendingReportTarget=null;
+function openUserReportSheet(target){
+ if(!target?.id)return;
+ pendingReportTarget=target;
+ const heading=$('userReportOverlay')?.querySelector('h3');
+ if(heading)heading.textContent=target.type==='conversation'?'این گروه یا کانال چه مشکلی دارد؟':'این کاربر چه مشکلی دارد؟';
+ $('userReportOverlay')?.classList.add('show');applyBottomNavVisibility();
+}
+function closeUserReportSheet(){ $('userReportOverlay')?.classList.remove('show');pendingReportTarget=null;applyBottomNavVisibility() }
 function closeChatOptions(){$('chatOptionsOverlay').classList.remove('show');applyBottomNavVisibility()}
-function openChatOptions(){if(!activeConversation())return alert('اول یک گفتگو را باز کن.');$('chatOptionsOverlay').classList.add('show');applyBottomNavVisibility()}
+function openChatOptions(){const chat=activeConversation();if(!chat)return alert('اول یک گفتگو را باز کن.');$('chatOptionsOverlay').querySelector('[data-chat-action="reportConversation"]')?.classList.toggle('hidden',!['groups','channels'].includes(chat.type));$('chatOptionsOverlay').classList.add('show');applyBottomNavVisibility()}
 async function handleChatAction(action){
  const chat=activeConversation();if(!chat)return;closeChatOptions();
  if(action==='close')return;
+ if(action==='reportConversation'){
+  if(!['groups','channels'].includes(chat.type))return;
+  openUserReportSheet({type:'conversation',id:chat.id,name:chat.name||'گفتگو',conversationType:chat.type});
+  return;
+ }
 
  if(action==='manage'){if(chat.type==='personal')return alert('مدیریت اعضا و تنظیمات فقط برای گروه‌ها و کانال‌هاست.');
   const {data:member}=await client.from('conversation_members').select('role').eq('conversation_id',chat.id).eq('user_id',currentUser.id).maybeSingle();
@@ -1423,14 +1436,18 @@ $('addContactSaveBtn')?.addEventListener('click',async()=>{
   showProfileToast('کاربر در TEXRA مسدود شد');
  });
  $('profileRemoveContactBtn')?.addEventListener('click',async()=>{if(!openedProfile?.user_id||openedProfileIsMine||!currentUser?.id)return;const {error}=await client.from('texra_contacts').delete().eq('owner_id',currentUser.id).eq('contact_user_id',openedProfile.user_id);if(error)return showProfileToast('حذف مخاطب ناموفق بود: '+error.message);$('profileRemoveContactBtn').classList.add('hidden');$('profileContactToggle').classList.remove('hidden');$('profileContactToggle').querySelector('span').textContent='افزودن به مخاطبین';showProfileToast('از مخاطبین حذف شد');if($('app').dataset.mainScreen==='contacts')await renderContacts($('contactSearch').value||'')});
- $('profileReportBtn')?.addEventListener('click',()=>{profileMoreMenu?.classList.add('hidden');if(!openedProfile?.user_id||openedProfileIsMine)return;$('userReportOverlay')?.classList.add('show');applyBottomNavVisibility()});
+ $('profileReportBtn')?.addEventListener('click',()=>{profileMoreMenu?.classList.add('hidden');if(!openedProfile?.user_id||openedProfileIsMine)return;openUserReportSheet({type:'user',id:openedProfile.user_id,name:openedProfile.display_name||openedProfile.username||openedProfile.user_id})});
  $('userReportOverlay')?.addEventListener('click',e=>{if(e.target===$('userReportOverlay'))closeUserReportSheet()});
  $('userReportClose')?.addEventListener('click',closeUserReportSheet);
  $('userReportChoices')?.addEventListener('click',async e=>{
   const button=e.target.closest('[data-report-reason]');if(!button||button.disabled)return;
-  const targetId=openedProfile?.user_id;if(!targetId||openedProfileIsMine||!currentUser?.id)return;
+  const target=pendingReportTarget;if(!target?.id||!currentUser?.id)return;
   const reason=button.dataset.reportReason;button.disabled=true;
-  const {error}=await client.from('texra_admin_reports').insert({reporter_id:currentUser.id,target_type:'user',target_id:targetId,reason:reason.slice(0,120),details:'گزارش از پروفایل کاربر: '+(openedProfile.display_name||openedProfile.username||targetId)});
+  const isConversation=target.type==='conversation';
+  const details=isConversation
+   ? 'گزارش از '+(target.conversationType==='channels'?'کانال':'گروه')+': '+target.name+' · شناسه گفتگو: '+target.id
+   : 'گزارش از پروفایل کاربر: '+target.name;
+  const {error}=await client.from('texra_admin_reports').insert({reporter_id:currentUser.id,target_type:isConversation?'conversation':'user',target_id:target.id,reason:reason.slice(0,120),details});
   button.disabled=false;
   if(error){showProfileToast('ثبت گزارش انجام نشد: '+error.message);return}
   closeUserReportSheet();showProfileToast('گزارش برای بررسی مدیریت ارسال شد');
