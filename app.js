@@ -442,6 +442,13 @@ async function loadMessagesNow(cid){
  const {data,error}=await client.from('messages').select('*').eq('conversation_id',cid).order('created_at',{ascending:true}).limit(500);
  if(error){alert('خطا در دریافت پیام‌ها: '+error.message);return}
  const rows=data||[];
+ // Keep the existing chat visible if a refresh briefly returns an empty result.
+ // A transient empty response must not erase a conversation already on screen.
+ const existingChat=chats.find(x=>x.id===cid);
+ if(rows.length===0&&existingChat?.messages?.some(m=>!m.hidden_at&&!m.deleted_for_all_at)){
+  console.warn('[TEXRA] Ignoring empty message refresh; preserving visible messages.',cid);
+  return;
+ }
  const privatePaths=[...new Set(rows.filter(m=>m.media_url&&!m.voice_once&&m.voice_expiry_seconds==null&&!m.media_url.startsWith('http://')&&!m.media_url.startsWith('https://')).map(m=>m.media_url))];
  const signedMedia=new Map();
  if(privatePaths.length){
