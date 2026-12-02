@@ -529,7 +529,8 @@ async function loadConversationsNow(){
    // گفتگوها حتی با مخاطب مسدودشده در فهرست باقی می‌مانند؛ فقط نوار ارسال جایگزین می‌شود.
    const type=row.conversation_type==='personal'?'personal':row.conversation_type==='channel'?'channels':'groups';
    const profile=other?profileMap.get(other):null,last=latestByConversation.get(row.id);
-   nextChats.push({id:row.id,name:type==='personal'?(profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,isVerified:type==='personal'&&isTexraVerifiedUser(other),messages:[],messagesLoaded:false,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
+   const previous=chats.find(existing=>existing.id===row.id);
+   nextChats.push({id:row.id,name:type==='personal'?(profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,isVerified:type==='personal'&&isTexraVerifiedUser(other),messages:previous?.messages||[],polls:previous?.polls||[],messagesLoaded:!!previous?.messagesLoaded,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
   }
  }
  // گفتگوهای تکراری خصوصی برای هر مخاطب یکی می‌شوند: اولویت با گفتگوی دارای پیام و سپس آخرین فعالیت است.
@@ -553,7 +554,15 @@ async function loadConversationsNow(){
  if(activeChat<0&&previousActiveChat?.type==='personal'&&previousActiveChat.otherUserId)activeChat=chats.findIndex(c=>c.type==='personal'&&c.otherUserId===previousActiveChat.otherUserId);
  if(activeChat<0)activeChat=chats.length?0:-1;
  renderChats();
- if(activeChat>=0){renderMessages();await loadMessages(chats[activeChat].id)}else renderMessages();
+ if(activeChat>=0){
+  const active=chats[activeChat];
+  if(!active.messagesLoaded){renderMessages();await loadMessages(active.id)}
+  else{
+   renderActiveChatStatus(active);
+   $('activeName').textContent=active.name||'گفتگو';
+   $('activeVerified')?.classList.toggle('hidden',!(active.type==='personal'&&active.isVerified));
+  }
+ }else renderMessages();
 }
 async function startConversation(uid){
  if(!currentUser||!uid){alert('شناسه کاربر معتبر نیست.');return}
