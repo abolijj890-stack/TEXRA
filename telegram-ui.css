@@ -3448,3 +3448,12 @@ html body #app #messageForm input#attachmentInput[hidden] {
 .profile-music-sheet-play{width:58px;height:58px;margin:17px auto 20px;border:0;border-radius:50%;background:#20242a;color:#fff;font-size:23px;display:grid;place-items:center}
 .profile-music-add{display:block;width:100%;min-height:54px;border:0;border-radius:18px;background:#24a1de;color:#fff;font:700 16px Vazirmatn,sans-serif}
 .profile-music-add:disabled{opacity:.65}.profile-music-add.hidden{display:none!important}
+
+
+/* Slightly lower the four-tab dock only while a profile is open */
+@media(max-width:850px){
+ body.texra-profile-open>nav.bottom-nav,
+ body.texra-profile-open>.bottom-nav{
+  bottom:calc(0px + env(safe-area-inset-bottom))!important;
+ }
+}
