@@ -1,88 +1,189 @@
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './src/supabase';
 
 type Screen = 'chats' | 'contacts' | 'settings' | 'profile';
-const blue = '#24A1DE';
+type Chat = { id: string; title: string; kind: 'personal' | 'groups' | 'channels'; avatar?: string | null; preview: string; time: string; otherUserId?: string | null; unread: number };
+type Message = { id: string; body: string | null; sender_id: string; created_at: string };
+const blue = '#1685df';
+const palette = {
+  light: { bg: '#f3f7fc', surface: '#ffffff', surface2: '#edf4fb', text: '#193650', muted: '#8296aa', line: '#e1eaf3', accent: blue, bubble: '#e7f2fc', mine: '#d9f0ff' },
+  dark: { bg: '#0e1621', surface: '#17212b', surface2: '#202d3a', text: '#f1f5f9', muted: '#91a0ae', line: '#2b3947', accent: '#24a1de', bubble: '#202d3a', mine: '#174d69' },
+};
 
-function parseAuthUrl(url: string) {
-  const hash = url.split('#')[1] || '';
-  const query = url.split('?')[1] || '';
-  const params = new URLSearchParams(hash || query);
-  return {
-    access_token: params.get('access_token'),
-    refresh_token: params.get('refresh_token'),
-    code: params.get('code'),
-    error: params.get('error_description') || params.get('error'),
-  };
-}
+const faTime = (value: string) => new Date(value).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
-  const [email, setEmail] = useState('');
-  const [sending, setSending] = useState(false);
   const [screen, setScreen] = useState<Screen>('chats');
   const [dark, setDark] = useState(false);
   const [profileName, setProfileName] = useState('کاربر TEXRA');
+  const [chats, setChats] = useState<Chat[]>([]);
+  const [activeChat, setActiveChat] = useState<Chat | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [chatLoading, setChatLoading] = useState(false);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<'all' | 'unread' | 'groups' | 'channels'>('all');
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
+  const c = dark ? palette.dark : palette.light;
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false); });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
-    const receive = async (url: string | null) => {
-      if (!url || !url.startsWith('texra://auth-callback')) return;
-      const auth = parseAuthUrl(url);
-      if (auth.error) { Alert.alert('ورود انجام نشد', auth.error); return; }
-      if (auth.access_token && auth.refresh_token) {
-        const { error } = await supabase.auth.setSession({ access_token: auth.access_token, refresh_token: auth.refresh_token });
-        if (error) Alert.alert('خطای ورود', error.message);
-      } else if (auth.code) {
-        const { error } = await supabase.auth.exchangeCodeForSession(auth.code);
-        if (error) Alert.alert('خطای ورود', error.message);
-      }
-    };
-    Linking.getInitialURL().then(receive);
-    const linkSub = Linking.addEventListener('url', e => receive(e.url));
-    return () => { listener.subscription.unsubscribe(); linkSub.remove(); };
+  const loadChats = useCallback(async (userId: string) => {
+    const { data: memberships, error: memberError } = await supabase.from('conversation_members').select('conversation_id').eq('user_id', userId);
+    if (memberError) { Alert.alert('خطا در دریافت گفتگوها', memberError.message); return; }
+    const ids = (memberships || []).map(x => x.conversation_id).filter(Boolean);
+    if (!ids.length) { setChats([]); return; }
+    const { data: rows, error } = await supabase.from('conversations').select('id,title,conversation_type,avatar_url,created_at').in('id', ids).order('created_at', { ascending: false });
+    if (error) { Alert.alert('خطا در فهرست گفتگوها', error.message); return; }
+    const conversationIds = (rows || []).map(x => x.id);
+    const [{ data: members }, latestResults, { data: unreadRows }] = await Promise.all([
+      supabase.from('conversation_members').select('conversation_id,user_id').in('conversation_id', conversationIds),
+      Promise.all(conversationIds.map(async id => {
+        const result = await supabase.from('messages').select('conversation_id,body,created_at').eq('conversation_id', id).order('created_at', { ascending: false }).limit(1);
+        return result.data?.[0] || null;
+      })),
+      supabase.rpc('texra_unread_counts'),
+    ]);
+    const memberMap = new Map<string, string[]>();
+    (members || []).forEach(m => memberMap.set(m.conversation_id, [...(memberMap.get(m.conversation_id) || []), m.user_id]));
+    const otherIds = [...new Set((rows || []).filter(r => r.conversation_type === 'personal').map(r => (memberMap.get(r.id) || []).find(id => id !== userId)).filter(Boolean))] as string[];
+    const { data: profiles } = otherIds.length ? await supabase.from('texra_profiles').select('user_id,display_name,username,avatar_url').in('user_id', otherIds) : { data: [] as any[] };
+    const profileMap = new Map((profiles || []).map(p => [p.user_id, p]));
+    const unreadMap = new Map((unreadRows || []).map((r: any) => [r.conversation_id, Number(r.unread_count) || 0]));
+    const latestMap = new Map((latestResults.filter(Boolean) as any[]).map(m => [m.conversation_id, m]));
+    const result: Chat[] = (rows || []).map(row => {
+      const kind = row.conversation_type === 'personal' ? 'personal' : row.conversation_type === 'channel' ? 'channels' : 'groups';
+      const other = (memberMap.get(row.id) || []).find(id => id !== userId);
+      const profile = other ? profileMap.get(other) : null;
+      const last: any = latestMap.get(row.id);
+      return {
+        id: row.id,
+        title: kind === 'personal' ? (profile?.display_name || profile?.username || 'کاربر TEXRA') : (row.title || (kind === 'channels' ? 'کانال بدون نام' : 'گروه جدید')),
+        kind, avatar: kind === 'personal' ? profile?.avatar_url : row.avatar_url,
+        preview: last?.body || 'هنوز پیامی ارسال نشده',
+        time: last?.created_at ? faTime(last.created_at) : '',
+        otherUserId: other || null, unread: unreadMap.get(row.id) || 0,
+      };
+    });
+    result.sort((a, b) => (Date.parse(b.time || '') || 0) - (Date.parse(a.time || '') || 0));
+    setChats(result);
+  }, []);
+
+  const loadMessages = useCallback(async (chat: Chat) => {
+    setChatLoading(true);
+    const { data, error } = await supabase.from('messages').select('id,body,sender_id,created_at').eq('conversation_id', chat.id).order('created_at', { ascending: true }).limit(500);
+    setChatLoading(false);
+    if (error) { Alert.alert('خطا در دریافت پیام‌ها', error.message); return; }
+    setMessages((data || []) as Message[]);
   }, []);
 
   useEffect(() => {
-    if (!session?.user) return;
-    supabase.from('texra_profiles').select('display_name').eq('user_id', session.user.id).maybeSingle()
-      .then(({ data }) => { if (data?.display_name) setProfileName(data.display_name); });
-  }, [session?.user?.id]);
-
-  const sendLogin = async () => {
-    const clean = email.trim();
-    if (!clean.includes('@')) { Alert.alert('ایمیل نامعتبر', 'ایمیل را درست وارد کن.'); return; }
-    setSending(true);
-    const { error } = await supabase.auth.signInWithOtp({
-      email: clean,
-      options: { shouldCreateUser: true, emailRedirectTo: 'texra://auth-callback' },
+    let alive = true;
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!alive) return;
+      setSession(data.session);
+      if (data.session?.user) {
+        const { data: profile } = await supabase.from('texra_profiles').select('display_name').eq('user_id', data.session.user.id).maybeSingle();
+        if (profile?.display_name) setProfileName(profile.display_name);
+        await loadChats(data.session.user.id);
+      }
+      if (alive) setLoading(false);
     });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(next);
+      if (next?.user) loadChats(next.user.id);
+      else { setChats([]); setActiveChat(null); setMessages([]); }
+    });
+    return () => { alive = false; listener.subscription.unsubscribe(); };
+  }, [loadChats]);
+
+  useEffect(() => { if (activeChat && session?.user) loadMessages(activeChat); }, [activeChat?.id, session?.user?.id, loadMessages]);
+
+  const visibleChats = useMemo(() => chats.filter(chat => {
+    const matches = chat.title.toLowerCase().includes(search.trim().toLowerCase());
+    const matchesFilter = filter === 'all' || (filter === 'unread' ? chat.unread > 0 : chat.kind === filter);
+    return matches && matchesFilter;
+  }), [chats, search, filter]);
+
+  const sendMessage = async () => {
+    const body = draft.trim();
+    if (!body || !activeChat || !session?.user || sending) return;
+    setSending(true);
+    const { error } = await supabase.from('messages').insert({ conversation_id: activeChat.id, sender_id: session.user.id, body, message_type: 'text' });
     setSending(false);
-    if (error) Alert.alert('ارسال لینک ناموفق بود', error.message);
-    else Alert.alert('ایمیل ارسال شد', 'لینک ورود را باز کن تا به اپلیکیشن TEXRA برگردی.');
+    if (error) { Alert.alert('ارسال پیام ناموفق بود', error.message); return; }
+    setDraft('');
+    await loadMessages(activeChat);
+    await loadChats(session.user.id);
   };
 
-  if (loading) return <View style={[s.center, { backgroundColor: dark ? '#17212b' : '#f3f8fd' }]}><ActivityIndicator size="large" color={blue}/><Text style={s.muted}>در حال آماده‌سازی TEXRA…</Text></View>;
+  const tabs: { key: Screen; label: string; icon: string }[] = [
+    { key: 'chats', label: 'گفتگوها', icon: '▤' },
+    { key: 'contacts', label: 'مخاطبین', icon: '♙' },
+    { key: 'settings', label: 'تنظیمات', icon: '⚙' },
+    { key: 'profile', label: 'پروفایل', icon: '●' },
+  ];
 
+  if (loading) return <View style={[s.center, { backgroundColor: c.bg }]}><ActivityIndicator size="large" color={c.accent}/><Text style={[s.muted, { color: c.muted }]}>در حال آماده‌سازی TEXRA…</Text></View>;
 
-  const title = screen === 'chats' ? 'گفتگوها' : screen === 'contacts' ? 'مخاطبین' : screen === 'settings' ? 'تنظیمات' : 'پروفایل';
-  const tabs: {key:Screen;label:string;symbol:string}[] = [{key:'chats',label:'گفتگوها',symbol:'▤'},{key:'contacts',label:'مخاطبین',symbol:'♙'},{key:'settings',label:'تنظیمات',symbol:'⚙'},{key:'profile',label:'پروفایل',symbol:'●'}];
-  return <SafeAreaView style={[s.safe, { backgroundColor: dark ? '#17212b' : '#eef6ff' }]}><StatusBar barStyle={dark ? 'light-content' : 'dark-content'}/>
-    <View style={[s.header,{backgroundColor:dark?'#202b36':'#ffffff'}]}><View><Text style={[s.brandSmall,{color:dark?'#fff':'#15395e'}]}>TEXRA</Text><Text style={[s.muted,{color:dark?'#9eacb8':'#70808f'}]}>{title}</Text></View><Pressable onPress={()=>setScreen('profile')} style={s.avatar}><Text style={s.avatarText}>{profileName.slice(0,1)}</Text></Pressable></View>
-    <View style={{flex:1,padding:16}}>
-      {screen==='chats' && <><Text style={[s.heading,{color:dark?'#fff':'#17212b'}]}>گفتگوهای شما</Text><Text style={s.muted}>گفتگوها پس از اتصال کامل داده‌های حساب اینجا نمایش داده می‌شوند.</Text><View style={s.empty}><Text style={s.emptyIcon}>✉</Text><Text style={[s.heading,{fontSize:17,color:dark?'#fff':'#17212b'}]}>فضای گفتگوهای TEXRA</Text><Text style={s.muted}>در حال آماده‌سازی فهرست گفتگوها و پیام‌ها</Text></View></>}
-      {screen==='contacts' && <><Text style={[s.heading,{color:dark?'#fff':'#17212b'}]}>مخاطبین</Text><Text style={s.muted}>جستجو و مدیریت مخاطبین در این بخش قرار می‌گیرد.</Text><View style={s.empty}><Text style={s.emptyIcon}>♙</Text><Text style={s.muted}>مخاطبین حساب بعد از اتصال این بخش نمایش داده می‌شوند.</Text></View></>}
-      {screen==='settings' && <><Text style={[s.heading,{color:dark?'#fff':'#17212b'}]}>تنظیمات TEXRA</Text><View style={s.panel}><Text style={s.panelTitle}>ظاهر برنامه</Text><Pressable style={s.settingRow} onPress={()=>setDark(!dark)}><Text style={s.body}>حالت نمایش</Text><Text style={{color:blue,fontWeight:'700'}}>{dark?'تاریک':'روشن'}  · تغییر</Text></Pressable><View style={s.settingRow}><Text style={s.body}>حساب واردشده</Text><Text style={s.muted}>{session?.user?.email || 'بدون ورود'}</Text></View><Pressable style={s.settingRow} onPress={()=>setScreen('profile')}><Text style={s.body}>مشاهده پروفایل</Text><Text style={{color:blue}}>‹</Text></Pressable>{session && <Pressable style={s.settingRow} onPress={()=>supabase.auth.signOut()}><Text style={{color:'#df5965'}}>خروج از حساب</Text></Pressable>}</View></>}
-      {screen==='profile' && <><Text style={[s.heading,{color:dark?'#fff':'#17212b'}]}>پروفایل</Text><View style={s.panel}><View style={[s.avatar,{width:70,height:70,alignSelf:'center',marginBottom:12}]}><Text style={[s.avatarText,{fontSize:26}]}>{profileName.slice(0,1)}</Text></View><Text style={[s.panelTitle,{textAlign:'center'}]}>{profileName}</Text><Text style={[s.muted,{textAlign:'center'}]}>{session?.user?.email || 'بدون ورود'}</Text><Text style={[s.muted,{textAlign:'center',marginTop:16}]}>{session ? 'ویرایش پروفایل، عکس و شناسه در مرحله بعد منتقل می‌شوند.' : 'فعلاً بدون ورود در حال نمایش محیط برنامه هستی.'}</Text></View></>}
+  if (activeChat) return <SafeAreaView style={[s.safe, { backgroundColor: c.bg }]}>
+    <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
+    <View style={[s.chatHeader, { backgroundColor: c.surface, borderColor: c.line }]}>
+      <Pressable onPress={() => { setActiveChat(null); setMessages([]); }} style={s.back}><Text style={{ color: c.accent, fontSize: 24 }}>‹</Text></Pressable>
+      <View style={[s.avatar, { backgroundColor: c.surface2 }]}><Text style={{ color: c.accent, fontWeight: '800' }}>{activeChat.title.slice(0, 1)}</Text></View>
+      <View style={{ flex: 1 }}><Text style={[s.chatTitle, { color: c.text }]}>{activeChat.title}</Text><Text style={[s.muted, { color: c.muted }]}>{activeChat.kind === 'personal' ? 'گفتگوی خصوصی' : activeChat.kind === 'groups' ? 'گفتگوی گروهی' : 'کانال'}</Text></View>
     </View>
-    <View style={[s.nav,{backgroundColor:dark?'#202b36':'#fff'}]}>{tabs.map(t=><Pressable key={t.key} onPress={()=>setScreen(t.key)} style={[s.navItem,screen===t.key&&s.navActive]}><Text style={{fontSize:19,color:screen===t.key?blue:(dark?'#9eacb8':'#70808f')}}>{t.symbol}</Text><Text style={{fontSize:10,color:screen===t.key?blue:(dark?'#9eacb8':'#70808f')}}>{t.label}</Text></Pressable>)}</View>
+    <FlatList data={messages} keyExtractor={item => item.id} contentContainerStyle={s.messageList} ListEmptyComponent={<Text style={[s.emptyText, { color: c.muted }]}>{chatLoading ? 'در حال دریافت پیام‌ها…' : 'هنوز پیامی وجود ندارد'}</Text>} renderItem={({ item }) => {
+      const mine = item.sender_id === session?.user?.id;
+      return <View style={[s.messageBubble, { alignSelf: mine ? 'flex-start' : 'flex-end', backgroundColor: mine ? c.mine : c.surface, borderColor: c.line }]}><Text style={{ color: c.text, fontSize: 14, lineHeight: 23 }}>{item.body || 'پیام چندرسانه‌ای'}</Text><Text style={[s.messageTime, { color: c.muted }]}>{faTime(item.created_at)}</Text></View>;
+    }} />
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={[s.composer, { backgroundColor: c.surface, borderColor: c.line }]}>
+        <TextInput value={draft} onChangeText={setDraft} placeholder="پیام بنویسید..." placeholderTextColor={c.muted} multiline style={[s.messageInput, { color: c.text }]} />
+        <Pressable onPress={sendMessage} disabled={!draft.trim() || sending} style={[s.send, { backgroundColor: c.accent, opacity: !draft.trim() || sending ? .5 : 1 }]}><Text style={{ color: '#fff', fontWeight: '800' }}>{sending ? '…' : '➤'}</Text></Pressable>
+      </View>
+    </KeyboardAvoidingView>
+  </SafeAreaView>;
+
+  return <SafeAreaView style={[s.safe, { backgroundColor: c.bg }]}>
+    <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
+    <View style={[s.header, { backgroundColor: c.surface, borderColor: c.line }]}>
+      <View><Text style={[s.brand, { color: c.text }]}>TEXRA</Text><Text style={[s.muted, { color: c.muted }]}>{screen === 'chats' ? 'ارتباطاتت، یک‌جا' : screen === 'contacts' ? 'مخاطبین' : screen === 'settings' ? 'تنظیمات' : 'پروفایل'}</Text></View>
+      <Pressable onPress={() => setScreen('profile')} style={[s.avatar, { backgroundColor: c.surface2 }]}><Text style={{ color: c.accent, fontWeight: '800' }}>{profileName.slice(0, 1)}</Text></Pressable>
+    </View>
+    {screen === 'chats' && <>
+      <View style={s.listTop}>
+        <TextInput value={search} onChangeText={setSearch} placeholder="جستجو در گفتگوها..." placeholderTextColor={c.muted} style={[s.search, { backgroundColor: c.surface, color: c.text, borderColor: c.line }]} />
+        <View style={s.filters}>{([{key:'all',label:'همه'},{key:'unread',label:'خوانده‌نشده'},{key:'groups',label:'گروه‌ها'},{key:'channels',label:'کانال‌ها'}] as const).map(item => <Pressable key={item.key} onPress={() => setFilter(item.key)} style={[s.filter, { backgroundColor: filter === item.key ? c.accent : c.surface2 }]}><Text style={{ color: filter === item.key ? '#fff' : c.muted, fontSize: 11 }}>{item.label}</Text></Pressable>)}</View>
+      </View>
+      {session ? <FlatList data={visibleChats} keyExtractor={item => item.id} contentContainerStyle={s.chatList} ListEmptyComponent={<View style={s.empty}><Text style={[s.emptyIcon, { color: c.accent }]}>✉</Text><Text style={[s.sectionTitle, { color: c.text }]}>هنوز گفتگویی نداری</Text><Text style={[s.muted, { color: c.muted, textAlign: 'center' }]}>گفتگوها، گروه‌ها و کانال‌هایی که به آن‌ها دسترسی داری اینجا نمایش داده می‌شوند.</Text></View>} renderItem={({ item }) => <Pressable onPress={() => setActiveChat(item)} style={[s.chatRow, { backgroundColor: c.surface, borderColor: c.line }]}><View style={[s.avatar, { backgroundColor: c.surface2 }]}>{item.avatar ? <Text style={{ color: c.accent }}>●</Text> : <Text style={{ color: c.accent, fontWeight: '800' }}>{item.title.slice(0, 1)}</Text>}</View><View style={{ flex: 1 }}><View style={s.chatRowTop}><Text style={[s.chatTitle, { color: c.text }]} numberOfLines={1}>{item.title}</Text><Text style={[s.muted, { color: c.muted, fontSize: 10 }]}>{item.time}</Text></View><View style={s.chatRowTop}><Text style={[s.muted, { color: c.muted, flex: 1 }]} numberOfLines={1}>{item.preview}</Text>{item.unread > 0 && <View style={[s.unread, { backgroundColor: c.accent }]}><Text style={{ color: '#fff', fontSize: 10 }}>{item.unread}</Text></View>}</View></View></Pressable>} /> : <View style={s.empty}><Text style={[s.emptyIcon, { color: c.accent }]}>✉</Text><Text style={[s.sectionTitle, { color: c.text }]}>محیط گفتگوهای TEXRA</Text><Text style={[s.muted, { color: c.muted, textAlign: 'center' }]}>صفحهٔ ورود فعلاً طبق درخواستت نمایش داده نمی‌شود. برای دیدن گفتگوهای حساب، بعداً ورود را دوباره فعال می‌کنیم.</Text></View>}
+    </>}
+    {screen === 'contacts' && <View style={s.empty}><Text style={[s.emptyIcon, { color: c.accent }]}>♙</Text><Text style={[s.sectionTitle, { color: c.text }]}>مخاطبین</Text><Text style={[s.muted, { color: c.muted, textAlign: 'center' }]}>بخش مخاطبین در مرحلهٔ انتقال از نسخهٔ وب است.</Text></View>}
+    {screen === 'settings' && <View style={s.content}><Text style={[s.sectionTitle, { color: c.text }]}>ظاهر برنامه</Text><View style={[s.panel, { backgroundColor: c.surface, borderColor: c.line }]}><Pressable onPress={() => setDark(!dark)} style={s.settingRow}><Text style={{ color: c.text }}>حالت نمایش</Text><Text style={{ color: c.accent, fontWeight: '700' }}>{dark ? 'تاریک' : 'روشن'} · تغییر</Text></Pressable><View style={s.settingRow}><Text style={{ color: c.text }}>حساب</Text><Text style={{ color: c.muted }}>{session?.user?.email || 'بدون ورود'}</Text></View></View></View>}
+    {screen === 'profile' && <View style={s.content}><View style={[s.panel, { backgroundColor: c.surface, borderColor: c.line, alignItems: 'center' }]}><View style={[s.avatar, { width: 76, height: 76, borderRadius: 38, backgroundColor: c.surface2 }]}><Text style={{ color: c.accent, fontSize: 28, fontWeight: '800' }}>{profileName.slice(0, 1)}</Text></View><Text style={[s.sectionTitle, { color: c.text }]}>{profileName}</Text><Text style={{ color: c.muted }}>{session?.user?.email || 'بدون ورود · حالت پیش‌نمایش'}</Text></View></View>}
+    <View style={[s.nav, { backgroundColor: c.surface, borderColor: c.line }]}>{tabs.map(t => <Pressable key={t.key} onPress={() => setScreen(t.key)} style={[s.navItem, screen === t.key && { backgroundColor: c.surface2 }]}><Text style={{ fontSize: 19, color: screen === t.key ? c.accent : c.muted }}>{t.icon}</Text><Text style={{ fontSize: 10, color: screen === t.key ? c.accent : c.muted }}>{t.label}</Text></Pressable>)}</View>
   </SafeAreaView>;
 }
 
-const s=StyleSheet.create({
- safe:{flex:1},center:{flex:1,alignItems:'center',justifyContent:'center',padding:22},loginCard:{width:'100%',maxWidth:420,background:'#fff',borderRadius:26,padding:25,alignItems:'center',elevation:5},logo:{width:64,height:64,borderRadius:21,background:blue,alignItems:'center',justifyContent:'center'},logoText:{color:'#fff',fontSize:34,fontWeight:'800'},brand:{fontSize:27,fontWeight:'900',letterSpacing:2,color:'#15395e',marginTop:10},tagline:{fontSize:9,letterSpacing:2,color:'#6e91b5',marginTop:2},heading:{fontSize:21,fontWeight:'800',marginTop:18,marginBottom:7},muted:{fontSize:12,color:'#70808f',marginTop:5,lineHeight:21},input:{width:'100%',height:50,borderRadius:14,background:'#f3f7fb',paddingHorizontal:15,marginTop:23,color:'#17212b',textAlign:'left'},primary:{width:'100%',height:49,borderRadius:14,background:blue,alignItems:'center',justifyContent:'center',marginTop:12},primaryText:{color:'#fff',fontWeight:'800'},small:{fontSize:10,color:'#8191a1',marginTop:15},header:{height:74,paddingHorizontal:18,flexDirection:'row',alignItems:'center',justifyContent:'space-between',elevation:2},brandSmall:{fontSize:20,fontWeight:'900',letterSpacing:1},avatar:{width:43,height:43,borderRadius:22,background:blue,alignItems:'center',justifyContent:'center'},avatarText:{color:'#fff',fontSize:19,fontWeight:'800'},empty:{flex:1,alignItems:'center',justifyContent:'center',gap:7,paddingBottom:50},emptyIcon:{fontSize:42,color:blue},panel:{background:'#fff',borderRadius:18,padding:16,marginTop:16},panelTitle:{fontSize:16,fontWeight:'800',color:'#17212b'},settingRow:{paddingVertical:16,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#dce5ed',flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},body:{fontSize:13,color:'#263b50'},nav:{height:72,marginHorizontal:12,marginBottom:7,borderRadius:22,flexDirection:'row',alignItems:'center',justifyContent:'space-around',elevation:5},navItem:{flex:1,height:58,alignItems:'center',justifyContent:'center',gap:3,borderRadius:15},navActive:{backgroundColor:'#e4f3ff'}
+const s = StyleSheet.create({
+  safe: { flex: 1 }, center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 22 },
+  header: { minHeight: 72, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth },
+  brand: { fontSize: 21, fontWeight: '900', letterSpacing: 1.5 }, muted: { fontSize: 12, marginTop: 4, lineHeight: 20 },
+  avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  listTop: { paddingHorizontal: 14, paddingTop: 13, paddingBottom: 8 }, search: { height: 45, borderWidth: 1, borderRadius: 15, paddingHorizontal: 14, textAlign: 'right', fontSize: 13 },
+  filters: { flexDirection: 'row', gap: 7, marginTop: 11 }, filter: { paddingHorizontal: 13, paddingVertical: 8, borderRadius: 18 },
+  chatList: { paddingHorizontal: 12, paddingBottom: 16 }, chatRow: { minHeight: 74, flexDirection: 'row', alignItems: 'center', gap: 11, padding: 11, borderWidth: 1, borderRadius: 17, marginBottom: 8 },
+  chatRowTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, chatTitle: { fontSize: 14, fontWeight: '700', flexShrink: 1 },
+  unread: { minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30, paddingBottom: 45, gap: 8 }, emptyIcon: { fontSize: 42, marginBottom: 7 }, sectionTitle: { fontSize: 18, fontWeight: '800', marginBottom: 3 },
+  nav: { minHeight: 67, marginHorizontal: 13, marginBottom: 7, borderWidth: 1, borderRadius: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', padding: 5 },
+  navItem: { flex: 1, minHeight: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  content: { flex: 1, padding: 16 }, panel: { padding: 17, borderWidth: 1, borderRadius: 18, marginTop: 13 }, settingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 15 },
+  chatHeader: { minHeight: 67, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 9, borderBottomWidth: 1 }, back: { width: 34, alignItems: 'center' },
+  messageList: { padding: 12, flexGrow: 1, justifyContent: 'flex-end', gap: 8 }, messageBubble: { maxWidth: '84%', paddingHorizontal: 13, paddingVertical: 9, borderRadius: 16, borderWidth: 1 },
+  messageTime: { fontSize: 9, textAlign: 'left', marginTop: 4 }, composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, margin: 10, padding: 7, borderWidth: 1, borderRadius: 18 },
+  messageInput: { flex: 1, minHeight: 42, maxHeight: 110, textAlign: 'right', paddingHorizontal: 10, paddingTop: 10 }, send: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  emptyText: { textAlign: 'center', marginTop: 35, fontSize: 13 },
 });
