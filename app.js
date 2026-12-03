@@ -865,6 +865,18 @@ $('profileClose').addEventListener('click',()=>{$('profileModal').classList.cont
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('profileImageViewer')?.classList.contains('show'))closeFullProfilePhoto()});
 
 $('sidebarProfile').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('sidebarProfile').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();currentUser&&openProfile(currentUser.id)}});
+$('supportContactBtn')?.addEventListener('click',async()=>{
+ if(!currentUser?.id)return alert('ابتدا وارد حساب TEXRA شو.');
+ const button=$('supportContactBtn');button.disabled=true;
+ try{
+  const {data:support,error}=await client.from('texra_profiles').select('user_id,username').ilike('username','supports').maybeSingle();
+  if(error)throw error;
+  if(!support?.user_id){alert('حساب @Supports پیدا نشد. بررسی کن نام کاربری آن دقیقاً Supports باشد.');return}
+  if(support.user_id===currentUser.id){alert('این حساب، حساب پشتیبانی است.');return}
+  await startConversation(support.user_id);
+ }catch(error){alert('باز کردن گفتگوی پشتیبانی ناموفق بود: '+(error?.message||'خطای نامشخص'))}
+ finally{button.disabled=false}
+});
 $('settingsProfileCard').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('editMyProfileBtn').addEventListener('click',()=>{const profileCard=$('profileModal').querySelector('.profile-card');profileScrollBeforeEdit=profileCard.scrollTop;$('profileEditor').classList.remove('hidden');$('profileModal').classList.add('profile-editing');profileCard.scrollTop=0;$('profileSaveStatus').textContent='';applyBottomNavVisibility()});$('saveProfileBtn').addEventListener('click',saveMyProfile);
 $('profileMessageBtn').addEventListener('click',async()=>{
  if(!openedProfile?.user_id)return alert('اطلاعات این کاربر در دسترس نیست.');
