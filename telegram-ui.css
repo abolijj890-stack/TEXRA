@@ -3555,3 +3555,7 @@ html body #app #messageForm input#attachmentInput[hidden] {
 }
 #profileModal:not(.profile-own) .profile-music-chip>span:first-child{font-size:16px!important}
 #profileModal:not(.profile-own) .profile-music-chip .music-chip-arrow{font-size:19px!important}
+
+
+/* Hide the music chip on every profile when that user has no music URL */
+#profileModal .profile-music-chip.hidden{display:none!important}
