@@ -1187,7 +1187,6 @@ async function sendAttachment(file,voiceOptions=null){
   status.placeholder='پیام خود را بنویسید...';$('attachmentInput').value='';
  }
 }
-$('attachBtn').addEventListener('click',()=>$('attachmentInput').click());
 $('attachmentInput').addEventListener('change',e=>{const file=e.target.files?.[0];if(file)sendAttachment(file)});
 function resizeMessageInput(){
  const input=$('messageInput'),form=$('messageForm');if(!input||!form)return;
