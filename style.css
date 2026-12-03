@@ -1158,3 +1158,23 @@ html body #app #messageForm #attachmentInput{
   opacity:0!important;
   pointer-events:none!important;
 }
+
+/* Final mobile dock alignment: remove stacked bottom margins/safe-area gaps. */
+@media(max-width:850px){
+  html body #app #dashboardPanel>.bottom-nav{
+    margin-bottom:0!important;
+    transform:translateY(0)!important;
+  }
+  html body #app>.conversation #messageForm,
+  html body #app.mobile-chat>.conversation #messageForm{
+    margin-bottom:0!important;
+  }
+  html body #app>.conversation,
+  html body #app.mobile-chat>.conversation{
+    padding-bottom:0!important;
+  }
+  html body #app>.chats,
+  html body #app #dashboardPanel{
+    padding-bottom:0!important;
+  }
+}
