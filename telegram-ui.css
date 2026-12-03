@@ -3559,3 +3559,7 @@ html body #app #messageForm input#attachmentInput[hidden] {
 
 /* Hide the music chip on every profile when that user has no music URL */
 #profileModal .profile-music-chip.hidden{display:none!important}
+
+
+/* Official TEXRA support account label */
+.owner-label.support-label{color:#20b89a!important;font-weight:600!important}
