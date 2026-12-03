@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "TEXRA",
+    "slug": "texra",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "texra",
+    "android": {
+      "package": "ir.texra.app",
+      "versionCode": 2,
+      "permissions": [
+        "RECORD_AUDIO",
+        "CAMERA"
+      ]
+    },
+    "plugins": []
+  }
+}
