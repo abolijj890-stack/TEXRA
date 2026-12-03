@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from './src/supabase';
 
 type Screen = 'chats' | 'contacts' | 'settings' | 'profile';
@@ -15,10 +14,9 @@ const palette = {
 
 const faTime = (value: string) => new Date(value).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
 
-export default function App() { return <SafeAreaProvider><AppContent /></SafeAreaProvider>; }
+export default function App() { return <AppContent />; }
 
 function AppContent() {
-  const insets = useSafeAreaInsets();
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [screen, setScreen] = useState<Screen>('chats');
@@ -131,7 +129,7 @@ function AppContent() {
 
   if (loading) return <View style={[s.center, { backgroundColor: c.bg }]}><ActivityIndicator size="large" color={c.accent}/><Text style={[s.muted, { color: c.muted }]}>در حال آماده‌سازی TEXRA…</Text></View>;
 
-  if (activeChat) return <View style={[s.safe, { backgroundColor: c.bg, paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+  if (activeChat) return <View style={[s.safe, { backgroundColor: c.bg, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0, paddingBottom: Platform.OS === 'android' ? 26 : 0 }]}>
     <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} backgroundColor={c.surface} translucent={false} />
     <View style={[s.chatHeader, { backgroundColor: c.surface, borderColor: c.line }]}>
       <Pressable onPress={() => { setActiveChat(null); setMessages([]); }} style={s.back}><Text style={{ color: c.accent, fontSize: 24 }}>‹</Text></Pressable>
