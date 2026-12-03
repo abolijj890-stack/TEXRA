@@ -3401,3 +3401,37 @@ html[data-texra-theme="light"] .owner-admin-card{--text-primary:#17263b;--text-s
 .owner-admin-report-controls{display:flex;flex-wrap:wrap;align-items:center;gap:7px;max-width:100%}
 .owner-admin-report-controls .owner-admin-action{white-space:nowrap}
 @media(max-width:560px){.owner-admin-report{display:flex;flex-direction:column;align-items:stretch}.owner-admin-report-controls{display:grid;grid-template-columns:1fr 1fr}.owner-admin-report-controls select{grid-column:1/-1;width:100%;min-width:0}.owner-admin-report-controls .owner-admin-action{width:100%;min-width:0}}
+
+
+/* TEXRA hotfix 2026-12-03: final mobile dock spacing + hard-hide native composer file picker.
+   This stylesheet loads after style.css, so these rules intentionally live here. */
+@media (max-width: 850px) {
+  html body #app #dashboardPanel > nav.bottom-nav {
+    margin-bottom: 0 !important;
+    transform: none !important;
+  }
+  html body #app.mobile-chat > .conversation > form#messageForm,
+  html body #app > .conversation > form#messageForm {
+    margin-bottom: 0 !important;
+    padding-bottom: 7px !important;
+  }
+  html body #app.mobile-chat > .conversation,
+  html body #app > .conversation {
+    padding-bottom: 0 !important;
+  }
+}
+html body #app #messageForm > input#attachmentInput[type="file"],
+html body #app #messageForm input#attachmentInput[hidden] {
+  display: none !important;
+  position: absolute !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
