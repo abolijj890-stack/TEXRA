@@ -1686,19 +1686,20 @@ renderChats();
  $('profileSetPhotoBtn')?.addEventListener('click',()=>{openEdit();$('editAvatarFile')?.click()});
  $('profileSettingsBtn')?.addEventListener('click',()=>{closeProfile();setMainScreen('settings')});
  function openProfileMusicSheet(){
- const audio=$('profileMusicAudio');if(!audio?.src)return;
+ const audio=$('profileMusicAudio'),sheet=$('profileMusicSheet');if(!audio?.src||!sheet)return;
  $('profileMusicSheetTitle').textContent=$('profileMusicTitle').textContent||'موسیقی پروفایل';
- $('profileMusicSheet').classList.add('show');
- $('profileMusicSheet').setAttribute('aria-hidden','false');
+ sheet.classList.add('show');sheet.style.cssText='display:flex!important;position:fixed!important;inset:0!important;z-index:100500!important;align-items:flex-end!important;justify-content:center!important;background:rgba(0,0,0,.55)!important;backdrop-filter:blur(7px)!important';
+ sheet.setAttribute('aria-hidden','false');
  $('addProfileMusicBtn').classList.toggle('hidden',openedProfileIsMine);
  $('addProfileMusicBtn').textContent='افزودن به پروفایل';
  $('profileMusicSheetPlay').textContent=audio.paused?'▶':'Ⅱ';
 }
+
 function closeProfileMusicSheet(){
- $('profileMusicSheet')?.classList.remove('show');
- $('profileMusicSheet')?.setAttribute('aria-hidden','true');
+ const sheet=$('profileMusicSheet');sheet?.classList.remove('show');if(sheet)sheet.style.display='none';
+ sheet?.setAttribute('aria-hidden','true');
 }
-$('profileMusicChip')?.addEventListener('click',()=>openProfileMusicSheet());
+$('profileMusicChip')?.addEventListener('click',async()=>{openProfileMusicSheet();const audio=$('profileMusicAudio');if(audio?.paused){try{await audio.play()}catch(e){showProfileToast('پخش موسیقی ممکن نشد: '+(e.message||'خطا'))}}});
 $('profileMusicSheetClose')?.addEventListener('click',closeProfileMusicSheet);
 $('profileMusicSheet')?.addEventListener('click',e=>{if(e.target===$('profileMusicSheet'))closeProfileMusicSheet()});
 $('profileMusicSheetPlay')?.addEventListener('click',async()=>{const audio=$('profileMusicAudio');try{if(audio.paused)await audio.play();else audio.pause()}catch(e){showProfileToast('پخش موسیقی ممکن نشد')}});
