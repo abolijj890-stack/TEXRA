@@ -532,6 +532,12 @@ async function loadConversationsNow(){
   const {data:profiles,error:profilesError}=otherIds.length?await client.from('texra_profiles').select('user_id,display_name,username,avatar_url').in('user_id',otherIds):{data:[],error:null};
   if(profilesError){alert('پروفایل مخاطبان دریافت نشد؛ فهرست قبلی حفظ شد. '+profilesError.message);return;}
   const profileMap=new Map((profiles||[]).map(p=>[p.user_id,p]));
+  // Saved contact names are private to the current account.
+  const {data:contactRows,error:contactNamesError}=otherIds.length
+   ?await client.from('texra_contacts').select('contact_user_id,first_name,last_name').eq('owner_id',currentUser.id).in('contact_user_id',otherIds)
+   :{data:[],error:null};
+  if(contactNamesError)console.warn('Saved contact names unavailable:',contactNamesError.message);
+  const contactNameMap=new Map((contactRows||[]).map(c=>[String(c.contact_user_id),[c.first_name,c.last_name].filter(Boolean).join(' ').trim()]));
   const latestByConversation=new Map();
   for(const message of recentMessages||[])if(!latestByConversation.has(message.conversation_id))latestByConversation.set(message.conversation_id,message);
   // همه گفتگوهای خصوصی در حافظه می‌مانند؛ گفتگوهای بدون پیام فقط در رابط کاربری پنهان هستند.
@@ -541,7 +547,8 @@ async function loadConversationsNow(){
    const type=row.conversation_type==='personal'?'personal':row.conversation_type==='channel'?'channels':'groups';
    const profile=other?profileMap.get(other):null,last=latestByConversation.get(row.id);
    const previous=chats.find(existing=>existing.id===row.id);
-   nextChats.push({id:row.id,name:type==='personal'?(profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,isVerified:type==='personal'&&isTexraVerifiedUser(other),messages:previous?.messages||[],polls:previous?.polls||[],messagesLoaded:!!previous?.messagesLoaded,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
+   const savedName=other?contactNameMap.get(String(other))||'':'';
+   nextChats.push({id:row.id,name:type==='personal'?(savedName||profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,isVerified:type==='personal'&&isTexraVerifiedUser(other),messages:previous?.messages||[],polls:previous?.polls||[],messagesLoaded:!!previous?.messagesLoaded,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
   }
  }
  // گفتگوهای تکراری خصوصی برای هر مخاطب یکی می‌شوند: اولویت با گفتگوی دارای پیام و سپس آخرین فعالیت است.
@@ -583,17 +590,21 @@ async function startConversation(uid){
   let index=chats.findIndex(c=>c.type==='personal'&&c.otherUserId===uid);
   if(index>=0){setMainScreen('chats');openChat(index);return}
   const profile=openedProfile?.user_id===uid?openedProfile:null;
+  let savedContactName='';
+  const {data:savedContact}=await client.from('texra_contacts').select('first_name,last_name').eq('owner_id',currentUser.id).eq('contact_user_id',uid).maybeSingle();
+  if(savedContact)savedContactName=[savedContact.first_name,savedContact.last_name].filter(Boolean).join(' ').trim();
+  const visibleName=savedContactName||profile?.display_name||profile?.username||'گفتگوی جدید';
   setMainScreen('chats');
   if(window.innerWidth<=850)$('app').classList.add('mobile-chat');
   $('messages').querySelectorAll('.bubble').forEach(el=>el.remove());
-  $('activeName').textContent=profile?.display_name||profile?.username||'گفتگوی جدید';
+  $('activeName').textContent=visibleName;
   $('activeAvatar').textContent='👤';
   $('activeStatus').textContent='در حال اتصال به گفتگو...';
   try{
    const {data:conversationId,error}=await client.rpc('texra_open_personal_conversation',{p_other_user_id:uid});
    if(error)throw error;
    if(!conversationId)throw new Error('شناسه گفتگو از سرور دریافت نشد.');
-   const chat={id:conversationId,name:profile?.display_name||profile?.username||'گفتگوی خصوصی',avatar:'👤',isVerified:isTexraVerifiedUser(uid),preview:'هنوز پیامی ارسال نشده',time:'',unread:0,type:'personal',otherUserId:uid,messages:[],messagesLoaded:false,hasMessages:false,lastReadAt:null,conversationType:'personal'};
+   const chat={id:conversationId,name:visibleName||'گفتگوی خصوصی',avatar:'👤',isVerified:isTexraVerifiedUser(uid),preview:'هنوز پیامی ارسال نشده',time:'',unread:0,type:'personal',otherUserId:uid,messages:[],messagesLoaded:false,hasMessages:false,lastReadAt:null,conversationType:'personal'};
    index=chats.findIndex(c=>c.id===conversationId);
    if(index<0){chats.unshift(chat);index=0}else chats[index]={...chats[index],...chat};
    openChat(index);
@@ -1763,6 +1774,7 @@ $('addContactSaveBtn')?.addEventListener('click',async()=>{
  $('profileContactToggle').classList.add('hidden');
  $('profileRemoveContactBtn')?.classList.remove('hidden');
  showProfileToast('مخاطب در حساب TEXRA ذخیره شد');
+ await loadConversations();
  if($('app').dataset.mainScreen==='contacts')await renderContacts($('contactSearch').value||'');
 });
  $('profileCallBtn')?.addEventListener('click',()=>showProfileToast('تماس صوتی هنوز در TEXRA فعال نشده است'));
@@ -1792,7 +1804,7 @@ $('addContactSaveBtn')?.addEventListener('click',async()=>{
   renderChats();renderMessages();
   showProfileToast('کاربر در TEXRA مسدود شد');
  });
- $('profileRemoveContactBtn')?.addEventListener('click',async()=>{if(!openedProfile?.user_id||openedProfileIsMine||!currentUser?.id)return;const {error}=await client.from('texra_contacts').delete().eq('owner_id',currentUser.id).eq('contact_user_id',openedProfile.user_id);if(error)return showProfileToast('حذف مخاطب ناموفق بود: '+error.message);$('profileRemoveContactBtn').classList.add('hidden');$('profileContactToggle').classList.remove('hidden');$('profileContactToggle').querySelector('span').textContent='افزودن به مخاطبین';showProfileToast('از مخاطبین حذف شد');if($('app').dataset.mainScreen==='contacts')await renderContacts($('contactSearch').value||'')});
+ $('profileRemoveContactBtn')?.addEventListener('click',async()=>{if(!openedProfile?.user_id||openedProfileIsMine||!currentUser?.id)return;const {error}=await client.from('texra_contacts').delete().eq('owner_id',currentUser.id).eq('contact_user_id',openedProfile.user_id);if(error)return showProfileToast('حذف مخاطب ناموفق بود: '+error.message);$('profileRemoveContactBtn').classList.add('hidden');$('profileContactToggle').classList.remove('hidden');$('profileContactToggle').querySelector('span').textContent='افزودن به مخاطبین';showProfileToast('از مخاطبین حذف شد');await loadConversations();if($('app').dataset.mainScreen==='contacts')await renderContacts($('contactSearch').value||'')});
  $('profileReportBtn')?.addEventListener('click',e=>{
   e.preventDefault();
   e.stopPropagation();
