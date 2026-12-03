@@ -1126,3 +1126,21 @@ body.profile-image-open{overflow:hidden!important}
   overflow-anchor:none!important;
   scroll-behavior:auto!important;
 }
+
+/* Mobile bottom layout: apply Android safe-area spacing only once. */
+@media(max-width:850px){
+  html body #app>.chats{
+    padding-bottom:0!important;
+  }
+  html body #app>.chats>.bottom-nav{
+    margin:0 14px max(5px,env(safe-area-inset-bottom))!important;
+    flex-shrink:0!important;
+  }
+  html body #app>.conversation{
+    padding-bottom:0!important;
+  }
+  html body #app>.conversation>.composer{
+    margin:0 9px max(5px,env(safe-area-inset-bottom))!important;
+    flex-shrink:0!important;
+  }
+}
