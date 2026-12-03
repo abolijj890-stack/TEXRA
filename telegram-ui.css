@@ -3473,3 +3473,62 @@ html body #app #messageForm input#attachmentInput[hidden] {
     flex-shrink:0!important;
   }
 }
+
+
+/* Compact Telegram-style profile layout: reduce oversized spacing and tiles */
+@media(max-width:850px){
+ #profileModal .profile-card,
+ #profileModal.profile-own .profile-card{
+  padding-top:calc(68px + env(safe-area-inset-top))!important;
+  padding-bottom:calc(22px + env(safe-area-inset-bottom))!important;
+ }
+ #profileModal .profile-toolbar,
+ #profileModal.profile-own .profile-toolbar{height:58px!important}
+ #profileModal .profile-back-btn,#profileModal .profile-more-btn,
+ #profileModal.profile-own .profile-more-btn,
+ #profileModal.profile-own .profile-own-glass-icon{
+  width:46px!important;height:46px!important;
+ }
+ #profileModal .profile-hero,
+ #profileModal.profile-own .profile-hero{padding:0 16px 8px!important}
+ #profileModal .profile-photo-wrap,
+ #profileModal .profile-photo-wrap,
+ #profileModal.profile-own .profile-photo-wrap,
+ #profileModal.profile-own .profile-photo{
+  width:116px!important;height:116px!important;
+ }
+ #profileModal .profile-photo-wrap,
+ #profileModal.profile-own .profile-photo-wrap{margin:0 auto 12px!important}
+ #profileModal .profile-photo{width:116px!important;height:116px!important}
+ #profileModal .profile-hero h2,
+ #profileModal.profile-own .profile-hero h2{
+  margin:0!important;font-size:21px!important;line-height:1.35!important;font-style:normal!important;
+ }
+ #profileModal .profile-presence,
+ #profileModal.profile-own .profile-presence{font-size:13px!important;margin-top:3px!important}
+ #profileModal .profile-actions,
+ #profileModal.profile-own .profile-own-actions{
+  width:calc(100% - 32px)!important;margin:12px auto 10px!important;
+  gap:8px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+ #profileModal .profile-actions button,
+ #profileModal .profile-actions button:first-child,
+ #profileModal.profile-own .profile-own-actions button{
+  min-height:68px!important;padding:7px 3px!important;border-radius:17px!important;gap:4px!important;
+  font-size:12px!important;
+ }
+ #profileModal .profile-actions button span,
+ #profileModal .profile-actions button .texra-icon,
+ #profileModal.profile-own .own-action-icon{width:25px!important;height:25px!important;font-size:23px!important}
+ #profileModal .profile-actions button .texra-icon{width:24px!important;height:24px!important}
+ #profileModal.profile-own .profile-own-actions b{font-size:11px!important}
+ #profileModal.profile-own .profile-music-chip,
+ #profileModal .profile-music-chip{min-height:32px!important;margin:0 auto 12px!important;padding:4px 10px!important}
+ #profileModal.profile-own #profileChannelSection,
+ #profileModal #profileChannelSection{min-height:0!important;margin:10px auto 12px!important;padding:12px 14px!important;border-radius:18px!important}
+ #profileModal.profile-own .profile-info-card,
+ #profileModal .profile-info-card{margin:0 auto 14px!important;border-radius:18px!important}
+ #profileModal.profile-own .profile-info-row,
+ #profileModal .profile-info-row{padding:12px 0!important;gap:5px!important}
+ #profileModal .profile-media-tabs{height:54px!important;margin-bottom:12px!important;border-radius:18px!important}
+}
