@@ -563,7 +563,8 @@ async function loadConversationsNow(){
  chats=dedupedChats;
  activeChat=previousActiveId?chats.findIndex(c=>c.id===previousActiveId):-1;
  if(activeChat<0&&previousActiveChat?.type==='personal'&&previousActiveChat.otherUserId)activeChat=chats.findIndex(c=>c.type==='personal'&&c.otherUserId===previousActiveChat.otherUserId);
- if(activeChat<0)activeChat=chats.length?0:-1;
+ // TEXRA opens on the conversation list; a chat is active only after the user selects it.
+ if(activeChat<0)activeChat=-1;
  renderChats();
  if(activeChat>=0){
   const active=chats[activeChat];
@@ -573,7 +574,13 @@ async function loadConversationsNow(){
    $('activeName').textContent=active.name||'گفتگو';
    $('activeVerified')?.classList.toggle('hidden',!(active.type==='personal'&&active.isVerified));
   }
- }else renderMessages();
+ }else{
+  $('messages').innerHTML='<div class="wallpaper-brand"><strong>TEXRA</strong><small>THE FUTURE OF CONNECTION</small></div>';
+  $('activeName').textContent='TEXRA';
+  $('activeVerified')?.classList.add('hidden');
+  $('app').classList.remove('mobile-chat','chat-screen-open');
+  applyBottomNavVisibility();
+ }
 }
 async function startConversation(uid){
  if(!currentUser||!uid){alert('شناسه کاربر معتبر نیست.');return}
