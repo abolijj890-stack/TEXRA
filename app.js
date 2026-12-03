@@ -578,7 +578,10 @@ async function loadConversationsNow(){
   $('messages').innerHTML='<div class="wallpaper-brand"><strong>TEXRA</strong><small>THE FUTURE OF CONNECTION</small></div>';
   $('activeName').textContent='TEXRA';
   $('activeVerified')?.classList.add('hidden');
-  $('app').classList.remove('mobile-chat','chat-screen-open');
+  const app=$('app'),dashboard=$('dashboardPanel'),conversation=app.querySelector(':scope > .conversation');
+  app.classList.remove('mobile-chat','chat-screen-open');
+  if(dashboard)dashboard.style.display='flex';
+  if(conversation)conversation.style.display='none';
   applyBottomNavVisibility();
  }
 }
@@ -734,6 +737,9 @@ function openChat(i) {
   if (i < 0 || !chats[i]) return;
 
   activeChat = i;
+  const conversationPanel=$('app').querySelector(':scope > .conversation');
+  if(conversationPanel)conversationPanel.style.display='';
+  $('dashboardPanel').style.display='';
   connectActiveConversationRealtime(chats[i].id);
   chats[i].unread = 0;
 
