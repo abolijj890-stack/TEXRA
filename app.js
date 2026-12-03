@@ -1603,7 +1603,7 @@ async function renderContacts(query=''){
  }
 }
 let contactSearchTimer=null;$('contactSearch')?.addEventListener('input',()=>{clearTimeout(contactSearchTimer);const q=$('contactSearch').value.trim();contactSearchTimer=setTimeout(()=>renderContacts(q),250)});
-const persistentBottomNav=document.querySelector('#dashboardPanel>.bottom-nav');if(persistentBottomNav){persistentBottomNav.style.setProperty('display','none','important');if(window.matchMedia('(max-width:850px)').matches)document.body.append(persistentBottomNav)}
+const persistentBottomNav=document.querySelector('#dashboardPanel>.bottom-nav');if(persistentBottomNav)persistentBottomNav.style.removeProperty('display');
 document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>{
  const screen=b.dataset.screen;
  if($('profileModal')?.classList.contains('show'))closeProfile();
