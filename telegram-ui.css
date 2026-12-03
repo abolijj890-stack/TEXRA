@@ -3532,3 +3532,26 @@ html body #app #messageForm input#attachmentInput[hidden] {
  #profileModal .profile-info-row{padding:12px 0!important;gap:5px!important}
  #profileModal .profile-media-tabs{height:54px!important;margin-bottom:12px!important;border-radius:18px!important}
 }
+
+
+/* Center and slightly shrink music chip on every user's profile */
+#profileModal .profile-music-chip{
+ width:max-content!important;
+ max-width:calc(100% - 64px)!important;
+ min-height:30px!important;
+ margin-left:auto!important;
+ margin-right:auto!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ box-sizing:border-box!important;
+ padding:3px 9px!important;
+ gap:6px!important;
+ font-size:12px!important;
+}
+#profileModal .profile-music-chip b{
+ max-width:180px!important;
+ font-size:12px!important;
+}
+#profileModal .profile-music-chip>span:first-child{font-size:16px!important}
+#profileModal .profile-music-chip .music-chip-arrow{font-size:19px!important}
