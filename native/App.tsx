@@ -67,7 +67,6 @@ export default function App() {
         otherUserId: other || null, unread: unreadMap.get(row.id) || 0,
       };
     });
-    result.sort((a, b) => (Date.parse(b.time || '') || 0) - (Date.parse(a.time || '') || 0));
     setChats(result);
   }, []);
 
@@ -111,7 +110,7 @@ export default function App() {
     const body = draft.trim();
     if (!body || !activeChat || !session?.user || sending) return;
     setSending(true);
-    const { error } = await supabase.from('messages').insert({ conversation_id: activeChat.id, sender_id: session.user.id, body, message_type: 'text' });
+    const { error } = await supabase.from('messages').insert({ conversation_id: activeChat.id, sender_id: session.user.id, body });
     setSending(false);
     if (error) { Alert.alert('ارسال پیام ناموفق بود', error.message); return; }
     setDraft('');
