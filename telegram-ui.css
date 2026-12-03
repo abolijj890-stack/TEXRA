@@ -3473,3 +3473,74 @@ html body #app #messageForm input#attachmentInput[hidden] {
     flex-shrink:0!important;
   }
 }
+
+/* PROFILE MUSIC CHIP + ACTION ICON ALIGNMENT — 2026-12-04 */
+#profileModal.profile-own .profile-own-actions button{
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
+#profileModal.profile-own .profile-own-actions .own-action-icon{
+  display:grid!important;
+  place-items:center!important;
+  align-self:center!important;
+  margin-inline:auto!important;
+  line-height:1!important;
+}
+#profileModal.profile-own #profileMusicChip{
+  box-sizing:border-box!important;
+  display:flex!important;
+  position:relative!important;
+  inset:auto!important;
+  float:none!important;
+  width:calc(100% - 44px)!important;
+  max-width:520px!important;
+  min-height:54px!important;
+  margin:0 auto 22px!important;
+  padding:8px 16px!important;
+  align-self:center!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:10px!important;
+  text-align:center!important;
+  direction:rtl!important;
+  transform:none!important;
+}
+#profileModal.profile-own #profileMusicChip>span:first-child{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 30px!important;
+  width:30px!important;
+  height:30px!important;
+  margin:0!important;
+  font-size:21px!important;
+  line-height:1!important;
+}
+#profileModal.profile-own #profileMusicChip>b{
+  display:block!important;
+  flex:0 1 auto!important;
+  min-width:0!important;
+  max-width:calc(100% - 78px)!important;
+  margin:0!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  text-align:center!important;
+  direction:ltr!important;
+}
+#profileModal.profile-own #profileMusicChip .music-chip-arrow{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 22px!important;
+  width:22px!important;
+  height:28px!important;
+  margin:0!important;
+  line-height:1!important;
+}
+@media(max-width:600px){
+  #profileModal.profile-own #profileMusicChip{
+    width:calc(100% - 44px)!important;
+    max-width:520px!important;
+    margin-inline:auto!important;
+  }
+}
