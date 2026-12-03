@@ -1685,7 +1685,40 @@ renderChats();
  $('profileEditInfoBtn')?.addEventListener('click',openEdit);
  $('profileSetPhotoBtn')?.addEventListener('click',()=>{openEdit();$('editAvatarFile')?.click()});
  $('profileSettingsBtn')?.addEventListener('click',()=>{closeProfile();setMainScreen('settings')});
- $('profileMusicChip')?.addEventListener('click',async()=>{const audio=$('profileMusicAudio');if(!audio.src)return;try{if(audio.paused)await audio.play();else audio.pause()}catch(e){showProfileToast('پخش موسیقی ممکن نشد')}});
+ function openProfileMusicSheet(){
+ const audio=$('profileMusicAudio');if(!audio?.src)return;
+ $('profileMusicSheetTitle').textContent=$('profileMusicTitle').textContent||'موسیقی پروفایل';
+ $('profileMusicSheet').classList.add('show');
+ $('profileMusicSheet').setAttribute('aria-hidden','false');
+ $('addProfileMusicBtn').classList.toggle('hidden',openedProfileIsMine);
+ $('addProfileMusicBtn').textContent='افزودن به پروفایل';
+ $('profileMusicSheetPlay').textContent=audio.paused?'▶':'Ⅱ';
+}
+function closeProfileMusicSheet(){
+ $('profileMusicSheet')?.classList.remove('show');
+ $('profileMusicSheet')?.setAttribute('aria-hidden','true');
+}
+$('profileMusicChip')?.addEventListener('click',()=>openProfileMusicSheet());
+$('profileMusicSheetClose')?.addEventListener('click',closeProfileMusicSheet);
+$('profileMusicSheet')?.addEventListener('click',e=>{if(e.target===$('profileMusicSheet'))closeProfileMusicSheet()});
+$('profileMusicSheetPlay')?.addEventListener('click',async()=>{const audio=$('profileMusicAudio');try{if(audio.paused)await audio.play();else audio.pause()}catch(e){showProfileToast('پخش موسیقی ممکن نشد')}});
+$('profileMusicAudio')?.addEventListener('play',()=>{if($('profileMusicSheetPlay'))$('profileMusicSheetPlay').textContent='Ⅱ'});
+$('profileMusicAudio')?.addEventListener('pause',()=>{if($('profileMusicSheetPlay'))$('profileMusicSheetPlay').textContent='▶'});
+$('profileMusicAudio')?.addEventListener('timeupdate',()=>{const audio=$('profileMusicAudio'),seek=$('profileMusicSeek');if(!audio.duration)return;seek.value=String(audio.currentTime/audio.duration*100);$('profileMusicElapsed').textContent=formatMusicTime(audio.currentTime);$('profileMusicDuration').textContent=formatMusicTime(audio.duration)});
+$('profileMusicSeek')?.addEventListener('input',e=>{const audio=$('profileMusicAudio');if(audio.duration)audio.currentTime=Number(e.target.value)/100*audio.duration});
+function formatMusicTime(value){if(!Number.isFinite(value))return'0:00';const m=Math.floor(value/60),s=Math.floor(value%60);return m+':'+String(s).padStart(2,'0')}
+$('addProfileMusicBtn')?.addEventListener('click',async()=>{
+ const btn=$('addProfileMusicBtn'),audio=$('profileMusicAudio');
+ if(openedProfileIsMine||!currentUser?.id||!openedProfile?.music_url)return;
+ btn.disabled=true;btn.textContent='در حال افزودن…';
+ try{
+  const {error}=await client.from('texra_profiles').update({music_url:openedProfile.music_url,music_name:openedProfile.music_name||'موسیقی پروفایل',updated_at:new Date().toISOString()}).eq('user_id',currentUser.id);
+  if(error)throw error;
+  showProfileToast('آهنگ به پروفایل شما اضافه شد');
+  btn.textContent='اضافه شد ✓';
+ }catch(e){showProfileToast('افزودن آهنگ ناموفق بود: '+(e.message||'خطا'))}
+ finally{btn.disabled=false}
+});
 
  $('profileBackBtn')?.addEventListener('click',()=>{if($('profileModal').classList.contains('profile-editing'))returnToProfileView();else closeProfile()});
  const profileMoreMenu=$('profileMoreMenu');
