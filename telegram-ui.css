@@ -3435,3 +3435,16 @@ html body #app #messageForm input#attachmentInput[hidden] {
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+
+/* Profile music player sheet */
+.profile-music-sheet{position:fixed;inset:0;z-index:100500;display:none;align-items:flex-end;justify-content:center;background:#0008;backdrop-filter:blur(7px)}
+.profile-music-sheet.show{display:flex}
+.profile-music-sheet-card{position:relative;width:min(100%,520px);padding:30px 22px calc(22px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#fff;color:#171717;text-align:center;box-shadow:0 -12px 50px #0003}
+.profile-music-sheet-close{position:absolute;top:12px;left:16px;border:0;background:#f0f2f5;border-radius:50%;width:36px;height:36px;font-size:26px;color:#333}
+.profile-music-cover{width:76px;height:76px;margin:2px auto 15px;border-radius:17px;background:linear-gradient(145deg,#24a1de,#7556c9);display:grid;place-items:center;color:#fff;font-size:42px}
+.profile-music-sheet-card h3{margin:0 0 5px;font-size:19px}.profile-music-sheet-card p{margin:0 0 20px;color:#7a8490;font-size:13px}
+.profile-music-seek{width:100%;accent-color:#24a1de}.profile-music-times{display:flex;justify-content:space-between;color:#7a8490;font-size:12px;margin-top:3px;direction:ltr}
+.profile-music-sheet-play{width:58px;height:58px;margin:17px auto 20px;border:0;border-radius:50%;background:#20242a;color:#fff;font-size:23px;display:grid;place-items:center}
+.profile-music-add{display:block;width:100%;min-height:54px;border:0;border-radius:18px;background:#24a1de;color:#fff;font:700 16px Vazirmatn,sans-serif}
+.profile-music-add:disabled{opacity:.65}.profile-music-add.hidden{display:none!important}
