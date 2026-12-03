@@ -3534,8 +3534,8 @@ html body #app #messageForm input#attachmentInput[hidden] {
 }
 
 
-/* Center and slightly shrink music chip on every user's profile */
-#profileModal .profile-music-chip{
+/* Center and slightly shrink music chip on other users' profiles */
+#profileModal:not(.profile-own) .profile-music-chip{
  width:max-content!important;
  max-width:calc(100% - 64px)!important;
  min-height:30px!important;
@@ -3549,9 +3549,9 @@ html body #app #messageForm input#attachmentInput[hidden] {
  gap:6px!important;
  font-size:12px!important;
 }
-#profileModal .profile-music-chip b{
+#profileModal:not(.profile-own) .profile-music-chip b{
  max-width:180px!important;
  font-size:12px!important;
 }
-#profileModal .profile-music-chip>span:first-child{font-size:16px!important}
-#profileModal .profile-music-chip .music-chip-arrow{font-size:19px!important}
+#profileModal:not(.profile-own) .profile-music-chip>span:first-child{font-size:16px!important}
+#profileModal:not(.profile-own) .profile-music-chip .music-chip-arrow{font-size:19px!important}
