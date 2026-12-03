@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from './src/supabase';
 
 type Screen = 'chats' | 'contacts' | 'settings' | 'profile';
@@ -14,7 +15,10 @@ const palette = {
 
 const faTime = (value: string) => new Date(value).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
 
-export default function App() {
+export default function App() { return <SafeAreaProvider><AppContent /></SafeAreaProvider>; }
+
+function AppContent() {
+  const insets = useSafeAreaInsets();
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [screen, setScreen] = useState<Screen>('chats');
@@ -127,8 +131,8 @@ export default function App() {
 
   if (loading) return <View style={[s.center, { backgroundColor: c.bg }]}><ActivityIndicator size="large" color={c.accent}/><Text style={[s.muted, { color: c.muted }]}>در حال آماده‌سازی TEXRA…</Text></View>;
 
-  if (activeChat) return <SafeAreaView style={[s.safe, { backgroundColor: c.bg }]}>
-    <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
+  if (activeChat) return <View style={[s.safe, { backgroundColor: c.bg, paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} backgroundColor={c.surface} translucent={false} />
     <View style={[s.chatHeader, { backgroundColor: c.surface, borderColor: c.line }]}>
       <Pressable onPress={() => { setActiveChat(null); setMessages([]); }} style={s.back}><Text style={{ color: c.accent, fontSize: 24 }}>‹</Text></Pressable>
       <View style={[s.avatar, { backgroundColor: c.surface2 }]}><Text style={{ color: c.accent, fontWeight: '800' }}>{activeChat.title.slice(0, 1)}</Text></View>
@@ -144,7 +148,7 @@ export default function App() {
         <Pressable onPress={sendMessage} disabled={!draft.trim() || sending} style={[s.send, { backgroundColor: c.accent, opacity: !draft.trim() || sending ? .5 : 1 }]}><Text style={{ color: '#fff', fontWeight: '800' }}>{sending ? '…' : '➤'}</Text></Pressable>
       </View>
     </KeyboardAvoidingView>
-  </SafeAreaView>;
+  </View>;
 
   return <SafeAreaView style={[s.safe, { backgroundColor: c.bg }]}>
     <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
