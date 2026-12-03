@@ -3563,3 +3563,177 @@ html body #app #messageForm input#attachmentInput[hidden] {
 
 /* Official TEXRA support account label */
 .owner-label.support-label{color:#20b89a!important;font-weight:600!important}
+
+
+/* TEXRA UNIFIED DESIGN SYSTEM — one palette across every screen and overlay */
+:root{
+ --tx-brand:#1688f8;--tx-brand-strong:#0877e8;--tx-brand-soft:#e8f3ff;
+ --tx-app-bg:#edf4fb;--tx-surface:#ffffff;--tx-surface-2:#f5f9fe;
+ --tx-surface-3:#e8f1fa;--tx-ink:#172b3a;--tx-muted:#718397;
+ --tx-border:#d8e5f1;--tx-shadow:0 10px 30px rgba(30,75,120,.09);
+ --tx-chat-wall:#e9f2f8;--tx-incoming:#ffffff;--tx-outgoing:#d9edff;
+ --tx-input:#f6faff;--tx-danger:#e45d67;--tx-success:#22a879;
+ color-scheme:light;
+}
+html[data-texra-theme="dark"]{
+ --tx-brand:#36a4f5;--tx-brand-strong:#1688f8;--tx-brand-soft:rgba(54,164,245,.14);
+ --tx-app-bg:#0e1621;--tx-surface:#17212b;--tx-surface-2:#202b36;
+ --tx-surface-3:#263746;--tx-ink:#eef4f8;--tx-muted:#9aabba;
+ --tx-border:#2c3b49;--tx-shadow:0 12px 34px rgba(0,0,0,.24);
+ --tx-chat-wall:#0e1621;--tx-incoming:#202b36;--tx-outgoing:#24547a;
+ --tx-input:#111d29;--tx-danger:#ff737d;--tx-success:#43c99a;
+ color-scheme:dark;
+}
+html:not([data-texra-theme="dark"]){
+ --tg-bg:var(--tx-app-bg);--tg-panel:var(--tx-surface);--tg-text:var(--tx-ink);
+ --tg-muted:var(--tx-muted);--tg-line:var(--tx-border);--tg-soft:var(--tx-surface-2);
+ --tg-blue:var(--tx-brand);
+ --tx-ui-bg:var(--tx-surface-2);--tx-ui-panel:var(--tx-surface);
+ --tx-ui-panel-soft:var(--tx-surface-2);--tx-ui-text:var(--tx-ink);
+ --tx-ui-muted:var(--tx-muted);--tx-ui-border:var(--tx-border);
+ --tx-ui-accent:var(--tx-brand);--tx-ui-hover:var(--tx-brand-soft);
+ --tx-profile-bg:var(--tx-app-bg);--tx-profile-card:var(--tx-surface);
+ --tx-profile-text:var(--tx-ink);--tx-profile-muted:var(--tx-muted);
+ --tx-profile-border:var(--tx-border);--tx-profile-accent:var(--tx-brand);
+}
+html[data-texra-theme="dark"]{
+ --tg-bg:var(--tx-app-bg);--tg-panel:var(--tx-surface);--tg-text:var(--tx-ink);
+ --tg-muted:var(--tx-muted);--tg-line:var(--tx-border);--tg-soft:var(--tx-surface-2);
+ --tg-blue:var(--tx-brand);
+ --tx-ui-bg:var(--tx-surface-2);--tx-ui-panel:var(--tx-surface);
+ --tx-ui-panel-soft:var(--tx-surface-2);--tx-ui-text:var(--tx-ink);
+ --tx-ui-muted:var(--tx-muted);--tx-ui-border:var(--tx-border);
+ --tx-ui-accent:var(--tx-brand);--tx-ui-hover:var(--tx-surface-3);
+ --tx-profile-bg:var(--tx-app-bg);--tx-profile-card:var(--tx-surface);
+ --tx-profile-text:var(--tx-ink);--tx-profile-muted:var(--tx-muted);
+ --tx-profile-border:var(--tx-border);--tx-profile-accent:var(--tx-brand);
+}
+html,body{background:var(--tx-app-bg)!important;color:var(--tx-ink)!important}
+body{accent-color:var(--tx-brand)}
+#app,#app>.chats,#app>.conversation,#dashboardPanel,.sidebar,.chats,.conversation,
+#chatTop,#chatList,.view-screen,.texra-settings{
+ background-color:var(--tx-app-bg)!important;color:var(--tx-ink)!important;
+}
+.sidebar,.dashboard-head,.conversation-header,.chat-top,.bottom-nav{
+ border-color:var(--tx-border)!important;
+}
+.sidebar,.dashboard-head,.conversation-header,.bottom-nav{
+ background:var(--tx-surface)!important;color:var(--tx-ink)!important;
+}
+.brand h2,.dashboard-brand strong,.header-info strong,.screen-title,
+.settings-topline h2,.settings-menu-item b,.settings-account-copy strong{
+ color:var(--tx-ink)!important;
+}
+.brand small,.dashboard-brand small,.header-info small,.settings-topline p,
+.settings-section-title,.settings-menu-item small,.settings-account-copy small{
+ color:var(--tx-muted)!important;
+}
+.chat-item,.settings-card,.settings-account-card,.settings-menu-card,
+.settings-menu-item,.texra-manage-accounts-btn,.account-switch-item,
+.profile-info-card,.profile-channel-card,.profile-option-list,
+.profile-username-card,.profile-contact-toggle,.profile-actions button,
+.profile-own-actions button,.profile-section,.profile-about-card,
+.owner-admin-entry,.owner-admin-card,.owner-admin-panel,
+.utility-menu-item,.creation-choice,.creation-hint{
+ background:var(--tx-surface)!important;color:var(--tx-ink)!important;
+ border-color:var(--tx-border)!important;
+}
+.chat-item:hover,.chat-item.selected,.settings-menu-item:hover,
+.profile-option-row:hover,.account-switch-item.active{
+ background:var(--tx-surface-3)!important;
+}
+.search,.search input,.creation-input,.creation-textarea,
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+textarea,select{
+ background:var(--tx-input)!important;color:var(--tx-ink)!important;
+ border-color:var(--tx-border)!important;
+}
+input::placeholder,textarea::placeholder{color:var(--tx-muted)!important;opacity:1}
+button{accent-color:var(--tx-brand)}
+.primary,.profile-save,.profile-music-add,.owner-admin-action.primary,
+#sendBtn,.new-chat,.profile-image-viewer-toolbar button{
+ background:var(--tx-brand)!important;color:#fff!important;border-color:var(--tx-brand)!important;
+}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+ outline:2px solid color-mix(in srgb,var(--tx-brand) 70%,transparent)!important;
+ outline-offset:2px;
+}
+.settings-menu-icon,.settings-top-icon,.profile-option-icon,
+.owner-admin-entry-icon,.profile-channel-avatar{
+ background:var(--tx-brand-soft)!important;color:var(--tx-brand)!important;
+}
+.bottom-nav button,.nav button{color:var(--tx-muted)!important}
+.bottom-nav button.active,.nav button.active{color:var(--tx-brand)!important;background:var(--tx-brand-soft)!important}
+#app>.conversation .conversation-header{background:var(--tx-surface)!important;color:var(--tx-ink)!important}
+#app>.conversation .header-info strong{color:var(--tx-ink)!important}
+#app>.conversation .header-info small{color:var(--tx-muted)!important}
+#app>.conversation .messages{
+ background-color:var(--tx-chat-wall)!important;
+ background-image:radial-gradient(circle, color-mix(in srgb,var(--tx-muted) 13%,transparent) 1px,transparent 1.5px)!important;
+}
+#app>.conversation .bubble.incoming{
+ background:var(--tx-incoming)!important;color:var(--tx-ink)!important;
+ border:1px solid var(--tx-border)!important;
+}
+#app>.conversation .bubble.outgoing{
+ background:var(--tx-outgoing)!important;color:var(--tx-ink)!important;
+ border:1px solid color-mix(in srgb,var(--tx-brand) 20%,var(--tx-border))!important;
+}
+#app>.conversation .bubble time,#app>.conversation .bubble .message-time{color:var(--tx-muted)!important}
+#app>.conversation .bubble .message-flags{color:var(--tx-brand)!important}
+#app>.conversation .composer,#app>.conversation .reply-preview{
+ background:var(--tx-surface)!important;color:var(--tx-ink)!important;
+ border-color:var(--tx-border)!important;
+}
+#app>.conversation .composer textarea{background:transparent!important;color:var(--tx-ink)!important}
+#app>.conversation .composer-icon-btn{color:var(--tx-brand)!important}
+.profile-card,.profile-toolbar,.profile-music-sheet-card,
+.account-switch-card,.utility-sheet,.chat-options-sheet,.creation-step,
+.owner-admin-modal,.owner-admin-panel,.profile-extra-sections .profile-section{
+ background:var(--tx-surface)!important;color:var(--tx-ink)!important;
+ border-color:var(--tx-border)!important;
+}
+.profile-toolbar strong,.profile-hero h2,.profile-info-row strong,
+.profile-option-row,.profile-option-row b,.profile-music-sheet-card h3,
+.account-switch-card h2,.utility-heading strong{color:var(--tx-ink)!important}
+.profile-back-btn,.profile-more-btn,.profile-edit-top,.profile-more-menu-item{
+ color:var(--tx-brand)!important;
+}
+.profile-username-card,.profile-contact-toggle,.profile-actions button,
+.profile-own-actions button,.profile-option-list,.profile-about-card,
+.profile-extra-sections .profile-section{background:var(--tx-surface-2)!important;color:var(--tx-ink)!important}
+.profile-presence,.profile-presence-dot{color:var(--tx-muted)!important}
+.profile-hero h2{color:var(--tx-ink)!important}
+.profile-presence-dot{background:var(--tx-success)!important}
+.profile-music-sheet-card p,.profile-music-times,.profile-note{color:var(--tx-muted)!important}
+.profile-music-sheet-close{background:var(--tx-surface-3)!important;color:var(--tx-ink)!important}
+.profile-music-sheet-play{background:var(--tx-brand)!important;color:#fff!important}
+.profile-music-seek{accent-color:var(--tx-brand)!important}
+.profile-image-viewer{background:var(--tx-app-bg)!important;color:var(--tx-ink)!important}
+.profile-image-viewer-toolbar{border-color:var(--tx-border)!important}
+.profile-image-viewer-title svg{stroke:var(--tx-brand)!important}
+.profile-more-menu{background:var(--tx-surface)!important;border-color:var(--tx-border)!important}
+.profile-more-menu-item{color:var(--tx-ink)!important}
+.profile-more-menu-item.danger,.profile-option-row.danger{color:var(--tx-danger)!important}
+.settings-logout-row{color:var(--tx-danger)!important}
+.settings-toggle-row{border-color:var(--tx-border)!important}
+.settings-toggle-row i{background:var(--tx-surface-3)!important}
+.settings-toggle-row input:checked+i{background:var(--tx-brand)!important}
+.theme-choices button{background:var(--tx-surface-2)!important;color:var(--tx-muted)!important;border-color:var(--tx-border)!important}
+.theme-choices button.active{background:var(--tx-brand-soft)!important;color:var(--tx-brand)!important;border-color:var(--tx-brand)!important}
+.account-switch-security,.creation-hint,.creation-choice{background:var(--tx-surface-2)!important;color:var(--tx-muted)!important;border-color:var(--tx-border)!important}
+.owner-admin-entry,.owner-admin-report-target,.owner-admin-report-history-entry{
+ background:var(--tx-surface-2)!important;color:var(--tx-ink)!important;border-color:var(--tx-border)!important;
+}
+.owner-admin-entry small,.owner-admin-report-target small,.owner-admin-report-history-entry small{color:var(--tx-muted)!important}
+.owner-admin-entry b,.owner-admin-report-target strong{color:var(--tx-ink)!important}
+.texra-audio-play{background:var(--tx-brand)!important}
+@media(max-width:850px){
+ html,body,#app,#dashboardPanel{background:var(--tx-app-bg)!important}
+ #dashboardPanel>.dashboard-head{background:var(--tx-surface)!important;border-color:var(--tx-border)!important}
+ #dashboardPanel .dashboard-brand strong{color:var(--tx-ink)!important}
+ #dashboardPanel .dashboard-brand small{color:var(--tx-muted)!important}
+ #dashboardPanel .head-actions button{background:var(--tx-surface-2)!important;color:var(--tx-brand)!important;border-color:var(--tx-border)!important}
+ #dashboardPanel .bottom-nav{background:var(--tx-surface)!important;border-color:var(--tx-border)!important}
+ #profileModal .profile-card{background:var(--tx-surface)!important;color:var(--tx-ink)!important}
+}
