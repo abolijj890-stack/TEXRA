@@ -868,7 +868,7 @@ async function logout(){
 $('sendBtn').addEventListener('click',async()=>{
  const email=$('email').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showLogin('لطفاً ایمیل معتبر وارد کن.');return}
  $('sendBtn').disabled=true;showLogin('در حال ارسال لینک ورود...');
- try{const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});if(error)throw error;showLogin('لینک ورود به ایمیلت ارسال شد. ایمیلت رو بررسی کن.',true)}
+ try{const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:(window.TEXRA_NATIVE_APP?'texra://auth-callback':location.origin+location.pathname)}});if(error)throw error;showLogin('لینک ورود به ایمیلت ارسال شد. ایمیلت رو بررسی کن.',true)}
  catch(error){showLogin('خطا در ارسال ایمیل: '+error.message)}finally{$('sendBtn').disabled=false}
 });
 
