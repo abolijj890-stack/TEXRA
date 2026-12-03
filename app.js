@@ -563,8 +563,7 @@ async function loadConversationsNow(){
  chats=dedupedChats;
  activeChat=previousActiveId?chats.findIndex(c=>c.id===previousActiveId):-1;
  if(activeChat<0&&previousActiveChat?.type==='personal'&&previousActiveChat.otherUserId)activeChat=chats.findIndex(c=>c.type==='personal'&&c.otherUserId===previousActiveChat.otherUserId);
- // TEXRA opens on the conversation list; a chat is active only after the user selects it.
- if(activeChat<0)activeChat=-1;
+ if(activeChat<0)activeChat=chats.length?0:-1;
  renderChats();
  if(activeChat>=0){
   const active=chats[activeChat];
@@ -574,16 +573,7 @@ async function loadConversationsNow(){
    $('activeName').textContent=active.name||'گفتگو';
    $('activeVerified')?.classList.toggle('hidden',!(active.type==='personal'&&active.isVerified));
   }
- }else{
-  $('messages').innerHTML='<div class="wallpaper-brand"><strong>TEXRA</strong><small>THE FUTURE OF CONNECTION</small></div>';
-  $('activeName').textContent='TEXRA';
-  $('activeVerified')?.classList.add('hidden');
-  const app=$('app'),dashboard=$('dashboardPanel'),conversation=app.querySelector(':scope > .conversation');
-  app.classList.remove('mobile-chat','chat-screen-open');
-  if(dashboard)dashboard.style.display='flex';
-  if(conversation)conversation.style.display='none';
-  applyBottomNavVisibility();
- }
+ }else renderMessages();
 }
 async function startConversation(uid){
  if(!currentUser||!uid){alert('شناسه کاربر معتبر نیست.');return}
@@ -737,9 +727,6 @@ function openChat(i) {
   if (i < 0 || !chats[i]) return;
 
   activeChat = i;
-  const conversationPanel=$('app').querySelector(':scope > .conversation');
-  if(conversationPanel)conversationPanel.style.display='';
-  $('dashboardPanel').style.display='';
   connectActiveConversationRealtime(chats[i].id);
   chats[i].unread = 0;
 
@@ -812,14 +799,11 @@ async function openProfile(userId){
  setProfileAvatar($('profilePhoto'),p.avatar_url,p.avatar_background_url);$('profilePhotoHint')?.classList.toggle('hidden',!p.avatar_url);$('profilePhoto').setAttribute('aria-disabled',p.avatar_url?'false':'true');$('publicProfileName').textContent=p.display_name||'کاربر TEXRA';$('publicProfileUsername').textContent=p.username||'username';$('copyProfileUsername').dataset.username='@'+(p.username||'');$('profileContactToggle').classList.remove('is-contact');$('profileContactToggle').querySelector('span').textContent='افزودن به مخاطبین';$('profileContactToggle').classList.toggle('hidden',openedProfileIsMine);$('profileRemoveContactBtn')?.classList.add('hidden');await migrateLegacyContactsToCloud();const {data:savedContact}=await client.from('texra_contacts').select('contact_user_id').eq('owner_id',currentUser.id).eq('contact_user_id',userId).maybeSingle();if(savedContact){$('profileContactToggle').classList.add('hidden');$('profileRemoveContactBtn')?.classList.remove('hidden')}else{$('profileContactToggle').classList.remove('hidden');$('profileRemoveContactBtn')?.classList.add('hidden')}$('publicProfileBio').textContent=p.bio||'بیو ندارد';$('profileChannelSection').classList.toggle('hidden',!p.channel_id);$('profileChannelEmpty').style.display=p.channel_id?'none':'block';$('profileChannelContent').textContent=p.channel_id&&p.channel_name?p.channel_name:'';$('profileChannelMembers').textContent=p.channel_id&&p.channel_members?(p.channel_members+' مشترک'):'';$('profileChannelDate').textContent=p.channel_id?(p.channel_last_post||''):'';const channelAvatar=$('profileChannelAvatar');channelAvatar.style.backgroundImage='';channelAvatar.textContent=(p.channel_name||'ک').trim().slice(0,1);if(p.channel_id){const {data:channelInfo}=await client.from('conversations').select('avatar_url').eq('id',p.channel_id).maybeSingle();if(channelInfo?.avatar_url){channelAvatar.textContent='';channelAvatar.style.backgroundImage='url("'+channelInfo.avatar_url.replace(/"/g,'%22')+'")';channelAvatar.style.backgroundSize='cover';channelAvatar.style.backgroundPosition='center'}}
  $('profileMusicPlayer').innerHTML='';$('profileMusicEmpty').style.display='none';const musicChip=$('profileMusicChip'),musicAudio=$('profileMusicAudio');musicAudio.pause();musicAudio.removeAttribute('src');musicChip.classList.toggle('hidden',!p.music_url);if(p.music_url){musicAudio.src=p.music_url;$('profileMusicTitle').textContent=p.music_name||'موسیقی پروفایل';musicChip.setAttribute('aria-label','پخش '+(p.music_name||'موسیقی پروفایل'))}
  $('publicProfileActions').classList.toggle('hidden',openedProfileIsMine);$('editMyProfileBtn').classList.toggle('hidden',!openedProfileIsMine);$('profileEditor').classList.add('hidden');$('profileModal').classList.remove('profile-editing');
- const profileLayer=$('profileModal');
-  const profileNav=document.querySelector('#dashboardPanel>.bottom-nav');
-  if(profileNav&&profileNav.parentElement!==document.body)document.body.appendChild(profileNav);
-  document.body.classList.add('texra-profile-open');profileLayer.classList.add('show');applyBottomNavVisibility();if(!openedProfileIsMine)loadProfileLastSeen(userId,true);
+ const profileLayer=$('profileModal');document.body.classList.add('texra-profile-open');profileLayer.classList.add('show');applyBottomNavVisibility();if(!openedProfileIsMine)loadProfileLastSeen(userId,true);
  if(openedProfileIsMine){$('editDisplayName').value=p.display_name||'';$('editFirstName').value=p.first_name||'';$('editLastName').value=p.last_name||'';$('editBirthDate').value=p.birth_date||'';selectedProfileChannel=p.channel_id?{id:p.channel_id,title:p.channel_name||'کانال متصل'}:null;renderSelectedProfileChannel();$('profileEditFields').classList.remove('hidden');$('channelPickerPanel').classList.add('hidden');$('editUsername').value=p.username||'';$('editBio').value=p.bio||'';$('editUsername').readOnly=false;$('editUsername').title='شناسه کاربری قابل تغییر است'}
 }
 function returnToProfileView(){const modal=$('profileModal'),card=modal.querySelector('.profile-card');modal.classList.remove('profile-editing');$('profileEditor').classList.add('hidden');$('profileEditFields').classList.remove('hidden');$('channelPickerPanel').classList.add('hidden');$('profileSaveStatus').textContent='';applyBottomNavVisibility();requestAnimationFrame(()=>{card.scrollTop=profileScrollBeforeEdit})}
-function closeProfile(){document.body.classList.remove('texra-profile-open');$('profileModal').classList.remove('show','profile-editing');$('profileEditor').classList.add('hidden');$('profileEditor').classList.add('hidden');$('profileEditFields').classList.remove('hidden');$('channelPickerPanel').classList.add('hidden');$('profileSaveStatus').textContent='';selectedProfileChannel=null;const profileNav=document.querySelector('body>nav.bottom-nav');const dashboard=$('dashboardPanel');if(profileNav&&dashboard)dashboard.appendChild(profileNav);applyBottomNavVisibility()}
+function closeProfile(){document.body.classList.remove('texra-profile-open');$('profileModal').classList.remove('show','profile-editing');$('profileEditor').classList.add('hidden');$('profileEditFields').classList.remove('hidden');$('channelPickerPanel').classList.add('hidden');$('profileSaveStatus').textContent='';selectedProfileChannel=null;applyBottomNavVisibility()}
 async function uploadProfileFile(file,kind){
  if(!file)return null;const max=kind==='avatar'?5*1024*1024:15*1024*1024;if(file.size>max)throw new Error(kind==='avatar'?'حجم تصویر باید حداکثر 5 مگابایت باشد.':'حجم موسیقی باید حداکثر 15 مگابایت باشد.');
  const ext=(file.name.split('.').pop()|| (kind==='avatar'?'jpg':'mp3')).toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';const path=currentUser.id+'/'+kind+'-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
