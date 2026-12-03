@@ -22,6 +22,8 @@ jobs:
           node-version: "22.13.0"
       - name: Install dependencies
         run: npm install
+      - name: Install safe area support
+        run: npx expo install react-native-safe-area-context
       - name: Align Expo package versions
         run: npx expo install --fix
       - name: Generate native Android project
