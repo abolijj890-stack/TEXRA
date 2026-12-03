@@ -3457,3 +3457,19 @@ html body #app #messageForm input#attachmentInput[hidden] {
   bottom:calc(0px + env(safe-area-inset-bottom))!important;
  }
 }
+
+
+/* Profile dock: it is moved under body by app.js, so anchor it to viewport */
+@media (max-width:850px){
+  html body.texra-profile-open > nav.bottom-nav{
+    position:fixed!important;
+    left:12px!important;
+    right:12px!important;
+    bottom:0!important;
+    width:auto!important;
+    margin:0!important;
+    transform:none!important;
+    z-index:100600!important;
+    flex-shrink:0!important;
+  }
+}
