@@ -3814,3 +3814,92 @@ html[data-texra-theme] #profileModal:not(.profile-own) .profile-more-menu-item.d
  color:var(--tx-danger)!important;
 }
 
+
+
+/* TEXRA Support Center — ticket inbox and private support threads */
+.texra-support-overlay{position:fixed;inset:0;z-index:13000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(5,12,24,.64);backdrop-filter:blur(10px);direction:rtl}
+.texra-support-overlay.show{display:flex}
+.texra-support-card{width:min(980px,100%);height:min(820px,91dvh);max-height:91dvh;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--tx-border);border-radius:24px;background:var(--tx-surface);color:var(--tx-ink);box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.texra-support-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px 22px 14px;border-bottom:1px solid var(--tx-border)}
+.texra-support-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--tx-brand)}
+.texra-support-header h2{margin:5px 0;font-size:21px;font-weight:800;color:var(--tx-ink)}
+.texra-support-header p{margin:0;font-size:12px;color:var(--tx-muted)}
+#supportCenterClose{width:36px;height:36px;flex:0 0 36px;border:0;border-radius:12px;background:var(--tx-surface-2);color:var(--tx-ink);font-size:25px;cursor:pointer}
+.texra-support-status{margin:10px 18px 0;padding:9px 12px;border-radius:11px;background:color-mix(in srgb,var(--tx-brand) 9%,transparent);color:var(--tx-muted);font-size:11px}
+.texra-support-status.is-error{background:rgba(220,70,70,.1);color:#d84d58}
+.texra-support-toolbar{display:flex;align-items:center;gap:8px;padding:12px 18px}
+.texra-support-toolbar button,.texra-support-toolbar select{min-height:36px;border:1px solid var(--tx-border);border-radius:10px;background:var(--tx-surface-2);color:var(--tx-ink);padding:7px 11px;font:inherit;font-size:12px;cursor:pointer}
+#supportNewTicketBtn{border-color:var(--tx-brand);background:var(--tx-brand);color:#fff;font-weight:700}
+#supportRefreshBtn{width:38px;font-size:19px;color:var(--tx-brand)}
+.texra-support-grid{display:grid;grid-template-columns:minmax(245px,34%) minmax(0,1fr);flex:1;min-height:0;margin:0 18px 12px;border:1px solid var(--tx-border);border-radius:16px;overflow:hidden}
+.texra-support-list-pane{min-width:0;overflow:auto;background:var(--tx-surface-2);border-left:1px solid var(--tx-border)}
+.texra-support-list-heading{padding:14px 14px 10px;font-size:12px;font-weight:800;color:var(--tx-ink)}
+.texra-support-ticket-list{display:grid;gap:5px;padding:0 7px 10px}
+.texra-support-ticket{display:grid;gap:6px;width:100%;padding:12px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--tx-ink);text-align:right;font:inherit;cursor:pointer}
+.texra-support-ticket.active{background:var(--tx-surface);border-color:var(--tx-brand)}
+.texra-support-ticket-top{display:flex;align-items:flex-start;justify-content:space-between;gap:7px}
+.texra-support-ticket-top b{font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.texra-support-ticket-top i{flex:0 0 auto;padding:3px 6px;border-radius:7px;background:var(--tx-surface-3);color:var(--tx-muted);font-size:9px;font-style:normal}
+.texra-support-ticket-top i[data-status="new"]{background:rgba(22,136,248,.12);color:var(--tx-brand)}
+.texra-support-ticket-top i[data-status="in_progress"]{background:rgba(230,160,50,.14);color:#c58a27}
+.texra-support-ticket-top i[data-status="answered"]{background:rgba(30,170,115,.13);color:#1aa16e}
+.texra-support-ticket-top i[data-status="closed"]{background:var(--tx-surface-3);color:var(--tx-muted)}
+.texra-support-ticket>small,.texra-support-ticket-preview{font-size:10px;color:var(--tx-muted);line-height:1.7}
+.texra-support-ticket-preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.texra-support-thread-pane{display:flex;min-width:0;min-height:0;flex-direction:column;background:var(--tx-surface)}
+.texra-support-empty-state{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:25px;text-align:center;color:var(--tx-muted)}
+.texra-support-empty-state>b{display:grid;place-items:center;width:52px;height:52px;border-radius:18px;background:color-mix(in srgb,var(--tx-brand) 12%,transparent);color:var(--tx-brand);font-size:25px}
+.texra-support-empty-state strong{font-size:14px;color:var(--tx-ink)}
+.texra-support-empty-state span{max-width:260px;font-size:11px;line-height:1.9}
+.texra-support-empty{margin:0;padding:18px 12px;color:var(--tx-muted);font-size:11px;line-height:1.9;text-align:center}
+.texra-support-thread{display:flex;min-height:0;flex:1;flex-direction:column}
+.texra-support-thread-head{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--tx-border)}
+.texra-support-thread-head>div:first-of-type{flex:1;min-width:0}
+.texra-support-thread-head h3{margin:0 0 3px;font-size:13px;color:var(--tx-ink);overflow-wrap:anywhere}
+.texra-support-thread-head small{font-size:10px;color:var(--tx-muted)}
+#supportThreadBack{display:none;width:32px;height:32px;border:0;border-radius:10px;background:var(--tx-surface-2);color:var(--tx-brand);font-size:25px}
+.texra-support-status-control{display:flex;align-items:center;gap:5px}
+.texra-support-status-control select,.texra-support-status-control button{max-width:130px;min-height:32px;border:1px solid var(--tx-border);border-radius:9px;background:var(--tx-surface-2);color:var(--tx-ink);padding:5px 7px;font:inherit;font-size:10px}
+.texra-support-status-control button{background:var(--tx-brand);border-color:var(--tx-brand);color:#fff}
+.texra-support-messages{display:flex;flex:1;min-height:0;flex-direction:column;gap:10px;overflow:auto;padding:16px;background:var(--tx-app-bg)}
+.texra-support-message{display:grid;gap:5px;max-width:min(82%,520px);align-self:flex-end;padding:10px 12px;border:1px solid var(--tx-border);border-radius:14px 14px 4px 14px;background:var(--tx-surface);color:var(--tx-ink);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.texra-support-message.mine{align-self:flex-start;border-color:color-mix(in srgb,var(--tx-brand) 22%,var(--tx-border));background:color-mix(in srgb,var(--tx-brand) 9%,var(--tx-surface))}
+.texra-support-message small{font-size:10px;font-weight:800;color:var(--tx-brand)}
+.texra-support-message p{margin:0;font-size:12px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.texra-support-message time{font-size:9px;color:var(--tx-muted);text-align:left}
+.texra-support-reply{display:flex;align-items:flex-end;gap:8px;padding:10px;border-top:1px solid var(--tx-border);background:var(--tx-surface)}
+.texra-support-reply textarea,.texra-support-new-ticket textarea,.texra-support-new-ticket input,.texra-support-new-ticket select{width:100%;min-width:0;resize:vertical;border:1px solid var(--tx-border);border-radius:11px;background:var(--tx-surface-2);color:var(--tx-ink);padding:10px 12px;font:inherit;font-size:12px;outline:none;box-sizing:border-box}
+.texra-support-reply textarea:focus,.texra-support-new-ticket textarea:focus,.texra-support-new-ticket input:focus,.texra-support-new-ticket select:focus{border-color:var(--tx-brand)}
+.texra-support-reply button,.texra-support-form-actions button{min-height:39px;border:0;border-radius:10px;background:var(--tx-brand);color:#fff;padding:8px 15px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.texra-support-reply button:disabled,.texra-support-form-actions button:disabled{opacity:.55}
+.texra-support-new-ticket{margin:0 18px 12px;padding:17px;border:1px solid var(--tx-border);border-radius:16px;background:var(--tx-surface-2);overflow:auto}
+.texra-support-new-ticket label{display:grid;gap:7px;margin:12px 0;color:var(--tx-ink);font-size:11px;font-weight:700}
+.texra-support-form-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.texra-support-form-head h3{margin:0 0 4px;font-size:15px}
+.texra-support-form-head p{margin:0;color:var(--tx-muted);font-size:11px}
+#supportCancelNewTicket{width:32px;height:32px;border:0;border-radius:9px;background:var(--tx-surface-3);color:var(--tx-ink);font-size:21px}
+.texra-support-form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.texra-support-form-actions button:first-child{background:var(--tx-surface-3);color:var(--tx-ink)}
+.texra-support-footnote{padding:0 18px 14px;color:var(--tx-muted);font-size:9px;line-height:1.8}
+#texraSupportCenter.is-new-ticket .texra-support-grid{display:none}
+#texraSupportCenter.is-new-ticket .texra-support-toolbar{display:none}
+#texraSupportCenter.is-new-ticket .texra-support-new-ticket{display:block!important}
+@media(max-width:700px){
+ .texra-support-overlay{padding:0;align-items:stretch}
+ .texra-support-card{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+ .texra-support-header{padding:calc(14px + env(safe-area-inset-top)) 16px 12px}
+ .texra-support-header h2{font-size:18px}
+ .texra-support-status{margin:8px 12px 0}
+ .texra-support-toolbar{padding:10px 12px}
+ .texra-support-grid{display:block;margin:0 10px 10px;border-radius:14px}
+ .texra-support-list-pane{height:100%;border:0}
+ .texra-support-thread-pane{display:none;height:100%}
+ #texraSupportCenter.is-thread-open .texra-support-list-pane{display:none}
+ #texraSupportCenter.is-thread-open .texra-support-thread-pane{display:flex}
+ #supportThreadBack{display:block}
+ .texra-support-thread-head{padding:9px}
+ .texra-support-status-control select{max-width:104px}
+ .texra-support-messages{padding:12px}
+ .texra-support-new-ticket{margin:0 10px 10px}
+ .texra-support-footnote{padding:0 12px calc(10px + env(safe-area-inset-bottom))}
+}
