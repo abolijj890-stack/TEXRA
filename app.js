@@ -159,11 +159,13 @@ const realtimeMessageTimers=new Map();
 let realtimeRefreshTimer=null;
 function scheduleRealtimeMessageLoad(cid){const old=realtimeMessageTimers.get(cid);if(old)clearTimeout(old);const timer=setTimeout(()=>{realtimeMessageTimers.delete(cid);loadMessages(cid)},220);realtimeMessageTimers.set(cid,timer)}
 function scheduleRealtimeSync(){
+ // Coalesce bursts of database events so a burst of messages causes one
+ // conversation refresh instead of repeated full-list/database work.
  if(realtimeRefreshTimer)clearTimeout(realtimeRefreshTimer);
  realtimeRefreshTimer=setTimeout(()=>{
   realtimeRefreshTimer=null;
   if(currentUser?.id)loadConversations();
- },180);
+ },450);
 }
 
 function renderTypingIndicator(message=''){
@@ -252,10 +254,10 @@ function connectTexraRealtime(userId){
  realtimeChannel=client.channel('texra-live-'+userId)
   .on('postgres_changes',{event:'*',schema:'public',table:'messages'},payload=>{
    const conversationId=payload.new?.conversation_id||payload.old?.conversation_id;
-   // DELETE payloads can contain only the primary key when RLS is enabled.
-   // Refresh the authorized list and active conversation even if the old row is partial.
-   if(conversationId&&chats.some(chat=>chat.id===conversationId))scheduleRealtimeMessageLoad(conversationId);
-   scheduleRealtimeSync();
+   // The active-conversation channel already reloads its messages. This global
+   // listener only refreshes the sidebar for conversations belonging to this user.
+   // Ignore unrelated traffic from other TEXRA conversations.
+   if(conversationId&&chats.some(chat=>chat.id===conversationId))scheduleRealtimeSync();
   })
   .on('postgres_changes',{event:'*',schema:'public',table:'conversation_members',filter:'user_id=eq.'+userId},()=>{
    scheduleRealtimeSync();
