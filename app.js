@@ -65,15 +65,8 @@ async function loadProfileLastSeen(userId,forceRefresh=false){
  const uid=String(userId||'');if(!uid)return;
  if(texraOnlineUsers.has(uid)){updateOpenedProfilePresence();return}
  if(!forceRefresh&&texraLastSeenCache.has(uid)){if(openedProfile?.user_id===uid)openedProfile.last_seen_at=texraLastSeenCache.get(uid);updateOpenedProfilePresence();return}
- const {data,error}=await client.from('texra_profiles').select('last_seen_at,privacy_settings').eq('user_id',uid).maybeSingle();
+ const {data,error}=await client.from('texra_user_presence').select('last_seen_at').eq('user_id',uid).maybeSingle();
  if(error){console.warn('[TEXRA Presence] profile last seen read:',error.message);return}
- if((data?.privacy_settings?.last_seen_visibility||'everyone')==='nobody'){
-  texraLastSeenCache.delete(uid);
-  if(openedProfile?.user_id===uid){openedProfile.last_seen_at=null;openedProfile.privacy_settings=data.privacy_settings}
-  updateOpenedProfilePresence();
-  return;
- }
- if(openedProfile?.user_id===uid)openedProfile.privacy_settings=data?.privacy_settings||{};
  const value=data?.last_seen_at||null;
  if(value)texraLastSeenCache.set(uid,value);else texraLastSeenCache.delete(uid);
  if(openedProfile?.user_id===uid)openedProfile.last_seen_at=value;
@@ -84,11 +77,8 @@ async function loadChatLastSeen(chat,forceRefresh=false){
  const uid=String(chat.otherUserId);
  if(texraOnlineUsers.has(uid)){updateActiveChatStatus();return}
  if(!forceRefresh&&texraLastSeenCache.has(uid)){chat.lastSeenAt=texraLastSeenCache.get(uid);updateActiveChatStatus();return}
- const {data,error}=await client.from('texra_profiles').select('last_seen_at,privacy_settings').eq('user_id',uid).maybeSingle();
+ const {data,error}=await client.from('texra_user_presence').select('last_seen_at').eq('user_id',uid).maybeSingle();
  if(error){console.warn('[TEXRA Presence] last seen read:',error.message);updateActiveChatStatus();return}
- if((data?.privacy_settings?.last_seen_visibility||'everyone')==='nobody'){
-  texraLastSeenCache.delete(uid);chat.lastSeenAt=null;updateActiveChatStatus();return;
- }
  const value=data?.last_seen_at||null;
  if(value)texraLastSeenCache.set(uid,value);else texraLastSeenCache.delete(uid);
  chat.lastSeenAt=value;updateActiveChatStatus();
@@ -100,7 +90,7 @@ async function saveOwnLastSeen(){
  const uid=String(currentUser.id);
  const stamp=new Date().toISOString();
  lastSeenWritePromise=(async()=>{
-  const {data,error}=await client.from('texra_profiles').update({last_seen_at:stamp}).eq('user_id',uid).select('user_id').maybeSingle();
+  const {data,error}=await client.from('texra_user_presence').upsert({user_id:uid,last_seen_at:stamp},{onConflict:'user_id'}).select('user_id').maybeSingle();
   if(error){console.warn('[TEXRA Presence] last seen update failed:',error.message);return}
   if(!data?.user_id){console.warn('[TEXRA Presence] last seen was not saved: no matching profile row for',uid);return}
   texraLastSeenCache.set(uid,stamp);
