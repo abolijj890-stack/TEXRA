@@ -895,6 +895,7 @@ function ensureSupportCenter(){
    <select id="supportTicketFilter" aria-label="فیلتر وضعیت"><option value="all">همه درخواست‌ها</option><option value="new">جدید</option><option value="in_progress">در حال بررسی</option><option value="answered">پاسخ‌داده‌شده</option><option value="closed">بسته‌شده</option></select>
    <button type="button" id="supportRefreshBtn" aria-label="تازه‌سازی">↻</button>
   </div>
+  <nav class="texra-support-tabs hidden" id="supportCenterTabs"><button type="button" data-support-tab="tickets" class="active">درخواست‌های پشتیبانی</button><button type="button" data-support-tab="reports">گزارش‌های کاربران</button></nav>
   <div class="texra-support-grid">
    <aside class="texra-support-list-pane"><div class="texra-support-list-heading" id="supportListHeading">درخواست‌های من</div><div id="supportTicketList" class="texra-support-ticket-list"><p class="texra-support-empty">در حال دریافت درخواست‌ها...</p></div></aside>
    <section class="texra-support-thread-pane" id="supportThreadPane">
@@ -906,6 +907,10 @@ function ensureSupportCenter(){
     </div>
    </section>
   </div>
+  <section class="texra-support-reports hidden" id="supportReportsView">
+   <div class="texra-support-reports-toolbar"><strong>گزارش‌های ثبت‌شده توسط کاربران</strong><div><select id="supportReportFilter" aria-label="وضعیت گزارش"><option value="all">همه گزارش‌ها</option><option value="open">باز</option><option value="reviewing">در حال بررسی</option><option value="resolved">رسیدگی‌شده</option><option value="rejected">ردشده</option></select><button type="button" id="supportReportRefreshBtn">↻ تازه‌سازی</button></div></div>
+   <div id="supportReportsList" class="texra-support-reports-list"><p class="texra-support-empty">در حال دریافت گزارش‌ها...</p></div>
+  </section>
   <form class="texra-support-new-ticket hidden" id="supportNewTicketForm">
    <div class="texra-support-form-head"><div><h3>ثبت درخواست جدید</h3><p>موضوع را دقیق بنویس تا سریع‌تر راهنمایی‌ات کنیم.</p></div><button type="button" id="supportCancelNewTicket">×</button></div>
    <label>عنوان درخواست<input id="supportTicketSubject" maxlength="100" minlength="4" placeholder="مثلاً مشکل ورود به حساب" required></label>
@@ -927,6 +932,9 @@ function ensureSupportCenter(){
  $('supportNewTicketForm').addEventListener('submit',submitNewSupportTicket);
  $('supportReplyForm').addEventListener('submit',sendSupportReply);
  $('supportSaveStatusBtn').addEventListener('click',saveSupportTicketStatus);
+ $('supportReportFilter').addEventListener('change',loadSupportReports);
+ $('supportReportRefreshBtn').addEventListener('click',loadSupportReports);
+ document.querySelectorAll('[data-support-tab]').forEach(btn=>btn.addEventListener('click',()=>setSupportCenterTab(btn.dataset.supportTab)));
 }
 function closeSupportCenter(){
  $('texraSupportCenter')?.classList.remove('show','is-thread-open','is-new-ticket');
@@ -1038,23 +1046,65 @@ async function saveSupportTicketStatus(){
  }catch(error){supportAdminStatus(error.message,true)}
  finally{button.disabled=false}
 }
+function setSupportCenterTab(tab){
+ if(!supportCenterAgentMode)tab='tickets';
+ const reports=tab==='reports';
+ document.querySelectorAll('[data-support-tab]').forEach(btn=>btn.classList.toggle('active',btn.dataset.supportTab===tab));
+ $('texraSupportCenter').classList.toggle('is-reports-view',reports);
+ $('supportReportsView').classList.toggle('hidden',!reports);
+ if(reports)loadSupportReports();else loadSupportTickets();
+}
+const supportReportStatusLabels={open:'باز',reviewing:'در حال بررسی',resolved:'رسیدگی‌شده',rejected:'ردشده'};
+async function loadSupportReports(){
+ if(!supportCenterAgentMode)return;
+ const area=$('supportReportsList');if(!area)return;
+ area.replaceChildren();const loading=document.createElement('p');loading.className='texra-support-empty';loading.textContent='در حال دریافت گزارش‌ها...';area.append(loading);
+ $('supportReportRefreshBtn').disabled=true;
+ try{
+  const result=await supportAdminCall('list_reports',{status:$('supportReportFilter').value});
+  area.replaceChildren();
+  if(!result.reports?.length){const empty=document.createElement('p');empty.className='texra-support-empty';empty.textContent='گزارشی با این وضعیت وجود ندارد.';area.append(empty);return}
+  result.reports.forEach(report=>{
+   const card=document.createElement('article');card.className='texra-support-report-card';
+   const head=document.createElement('div');head.className='texra-support-report-head';
+   const title=document.createElement('strong');title.textContent=report.reason||'گزارش بدون عنوان';
+   const status=document.createElement('span');status.dataset.status=report.status;status.textContent=supportReportStatusLabels[report.status]||report.status;
+   head.append(title,status);
+   const meta=document.createElement('small');const reporter=report.reporter?.display_name||report.reporter?.username||'کاربر TEXRA';
+   const targetType=report.target_type==='user'?'کاربر':report.target_type==='message'?'پیام':'گروه یا کانال';
+   meta.textContent='گزارش‌دهنده: '+reporter+(report.reporter?.username?' · @'+report.reporter.username:'')+' · مورد: '+targetType+' · '+new Date(report.created_at).toLocaleString('fa-IR');
+   const details=document.createElement('p');details.textContent=report.details||'توضیح بیشتری ثبت نشده است.';
+   const target=document.createElement('small');target.className='texra-support-report-target';target.textContent='شناسه مورد گزارش‌شده: '+report.target_id;
+   const controls=document.createElement('div');controls.className='texra-support-report-controls';
+   const select=document.createElement('select');[['open','باز'],['reviewing','در حال بررسی'],['resolved','رسیدگی‌شده'],['rejected','ردشده']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option)});select.value=report.status;
+   const save=document.createElement('button');save.type='button';save.textContent='ثبت وضعیت';save.addEventListener('click',async()=>{
+    save.disabled=true;try{await supportAdminCall('update_report',{report_id:report.id,status:select.value});await loadSupportReports();supportAdminStatus('وضعیت گزارش به‌روزرسانی شد.')}catch(error){supportAdminStatus(error.message,true);save.disabled=false}
+   });
+   controls.append(select,save);card.append(head,meta,details,target,controls);area.append(card);
+  });
+  supportAdminStatus('گزارش‌ها به‌روز شدند.');
+ }catch(error){area.replaceChildren();const failed=document.createElement('p');failed.className='texra-support-empty';failed.textContent=error.message;area.append(failed);supportAdminStatus(error.message,true)}
+ finally{$('supportReportRefreshBtn').disabled=false}
+}
 async function openSupportCenter(){
  if(!currentUser?.id)return alert('ابتدا وارد حساب TEXRA شو.');
  ensureSupportCenter();
  supportCenterAgentMode=currentUser.id===TEXRA_SUPPORT_AGENT_ID;
  $('supportCenterTitle').textContent=supportCenterAgentMode?'پنل مدیریت پشتیبانی':'مرکز پشتیبانی TEXRA';
- $('supportCenterSubtitle').textContent=supportCenterAgentMode?'مدیریت درخواست‌ها و پاسخ‌گویی به کاربران':'ثبت درخواست و پیگیری پاسخ‌ها';
+ $('supportCenterSubtitle').textContent=supportCenterAgentMode?'مدیریت درخواست‌ها و گزارش‌های کاربران':'ثبت درخواست و پیگیری پاسخ‌ها';
  $('supportListHeading').textContent=supportCenterAgentMode?'درخواست‌های کاربران':'درخواست‌های من';
  $('supportNewTicketBtn').classList.toggle('hidden',supportCenterAgentMode);
  $('supportTicketFilter').classList.toggle('hidden',!supportCenterAgentMode);
  $('supportStatusControl').classList.toggle('hidden',!supportCenterAgentMode);
- $('supportTicketFilter').value='all';
+ $('supportCenterTabs').classList.toggle('hidden',!supportCenterAgentMode);
+ $('supportTicketFilter').value='all';$('supportReportFilter').value='all';
  $('supportNewTicketForm').classList.add('hidden');
- $('texraSupportCenter').classList.remove('is-new-ticket','is-thread-open');
+ $('texraSupportCenter').classList.remove('is-new-ticket','is-thread-open','is-reports-view');
  $('texraSupportCenter').classList.add('show');
  $('supportThreadContent').classList.add('hidden');$('supportThreadEmpty').classList.remove('hidden');
+ $('supportReportsView').classList.add('hidden');
  activeSupportTicketId=null;applyBottomNavVisibility();
- await loadSupportTickets();
+ if(supportCenterAgentMode)setSupportCenterTab('tickets');else await loadSupportTickets();
 }
 $('supportContactBtn')?.addEventListener('click',openSupportCenter);
 $('settingsProfileCard').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('editMyProfileBtn').addEventListener('click',()=>{const profileCard=$('profileModal').querySelector('.profile-card');profileScrollBeforeEdit=profileCard.scrollTop;$('profileEditor').classList.remove('hidden');$('profileModal').classList.add('profile-editing');profileCard.scrollTop=0;$('profileSaveStatus').textContent='';applyBottomNavVisibility()});$('saveProfileBtn').addEventListener('click',saveMyProfile);
