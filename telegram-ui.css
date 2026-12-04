@@ -3737,3 +3737,79 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  #dashboardPanel .bottom-nav{background:var(--tx-surface)!important;border-color:var(--tx-border)!important}
  #profileModal .profile-card{background:var(--tx-surface)!important;color:var(--tx-ink)!important}
 }
+
+
+/* Public/other-user profile: apply the same selected TEXRA theme as the rest of the app. */
+html:not([data-texra-theme="dark"]) #profileModal:not(.profile-own){
+ --tx-profile-bg:var(--tx-app-bg);--tx-profile-card:var(--tx-surface);
+ --tx-profile-text:var(--tx-ink);--tx-profile-muted:var(--tx-muted);
+ --tx-profile-border:var(--tx-border);--tx-profile-accent:var(--tx-brand);
+}
+html[data-texra-theme="dark"] #profileModal:not(.profile-own){
+ --tx-profile-bg:var(--tx-app-bg);--tx-profile-card:var(--tx-surface);
+ --tx-profile-text:var(--tx-ink);--tx-profile-muted:var(--tx-muted);
+ --tx-profile-border:var(--tx-border);--tx-profile-accent:var(--tx-brand);
+}
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-card{
+ background:var(--tx-profile-bg)!important;color:var(--tx-profile-text)!important;
+ border-color:var(--tx-profile-border)!important;
+}
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-toolbar,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-hero{
+ background:transparent!important;color:var(--tx-profile-text)!important;
+}
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-toolbar strong,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-hero h2,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-info-row>strong,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-option-row,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-option-row b,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-channel-top b,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-channel-main strong,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-bio{
+ color:var(--tx-profile-text)!important;
+}
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-presence,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-info-row>small,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-note,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-channel-top span,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-channel-main small{
+ color:var(--tx-profile-muted)!important;
+}
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-back-btn,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-more-btn{
+ background:var(--tx-profile-card)!important;color:var(--tx-profile-accent)!important;
+ border-color:var(--tx-profile-border)!important;
+}
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-contact-toggle,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-actions button,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-info-card,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-username-card,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-option-list,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-about-card,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-section,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-channel-context,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-music-chip{
+ background:var(--tx-profile-card)!important;color:var(--tx-profile-text)!important;
+ border-color:var(--tx-profile-border)!important;
+}
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-actions button span,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-contact-toggle svg,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-at,
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-copy-icon{
+ color:var(--tx-profile-accent)!important;stroke:currentColor!important;
+}
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-info-row{
+ border-color:var(--tx-profile-border)!important;
+}
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-channel-avatar{
+ background:var(--tx-brand-soft)!important;color:var(--tx-brand)!important;
+}
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-more-menu{
+ background:var(--tx-profile-card)!important;border-color:var(--tx-profile-border)!important;
+}
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-more-menu-item{
+ color:var(--tx-profile-text)!important;
+}
+html[data-texra-theme] #profileModal:not(.profile-own) .profile-more-menu-item.danger{
+ color:var(--tx-danger)!important;
+}
