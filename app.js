@@ -123,7 +123,7 @@ function connectTexraPresence(userId){
    if(status==='SUBSCRIBED'){
     (async()=>{
      const {data,error}=await client.from('texra_profiles').select('privacy_settings').eq('user_id',userId).maybeSingle();
-     if(!error&&data?.privacy_settings)texraPrivacySettings={last_seen_visibility:data.privacy_settings.last_seen_visibility||'everyone'};
+     if(!error&&data?.privacy_settings)texraPrivacySettings={last_seen_visibility:data.privacy_settings.last_seen_visibility||'everyone',read_receipts_enabled:data.privacy_settings.read_receipts_enabled!==false};
      if(document.visibilityState==='visible')await setOwnPresenceVisible(true);
      await saveOwnLastSeen();
      await refreshTexraOnlineUsers();
@@ -486,9 +486,14 @@ async function loadMessagesNow(cid){
  let otherLastReadAt=null;
  const activeChatForReceipts=chats.find(x=>x.id===cid);
  if(activeChatForReceipts?.type==='personal'&&activeChatForReceipts.otherUserId){
-  const {data:otherMember,error:readStateError}=await client.from('conversation_members').select('last_read_at').eq('conversation_id',cid).eq('user_id',activeChatForReceipts.otherUserId).maybeSingle();
+  const [{data:otherMember,error:readStateError},{data:otherProfile,error:privacyReadError}]=await Promise.all([
+   client.from('conversation_members').select('last_read_at').eq('conversation_id',cid).eq('user_id',activeChatForReceipts.otherUserId).maybeSingle(),
+   client.from('texra_profiles').select('privacy_settings').eq('user_id',activeChatForReceipts.otherUserId).maybeSingle()
+  ]);
   if(readStateError)console.warn('Message read status unavailable:',readStateError.message);
-  else otherLastReadAt=otherMember?.last_read_at||null;
+  if(privacyReadError)console.warn('Read receipt privacy unavailable:',privacyReadError.message);
+  activeChatForReceipts.otherReadReceiptsEnabled=otherProfile?.privacy_settings?.read_receipts_enabled!==false;
+  if(!readStateError&&activeChatForReceipts.otherReadReceiptsEnabled)otherLastReadAt=otherMember?.last_read_at||null;
  }
  const reactionMap=new Map();for(const r of reactionRows||[]){if(!reactionMap.has(r.message_id))reactionMap.set(r.message_id,[]);const arr=reactionMap.get(r.message_id);let found=arr.find(x=>x.reaction===r.reaction);if(found)found.count++;else arr.push({reaction:r.reaction,count:1})}
  const votesByPoll={};if(pollRows?.length){const {data:votes}=await client.from('texra_poll_votes').select('poll_id,user_id,option_index').in('poll_id',pollRows.map(p=>p.id));for(const v of votes||[]){(votesByPoll[v.poll_id]??=[]).push(v)}}
@@ -720,7 +725,7 @@ async function handleChatAction(action){
 
 const readReceiptInFlight=new Set();
 async function markConversationReadIfVisible(conversationId){
- if(!conversationId||!currentUser?.id||activeConversation()?.id!==conversationId||document.visibilityState!=='visible')return;
+ if(!conversationId||!currentUser?.id||texraPrivacySettings.read_receipts_enabled===false||activeConversation()?.id!==conversationId||document.visibilityState!=='visible')return;
  if(readReceiptInFlight.has(conversationId))return;
  readReceiptInFlight.add(conversationId);
  try{
@@ -736,7 +741,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 function applyLiveReadReceipt(conversationId,memberRow){
  const chat=chats.find(item=>item.id===conversationId);
- if(!chat||chat.type!=='personal'||!memberRow||memberRow.user_id!==chat.otherUserId)return;
+ if(!chat||chat.type!=='personal'||chat.otherReadReceiptsEnabled===false||!memberRow||memberRow.user_id!==chat.otherUserId)return;
  const next=memberRow.last_read_at||null;
  if(chat.otherLastReadAt===next)return;
  chat.otherLastReadAt=next;
@@ -1955,13 +1960,14 @@ renderChats();
 async function openTexraPrivacySettings(){
  if(!currentUser?.id)return;
  const overlay=$('privacySettingsOverlay');if(!overlay)return;
- const select=$('privacyLastSeenSelect'),status=$('privacySaveStatus');
+ const select=$('privacyLastSeenSelect'),readToggle=$('privacyReadReceiptsToggle'),status=$('privacySaveStatus');
  if(status)status.textContent='در حال دریافت تنظیمات…';
  overlay.classList.add('show');overlay.setAttribute('aria-hidden','false');
  const {data,error}=await client.from('texra_profiles').select('privacy_settings').eq('user_id',currentUser.id).maybeSingle();
  if(error){if(status)status.textContent='تنظیمات دریافت نشد: '+error.message;return}
- texraPrivacySettings={last_seen_visibility:data?.privacy_settings?.last_seen_visibility||'everyone'};
+ texraPrivacySettings={last_seen_visibility:data?.privacy_settings?.last_seen_visibility||'everyone',read_receipts_enabled:data?.privacy_settings?.read_receipts_enabled!==false};
  if(select)select.value=texraPrivacySettings.last_seen_visibility;
+ if(readToggle)readToggle.checked=texraPrivacySettings.read_receipts_enabled;
  if(status)status.textContent='';
  await loadTexraBlockedUsers();
 }
@@ -1970,10 +1976,11 @@ function closeTexraPrivacySettings(){
 }
 async function saveTexraPrivacySettings(){
  if(!currentUser?.id)return;
- const select=$('privacyLastSeenSelect'),status=$('privacySaveStatus');
+ const select=$('privacyLastSeenSelect'),readToggle=$('privacyReadReceiptsToggle'),status=$('privacySaveStatus');
  const visibility=select?.value==='nobody'?'nobody':'everyone';
+ const readReceiptsEnabled=readToggle?!!readToggle.checked:true;
  if(status)status.textContent='در حال ذخیره…';
- const next={...texraPrivacySettings,last_seen_visibility:visibility};
+ const next={...texraPrivacySettings,last_seen_visibility:visibility,read_receipts_enabled:readReceiptsEnabled};
  const {data,error}=await client.from('texra_profiles').update({privacy_settings:next}).eq('user_id',currentUser.id).select('user_id').maybeSingle();
  if(error||!data?.user_id){if(status)status.textContent='ذخیره انجام نشد؛ دوباره تلاش کن.';console.warn('[TEXRA Privacy] save failed:',error?.message);return}
  texraPrivacySettings=next;
