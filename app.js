@@ -153,6 +153,7 @@ let dashboardInitPromise=null,dashboardInitUserId=null;
 let messageSending=false;
 const pendingUploads=new Map();
 const messageLoadInFlight=new Map();
+const messageLoadAgain=new Set();
 const personalConversationInFlight=new Map();
 const realtimeMessageTimers=new Map();
 let realtimeRefreshTimer=null;
@@ -517,9 +518,20 @@ async function handleMessageAction(action){const chat=activeConversation(),m=cha
  if(action==='pin'){openMessageDialog({title:'سنجاق پیام',text:'این پیام سنجاق شود؟',optionText:'سنجاق برای هر دو نفر',onConfirm:async both=>{const {error}=await client.rpc('texra_pin_message',{p_message_id:m.id,p_for_everyone:both,p_pinned:!(both?m.pinned_at:m.user_pinned_at)});if(error)alert('خطا در سنجاق: '+error.message);await loadMessages(chat.id)}})}
 }
 async function loadMessages(cid){
- if(messageLoadInFlight.has(cid))return messageLoadInFlight.get(cid);
- const task=loadMessagesNow(cid).finally(()=>{if(messageLoadInFlight.get(cid)===task)messageLoadInFlight.delete(cid)});
- messageLoadInFlight.set(cid,task);return task;
+ const running=messageLoadInFlight.get(cid);
+ if(running){messageLoadAgain.add(cid);return running}
+ const task=(async()=>{
+  do{
+   messageLoadAgain.delete(cid);
+   await loadMessagesNow(cid);
+  }while(messageLoadAgain.has(cid));
+ })();
+ messageLoadInFlight.set(cid,task);
+ try{return await task}
+ finally{
+  if(messageLoadInFlight.get(cid)===task)messageLoadInFlight.delete(cid);
+  if(messageLoadAgain.has(cid)){messageLoadAgain.delete(cid);void loadMessages(cid)}
+ }
 }
 async function loadMessagesNow(cid){
  const {data,error}=await client.from('messages').select('*').eq('conversation_id',cid).order('created_at',{ascending:true}).limit(500);
