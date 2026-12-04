@@ -865,18 +865,198 @@ $('profileClose').addEventListener('click',()=>{$('profileModal').classList.cont
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('profileImageViewer')?.classList.contains('show'))closeFullProfilePhoto()});
 
 $('sidebarProfile').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('sidebarProfile').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();currentUser&&openProfile(currentUser.id)}});
-$('supportContactBtn')?.addEventListener('click',async()=>{
- if(!currentUser?.id)return alert('ابتدا وارد حساب TEXRA شو.');
- const button=$('supportContactBtn');button.disabled=true;
+const TEXRA_SUPPORT_AGENT_ID='4ca06e1d-75ae-4092-8834-0405eeff8d92';
+let supportCenterAgentMode=false,supportCenterTickets=[],activeSupportTicketId=null;
+const supportStatusLabels={new:'جدید',in_progress:'در حال بررسی',answered:'پاسخ داده‌شده',closed:'بسته‌شده'};
+const supportCategoryLabels={account:'حساب کاربری',bug:'گزارش خطا',security:'امنیت',suggestion:'پیشنهاد',other:'سایر'};
+function supportAdminStatus(message,isError=false){
+ const el=$('supportCenterStatus');if(!el)return;
+ el.textContent=message;el.classList.toggle('is-error',!!isError);
+}
+async function supportAdminCall(action,payload={}){
+ const {data,error}=await client.functions.invoke('texra-support-admin',{body:{action,...payload}});
+ if(error)throw new Error(data?.error||error.message||'ارتباط با مرکز پشتیبانی برقرار نشد.');
+ if(data?.error)throw new Error(data.error);
+ return data||{};
+}
+function ensureSupportCenter(){
+ if($('texraSupportCenter'))return;
+ const overlay=document.createElement('div');overlay.id='texraSupportCenter';overlay.className='texra-support-overlay';
+ overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','supportCenterTitle');
+ overlay.innerHTML=`
+ <section class="texra-support-card">
+  <header class="texra-support-header">
+   <div><span class="texra-support-eyebrow">TEXRA SUPPORT CENTER</span><h2 id="supportCenterTitle">مرکز پشتیبانی TEXRA</h2><p id="supportCenterSubtitle">ثبت درخواست و پیگیری پاسخ‌ها</p></div>
+   <button type="button" id="supportCenterClose" aria-label="بستن">×</button>
+  </header>
+  <div class="texra-support-status" id="supportCenterStatus" role="status">در حال آماده‌سازی...</div>
+  <div class="texra-support-toolbar">
+   <button type="button" id="supportNewTicketBtn">＋ درخواست جدید</button>
+   <select id="supportTicketFilter" aria-label="فیلتر وضعیت"><option value="all">همه درخواست‌ها</option><option value="new">جدید</option><option value="in_progress">در حال بررسی</option><option value="answered">پاسخ‌داده‌شده</option><option value="closed">بسته‌شده</option></select>
+   <button type="button" id="supportRefreshBtn" aria-label="تازه‌سازی">↻</button>
+  </div>
+  <div class="texra-support-grid">
+   <aside class="texra-support-list-pane"><div class="texra-support-list-heading" id="supportListHeading">درخواست‌های من</div><div id="supportTicketList" class="texra-support-ticket-list"><p class="texra-support-empty">در حال دریافت درخواست‌ها...</p></div></aside>
+   <section class="texra-support-thread-pane" id="supportThreadPane">
+    <div class="texra-support-empty-state" id="supportThreadEmpty"><b>✦</b><strong>یک درخواست را انتخاب کن</strong><span>برای مشاهده پیام‌ها، از فهرست کناری یک درخواست را باز کن.</span></div>
+    <div class="texra-support-thread hidden" id="supportThreadContent">
+     <header class="texra-support-thread-head"><button type="button" id="supportThreadBack" aria-label="بازگشت">‹</button><div><h3 id="supportThreadTitle">درخواست پشتیبانی</h3><small id="supportThreadMeta"></small></div><div class="texra-support-status-control" id="supportStatusControl"><select id="supportThreadStatus"><option value="new">جدید</option><option value="in_progress">در حال بررسی</option><option value="answered">پاسخ‌داده‌شده</option><option value="closed">بسته‌شده</option></select><button type="button" id="supportSaveStatusBtn">ثبت</button></div></header>
+     <div class="texra-support-messages" id="supportMessages"></div>
+     <form class="texra-support-reply" id="supportReplyForm"><textarea id="supportReplyInput" maxlength="4000" rows="2" placeholder="پیامت را بنویس..." required></textarea><button type="submit" id="supportReplySendBtn">ارسال</button></form>
+    </div>
+   </section>
+  </div>
+  <form class="texra-support-new-ticket hidden" id="supportNewTicketForm">
+   <div class="texra-support-form-head"><div><h3>ثبت درخواست جدید</h3><p>موضوع را دقیق بنویس تا سریع‌تر راهنمایی‌ات کنیم.</p></div><button type="button" id="supportCancelNewTicket">×</button></div>
+   <label>عنوان درخواست<input id="supportTicketSubject" maxlength="100" minlength="4" placeholder="مثلاً مشکل ورود به حساب" required></label>
+   <label>دسته‌بندی<select id="supportTicketCategory"><option value="account">حساب کاربری</option><option value="bug">گزارش خطا</option><option value="security">امنیت</option><option value="suggestion">پیشنهاد</option><option value="other">سایر</option></select></label>
+   <label>شرح درخواست<textarea id="supportTicketMessage" maxlength="4000" rows="4" placeholder="مشکل یا درخواستت را توضیح بده..." required></textarea></label>
+   <div class="texra-support-form-actions"><button type="button" id="supportCancelNewTicketBottom">انصراف</button><button type="submit" id="supportSubmitTicket">ارسال درخواست</button></div>
+  </form>
+  <footer class="texra-support-footnote">درخواست‌ها و پیام‌ها فقط برای صاحب درخواست و حساب رسمی پشتیبانی قابل مشاهده‌اند.</footer>
+ </section>`;
+ document.body.append(overlay);
+ $('supportCenterClose').addEventListener('click',closeSupportCenter);
+ overlay.addEventListener('click',e=>{if(e.target===overlay)closeSupportCenter()});
+ $('supportRefreshBtn').addEventListener('click',()=>loadSupportTickets());
+ $('supportTicketFilter').addEventListener('change',()=>loadSupportTickets());
+ $('supportNewTicketBtn').addEventListener('click',showNewSupportTicketForm);
+ $('supportCancelNewTicket').addEventListener('click',hideNewSupportTicketForm);
+ $('supportCancelNewTicketBottom').addEventListener('click',hideNewSupportTicketForm);
+ $('supportThreadBack').addEventListener('click',()=>$('texraSupportCenter').classList.remove('is-thread-open'));
+ $('supportNewTicketForm').addEventListener('submit',submitNewSupportTicket);
+ $('supportReplyForm').addEventListener('submit',sendSupportReply);
+ $('supportSaveStatusBtn').addEventListener('click',saveSupportTicketStatus);
+}
+function closeSupportCenter(){
+ $('texraSupportCenter')?.classList.remove('show','is-thread-open','is-new-ticket');
+ $('supportNewTicketForm')?.classList.add('hidden');
+ $('supportThreadContent')?.classList.add('hidden');
+ $('supportThreadEmpty')?.classList.remove('hidden');
+ activeSupportTicketId=null;applyBottomNavVisibility();
+}
+function showNewSupportTicketForm(){
+ if(supportCenterAgentMode)return;
+ $('texraSupportCenter').classList.add('is-new-ticket');
+ $('texraSupportCenter').classList.remove('is-thread-open');
+ $('supportNewTicketForm').classList.remove('hidden');
+ $('supportThreadContent').classList.add('hidden');
+ $('supportThreadEmpty').classList.add('hidden');
+ $('supportTicketSubject').focus();
+}
+function hideNewSupportTicketForm(){
+ $('texraSupportCenter').classList.remove('is-new-ticket');
+ $('supportNewTicketForm').classList.add('hidden');
+ $('supportThreadEmpty').classList.remove('hidden');
+ $('supportThreadContent').classList.add('hidden');
+}
+function renderSupportTicketList(){
+ const area=$('supportTicketList');if(!area)return;area.replaceChildren();
+ if(!supportCenterTickets.length){
+  const empty=document.createElement('p');empty.className='texra-support-empty';empty.textContent=supportCenterAgentMode?'درخواستی با این وضعیت وجود ندارد.':'هنوز درخواستی ثبت نکرده‌ای.';area.append(empty);return;
+ }
+ supportCenterTickets.forEach(ticket=>{
+  const button=document.createElement('button');button.type='button';button.className='texra-support-ticket'+(ticket.id===activeSupportTicketId?' active':'');
+  const top=document.createElement('span');top.className='texra-support-ticket-top';
+  const title=document.createElement('b');title.textContent=ticket.subject;top.append(title);
+  const status=document.createElement('i');status.textContent=supportStatusLabels[ticket.status]||ticket.status;status.dataset.status=ticket.status;top.append(status);
+  const meta=document.createElement('small');
+  const person=supportCenterAgentMode?(ticket.profile?.display_name||ticket.profile?.username||'کاربر TEXRA'):'درخواست '+supportCategoryLabels[ticket.category];
+  meta.textContent=person+' · '+new Date(ticket.updated_at).toLocaleDateString('fa-IR');
+  const preview=document.createElement('span');preview.className='texra-support-ticket-preview';
+  preview.textContent=ticket.latest_message?.body||supportCategoryLabels[ticket.category]||'درخواست پشتیبانی';
+  button.append(top,meta,preview);button.addEventListener('click',()=>openSupportTicket(ticket.id));area.append(button);
+ });
+}
+async function loadSupportTickets(){
+ if(!currentUser?.id)return;
+ supportAdminStatus('در حال دریافت درخواست‌ها...');
+ $('supportRefreshBtn').disabled=true;
  try{
-  const {data:support,error}=await client.from('texra_profiles').select('user_id,username').ilike('username','supports').maybeSingle();
-  if(error)throw error;
-  if(!support?.user_id){alert('حساب @Supports پیدا نشد. بررسی کن نام کاربری آن دقیقاً Supports باشد.');return}
-  if(support.user_id===currentUser.id){alert('این حساب، حساب پشتیبانی است.');return}
-  await startConversation(support.user_id);
- }catch(error){alert('باز کردن گفتگوی پشتیبانی ناموفق بود: '+(error?.message||'خطای نامشخص'))}
+  const status=supportCenterAgentMode?$('supportTicketFilter').value:'all';
+  const result=await supportAdminCall(supportCenterAgentMode?'list_tickets':'list_my_tickets',supportCenterAgentMode?{status}:{});
+  supportCenterTickets=result.tickets||[];renderSupportTicketList();
+  supportAdminStatus(supportCenterAgentMode?'فهرست درخواست‌های کاربران به‌روز شد.':'درخواست‌های تو به‌روز شد.');
+  if(activeSupportTicketId&&supportCenterTickets.some(t=>t.id===activeSupportTicketId))await openSupportTicket(activeSupportTicketId,true);
+  else if(activeSupportTicketId){activeSupportTicketId=null;$('supportThreadContent').classList.add('hidden');$('supportThreadEmpty').classList.remove('hidden')}
+ }catch(error){supportAdminStatus(error.message,true);const area=$('supportTicketList');area.replaceChildren();const p=document.createElement('p');p.className='texra-support-empty';p.textContent=error.message;area.append(p)}
+ finally{$('supportRefreshBtn').disabled=false}
+}
+async function openSupportTicket(ticketId,silent=false){
+ if(!ticketId)return;activeSupportTicketId=ticketId;
+ $('texraSupportCenter').classList.remove('is-new-ticket');$('supportNewTicketForm').classList.add('hidden');
+ if(!silent)supportAdminStatus('در حال باز کردن درخواست...');
+ try{
+  const result=await supportAdminCall('get_ticket',{ticket_id:ticketId});
+  const ticket=result.ticket,profile=result.profile;
+  $('supportThreadTitle').textContent=ticket.subject;
+  $('supportThreadMeta').textContent=(supportCategoryLabels[ticket.category]||'پشتیبانی')+' · '+(supportStatusLabels[ticket.status]||ticket.status)+(supportCenterAgentMode?' · '+(profile?.display_name||profile?.username||'کاربر'):'');
+  $('supportThreadStatus').value=ticket.status;
+  $('supportStatusControl').classList.toggle('hidden',!supportCenterAgentMode);
+  const area=$('supportMessages');area.replaceChildren();
+  (result.messages||[]).forEach(message=>{
+   const mine=message.sender_id===currentUser.id;
+   const bubble=document.createElement('article');bubble.className='texra-support-message'+(mine?' mine':'');
+   const who=document.createElement('small');who.textContent=mine?(supportCenterAgentMode?'پشتیبانی TEXRA':'شما'):(supportCenterAgentMode?(profile?.display_name||profile?.username||'کاربر'):'پشتیبانی TEXRA');
+   const body=document.createElement('p');body.textContent=message.body;
+   const time=document.createElement('time');time.textContent=new Date(message.created_at).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'});
+   bubble.append(who,body,time);area.append(bubble);
+  });
+  $('supportThreadContent').classList.remove('hidden');$('supportThreadEmpty').classList.add('hidden');
+  $('texraSupportCenter').classList.add('is-thread-open');$('supportMessages').scrollTop=$('supportMessages').scrollHeight;
+  if(!silent)supportAdminStatus('درخواست باز شد.');
+  renderSupportTicketList();
+ }catch(error){supportAdminStatus(error.message,true)}
+}
+async function submitNewSupportTicket(event){
+ event.preventDefault();const button=$('supportSubmitTicket');if(button.disabled)return;
+ const subject=$('supportTicketSubject').value.trim(),category=$('supportTicketCategory').value,message=$('supportTicketMessage').value.trim();
+ button.disabled=true;button.textContent='در حال ارسال...';
+ try{
+  const result=await supportAdminCall('create_ticket',{subject,category,message});
+  $('supportNewTicketForm').reset();$('texraSupportCenter').classList.remove('is-new-ticket');
+  await loadSupportTickets();await openSupportTicket(result.ticket.id);
+ }catch(error){supportAdminStatus(error.message,true)}
+ finally{button.disabled=false;button.textContent='ارسال درخواست'}
+}
+async function sendSupportReply(event){
+ event.preventDefault();if(!activeSupportTicketId)return;
+ const input=$('supportReplyInput'),button=$('supportReplySendBtn'),message=input.value.trim();if(!message||button.disabled)return;
+ button.disabled=true;
+ try{
+  await supportAdminCall('send_message',{ticket_id:activeSupportTicketId,message});
+  input.value='';await loadSupportTickets();
+ }catch(error){supportAdminStatus(error.message,true)}
  finally{button.disabled=false}
-});
+}
+async function saveSupportTicketStatus(){
+ if(!supportCenterAgentMode||!activeSupportTicketId)return;
+ const button=$('supportSaveStatusBtn');button.disabled=true;
+ try{
+  await supportAdminCall('set_status',{ticket_id:activeSupportTicketId,status:$('supportThreadStatus').value});
+  await loadSupportTickets();supportAdminStatus('وضعیت درخواست تغییر کرد.');
+ }catch(error){supportAdminStatus(error.message,true)}
+ finally{button.disabled=false}
+}
+async function openSupportCenter(){
+ if(!currentUser?.id)return alert('ابتدا وارد حساب TEXRA شو.');
+ ensureSupportCenter();
+ supportCenterAgentMode=currentUser.id===TEXRA_SUPPORT_AGENT_ID;
+ $('supportCenterTitle').textContent=supportCenterAgentMode?'پنل مدیریت پشتیبانی':'مرکز پشتیبانی TEXRA';
+ $('supportCenterSubtitle').textContent=supportCenterAgentMode?'مدیریت درخواست‌ها و پاسخ‌گویی به کاربران':'ثبت درخواست و پیگیری پاسخ‌ها';
+ $('supportListHeading').textContent=supportCenterAgentMode?'درخواست‌های کاربران':'درخواست‌های من';
+ $('supportNewTicketBtn').classList.toggle('hidden',supportCenterAgentMode);
+ $('supportTicketFilter').classList.toggle('hidden',!supportCenterAgentMode);
+ $('supportStatusControl').classList.toggle('hidden',!supportCenterAgentMode);
+ $('supportTicketFilter').value='all';
+ $('supportNewTicketForm').classList.add('hidden');
+ $('texraSupportCenter').classList.remove('is-new-ticket','is-thread-open');
+ $('texraSupportCenter').classList.add('show');
+ $('supportThreadContent').classList.add('hidden');$('supportThreadEmpty').classList.remove('hidden');
+ activeSupportTicketId=null;applyBottomNavVisibility();
+ await loadSupportTickets();
+}
+$('supportContactBtn')?.addEventListener('click',openSupportCenter);
 $('settingsProfileCard').addEventListener('click',()=>currentUser&&openProfile(currentUser.id));$('editMyProfileBtn').addEventListener('click',()=>{const profileCard=$('profileModal').querySelector('.profile-card');profileScrollBeforeEdit=profileCard.scrollTop;$('profileEditor').classList.remove('hidden');$('profileModal').classList.add('profile-editing');profileCard.scrollTop=0;$('profileSaveStatus').textContent='';applyBottomNavVisibility()});$('saveProfileBtn').addEventListener('click',saveMyProfile);
 $('profileMessageBtn').addEventListener('click',async()=>{
  if(!openedProfile?.user_id)return alert('اطلاعات این کاربر در دسترس نیست.');
