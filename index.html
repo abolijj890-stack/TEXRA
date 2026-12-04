@@ -86,7 +86,7 @@
    <button class="mobile-back" id="backBtn" aria-label="بازگشت" title="بازگشت">❮</button>
    <div class="header-profile-hit" id="headerProfileHit" role="button" tabindex="0" title="مشاهده پروفایل">
     <div class="chat-avatar" id="activeAvatar">T</div>
-    <div class="header-info"><div class="header-name-line"><strong id="activeName">TEXRA Team</strong><span id="activeVerified" class="verified-mark texra-verified-badge hidden" role="img" aria-label="حساب تأییدشده"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 12.4l3.1 3.1 6.7-7"/></svg></span></div><small id="activeStatus">● آنلاین</small></div>
+    <div class="header-info"><div class="header-name-line"><strong id="activeName">TEXRA Team</strong><span id="activeVerified" class="verified-mark texra-verified-badge hidden" role="img" aria-label="حساب تأییدشده"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 12.4l3.1 3.1 6.7-7"/></svg></span></div><small id="activeStatus">● آنلاین</small><small id="activeTypingStatus" class="typing-status hidden" aria-live="polite"></small></div>
    </div>
    <div class="header-actions"><button type="button" id="chatMoreBtn" title="گزینه‌های گفتگو" aria-label="گزینه‌های گفتگو">⋮</button></div>
   </header>
@@ -273,12 +273,13 @@
   <header class="texra-privacy-header"><div><span class="settings-eyebrow">TEXRA PRIVACY</span><h2 id="privacySettingsTitle">حریم خصوصی و امنیت</h2><p>کنترل کن چه اطلاعاتی از وضعیت حضورت دیده شود.</p></div><button type="button" id="privacySettingsClose" aria-label="بستن">×</button></header>
   <div class="texra-privacy-section"><div class="texra-privacy-label"><b>آخرین بازدید و وضعیت آنلاین</b><small>چه کسانی بتوانند زمان حضور و آنلاین بودنت را ببینند؟</small></div><select id="privacyLastSeenSelect" class="texra-privacy-select"><option value="everyone">همه</option><option value="nobody">هیچ‌کس</option></select><p class="texra-privacy-hint">با انتخاب «هیچ‌کس»، وضعیت آنلاین و آخرین بازدیدت در نسخه به‌روز TEXRA برای دیگران نمایش داده نمی‌شود.</p></div>
   <div class="texra-privacy-section"><div class="texra-privacy-label"><b>تیک خوانده‌شدن پیام‌ها</b><small>اگر خاموشش کنی، دیگران متوجه خواندن پیام‌هایشان نمی‌شوند؛ تو هم تیک خوانده‌شدن پیام‌هایت را نمی‌بینی.</small></div><label class="settings-toggle-row privacy-toggle-row"><span>ارسال و نمایش رسید خواندن</span><input id="privacyReadReceiptsToggle" type="checkbox" checked><i></i></label></div>
+  <div class="texra-privacy-section"><div class="texra-privacy-label"><b>وضعیت تایپ کردن</b><small>اگر خاموشش کنی، هنگام نوشتن پیام به دیگران نمایش داده نمی‌شود که در حال تایپ هستی.</small></div><label class="settings-toggle-row privacy-toggle-row"><span>نمایش وضعیت تایپ من</span><input id="privacyTypingToggle" type="checkbox" checked><i></i></label></div>
   <div class="texra-privacy-section"><div class="texra-privacy-label"><b>کاربران مسدودشده</b><small>افرادی که مسدود کرده‌ای و می‌توانی رفع مسدودی کنی.</small></div><div id="privacyBlockedList" class="texra-privacy-blocked-list"><div class="privacy-empty">در حال بارگذاری…</div></div></div>
   <div class="texra-privacy-footer"><span id="privacySaveStatus" role="status"></span><button type="button" id="privacySaveBtn">ذخیره تنظیمات</button></div>
  </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=texra-privacy-20261204-2"></script>
+<script src="app.js?v=texra-typing-20261204-1"></script>
 <style>
 /* TEXRA account manager — inherits the active messenger theme */
 .texra-manage-accounts-btn{width:100%;display:flex;align-items:center;gap:12px;margin:10px 0 16px;padding:13px 15px;border:1px solid var(--tx-ui-border,rgba(95,174,255,.2));border-radius:16px;background:var(--tx-ui-bg,rgba(22,35,58,.65));color:var(--tx-ui-text,inherit);text-align:right;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
@@ -325,6 +326,9 @@ html[data-texra-theme="dark"] .account-switch-card{background:var(--tx-profile-c
   }
 }
 
+
+.typing-status{display:block;margin-top:3px;color:var(--tx-ui-accent,#2489e8);font-size:11px;font-weight:700;line-height:1.3;min-height:14px}
+.typing-status.hidden{display:none!important}
 
 /* TEXRA privacy settings */
 .texra-privacy-overlay{position:fixed;inset:0;z-index:10120;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,8,18,.58);backdrop-filter:blur(12px)}
