@@ -1893,9 +1893,78 @@ $('dashboardMenuBtn').addEventListener('click',openUtilityMenu);
 $('utilityClose').addEventListener('click',closeUtility);
 $('utilityOverlay').addEventListener('click',e=>{if(e.target===$('utilityOverlay'))closeUtility()});
 
+
 async function openConversationInfo(){
  const chat=activeConversation();if(!chat||chat.type==='personal')return;
- const content=$('utilityContent');$('utilityTitle').textContent=chat.type==='groups'?'اطلاعات گروه':'اطلاعات کانال';$('utilitySubtitle').textContent='اعضا، مشخصات و پیوند دعوت';content.innerHTML='<div class="utility-empty">در حال دریافت اطلاعات...</div>';$('utilityOverlay').classList.add('show');applyBottomNavVisibility();
+ if(chat.type==='channels'){
+  const layer=$('channelProfileScreen');
+  if(!layer){alert('صفحه پروفایل کانال بارگذاری نشده است.');return}
+  layer.classList.add('show');document.body.classList.add('texra-channel-profile-open');
+  const scroller=$('channelProfileScroll');scroller.scrollTop=0;
+  $('channelProfileName').textContent=chat.name||'کانال TEXRA';
+  $('channelProfileAvatar').textContent=(chat.name||'ک').trim().slice(0,1);
+  $('channelProfileAvatar').style.backgroundImage='';
+  $('channelProfileBio').textContent='در حال دریافت اطلاعات کانال...';
+  $('channelProfileCount').textContent='... مشترک';
+  $('channelProfileUsername').textContent='';
+  $('channelProfileGallery').replaceChildren();
+  $('channelProfileMediaEmpty').textContent='در حال دریافت رسانه‌ها...';
+  const {data:conversation,error}=await client.from('conversations').select('id,title,conversation_type,description,username,is_public,invite_code,avatar_url,created_by').eq('id',chat.id).maybeSingle();
+  if(error||!conversation){$('channelProfileBio').textContent='دریافت اطلاعات کانال ناموفق بود: '+(error?.message||'کانال پیدا نشد');return}
+  const {data:members,error:membersError}=await client.from('conversation_members').select('user_id,role,joined_at').eq('conversation_id',chat.id);
+  if(membersError){$('channelProfileBio').textContent='دریافت اعضا ناموفق بود: '+membersError.message;return}
+  const channelName=conversation.title||chat.name||'کانال TEXRA';
+  $('channelProfileName').textContent=channelName;
+  $('channelProfileAvatar').textContent=channelName.trim().slice(0,1);
+  if(conversation.avatar_url){$('channelProfileAvatar').textContent='';$('channelProfileAvatar').style.backgroundImage='url("'+conversation.avatar_url.replace(/"/g,'%22')+'")'}
+  $('channelProfileCount').textContent=(members||[]).length.toLocaleString('fa-IR')+' مشترک';
+  $('channelProfileBio').textContent=conversation.description||'توضیحی برای این کانال ثبت نشده است.';
+  $('channelProfileUsername').textContent=conversation.is_public&&conversation.username?'@'+conversation.username:'کانال خصوصی';
+  $('channelProfileInvite').textContent=conversation.is_public?'کانال عمومی':'لینک دعوت';
+  $('channelProfileInviteValue').textContent=conversation.is_public&&conversation.username?'texra.ir/'+conversation.username:(conversation.invite_code||'برای دریافت لینک دعوت از مدیر کانال کمک بگیر');
+  const myRole=(members||[]).find(m=>m.user_id===currentUser.id)?.role||'member';
+  $('channelProfileManage').classList.toggle('hidden',!(myRole==='owner'||myRole==='admin'));
+  const {data:mediaRows,error:mediaError}=await client.from('messages').select('id,message_type,media_url,media_name,created_at').eq('conversation_id',chat.id).not('media_url','is',null).order('created_at',{ascending:false}).limit(90);
+  const gallery=$('channelProfileGallery');gallery.replaceChildren();
+  const validMedia=(mediaRows||[]).filter(m=>m.media_url&&!m.voice_once&&m.voice_expiry_seconds==null);
+  const privatePaths=[...new Set(validMedia.filter(m=>!/^https?:\/\//i.test(m.media_url)).map(m=>m.media_url))];
+  const signedMap=new Map();
+  if(privatePaths.length){
+   const {data:signedRows}=await client.storage.from('texra-private-media').createSignedUrls(privatePaths,3600);
+   (signedRows||[]).forEach(item=>{if(item.path&&item.signedUrl)signedMap.set(item.path,item.signedUrl)});
+  }
+  const normalized=validMedia.map(m=>({...m,url:/^https?:\/\//i.test(m.media_url)?m.media_url:signedMap.get(m.media_url)})).filter(m=>m.url);
+  const tabs=[...document.querySelectorAll('[data-channel-media-tab]')];
+  function renderGallery(kind){
+   tabs.forEach(t=>t.classList.toggle('active',t.dataset.channelMediaTab===kind));
+   gallery.replaceChildren();
+   const filtered=kind==='all'?normalized:normalized.filter(m=>kind==='photos'?(m.message_type||'').startsWith('image'):kind==='videos'?m.message_type==='video':kind==='files'?m.message_type==='file':m.message_type==='audio');
+   if(!filtered.length){$('channelProfileMediaEmpty').textContent='هنوز محتوایی در این بخش منتشر نشده است.';return}
+   $('channelProfileMediaEmpty').textContent='';
+   filtered.forEach(m=>{
+    const item=document.createElement('button');item.type='button';item.className='channel-profile-media-item';
+    if((m.message_type||'').startsWith('image')){const img=document.createElement('img');img.src=m.url;img.alt=m.media_name||'تصویر کانال';img.loading='lazy';item.append(img)}
+    else if(m.message_type==='video'){const video=document.createElement('video');video.src=m.url;video.muted=true;video.playsInline=true;item.append(video);const mark=document.createElement('span');mark.textContent='▶';mark.className='channel-media-play';item.append(mark)}
+    else {const file=document.createElement('span');file.className='channel-media-file-icon';file.textContent=m.message_type==='audio'?'♫':'▤';const label=document.createElement('small');label.textContent=m.media_name|| (m.message_type==='audio'?'فایل صوتی':'فایل');item.append(file,label)}
+    item.addEventListener('click',()=>{if(m.message_type==='video'){const v=document.createElement('video');v.src=m.url;v.controls=true;v.autoplay=true;v.playsInline=true;openChannelMediaViewer(v)}else if((m.message_type||'').startsWith('image')){const image=document.createElement('img');image.src=m.url;image.alt=m.media_name||'تصویر کانال';openChannelMediaViewer(image)}else window.open(m.url,'_blank','noopener')});
+    gallery.append(item);
+   });
+  }
+  renderGallery('all');
+  tabs.forEach(t=>{t.onclick=()=>renderGallery(t.dataset.channelMediaTab)});
+  $('channelProfileBack').onclick=closeChannelProfile;
+  $('channelProfileMenu').onclick=()=>{const actions=['گزارش کانال','لغو'];const choice=prompt('گزینه موردنظر را وارد کن:\n1. گزارش کانال\n2. لغو');if(choice==='1')alert('گزارش کانال از بخش پشتیبانی قابل ثبت است.')};
+  $('channelProfileMute').onclick=()=>{const muted=$('channelProfileMute').dataset.muted==='true';$('channelProfileMute').dataset.muted=String(!muted);$('channelProfileMuteLabel').textContent=muted?'بی‌صدا کردن':'فعال‌کردن صدا';$('channelProfileMute').classList.toggle('is-muted',!muted);try{localStorage.setItem('texra-muted-channel-'+chat.id,String(!muted))}catch(e){}};
+  const isMuted=localStorage.getItem('texra-muted-channel-'+chat.id)==='true';
+  $('channelProfileMute').dataset.muted=String(isMuted);$('channelProfileMuteLabel').textContent=isMuted?'فعال‌کردن صدا':'بی‌صدا کردن';$('channelProfileMute').classList.toggle('is-muted',isMuted);
+  $('channelProfileShare').onclick=async()=>{const link=conversation.is_public&&conversation.username?location.origin+location.pathname+'?channel='+encodeURIComponent(conversation.username):conversation.invite_code?location.origin+location.pathname+'?invite='+encodeURIComponent(conversation.invite_code):'';if(!link){alert('لینک اشتراک‌گذاری برای این کانال در دسترس نیست.');return}try{if(navigator.share)await navigator.share({title:channelName,url:link});else{await navigator.clipboard.writeText(link);alert('لینک کانال کپی شد.')}}catch(e){if(e?.name!=='AbortError')prompt('لینک کانال:',link)}};
+  $('channelProfileLeave').onclick=async()=>{if(!confirm('از این کانال خارج شوی؟'))return;const {error}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:'leave',p_target_user_id:null,p_value:null});if(error){alert('خروج از کانال ناموفق بود: '+error.message);return}closeChannelProfile();await renderChats()};
+  $('channelProfileManage').onclick=()=>{closeChannelProfile();handleChatAction('manage')};
+  $('channelProfileInviteQr').onclick=async()=>{const link=conversation.is_public&&conversation.username?location.origin+location.pathname+'?channel='+encodeURIComponent(conversation.username):conversation.invite_code?location.origin+location.pathname+'?invite='+encodeURIComponent(conversation.invite_code):'';if(!link){alert('لینک دعوت در دسترس نیست.');return}try{await navigator.clipboard.writeText(link);alert('لینک دعوت کپی شد.')}catch(e){prompt('لینک دعوت:',link)}};
+  $('channelProfileScreen').querySelectorAll('[data-channel-profile-close]').forEach(b=>b.onclick=closeChannelProfile);
+  return;
+ }
+ const content=$('utilityContent');$('utilityTitle').textContent='اطلاعات گروه';$('utilitySubtitle').textContent='اعضا، مشخصات و پیوند دعوت';content.innerHTML='<div class="utility-empty">در حال دریافت اطلاعات...</div>';$('utilityOverlay').classList.add('show');applyBottomNavVisibility();
  const {data:conversation,error}=await client.from('conversations').select('id,title,conversation_type,description,username,is_public,invite_code,avatar_url,created_by').eq('id',chat.id).maybeSingle();
  if(error||!conversation){content.textContent='دریافت اطلاعات گفتگو ناموفق بود: '+(error?.message||'گفتگو پیدا نشد.');return}
  const {data:members,error:membersError}=await client.from('conversation_members').select('user_id,role,joined_at').eq('conversation_id',chat.id).order('joined_at',{ascending:true});
@@ -1909,40 +1978,16 @@ async function openConversationInfo(){
  if(conversation.avatar_url){const avatar=document.createElement('img');avatar.src=conversation.avatar_url;avatar.alt='تصویر '+(conversation.title||chat.name);avatar.style.cssText='width:76px;height:76px;border-radius:22px;object-fit:cover;display:block;margin:0 auto 12px';heading.append(avatar)}
  const title=document.createElement('strong');title.textContent=conversation.title||chat.name;
  const desc=document.createElement('p');desc.textContent=conversation.description||'توضیحی برای این گفتگو ثبت نشده است.';
- const meta=document.createElement('small');meta.textContent=(chat.type==='groups'?'گروه':'کانال')+' · '+(members||[]).length+' عضو · '+(myRole==='owner'?'مالک':myRole==='admin'?'مدیر':'عضو');
+ const meta=document.createElement('small');meta.textContent='گروه · '+(members||[]).length+' عضو · '+(myRole==='owner'?'مالک':myRole==='admin'?'مدیر':'عضو');
  heading.append(title,desc,meta);content.replaceChildren(heading);
- if(chat.type==='channels'){
-  const visibility=document.createElement('article');visibility.className='utility-record';
-  const visTitle=document.createElement('strong');visTitle.textContent=conversation.is_public?'🌐 کانال عمومی':'🔒 کانال خصوصی';
-  const visDesc=document.createElement('p');visDesc.textContent=conversation.is_public?'شناسه عمومی: @'+(conversation.username||'ثبت نشده'):'عضویت از طریق پیوند دعوت انجام می‌شود.';
-  visibility.append(visTitle,visDesc);content.append(visibility);
- }
- const membersHeading=document.createElement('div');membersHeading.className='creation-section-title';membersHeading.textContent='اعضای گفتگو';content.append(membersHeading);
- (members||[]).forEach(member=>{
-  const profile=profileMap.get(member.user_id)||{},row=document.createElement('article');row.className='utility-record';
-  const name=document.createElement('strong');name.textContent=profile.display_name||profile.username||'کاربر TEXRA';
-  const detail=document.createElement('small');detail.textContent=(profile.username?'@'+profile.username+' · ':'')+(member.role==='owner'?'مالک':member.role==='admin'?'مدیر':'عضو');
-  row.append(name,detail);content.append(row);
- });
- const actions=document.createElement('div');actions.className='creation-actions';
- const invite=document.createElement('button');invite.className='creation-secondary';invite.type='button';invite.textContent='ساخت لینک دعوت';invite.disabled=!(myRole==='owner'||myRole==='admin');
- if(invite.disabled)invite.title='فقط مالک یا مدیر می‌تواند لینک دعوت بسازد.';
- invite.addEventListener('click',async()=>{
-  invite.disabled=true;invite.textContent='در حال ساخت...';
-  const {data,error}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:'invite',p_target_user_id:null,p_value:null});
-  invite.disabled=false;invite.textContent='ساخت لینک دعوت';
-  if(error){alert('ساخت لینک دعوت ناموفق بود: '+error.message);return}
-  const url=location.origin+location.pathname+'?invite='+data;
-  try{await navigator.clipboard.writeText(url);alert('لینک دعوت ساخته و کپی شد:\\n'+url)}
-  catch(e){prompt('لینک دعوت را کپی کن:',url)}
- });
- actions.append(invite);
- if(myRole==='owner'||myRole==='admin'){
-  const manage=document.createElement('button');manage.className='creation-primary';manage.type='button';manage.textContent='مدیریت گفتگو';
-  manage.addEventListener('click',()=>{closeUtility();handleChatAction('manage')});actions.append(manage);
- }
- content.append(actions);
+ const membersHeading=document.createElement('div');membersHeading.className='creation-section-title';membersHeading.textContent='اعضای گروه';content.append(membersHeading);
+ (members||[]).forEach(member=>{const profile=profileMap.get(member.user_id)||{},row=document.createElement('article');row.className='utility-record';const name=document.createElement('strong');name.textContent=profile.display_name||profile.username||'کاربر TEXRA';const detail=document.createElement('small');detail.textContent=(profile.username?'@'+profile.username+' · ':'')+(member.role==='owner'?'مالک':member.role==='admin'?'مدیر':'عضو');row.append(name,detail);content.append(row)});
 }
+function openChannelMediaViewer(node){
+ const viewer=$('channelMediaViewer');viewer.replaceChildren();const close=document.createElement('button');close.type='button';close.className='channel-media-viewer-close';close.textContent='×';close.onclick=()=>{viewer.classList.remove('show');viewer.replaceChildren()};viewer.append(close,node);viewer.classList.add('show');
+}
+function closeChannelProfile(){const layer=$('channelProfileScreen');if(!layer)return;layer.classList.remove('show');document.body.classList.remove('texra-channel-profile-open')}
+
 function applyBottomNavVisibility(){
  const app=$('app'),nav=document.querySelector('.bottom-nav');
  if(currentUser&&document.body.dataset.loaded==='yes'){$('loginPage').classList.add('hidden');app.classList.remove('hidden')}
