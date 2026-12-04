@@ -8,8 +8,9 @@ const $=id=>document.getElementById(id);
 document.addEventListener('click',event=>{const trigger=event.target?.closest?.('#manageAccountsBtn');if(!trigger)return;event.preventDefault();event.stopPropagation();openTexraAccountManager()},true);
 let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false,selectedProfileChannel=null;
 let blockedUserIds=new Set();
-let texraPrivacySettings={last_seen_visibility:'everyone'};
+let texraPrivacySettings={last_seen_visibility:'everyone',typing_enabled:true};
 let activeMessageChannel=null,activeMessageChannelConversationId=null;
+let activeTypingChannel=null,activeTypingConversationId=null,typingChannelReady=false,typingBroadcastActive=false,typingLastSentAt=0,typingStopTimer=null,typingRemoteTimer=null;
 let messageToAnimateId=null;
 let lastRenderedConversationId=null,lastRenderedMessagesSignature=null;
 let texraPresenceChannel=null;
@@ -123,7 +124,7 @@ function connectTexraPresence(userId){
    if(status==='SUBSCRIBED'){
     (async()=>{
      const {data,error}=await client.from('texra_profiles').select('privacy_settings').eq('user_id',userId).maybeSingle();
-     if(!error&&data?.privacy_settings)texraPrivacySettings={last_seen_visibility:data.privacy_settings.last_seen_visibility||'everyone',read_receipts_enabled:data.privacy_settings.read_receipts_enabled!==false};
+     if(!error&&data?.privacy_settings)texraPrivacySettings={last_seen_visibility:data.privacy_settings.last_seen_visibility||'everyone',read_receipts_enabled:data.privacy_settings.read_receipts_enabled!==false,typing_enabled:data.privacy_settings.typing_enabled!==false};
      if(document.visibilityState==='visible')await setOwnPresenceVisible(true);
      await saveOwnLastSeen();
      await refreshTexraOnlineUsers();
@@ -144,7 +145,7 @@ function connectTexraPresence(userId){
   });
   window.addEventListener('focus',()=>{if(currentUser?.id)saveOwnLastSeen()});
   window.addEventListener('pageshow',()=>{if(document.visibilityState==='visible'&&currentUser?.id)saveOwnLastSeen()});
-  window.addEventListener('pagehide',()=>{saveOwnLastSeen();if(texraPresenceChannel)texraPresenceChannel.untrack()});
+  window.addEventListener('pagehide',()=>{void stopOwnTypingBroadcast();saveOwnLastSeen();if(texraPresenceChannel)texraPresenceChannel.untrack()});
  }
 }
 
@@ -163,7 +164,70 @@ function scheduleRealtimeSync(){
   if(currentUser?.id)loadConversations();
  },180);
 }
+
+function renderTypingIndicator(message=''){
+ const el=$('activeTypingStatus');if(!el)return;
+ el.textContent=message;el.classList.toggle('hidden',!message);
+}
+function clearRemoteTypingIndicator(){
+ if(typingRemoteTimer){clearTimeout(typingRemoteTimer);typingRemoteTimer=null}
+ renderTypingIndicator('');
+}
+async function stopOwnTypingBroadcast(){
+ if(typingStopTimer){clearTimeout(typingStopTimer);typingStopTimer=null}
+ if(!typingBroadcastActive||!activeTypingChannel||!typingChannelReady){typingBroadcastActive=false;return}
+ typingBroadcastActive=false;
+ try{await activeTypingChannel.send({type:'broadcast',event:'typing',payload:{sender_id:currentUser?.id,is_typing:false}})}
+ catch(error){console.warn('[TEXRA Typing] stop broadcast failed:',error?.message||error)}
+}
+function disconnectConversationTypingRealtime(){
+ void stopOwnTypingBroadcast();
+ if(activeTypingChannel){client.removeChannel(activeTypingChannel);activeTypingChannel=null}
+ activeTypingConversationId=null;typingChannelReady=false;typingBroadcastActive=false;
+ clearRemoteTypingIndicator();
+}
+function connectConversationTypingRealtime(conversationId){
+ if(activeTypingChannel&&activeTypingConversationId===conversationId)return;
+ disconnectConversationTypingRealtime();
+ if(!conversationId||!currentUser?.id)return;
+ activeTypingConversationId=conversationId;
+ activeTypingChannel=client.channel('texra-typing-'+conversationId,{config:{private:true}})
+  .on('broadcast',{event:'typing'},message=>{
+   const payload=message?.payload||{},senderId=String(payload.sender_id||''),chat=activeConversation();
+   if(!chat||chat.id!==conversationId||!senderId||senderId===String(currentUser?.id||''))return;
+   if(chat.type==='personal'&&senderId!==String(chat.otherUserId||''))return;
+   if(payload.is_typing===true){
+    renderTypingIndicator(chat.type==='personal'?'در حال تایپ…':'یکی در حال تایپ…');
+    if(typingRemoteTimer)clearTimeout(typingRemoteTimer);
+    typingRemoteTimer=setTimeout(clearRemoteTypingIndicator,3200);
+   }else if(payload.is_typing===false)clearRemoteTypingIndicator();
+  })
+  .subscribe((status,error)=>{
+   if(activeTypingConversationId!==conversationId)return;
+   typingChannelReady=status==='SUBSCRIBED';
+   if(status==='SUBSCRIBED')console.info('[TEXRA Typing] private channel ready',conversationId);
+   else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')console.warn('[TEXRA Typing]',status,error?.message||'connection issue');
+  });
+}
+function updateOwnTypingFromInput(){
+ const input=$('messageInput'),chat=activeConversation();
+ if(!input||!chat||!currentUser?.id||!activeTypingChannel||activeTypingConversationId!==chat.id)return;
+ if(!input.value.trim()||texraPrivacySettings.typing_enabled===false){void stopOwnTypingBroadcast();return}
+ const now=Date.now();
+ if(typingStopTimer)clearTimeout(typingStopTimer);
+ if(!typingBroadcastActive||now-typingLastSentAt>=1200){
+  if(typingChannelReady){
+   typingBroadcastActive=true;typingLastSentAt=now;
+   activeTypingChannel.send({type:'broadcast',event:'typing',payload:{sender_id:currentUser.id,is_typing:true}})
+    .then(result=>{if(result==='error')console.warn('[TEXRA Typing] broadcast was not accepted')})
+    .catch(error=>console.warn('[TEXRA Typing] broadcast failed:',error?.message||error));
+  }
+ }
+ typingStopTimer=setTimeout(()=>{void stopOwnTypingBroadcast()},2200);
+}
+
 function connectActiveConversationRealtime(conversationId){
+ connectConversationTypingRealtime(conversationId);
  if(activeMessageChannel&&activeMessageChannelConversationId===conversationId)return;
  if(activeMessageChannel){client.removeChannel(activeMessageChannel);activeMessageChannel=null}
  activeMessageChannelConversationId=conversationId;
@@ -757,6 +821,7 @@ function applyLiveReadReceipt(conversationId,memberRow){
 function openChat(i) {
   if (i < 0 || !chats[i]) return;
 
+  if(activeTypingConversationId&&activeTypingConversationId!==chats[i].id)disconnectConversationTypingRealtime();
   activeChat = i;
   connectActiveConversationRealtime(chats[i].id);
   chats[i].unread = 0;
@@ -1473,7 +1538,7 @@ function resizeMessageInput(){
  form.classList.toggle('has-text',!!input.value.trim());
 }
 // Keyboard sizing is handled by the browser's resizes-content viewport; do not reposition the app using visualViewport.offsetTop.
-$('messageInput').addEventListener('input',resizeMessageInput);
+$('messageInput').addEventListener('input',()=>{resizeMessageInput();updateOwnTypingFromInput()});
 $('messageInput').addEventListener('keydown',event=>{
  if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit()}
 });
@@ -1640,13 +1705,13 @@ $('messageForm').addEventListener('submit',async event=>{
   if(error)throw error;
   // Render the confirmed message without the 480ms fly-in animation that made the chat feel like it jumped.
   messageToAnimateId=null;
-  input.value='';resizeMessageInput();replyTarget=null;$('replyPreview').classList.remove('show');await loadMessages(chat.id);input.focus({preventScroll:true});
+  input.value='';resizeMessageInput();void stopOwnTypingBroadcast();replyTarget=null;$('replyPreview').classList.remove('show');await loadMessages(chat.id);input.focus({preventScroll:true});
  }catch(error){alert('پیام ارسال نشد: '+(error?.message||'خطای ناشناخته'))}
  finally{messageSending=false;if(submitButton)submitButton.disabled=false}
 });
 $('wallpaperBtn').addEventListener('click',openWallpaper);$('headerWallpaper')?.addEventListener('click',openWallpaper);$('closeModal').addEventListener('click',closeWallpaper);$('logoutBtn').addEventListener('click',logout);
-$('backBtn').addEventListener('click',()=>{$('app').classList.remove('mobile-chat','chat-screen-open');applyBottomNavVisibility()});
-$('navChats').addEventListener('click',()=>{$('app').classList.remove('mobile-chat','chat-screen-open');applyBottomNavVisibility()});
+$('backBtn').addEventListener('click',()=>{disconnectConversationTypingRealtime();$('app').classList.remove('mobile-chat','chat-screen-open');applyBottomNavVisibility()});
+$('navChats').addEventListener('click',()=>{disconnectConversationTypingRealtime();$('app').classList.remove('mobile-chat','chat-screen-open');applyBottomNavVisibility()});
 document.querySelectorAll('.wallpaper-option').forEach(button=>button.addEventListener('click',()=>setWallpaper(button.dataset.bg)));
 $('wallpaperModal').addEventListener('click',event=>{if(event.target===$('wallpaperModal'))closeWallpaper()});
 async function createGroupOrChannel(kind){
@@ -1960,14 +2025,15 @@ renderChats();
 async function openTexraPrivacySettings(){
  if(!currentUser?.id)return;
  const overlay=$('privacySettingsOverlay');if(!overlay)return;
- const select=$('privacyLastSeenSelect'),readToggle=$('privacyReadReceiptsToggle'),status=$('privacySaveStatus');
+ const select=$('privacyLastSeenSelect'),readToggle=$('privacyReadReceiptsToggle'),typingToggle=$('privacyTypingToggle'),status=$('privacySaveStatus');
  if(status)status.textContent='در حال دریافت تنظیمات…';
  overlay.classList.add('show');overlay.setAttribute('aria-hidden','false');
  const {data,error}=await client.from('texra_profiles').select('privacy_settings').eq('user_id',currentUser.id).maybeSingle();
  if(error){if(status)status.textContent='تنظیمات دریافت نشد: '+error.message;return}
- texraPrivacySettings={last_seen_visibility:data?.privacy_settings?.last_seen_visibility||'everyone',read_receipts_enabled:data?.privacy_settings?.read_receipts_enabled!==false};
+ texraPrivacySettings={last_seen_visibility:data?.privacy_settings?.last_seen_visibility||'everyone',read_receipts_enabled:data?.privacy_settings?.read_receipts_enabled!==false,typing_enabled:data?.privacy_settings?.typing_enabled!==false};
  if(select)select.value=texraPrivacySettings.last_seen_visibility;
  if(readToggle)readToggle.checked=texraPrivacySettings.read_receipts_enabled;
+ if(typingToggle)typingToggle.checked=texraPrivacySettings.typing_enabled;
  if(status)status.textContent='';
  await loadTexraBlockedUsers();
 }
@@ -1976,14 +2042,16 @@ function closeTexraPrivacySettings(){
 }
 async function saveTexraPrivacySettings(){
  if(!currentUser?.id)return;
- const select=$('privacyLastSeenSelect'),readToggle=$('privacyReadReceiptsToggle'),status=$('privacySaveStatus');
+ const select=$('privacyLastSeenSelect'),readToggle=$('privacyReadReceiptsToggle'),typingToggle=$('privacyTypingToggle'),status=$('privacySaveStatus');
  const visibility=select?.value==='nobody'?'nobody':'everyone';
  const readReceiptsEnabled=readToggle?!!readToggle.checked:true;
+ const typingEnabled=typingToggle?!!typingToggle.checked:true;
  if(status)status.textContent='در حال ذخیره…';
- const next={...texraPrivacySettings,last_seen_visibility:visibility,read_receipts_enabled:readReceiptsEnabled};
+ const next={...texraPrivacySettings,last_seen_visibility:visibility,read_receipts_enabled:readReceiptsEnabled,typing_enabled:typingEnabled};
  const {data,error}=await client.from('texra_profiles').update({privacy_settings:next}).eq('user_id',currentUser.id).select('user_id').maybeSingle();
  if(error||!data?.user_id){if(status)status.textContent='ذخیره انجام نشد؛ دوباره تلاش کن.';console.warn('[TEXRA Privacy] save failed:',error?.message);return}
  texraPrivacySettings=next;
+ if(!typingEnabled)await stopOwnTypingBroadcast();
  if(texraPresenceChannel&&document.visibilityState==='visible')await setOwnPresenceVisible(true);
  if(status)status.textContent='تنظیمات ذخیره شد ✓';
 }
