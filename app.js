@@ -154,6 +154,8 @@ let messageSending=false;
 const pendingUploads=new Map();
 const messageLoadInFlight=new Map();
 const messageLoadAgain=new Set();
+const messagePagination=new Map();
+const MESSAGE_PAGE_SIZE=50;
 const personalConversationInFlight=new Map();
 const realtimeMessageTimers=new Map();
 let realtimeRefreshTimer=null;
@@ -536,12 +538,13 @@ async function loadMessages(cid){
  }
 }
 async function loadMessagesNow(cid){
- // Always fetch the newest 500 first. With ascending order, conversations
- // exceeding 500 messages would keep returning only their oldest 500, so every
- // newly sent message disappeared from the open chat even though it was saved.
- const {data,error}=await client.from('messages').select('*').eq('conversation_id',cid).order('created_at',{ascending:false}).limit(500);
+ // Load the newest page first; older history is fetched on demand while scrolling up.
+ const {data,error}=await client.from('messages').select('*').eq('conversation_id',cid).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(MESSAGE_PAGE_SIZE);
  if(error){alert('خطا در دریافت پیام‌ها: '+error.message);return}
  const rows=[...(data||[])].reverse();
+ const previousPagination=messagePagination.get(cid);
+ if(rows.length&&!previousPagination){const oldest=rows[0];messagePagination.set(cid,{oldestCreatedAt:oldest.created_at,oldestId:oldest.id,hasMore:rows.length===MESSAGE_PAGE_SIZE,loading:false})}
+ else if(!previousPagination)messagePagination.set(cid,{oldestCreatedAt:null,oldestId:null,hasMore:false,loading:false});
  // Keep the existing chat visible if a refresh briefly returns an empty result.
  // A transient empty response must not erase a conversation already on screen.
  const existingChat=chats.find(x=>x.id===cid);
@@ -579,8 +582,11 @@ async function loadMessagesNow(cid){
  const reactionMap=new Map();for(const r of reactionRows||[]){if(!reactionMap.has(r.message_id))reactionMap.set(r.message_id,[]);const arr=reactionMap.get(r.message_id);let found=arr.find(x=>x.reaction===r.reaction);if(found)found.count++;else arr.push({reaction:r.reaction,count:1})}
  const votesByPoll={};if(pollRows?.length){const {data:votes}=await client.from('texra_poll_votes').select('poll_id,user_id,option_index').in('poll_id',pollRows.map(p=>p.id));for(const v of votes||[]){(votesByPoll[v.poll_id]??=[]).push(v)}}
  const c=chats.find(x=>x.id===cid);if(!c)return;
+ const mergedById=new Map((c.messages||[]).map(m=>[String(m.id),m]));
+ visibleRows.forEach(m=>mergedById.set(String(m.id),m));
+ const mergedVisibleRows=[...mergedById.values()].sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||(String(a.id).localeCompare(String(b.id))));
  c.otherLastReadAt=otherLastReadAt;
- c.messages=visibleRows.map(m=>({...m,mine:m.sender_id===currentUser.id,read:!!(m.sender_id===currentUser.id&&otherLastReadAt&&Date.parse(otherLastReadAt)>=Date.parse(m.created_at)),hidden_at:sm.get(m.id)?.hidden_at||null,user_pinned_at:sm.get(m.id)?.pinned_at||null,reactions:reactionMap.get(m.id)||[]}));
+ c.messages=mergedVisibleRows.map(m=>({...m,mine:m.sender_id===currentUser.id,read:!!(m.sender_id===currentUser.id&&otherLastReadAt&&Date.parse(otherLastReadAt)>=Date.parse(m.created_at)),hidden_at:sm.get(m.id)?.hidden_at??m.hidden_at??null,user_pinned_at:sm.get(m.id)?.pinned_at??m.user_pinned_at??null,reactions:reactionMap.get(m.id)||m.reactions||[]}));
  const hadMessages=!!c.hasMessages;c.hasMessages=hadMessages||rows.length>0;
  c.messagesLoaded=true;
  c.polls=(pollRows||[]).map(p=>({...p,votes:votesByPoll[p.id]||[]}));
@@ -591,6 +597,41 @@ async function loadMessagesNow(cid){
  }
  if(previewChanged||hadMessages!==c.hasMessages)renderChats();
 }
+async function loadOlderMessages(cid){
+ const page=messagePagination.get(cid),chat=chats.find(x=>x.id===cid);
+ if(!page?.hasMore||page.loading||!page.oldestCreatedAt||!page.oldestId||!chat)return;
+ page.loading=true;
+ try{
+  const {data,error}=await client.from('messages').select('*').eq('conversation_id',cid)
+   .or(`created_at.lt.${page.oldestCreatedAt},and(created_at.eq.${page.oldestCreatedAt},id.lt.${page.oldestId})`)
+   .order('created_at',{ascending:false}).order('id',{ascending:false}).limit(MESSAGE_PAGE_SIZE);
+  if(error)throw error;
+  const olderRows=[...(data||[])].reverse();
+  if(!olderRows.length){page.hasMore=false;return}
+  const privatePaths=[...new Set(olderRows.filter(m=>m.media_url&&!m.voice_once&&m.voice_expiry_seconds==null&&!m.media_url.startsWith('http://')&&!m.media_url.startsWith('https://')).map(m=>m.media_url))];
+  const signedMedia=new Map();
+  if(privatePaths.length){
+   const {data:signedRows,error:signedError}=await client.storage.from('texra-private-media').createSignedUrls(privatePaths,3600);
+   if(signedError)console.warn('Private media signing failed:',signedError.message);
+   for(const item of signedRows||[])if(item.path&&item.signedUrl)signedMedia.set(item.path,item.signedUrl);
+  }
+  const ids=olderRows.map(m=>m.id);
+  const [{data:states},{data:reactionRows}]=await Promise.all([
+   client.from('message_user_state').select('message_id,hidden_at,pinned_at').eq('user_id',currentUser.id).in('message_id',ids),
+   client.from('texra_message_reactions').select('message_id,reaction,user_id').in('message_id',ids)
+  ]);
+  const stateMap=new Map((states||[]).map(x=>[x.message_id,x]));
+  const reactionMap=new Map();
+  for(const r of reactionRows||[]){if(!reactionMap.has(r.message_id))reactionMap.set(r.message_id,[]);const list=reactionMap.get(r.message_id),found=list.find(x=>x.reaction===r.reaction);if(found)found.count++;else list.push({reaction:r.reaction,count:1})}
+  const mapped=olderRows.map(m=>({...m,media_url:signedMedia.get(m.media_url)||(privatePaths.includes(m.media_url)?null:m.media_url),mine:m.sender_id===currentUser.id,read:!!(m.sender_id===currentUser.id&&chat.otherLastReadAt&&Date.parse(chat.otherLastReadAt)>=Date.parse(m.created_at)),hidden_at:stateMap.get(m.id)?.hidden_at||null,user_pinned_at:stateMap.get(m.id)?.pinned_at||null,reactions:reactionMap.get(m.id)||[]}));
+  const all=new Map((chat.messages||[]).map(m=>[String(m.id),m]));mapped.forEach(m=>all.set(String(m.id),m));
+  chat.messages=[...all.values()].sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||(String(a.id).localeCompare(String(b.id))));
+  page.oldestCreatedAt=olderRows[0].created_at;page.oldestId=olderRows[0].id;page.hasMore=olderRows.length===MESSAGE_PAGE_SIZE;
+  if(activeConversation()?.id===cid)renderMessages();
+ }catch(error){console.warn('[TEXRA] Older message page failed:',error);if(activeConversation()?.id===cid)alert('بارگذاری پیام‌های قدیمی‌تر ناموفق بود: '+error.message)}
+ finally{page.loading=false}
+}
+$('messages')?.addEventListener('scroll',()=>{const chat=activeConversation();if(chat&&$('messages').scrollTop<=90)void loadOlderMessages(chat.id)},{passive:true});
 let conversationsLoadPromise=null,conversationsLoadAgain=false;
 async function loadConversations(){
  if(conversationsLoadPromise){conversationsLoadAgain=true;return conversationsLoadPromise;}
