@@ -7,6 +7,7 @@ const $=id=>document.getElementById(id);
 // Keep the account manager responsive even if another startup handler fails.
 document.addEventListener('click',event=>{const trigger=event.target?.closest?.('#manageAccountsBtn');if(!trigger)return;event.preventDefault();event.stopPropagation();openTexraAccountManager()},true);
 let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false,selectedProfileChannel=null;
+let publicChannelProfilePreviousIndex=-1,publicChannelProfileTempId=null;
 let blockedUserIds=new Set();
 let texraPrivacySettings={last_seen_visibility:'everyone',typing_enabled:true};
 let activeMessageChannel=null,activeMessageChannelConversationId=null;
