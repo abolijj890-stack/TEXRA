@@ -1924,7 +1924,7 @@ async function openConversationInfo(){
   $('channelProfileInviteValue').textContent=conversation.is_public&&conversation.username?'texra.ir/'+conversation.username:(conversation.invite_code||'برای دریافت لینک دعوت از مدیر کانال کمک بگیر');
   const myRole=(members||[]).find(m=>m.user_id===currentUser.id)?.role||'member';
   $('channelProfileManage').classList.toggle('hidden',!(myRole==='owner'||myRole==='admin'));
-  const {data:mediaRows,error:mediaError}=await client.from('messages').select('id,message_type,media_url,media_name,created_at').eq('conversation_id',chat.id).not('media_url','is',null).order('created_at',{ascending:false}).limit(90);
+  const {data:mediaRows,error:mediaError}=await client.from('messages').select('id,message_type,media_url,media_name,created_at,voice_once,voice_expiry_seconds').eq('conversation_id',chat.id).not('media_url','is',null).order('created_at',{ascending:false}).limit(90);
   const gallery=$('channelProfileGallery');gallery.replaceChildren();
   const validMedia=(mediaRows||[]).filter(m=>m.media_url&&!m.voice_once&&m.voice_expiry_seconds==null);
   const privatePaths=[...new Set(validMedia.filter(m=>!/^https?:\/\//i.test(m.media_url)).map(m=>m.media_url))];
