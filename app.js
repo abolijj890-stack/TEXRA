@@ -1924,7 +1924,7 @@ async function openConversationInfo(){
   $('channelProfileInviteValue').textContent=conversation.is_public&&conversation.username?'texra.ir/'+conversation.username:(conversation.invite_code||'برای دریافت لینک دعوت از مدیر کانال کمک بگیر');
   const myRole=(members||[]).find(m=>m.user_id===currentUser.id)?.role||'member';
   $('channelProfileManage').classList.toggle('hidden',!(myRole==='owner'||myRole==='admin'));
-  const {data:mediaRows,error:mediaError}=await client.from('messages').select('id,message_type,media_url,media_name,created_at,voice_once,voice_expiry_seconds').eq('conversation_id',chat.id).not('media_url','is',null).order('created_at',{ascending:false}).limit(90);
+  const {data:mediaRows,error:mediaError}=await client.from('messages').select('id,message_type,media_url,media_name,media_mime_type,body,created_at,voice_once,voice_expiry_seconds').eq('conversation_id',chat.id).not('media_url','is',null).order('created_at',{ascending:false}).limit(90);
   const gallery=$('channelProfileGallery');gallery.replaceChildren();
   const validMedia=(mediaRows||[]).filter(m=>m.media_url&&!m.voice_once&&m.voice_expiry_seconds==null);
   const privatePaths=[...new Set(validMedia.filter(m=>!/^https?:\/\//i.test(m.media_url)).map(m=>m.media_url))];
@@ -1938,7 +1938,7 @@ async function openConversationInfo(){
   function renderGallery(kind){
    tabs.forEach(t=>t.classList.toggle('active',t.dataset.channelMediaTab===kind));
    gallery.replaceChildren();
-   const filtered=kind==='all'?normalized:normalized.filter(m=>kind==='photos'?(m.message_type||'').startsWith('image'):kind==='videos'?m.message_type==='video':kind==='files'?m.message_type==='file':m.message_type==='audio');
+   const filtered=kind==='all'?normalized:normalized.filter(m=>kind==='links'?/https?:\\/\\//i.test(m.body||''):kind==='music'?m.message_type==='audio'&&/mpeg|mp3|wav/i.test(m.media_mime_type||''):kind==='voices'?m.message_type==='audio'&&!/mpeg|mp3|wav/i.test(m.media_mime_type||''):kind==='gifs'?/gif/i.test(m.media_mime_type||''):false);
    if(!filtered.length){$('channelProfileMediaEmpty').textContent='هنوز محتوایی در این بخش منتشر نشده است.';return}
    $('channelProfileMediaEmpty').textContent='';
    filtered.forEach(m=>{
