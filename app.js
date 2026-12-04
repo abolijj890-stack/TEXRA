@@ -1938,7 +1938,7 @@ async function openConversationInfo(){
   function renderGallery(kind){
    tabs.forEach(t=>t.classList.toggle('active',t.dataset.channelMediaTab===kind));
    gallery.replaceChildren();
-   const filtered=kind==='all'?normalized:normalized.filter(m=>kind==='links'?/https?:\\/\\//i.test(m.body||''):kind==='music'?m.message_type==='audio'&&/mpeg|mp3|wav/i.test(m.media_mime_type||''):kind==='voices'?m.message_type==='audio'&&!/mpeg|mp3|wav/i.test(m.media_mime_type||''):kind==='gifs'?/gif/i.test(m.media_mime_type||''):false);
+   const filtered=kind==='all'?normalized:normalized.filter(m=>kind==='links'?/https?:\/\//i.test(m.body||''):kind==='music'?m.message_type==='audio'&&/mpeg|mp3|wav/i.test(m.media_mime_type||''):kind==='voices'?m.message_type==='audio'&&!/mpeg|mp3|wav/i.test(m.media_mime_type||''):kind==='gifs'?/gif/i.test(m.media_mime_type||''):false);
    if(!filtered.length){$('channelProfileMediaEmpty').textContent='هنوز محتوایی در این بخش منتشر نشده است.';return}
    $('channelProfileMediaEmpty').textContent='';
    filtered.forEach(m=>{
