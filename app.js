@@ -205,7 +205,7 @@ function connectConversationTypingRealtime(conversationId){
   .subscribe((status,error)=>{
    if(activeTypingConversationId!==conversationId)return;
    typingChannelReady=status==='SUBSCRIBED';
-   if(status==='SUBSCRIBED')console.info('[TEXRA Typing] private channel ready',conversationId);
+   if(status==='SUBSCRIBED'){console.info('[TEXRA Typing] private channel ready',conversationId);updateOwnTypingFromInput();}
    else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')console.warn('[TEXRA Typing]',status,error?.message||'connection issue');
   });
 }
