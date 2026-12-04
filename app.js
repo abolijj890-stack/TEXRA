@@ -100,6 +100,10 @@ async function saveOwnLastSeen(){
 async function setOwnPresenceVisible(visible){
  if(!texraPresenceChannel||!currentUser?.id)return;
  if(visible){
+  if(texraPrivacySettings.last_seen_visibility==='nobody'){
+   try{await texraPresenceChannel.untrack()}catch(error){console.warn('[TEXRA Presence] untrack failed:',error?.message||error)}
+   return;
+  }
   try{await texraPresenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString(),privacy_visibility:texraPrivacySettings.last_seen_visibility||'everyone'})}
   catch(error){console.warn('[TEXRA Presence] track failed:',error?.message||error)}
  }else{
@@ -117,8 +121,13 @@ function connectTexraPresence(userId){
   .on('presence',{event:'leave'},refreshTexraOnlineUsers)
   .subscribe(status=>{
    if(status==='SUBSCRIBED'){
-    if(document.visibilityState==='visible'){setOwnPresenceVisible(true);saveOwnLastSeen()}
-    refreshTexraOnlineUsers();
+    (async()=>{
+     const {data,error}=await client.from('texra_profiles').select('privacy_settings').eq('user_id',userId).maybeSingle();
+     if(!error&&data?.privacy_settings)texraPrivacySettings={last_seen_visibility:data.privacy_settings.last_seen_visibility||'everyone'};
+     if(document.visibilityState==='visible')await setOwnPresenceVisible(true);
+     await saveOwnLastSeen();
+     await refreshTexraOnlineUsers();
+    })();
    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
     console.warn('[TEXRA Presence]',status);
    }
