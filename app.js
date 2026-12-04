@@ -582,6 +582,7 @@ async function loadMessagesNow(cid){
  const reactionMap=new Map();for(const r of reactionRows||[]){if(!reactionMap.has(r.message_id))reactionMap.set(r.message_id,[]);const arr=reactionMap.get(r.message_id);let found=arr.find(x=>x.reaction===r.reaction);if(found)found.count++;else arr.push({reaction:r.reaction,count:1})}
  const votesByPoll={};if(pollRows?.length){const {data:votes}=await client.from('texra_poll_votes').select('poll_id,user_id,option_index').in('poll_id',pollRows.map(p=>p.id));for(const v of votes||[]){(votesByPoll[v.poll_id]??=[]).push(v)}}
  const c=chats.find(x=>x.id===cid);if(!c)return;
+ const firstPageLoad=!c.messagesLoaded;
  const mergedById=new Map((c.messages||[]).map(m=>[String(m.id),m]));
  visibleRows.forEach(m=>mergedById.set(String(m.id),m));
  const mergedVisibleRows=[...mergedById.values()].sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||(String(a.id).localeCompare(String(b.id))));
@@ -593,6 +594,7 @@ async function loadMessagesNow(cid){
  const last=[...c.messages].reverse().find(x=>!x.deleted_for_all_at&&!x.hidden_at);const nextPreview=last?.body||'هنوز پیامی ارسال نشده',nextTime=last?faTime(last.created_at):'';const previewChanged=c.preview!==nextPreview||c.time!==nextTime;c.preview=nextPreview;c.time=nextTime;
  if(activeConversation()?.id===cid){
   renderMessages();
+  if(firstPageLoad)requestAnimationFrame(()=>{if(activeConversation()?.id===cid){const area=$('messages');area.scrollTop=area.scrollHeight}});
   markConversationReadIfVisible(cid);
  }
  if(previewChanged||hadMessages!==c.hasMessages)renderChats();
