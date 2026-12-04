@@ -8,6 +8,7 @@ const $=id=>document.getElementById(id);
 document.addEventListener('click',event=>{const trigger=event.target?.closest?.('#manageAccountsBtn');if(!trigger)return;event.preventDefault();event.stopPropagation();openTexraAccountManager()},true);
 let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false,selectedProfileChannel=null;
 let blockedUserIds=new Set();
+let texraPrivacySettings={last_seen_visibility:'everyone'};
 let activeMessageChannel=null,activeMessageChannelConversationId=null;
 let messageToAnimateId=null;
 let lastRenderedConversationId=null,lastRenderedMessagesSignature=null;
@@ -16,12 +17,17 @@ const texraOnlineUsers=new Set();
 const texraLastSeenCache=new Map();
 let presenceLifecycleBound=false;
 let lastSeenHeartbeatTimer=null;
-function refreshTexraOnlineUsers(){
+async function refreshTexraOnlineUsers(){
  const previouslyOnline=new Set(texraOnlineUsers);
- texraOnlineUsers.clear();
+ const onlineIds=new Set();
  if(texraPresenceChannel){
   const state=texraPresenceChannel.presenceState()||{};
-  Object.values(state).flat().forEach(p=>{if(p?.user_id)texraOnlineUsers.add(String(p.user_id))});
+  Object.values(state).flat().forEach(p=>{if(p?.user_id)onlineIds.add(String(p.user_id))});
+ }
+ texraOnlineUsers.clear();
+ if(onlineIds.size){
+  const {data,error}=await client.from('texra_profiles').select('user_id,privacy_settings').in('user_id',[...onlineIds]);
+  if(!error)(data||[]).forEach(profile=>{if((profile.privacy_settings?.last_seen_visibility||'everyone')!=='nobody')texraOnlineUsers.add(String(profile.user_id))});
  }
  updateActiveChatStatus();
  updateOpenedProfilePresence();
@@ -59,8 +65,15 @@ async function loadProfileLastSeen(userId,forceRefresh=false){
  const uid=String(userId||'');if(!uid)return;
  if(texraOnlineUsers.has(uid)){updateOpenedProfilePresence();return}
  if(!forceRefresh&&texraLastSeenCache.has(uid)){if(openedProfile?.user_id===uid)openedProfile.last_seen_at=texraLastSeenCache.get(uid);updateOpenedProfilePresence();return}
- const {data,error}=await client.from('texra_profiles').select('last_seen_at').eq('user_id',uid).maybeSingle();
+ const {data,error}=await client.from('texra_profiles').select('last_seen_at,privacy_settings').eq('user_id',uid).maybeSingle();
  if(error){console.warn('[TEXRA Presence] profile last seen read:',error.message);return}
+ if((data?.privacy_settings?.last_seen_visibility||'everyone')==='nobody'){
+  texraLastSeenCache.delete(uid);
+  if(openedProfile?.user_id===uid){openedProfile.last_seen_at=null;openedProfile.privacy_settings=data.privacy_settings}
+  updateOpenedProfilePresence();
+  return;
+ }
+ if(openedProfile?.user_id===uid)openedProfile.privacy_settings=data?.privacy_settings||{};
  const value=data?.last_seen_at||null;
  if(value)texraLastSeenCache.set(uid,value);else texraLastSeenCache.delete(uid);
  if(openedProfile?.user_id===uid)openedProfile.last_seen_at=value;
@@ -71,8 +84,11 @@ async function loadChatLastSeen(chat,forceRefresh=false){
  const uid=String(chat.otherUserId);
  if(texraOnlineUsers.has(uid)){updateActiveChatStatus();return}
  if(!forceRefresh&&texraLastSeenCache.has(uid)){chat.lastSeenAt=texraLastSeenCache.get(uid);updateActiveChatStatus();return}
- const {data,error}=await client.from('texra_profiles').select('last_seen_at').eq('user_id',uid).maybeSingle();
+ const {data,error}=await client.from('texra_profiles').select('last_seen_at,privacy_settings').eq('user_id',uid).maybeSingle();
  if(error){console.warn('[TEXRA Presence] last seen read:',error.message);updateActiveChatStatus();return}
+ if((data?.privacy_settings?.last_seen_visibility||'everyone')==='nobody'){
+  texraLastSeenCache.delete(uid);chat.lastSeenAt=null;updateActiveChatStatus();return;
+ }
  const value=data?.last_seen_at||null;
  if(value)texraLastSeenCache.set(uid,value);else texraLastSeenCache.delete(uid);
  chat.lastSeenAt=value;updateActiveChatStatus();
@@ -1932,9 +1948,67 @@ renderChats();
   const key=btn.dataset.setting;
   if(key==='profile'){if(currentUser)openProfile(currentUser.id);return}
   if(key==='language'){alert('زبان فارسی در نسخه فعلی فعال است.');return}
-  const notes={privacy:'تنظیمات حریم خصوصی و امنیت در حال آماده‌سازی است.',devices:'مدیریت نشست‌های فعال در مرحله بعدی تکمیل می‌شود.',data:'ابزارهای مدیریت مصرف اینترنت و حافظه به‌زودی اضافه می‌شوند.',stickers:'مدیریت استیکر و ایموجی به‌زودی در دسترس قرار می‌گیرد.',folders:'پوشه‌های گفتگو در حال توسعه هستند.'};
-  alert(labels[key]+'\n'+notes[key]);
+  if(key==='privacy'){openTexraPrivacySettings();return}
+  const notes={devices:'مدیریت نشست‌های فعال در مرحله بعدی تکمیل می‌شود.',data:'ابزارهای مدیریت مصرف اینترنت و حافظه به‌زودی اضافه می‌شوند.',stickers:'مدیریت استیکر و ایموجی به‌زودی در دسترس قرار می‌گیرد.',folders:'پوشه‌های گفتگو در حال توسعه هستند.'};
+  alert(labels[key]+'\n'+(notes[key]||''));
  }));
+
+async function openTexraPrivacySettings(){
+ if(!currentUser?.id)return;
+ const overlay=$('privacySettingsOverlay');if(!overlay)return;
+ const select=$('privacyLastSeenSelect'),status=$('privacySaveStatus');
+ if(status)status.textContent='در حال دریافت تنظیمات…';
+ overlay.classList.add('show');overlay.setAttribute('aria-hidden','false');
+ const {data,error}=await client.from('texra_profiles').select('privacy_settings').eq('user_id',currentUser.id).maybeSingle();
+ if(error){if(status)status.textContent='تنظیمات دریافت نشد: '+error.message;return}
+ texraPrivacySettings={last_seen_visibility:data?.privacy_settings?.last_seen_visibility||'everyone'};
+ if(select)select.value=texraPrivacySettings.last_seen_visibility;
+ if(status)status.textContent='';
+ await loadTexraBlockedUsers();
+}
+function closeTexraPrivacySettings(){
+ const overlay=$('privacySettingsOverlay');overlay?.classList.remove('show');overlay?.setAttribute('aria-hidden','true');
+}
+async function saveTexraPrivacySettings(){
+ if(!currentUser?.id)return;
+ const select=$('privacyLastSeenSelect'),status=$('privacySaveStatus');
+ const visibility=select?.value==='nobody'?'nobody':'everyone';
+ if(status)status.textContent='در حال ذخیره…';
+ const next={...texraPrivacySettings,last_seen_visibility:visibility};
+ const {data,error}=await client.from('texra_profiles').update({privacy_settings:next}).eq('user_id',currentUser.id).select('user_id').maybeSingle();
+ if(error||!data?.user_id){if(status)status.textContent='ذخیره انجام نشد؛ دوباره تلاش کن.';console.warn('[TEXRA Privacy] save failed:',error?.message);return}
+ texraPrivacySettings=next;
+ if(status)status.textContent='تنظیمات ذخیره شد ✓';
+}
+async function loadTexraBlockedUsers(){
+ const list=$('privacyBlockedList');if(!list||!currentUser?.id)return;
+ list.innerHTML='<div class="privacy-empty">در حال بارگذاری…</div>';
+ const {data:rows,error}=await client.from('texra_user_blocks').select('blocked_id').eq('blocker_id',currentUser.id).order('created_at',{ascending:false});
+ if(error){list.innerHTML='<div class="privacy-empty">فهرست مسدودشده‌ها دریافت نشد.</div>';return}
+ blockedUserIds=new Set((rows||[]).map(row=>String(row.blocked_id)));
+ if(!rows?.length){list.innerHTML='<div class="privacy-empty">هیچ کاربری را مسدود نکرده‌ای.</div>';return}
+ const ids=rows.map(row=>row.blocked_id);
+ const {data:profiles}=await client.from('texra_profiles').select('user_id,username,display_name,avatar_url').in('user_id',ids);
+ const byId=new Map((profiles||[]).map(profile=>[String(profile.user_id),profile]));
+ list.innerHTML=rows.map(row=>{
+  const profile=byId.get(String(row.blocked_id))||{};
+  const name=escapeHtml(profile.display_name||profile.username||'کاربر TEXRA');
+  const username=profile.username?'@'+escapeHtml(profile.username):'';
+  const avatar=profile.avatar_url?'<img src="'+escapeHtml(profile.avatar_url)+'" alt="">':escapeHtml((profile.display_name||'T').slice(0,1));
+  return '<div class="privacy-blocked-user"><span class="privacy-blocked-avatar">'+avatar+'</span><span class="privacy-blocked-copy"><b>'+name+'</b><small>'+username+'</small></span><button type="button" data-privacy-unblock="'+row.blocked_id+'">رفع مسدودی</button></div>';
+ }).join('');
+}
+$('privacySettingsClose')?.addEventListener('click',closeTexraPrivacySettings);
+$('privacySettingsOverlay')?.addEventListener('click',event=>{if(event.target===$('privacySettingsOverlay'))closeTexraPrivacySettings()});
+$('privacySaveBtn')?.addEventListener('click',saveTexraPrivacySettings);
+$('privacyBlockedList')?.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-privacy-unblock]');if(!button||!currentUser?.id)return;
+ const id=button.dataset.privacyUnblock;button.disabled=true;
+ const {error}=await client.from('texra_user_blocks').delete().eq('blocker_id',currentUser.id).eq('blocked_id',id);
+ if(error){button.disabled=false;alert('رفع مسدودی انجام نشد.');return}
+ blockedUserIds.delete(String(id));await loadTexraBlockedUsers();
+});
+
  const openEdit=()=>{if(currentUser&&openedProfileIsMine){const card=$('profileModal').querySelector('.profile-card');profileScrollBeforeEdit=card.scrollTop;$('profileEditor').classList.remove('hidden');$('profileModal').classList.add('profile-editing');card.scrollTop=0;$('profileSaveStatus').textContent='';applyBottomNavVisibility()}};
  $('profileEditTopBtn')?.addEventListener('click',openEdit);
  $('profileEditInfoBtn')?.addEventListener('click',openEdit);
