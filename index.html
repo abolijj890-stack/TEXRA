@@ -268,6 +268,14 @@
 </div>
 <div class="profile-image-viewer" id="profileImageViewer" aria-hidden="true"><div class="profile-image-viewer-toolbar"><button type="button" id="profileImageBackBtn" aria-label="بازگشت"><span aria-hidden="true">‹</span> بازگشت</button><div class="profile-image-viewer-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>عکس پروفایل</span></div></div><div class="profile-image-viewer-stage"><img id="profileImageFull" alt="عکس کامل پروفایل"></div></div>
 <div class="profile-music-sheet" id="profileMusicSheet" aria-hidden="true"><div class="profile-music-sheet-card" role="dialog" aria-modal="true" aria-label="پخش موسیقی پروفایل"><button type="button" class="profile-music-sheet-close" id="profileMusicSheetClose" aria-label="بستن">×</button><div class="profile-music-cover">♫</div><h3 id="profileMusicSheetTitle">موسیقی پروفایل</h3><p>موسیقی پروفایل TEXRA</p><input id="profileMusicSeek" class="profile-music-seek" type="range" min="0" max="100" value="0"><div class="profile-music-times"><span id="profileMusicElapsed">0:00</span><span id="profileMusicDuration">0:00</span></div><button type="button" class="profile-music-sheet-play" id="profileMusicSheetPlay">▶</button><button type="button" class="profile-music-add" id="addProfileMusicBtn">افزودن به پروفایل</button></div></div>
+<div class="texra-privacy-overlay" id="privacySettingsOverlay" aria-hidden="true">
+ <section class="texra-privacy-card" role="dialog" aria-modal="true" aria-labelledby="privacySettingsTitle">
+  <header class="texra-privacy-header"><div><span class="settings-eyebrow">TEXRA PRIVACY</span><h2 id="privacySettingsTitle">حریم خصوصی و امنیت</h2><p>کنترل کن چه اطلاعاتی از وضعیت حضورت دیده شود.</p></div><button type="button" id="privacySettingsClose" aria-label="بستن">×</button></header>
+  <div class="texra-privacy-section"><div class="texra-privacy-label"><b>آخرین بازدید و وضعیت آنلاین</b><small>چه کسانی بتوانند زمان حضور و آنلاین بودنت را ببینند؟</small></div><select id="privacyLastSeenSelect" class="texra-privacy-select"><option value="everyone">همه</option><option value="nobody">هیچ‌کس</option></select><p class="texra-privacy-hint">با انتخاب «هیچ‌کس»، وضعیت آنلاین و آخرین بازدیدت در نسخه به‌روز TEXRA برای دیگران نمایش داده نمی‌شود.</p></div>
+  <div class="texra-privacy-section"><div class="texra-privacy-label"><b>کاربران مسدودشده</b><small>افرادی که مسدود کرده‌ای و می‌توانی رفع مسدودی کنی.</small></div><div id="privacyBlockedList" class="texra-privacy-blocked-list"><div class="privacy-empty">در حال بارگذاری…</div></div></div>
+  <div class="texra-privacy-footer"><span id="privacySaveStatus" role="status"></span><button type="button" id="privacySaveBtn">ذخیره تنظیمات</button></div>
+ </section>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js?v=texra-support-center-20261204-2"></script>
 <style>
@@ -315,6 +323,31 @@ html[data-texra-theme="dark"] .account-switch-card{background:var(--tx-profile-c
     padding-bottom: 0 !important;
   }
 }
+
+
+/* TEXRA privacy settings */
+.texra-privacy-overlay{position:fixed;inset:0;z-index:10120;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,8,18,.58);backdrop-filter:blur(12px)}
+.texra-privacy-overlay.show{display:flex}
+.texra-privacy-card{width:min(100%,480px);max-height:min(88vh,720px);overflow:auto;padding:21px;border:1px solid var(--tx-ui-border,rgba(95,174,255,.25));border-radius:24px;background:var(--tx-profile-card,var(--tx-surface,#fff));color:var(--tx-profile-text,var(--tx-ui-text,#17212b));box-shadow:0 24px 80px rgba(0,0,0,.28)}
+.texra-privacy-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.texra-privacy-header h2{margin:5px 0;font-size:20px;color:inherit}
+.texra-privacy-header p,.texra-privacy-label small{display:block;margin:4px 0 0;color:var(--tx-ui-muted,#718397);font-size:11px;line-height:1.8}
+.texra-privacy-header>button{width:36px;height:36px;flex:0 0 36px;border:1px solid var(--tx-ui-border,#dbe5ee);border-radius:12px;background:var(--tx-ui-bg,#edf3f8);color:var(--tx-ui-text,#17212b);font-size:24px;cursor:pointer}
+.texra-privacy-section{margin-top:17px;padding:15px;border:1px solid var(--tx-ui-border,rgba(95,174,255,.2));border-radius:17px;background:var(--tx-ui-bg,rgba(22,35,58,.045))}
+.texra-privacy-label b{font-size:13px;color:var(--tx-ui-text,#17212b)}
+.texra-privacy-select{width:100%;margin-top:12px;padding:12px;border:1px solid var(--tx-ui-border,#dbe5ee);border-radius:12px;background:var(--tx-surface,#fff);color:var(--tx-ui-text,#17212b);font:inherit;font-size:13px}
+.texra-privacy-hint{margin:9px 0 0;color:var(--tx-ui-muted,#718397);font-size:10px;line-height:1.9}
+.texra-privacy-blocked-list{display:grid;gap:8px;margin-top:12px}
+.privacy-empty{padding:12px;text-align:center;color:var(--tx-ui-muted,#718397);font-size:11px}
+.privacy-blocked-user{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--tx-ui-border,#dbe5ee);border-radius:13px;background:var(--tx-surface,#fff)}
+.privacy-blocked-avatar{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--tx-ui-bg,#eaf2fa);color:var(--tx-ui-accent,#2489e8);font-weight:800}
+.privacy-blocked-avatar img{width:100%;height:100%;object-fit:cover}
+.privacy-blocked-copy{min-width:0;display:grid;gap:3px;flex:1}.privacy-blocked-copy b{font-size:12px;color:var(--tx-ui-text,#17212b)}.privacy-blocked-copy small{font-size:10px;color:var(--tx-ui-muted,#718397)}
+.privacy-blocked-user>button{padding:8px 10px;border:1px solid rgba(220,70,80,.28);border-radius:10px;background:rgba(220,70,80,.08);color:#d64b57;font-size:10px;white-space:nowrap;cursor:pointer}
+.texra-privacy-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.texra-privacy-footer>span{font-size:11px;color:var(--tx-ui-muted,#718397)}
+.texra-privacy-footer>button{padding:11px 17px;border:0;border-radius:12px;background:var(--tx-ui-accent,#2489e8);color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+@media(max-width:520px){.texra-privacy-overlay{align-items:flex-end;padding:9px}.texra-privacy-card{max-height:88dvh;border-radius:23px 23px 16px 16px;padding:17px}}
 
 </style>
 
