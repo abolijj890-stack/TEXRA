@@ -536,9 +536,12 @@ async function loadMessages(cid){
  }
 }
 async function loadMessagesNow(cid){
- const {data,error}=await client.from('messages').select('*').eq('conversation_id',cid).order('created_at',{ascending:true}).limit(500);
+ // Always fetch the newest 500 first. With ascending order, conversations
+ // exceeding 500 messages would keep returning only their oldest 500, so every
+ // newly sent message disappeared from the open chat even though it was saved.
+ const {data,error}=await client.from('messages').select('*').eq('conversation_id',cid).order('created_at',{ascending:false}).limit(500);
  if(error){alert('خطا در دریافت پیام‌ها: '+error.message);return}
- const rows=data||[];
+ const rows=[...(data||[])].reverse();
  // Keep the existing chat visible if a refresh briefly returns an empty result.
  // A transient empty response must not erase a conversation already on screen.
  const existingChat=chats.find(x=>x.id===cid);
