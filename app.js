@@ -110,7 +110,7 @@ async function saveOwnLastSeen(){
 async function setOwnPresenceVisible(visible){
  if(!texraPresenceChannel||!currentUser?.id)return;
  if(visible){
-  try{await texraPresenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString()})}
+  try{await texraPresenceChannel.track({user_id:currentUser.id,online_at:new Date().toISOString(),privacy_visibility:texraPrivacySettings.last_seen_visibility||'everyone'})}
   catch(error){console.warn('[TEXRA Presence] track failed:',error?.message||error)}
  }else{
   await saveOwnLastSeen();
@@ -1978,6 +1978,7 @@ async function saveTexraPrivacySettings(){
  const {data,error}=await client.from('texra_profiles').update({privacy_settings:next}).eq('user_id',currentUser.id).select('user_id').maybeSingle();
  if(error||!data?.user_id){if(status)status.textContent='ذخیره انجام نشد؛ دوباره تلاش کن.';console.warn('[TEXRA Privacy] save failed:',error?.message);return}
  texraPrivacySettings=next;
+ if(texraPresenceChannel&&document.visibilityState==='visible')await setOwnPresenceVisible(true);
  if(status)status.textContent='تنظیمات ذخیره شد ✓';
 }
 async function loadTexraBlockedUsers(){
