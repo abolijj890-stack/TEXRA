@@ -1187,8 +1187,8 @@ html body #app #messageForm #attachmentInput{
 .channel-dock-mute{flex:1;gap:10px;background:var(--tx-ui-accent,#2489e8);color:#fff;padding:0 18px;font-size:14px}
 .channel-dock-mute.is-muted{background:var(--tx-surface,#fff);color:var(--tx-ui-text,#17212b);border:1px solid var(--tx-ui-border,#dce4ec)}
 .channel-dock-mute-icon{font-size:20px}.channel-dock-spacer{display:none}
-.channel-view-active .conversation-header{position:relative;z-index:8;background:color-mix(in srgb,var(--tx-surface,#fff) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:0 0 22px 22px;box-shadow:0 4px 18px rgba(20,40,70,.08)}
-.channel-view-active .header-profile-hit{border-radius:28px;background:color-mix(in srgb,var(--tx-surface,#fff) 82%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:5px 10px}
+.channel-chat-active .conversation-header{position:relative;z-index:8;background:color-mix(in srgb,var(--tx-surface,#fff) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:0 0 22px 22px;box-shadow:0 4px 18px rgba(20,40,70,.08)}
+.channel-chat-active .header-profile-hit{border-radius:28px;background:color-mix(in srgb,var(--tx-surface,#fff) 82%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:5px 10px}
 .channel-view-active #messageForm[hidden]{display:none!important}
 @media(max-width:850px){.channel-subscriber-dock{padding-bottom:calc(10px + env(safe-area-inset-bottom))}}
 
@@ -1201,11 +1201,11 @@ html body #app #messageForm #attachmentInput{
   visibility:hidden!important;
   pointer-events:none!important;
 }
-#app.channel-view-active .conversation{
+#app.channel-chat-active .conversation{
   position:relative!important;
   overflow:hidden!important;
 }
-#app.channel-view-active .conversation>.conversation-header{
+#app.channel-chat-active .conversation>.conversation-header{
   position:absolute!important;
   top:0!important;
   left:0!important;
@@ -1220,7 +1220,7 @@ html body #app #messageForm #attachmentInput{
   backdrop-filter:blur(20px)!important;
   -webkit-backdrop-filter:blur(20px)!important;
 }
-#app.channel-view-active .conversation>#messages{
+#app.channel-chat-active .conversation>#messages{
   position:absolute!important;
   inset:0!important;
   z-index:1!important;
@@ -1282,3 +1282,11 @@ html body #app #messageForm #attachmentInput{
 .channel-message-views{display:inline-flex;align-items:center;gap:3px;color:var(--tx-ui-muted,#81909f);font-size:11px;direction:ltr;white-space:nowrap}
 .channel-dock-profile-icon,.channel-dock-mute-icon{display:inline-flex;align-items:center;justify-content:center}
 .channel-dock-profile-icon svg,.channel-dock-mute-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Channel publishers keep the normal composer while posts still pass beneath the fixed header. */
+#app.channel-chat-active .conversation>#messageForm:not([hidden]){
+ position:absolute!important;
+ left:0!important;right:0!important;bottom:0!important;
+ z-index:21!important;margin:0!important;
+ box-sizing:border-box!important;
+}
