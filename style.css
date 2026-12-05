@@ -1191,3 +1191,73 @@ html body #app #messageForm #attachmentInput{
 .channel-view-active .header-profile-hit{border-radius:28px;background:color-mix(in srgb,var(--tx-surface,#fff) 82%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:5px 10px}
 .channel-view-active #messageForm[hidden]{display:none!important}
 @media(max-width:850px){.channel-subscriber-dock{padding-bottom:calc(10px + env(safe-area-inset-bottom))}}
+
+
+/* Channel subscriber screen: hide the composer reliably and let posts scroll
+   beneath the floating Telegram-style header and bottom action dock. */
+#app.channel-view-active .conversation #messageForm,
+#app.channel-view-active #messageForm[hidden]{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+#app.channel-view-active .conversation{
+  position:relative!important;
+  overflow:hidden!important;
+}
+#app.channel-view-active .conversation>.conversation-header{
+  position:absolute!important;
+  top:0!important;
+  left:0!important;
+  right:0!important;
+  z-index:20!important;
+  margin:calc(8px + env(safe-area-inset-top)) 9px 0!important;
+  width:auto!important;
+  border-radius:28px!important;
+  background:color-mix(in srgb,var(--tx-surface,#fff) 88%,transparent)!important;
+  border:1px solid var(--tx-ui-border,#dce8f6)!important;
+  box-shadow:0 7px 24px rgba(28,72,120,.12)!important;
+  backdrop-filter:blur(20px)!important;
+  -webkit-backdrop-filter:blur(20px)!important;
+}
+#app.channel-view-active .conversation>#messages{
+  position:absolute!important;
+  inset:0!important;
+  z-index:1!important;
+  width:100%!important;
+  height:100%!important;
+  box-sizing:border-box!important;
+  padding:calc(104px + env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom))!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+}
+#app.channel-view-active .conversation>.channel-subscriber-dock{
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  z-index:21!important;
+  box-sizing:border-box!important;
+  min-height:82px!important;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom))!important;
+  background:color-mix(in srgb,var(--tx-ui-bg,#f4f8ff) 90%,transparent)!important;
+  border-top:1px solid var(--tx-ui-border,#dce4ec)!important;
+  backdrop-filter:blur(18px)!important;
+  -webkit-backdrop-filter:blur(18px)!important;
+}
+#app.channel-view-active .channel-dock-mute{
+  min-height:56px!important;
+  border-radius:30px!important;
+  font-size:15px!important;
+  font-weight:800!important;
+  box-shadow:0 5px 16px rgba(22,119,248,.2)!important;
+}
+#app.channel-view-active .channel-dock-profile{
+  width:56px!important;
+  height:56px!important;
+  flex:0 0 56px!important;
+  border-radius:50%!important;
+  background:var(--tx-surface,#fff)!important;
+  border:1px solid var(--tx-ui-border,#dce8f6)!important;
+  box-shadow:0 3px 14px rgba(25,75,125,.1)!important;
+}
