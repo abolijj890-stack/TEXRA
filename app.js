@@ -332,15 +332,17 @@ async function searchTexraPublicEntities(rawQuery){
  };
  makeSection('نتایج جست‌وجوی سراسری');
  const loading=document.createElement('div');loading.textContent='در حال جستجو...';loading.style.cssText='padding:10px 16px;font-size:13px;color:var(--muted,#8993a2)';list.append(loading);
- const [userResult,channelResult]=await Promise.all([
+ const [userResult,channelResult,groupResult]=await Promise.all([
   client.rpc('texra_search_users',{p_query:handle}),
-  client.from('conversations').select('id,title,username,avatar_url').eq('conversation_type','channel').eq('is_public',true).ilike('username',handle).limit(8)
+  client.from('conversations').select('id,title,username,avatar_url').eq('conversation_type','channel').eq('is_public',true).ilike('username',handle).limit(8),
+  client.from('conversations').select('id,title,username,avatar_url').eq('conversation_type','group').eq('is_public',true).ilike('username',handle).limit(8)
  ]);
  if(token!==publicChannelSearchToken||$('searchInput')?.value.trim()!==query)return;
  loading.remove();
- const usersError=userResult.error,channelsError=channelResult.error;
+ const usersError=userResult.error,channelsError=channelResult.error,groupsError=groupResult.error;
  const users=(userResult.data||[]).filter(u=>String(u.username||'').toLowerCase()===handle);
- const channels=channelResult.data||[];
+ const channels=(channelResult.data||[]).filter(c=>String(c.username||'').toLowerCase()===handle);
+ const groups=(groupResult.data||[]).filter(g=>String(g.username||'').toLowerCase()===handle);
  let count=0;
  if(users.length){
   makeSection('کاربران');
@@ -368,9 +370,28 @@ async function searchTexraPublicEntities(rawQuery){
    count++;
   });
  }
+ if(groups.length){
+  makeSection('گروه‌های عمومی');
+  groups.forEach(group=>{
+   makeResult(group.title||'گروه بدون نام','گروه',group.username,group.avatar_url,'👥',async event=>{
+    const button=event.currentTarget;if(button.disabled)return;button.disabled=true;
+    try{
+     let index=chats.findIndex(c=>c.id===group.id);
+     if(index<0){
+      chats.push({id:group.id,name:group.title||'گروه بدون نام',avatar:'👥',avatarUrl:group.avatar_url||null,preview:'گروه عمومی',time:'',unread:0,type:'groups',messages:[],polls:[],messagesLoaded:false,isPublicPreview:true,conversationType:'group'});
+      index=chats.length-1;
+     }
+     openChat(index);
+     if(!chats[index].messagesLoaded)await loadMessages(chats[index].id);
+    }catch(err){alert('باز کردن گروه ناموفق بود: '+(err?.message||'خطای نامشخص'))}
+    finally{button.disabled=false}
+   });
+   count++;
+  });
+ }
  if(!count){
-  if(usersError&&channelsError)makeState('جستجو با خطا روبه‌رو شد: '+(usersError.message||channelsError.message));
-  else makeState('کاربر یا کانال عمومی‌ای با آیدی @'+handle+' پیدا نشد.');
+  if(usersError&&channelsError&&groupsError)makeState('جستجو با خطا روبه‌رو شد: '+(usersError.message||channelsError.message||groupsError.message));
+  else makeState('کاربر، گروه یا کانال عمومی‌ای با آیدی @'+handle+' پیدا نشد.');
  }
 }
 function syncBlockedComposer(chat){
