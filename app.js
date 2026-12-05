@@ -924,11 +924,42 @@ function applyLiveReadReceipt(conversationId,memberRow){
  }
  if(changed&&activeConversation()?.id===conversationId)renderMessages();
 }
+async function syncChannelSubscriberDock(chat){
+ const dock=$('channelSubscriberDock'),form=$('messageForm'),app=$('app');
+ if(!dock||!form||!app)return;
+ dock.hidden=true;form.hidden=false;app.classList.remove('channel-view-active');
+ if(!chat||chat.type!=='channels')return;
+ let role=null,isCreator=false;
+ const [{data:member},{data:conversation}]=await Promise.all([
+  client.from('conversation_members').select('role').eq('conversation_id',chat.id).eq('user_id',currentUser.id).maybeSingle(),
+  client.from('conversations').select('created_by').eq('id',chat.id).maybeSingle()
+ ]);
+ role=member?.role||null;isCreator=conversation?.created_by===currentUser.id;
+ const canPublish=isCreator||['owner','admin'].includes(role);
+ if(canPublish)return;
+ form.hidden=true;dock.hidden=false;app.classList.add('channel-view-active');
+ const muted=localStorage.getItem('texra-muted-channel-'+chat.id)==='true';
+ const btn=$('channelDockMute');
+ btn.dataset.muted=String(muted);
+ $('channelDockMuteLabel').textContent=muted?'فعال‌کردن اعلان‌ها':'بی‌صدا کردن';
+ btn.querySelector('.channel-dock-mute-icon').textContent=muted?'♬':'♩';
+ btn.classList.toggle('is-muted',muted);
+ btn.onclick=()=>{
+  const next=btn.dataset.muted!=='true';
+  btn.dataset.muted=String(next);
+  try{localStorage.setItem('texra-muted-channel-'+chat.id,String(next))}catch(e){}
+  $('channelDockMuteLabel').textContent=next?'فعال‌کردن اعلان‌ها':'بی‌صدا کردن';
+  btn.querySelector('.channel-dock-mute-icon').textContent=next?'♬':'♩';
+  btn.classList.toggle('is-muted',next);
+ };
+ $('channelDockProfile').onclick=()=>openConversationInfo();
+}
 function openChat(i) {
   if (i < 0 || !chats[i]) return;
 
   if(activeTypingConversationId&&activeTypingConversationId!==chats[i].id)disconnectConversationTypingRealtime();
   activeChat = i;
+  void syncChannelSubscriberDock(chats[i]);
   connectActiveConversationRealtime(chats[i].id);
   chats[i].unread = 0;
 
