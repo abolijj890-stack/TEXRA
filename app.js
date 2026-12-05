@@ -376,11 +376,11 @@ async function searchTexraPublicEntities(rawQuery){
    makeResult(group.title||'گروه بدون نام','گروه',group.username,group.avatar_url,'👥',async event=>{
     const button=event.currentTarget;if(button.disabled)return;button.disabled=true;
     try{
-     let index=chats.findIndex(c=>c.id===group.id);
-     if(index<0){
-      chats.push({id:group.id,name:group.title||'گروه بدون نام',avatar:'👥',avatarUrl:group.avatar_url||null,preview:'گروه عمومی',time:'',unread:0,type:'groups',messages:[],polls:[],messagesLoaded:false,isPublicPreview:true,conversationType:'group'});
-      index=chats.length-1;
-     }
+     const {error}=await client.rpc('texra_join_public_group',{p_conversation_id:group.id});
+     if(error)throw error;
+     await loadConversations();
+     const index=chats.findIndex(c=>c.id===group.id);
+     if(index<0)throw new Error('گروه به فهرست گفتگوها اضافه نشد.');
      openChat(index);
      if(!chats[index].messagesLoaded)await loadMessages(chats[index].id);
     }catch(err){alert('باز کردن گروه ناموفق بود: '+(err?.message||'خطای نامشخص'))}
@@ -1880,8 +1880,8 @@ async function createGroupOrChannel(kind){
  function render(){
   $('utilityTitle').textContent=titleText;
   $('utilitySubtitle').textContent=isGroup?'مرحله‌به‌مرحله مثل تلگرام':'تنظیمات کانال را مرحله‌به‌مرحله کامل کن';
-  const total=isGroup?2:3;
-  const stepLabel=isGroup?(state.step===1?'اطلاعات گروه':'افزودن اعضا'):(['اطلاعات کانال','نوع کانال','افزودن اعضا'][state.step-1]);
+  const total=3;
+  const stepLabel=(isGroup?['اطلاعات گروه','نوع گروه','افزودن اعضا']:['اطلاعات کانال','نوع کانال','افزودن اعضا'])[state.step-1];
   content.innerHTML='<div class="creation-progress"><div class="creation-progress-track"><i style="width:'+Math.round(state.step/total*100)+'%"></i></div><small>مرحله '+state.step+' از '+total+' · '+stepLabel+'</small></div><div class="creation-step" id="creationStep"></div>';
   const pane=$('creationStep');
   if(state.step===1){
@@ -1898,10 +1898,11 @@ async function createGroupOrChannel(kind){
    });
    $('creationNext').addEventListener('click',()=>{
     if(!state.title.trim()){alert('نام '+(isGroup?'گروه':'کانال')+' را وارد کن.');return}
-    state.step=isGroup?2:2;render();
+    state.step=2;render();
    });
-  }else if(!isGroup&&state.step===2){
-   pane.innerHTML='<div class="creation-section-title">چه کسانی می‌توانند کانال را پیدا کنند؟</div><button type="button" class="creation-choice '+(state.isPublic?'selected':'')+'" id="creationPublic"><span class="creation-choice-icon">🌐</span><span><b>کانال عمومی</b><small>همه می‌توانند با شناسه آن را پیدا کنند.</small></span><i>'+(state.isPublic?'●':'○')+'</i></button><button type="button" class="creation-choice '+(!state.isPublic?'selected':'')+'" id="creationPrivate"><span class="creation-choice-icon">🔒</span><span><b>کانال خصوصی</b><small>فقط افراد دارای لینک دعوت می‌توانند عضو شوند.</small></span><i>'+(!state.isPublic?'●':'○')+'</i></button><div id="creationUsernameWrap" class="'+(state.isPublic?'':'hidden')+'"><label class="creation-label" for="creationUsername">شناسه عمومی کانال</label><div class="creation-username"><span>@</span><input class="creation-input" id="creationUsername" maxlength="32" placeholder="texra_news"></div><div class="creation-hint">۵ تا ۳۲ نویسه انگلیسی؛ حروف، عدد و زیرخط. شناسه باید آزاد باشد.</div></div><div class="creation-hint">تنظیم حریم خصوصی را می‌توانی بعداً از مدیریت کانال تغییر بدهی.</div><div class="creation-actions"><button class="creation-secondary" id="creationBack">بازگشت</button><button class="creation-primary" id="creationNext">بعدی <span>←</span></button></div>';
+  }else if(state.step===2){
+   const entityLabel=isGroup?'گروه':'کانال';
+   pane.innerHTML='<div class="creation-section-title">چه کسانی می‌توانند '+entityLabel+' را پیدا کنند؟</div><button type="button" class="creation-choice '+(state.isPublic?'selected':'')+'" id="creationPublic"><span class="creation-choice-icon">🌐</span><span><b>'+entityLabel+' عمومی</b><small>همه می‌توانند با شناسه آن را پیدا کنند و وارد شوند.</small></span><i>'+(state.isPublic?'●':'○')+'</i></button><button type="button" class="creation-choice '+(!state.isPublic?'selected':'')+'" id="creationPrivate"><span class="creation-choice-icon">🔒</span><span><b>'+entityLabel+' خصوصی</b><small>فقط افراد دعوت‌شده می‌توانند به آن دسترسی داشته باشند.</small></span><i>'+(!state.isPublic?'●':'○')+'</i></button><div id="creationUsernameWrap" class="'+(state.isPublic?'':'hidden')+'"><label class="creation-label" for="creationUsername">شناسه عمومی '+entityLabel+'</label><div class="creation-username"><span>@</span><input class="creation-input" id="creationUsername" maxlength="32" placeholder="'+(isGroup?'texra_group':'texra_news')+'"></div><div class="creation-hint">۵ تا ۳۲ نویسه انگلیسی؛ حروف، عدد و زیرخط. شناسه باید آزاد باشد.</div></div><div class="creation-hint">تنظیم حریم خصوصی را می‌توانی بعداً از مدیریت '+entityLabel+' تغییر بدهی.</div><div class="creation-actions"><button class="creation-secondary" id="creationBack">بازگشت</button><button class="creation-primary" id="creationNext">بعدی <span>←</span></button></div>';
    $('creationUsername')?.addEventListener('input',e=>state.username=e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,''));
    $('creationPublic').addEventListener('click',()=>{state.isPublic=true;render()});
    $('creationPrivate').addEventListener('click',()=>{state.isPublic=false;render()});
@@ -1929,7 +1930,7 @@ async function createGroupOrChannel(kind){
    $('creationAddMember').addEventListener('click',addMember);
    $('creationMemberInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addMember()}});
    pane.querySelectorAll('[data-remove-member]').forEach(btn=>btn.addEventListener('click',()=>{state.members=state.members.filter(m=>m.user_id!==btn.dataset.removeMember);render()}));
-   $('creationBack').addEventListener('click',()=>{state.step=isGroup?1:2;render()});
+   $('creationBack').addEventListener('click',()=>{state.step=2;render()});
    $('creationCreate').addEventListener('click',async()=>{
     const button=$('creationCreate');button.disabled=true;button.textContent='در حال ساخت...';
     let avatarUrl=null;
@@ -1944,7 +1945,7 @@ async function createGroupOrChannel(kind){
      const {data,error}=await client.rpc('texra_create_conversation_v2',{
       p_member_ids:state.members.map(m=>m.user_id),p_title:state.title.trim(),p_type:kind,
       p_description:state.description.trim()||null,p_avatar_url:avatarUrl,
-      p_is_public:!isGroup&&state.isPublic,p_username:!isGroup&&state.isPublic?state.username:null
+      p_is_public:state.isPublic,p_username:state.isPublic?state.username:null
      });
      if(error)throw error;
      closeUtility();await loadConversations();
