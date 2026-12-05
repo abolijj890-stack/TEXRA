@@ -715,10 +715,11 @@ async function loadConversations(){
 async function loadConversationsNow(){
  const previousActiveChat=activeConversation();
  const previousActiveId=previousActiveChat?.id||null;
- const {data:mine,error}=await client.from('conversation_members').select('conversation_id,last_read_at').eq('user_id',currentUser.id);
+ const {data:mine,error}=await client.from('conversation_members').select('conversation_id,last_read_at,role').eq('user_id',currentUser.id);
  if(error){alert('خطا در دریافت گفتگوها: '+error.message);return}
  const ids=(mine||[]).map(x=>x.conversation_id).filter(Boolean);
  const readMap=new Map((mine||[]).map(x=>[x.conversation_id,x.last_read_at]));
+ const myRoleMap=new Map((mine||[]).map(x=>[x.conversation_id,x.role||null]));
  const [{data:blockRows},{data:unreadRows,error:unreadError}]=await Promise.all([
   client.from('texra_user_blocks').select('blocked_id').eq('blocker_id',currentUser.id),
   client.rpc('texra_unread_counts')
@@ -763,7 +764,7 @@ async function loadConversationsNow(){
    const profile=other?profileMap.get(other):null,last=latestByConversation.get(row.id);
    const previous=chats.find(existing=>existing.id===row.id);
    const savedName=other?contactNameMap.get(String(other))||'':'';
-   nextChats.push({id:row.id,name:type==='personal'?(savedName||profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,isVerified:type==='personal'&&(isTexraVerifiedUser(other)||isTexraSupportUsername(profile?.username)),messages:previous?.messages||[],polls:previous?.polls||[],messagesLoaded:!!previous?.messagesLoaded,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,memberCount:(membersByConversation.get(row.id)||[]).length,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
+   nextChats.push({id:row.id,name:type==='personal'?(savedName||profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,isVerified:type==='personal'&&(isTexraVerifiedUser(other)||isTexraSupportUsername(profile?.username)),messages:previous?.messages||[],polls:previous?.polls||[],messagesLoaded:!!previous?.messagesLoaded,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,channelRole:myRoleMap.get(row.id)||null,createdBy:row.created_by||null,memberCount:(membersByConversation.get(row.id)||[]).length,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
   }
  }
  // گفتگوهای تکراری خصوصی برای هر مخاطب یکی می‌شوند: اولویت با گفتگوی دارای پیام و سپس آخرین فعالیت است.
@@ -955,29 +956,19 @@ function applyLiveReadReceipt(conversationId,memberRow){
  }
  if(changed&&activeConversation()?.id===conversationId)renderMessages();
 }
-let channelDockSyncVersion=0;
-async function syncChannelSubscriberDock(chat){
- const version=++channelDockSyncVersion;
+function syncChannelSubscriberDock(chat){
  const dock=$('channelSubscriberDock'),form=$('messageForm'),app=$('app');
  if(!dock||!form||!app)return;
  dock.hidden=true;form.hidden=false;app.classList.remove('channel-view-active','channel-chat-active');
  if(!chat||chat.type!=='channels')return;
- // All channel posts scroll beneath a fixed header; subscribers additionally get the bottom dock.
  app.classList.add('channel-chat-active');
- form.hidden=true;app.classList.add('channel-view-active');
- const [{data:member,error:memberError},{data:conversation,error:conversationError}]=await Promise.all([
-  client.from('conversation_members').select('role').eq('conversation_id',chat.id).eq('user_id',currentUser.id).maybeSingle(),
-  client.from('conversations').select('created_by').eq('id',chat.id).maybeSingle()
- ]);
- if(version!==channelDockSyncVersion||activeConversation()?.id!==chat.id)return;
- if(memberError)console.warn('[TEXRA channel] member role lookup failed:',memberError.message);
- if(conversationError)console.warn('[TEXRA channel] owner lookup failed:',conversationError.message);
- const role=member?.role||null,isCreator=conversation?.created_by===currentUser.id;
- const canPublish=isCreator||role==='owner'||role==='admin';
- if(canPublish){form.hidden=false;dock.hidden=true;app.classList.remove('channel-view-active');app.classList.add('channel-chat-active');return}
+ const canPublish=chat.createdBy===currentUser?.id||chat.channelRole==='owner'||chat.channelRole==='admin';
+ if(canPublish){form.hidden=false;dock.hidden=true;app.classList.remove('channel-view-active');return}
  form.hidden=true;dock.hidden=false;app.classList.add('channel-view-active');
  const muted=localStorage.getItem('texra-muted-channel-'+chat.id)==='true';
- const btn=$('channelDockMute');btn.dataset.muted=String(muted);
+ const btn=$('channelDockMute');
+ if(!btn)return;
+ btn.dataset.muted=String(muted);
  $('channelDockMuteLabel').textContent=muted?'فعال‌کردن اعلان‌ها':'بی‌صدا کردن';
  btn.classList.toggle('is-muted',muted);
  btn.onclick=()=>{
@@ -993,7 +984,7 @@ function openChat(i) {
 
   if(activeTypingConversationId&&activeTypingConversationId!==chats[i].id)disconnectConversationTypingRealtime();
   activeChat = i;
-  void syncChannelSubscriberDock(chats[i]);
+  syncChannelSubscriberDock(chats[i]);
   connectActiveConversationRealtime(chats[i].id);
   chats[i].unread = 0;
 
