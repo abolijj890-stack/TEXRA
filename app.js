@@ -431,7 +431,7 @@ function renderMessages(){
  area.style.setProperty('direction','ltr','important');
  chat.messages.forEach((m,i)=>{
   if(m.hidden_at||m.deleted_for_all_at)return;
-  const renderKey=JSON.stringify([m.body,m.created_at,m.media_url,m.message_type,m.edited_at,m.forwarded_from,m.hidden_at,m.deleted_for_all_at,m.pinned_at,m.user_pinned_at,m.reactions,m.read]);
+  const renderKey=JSON.stringify([m.body,m.created_at,m.media_url,m.message_type,m.edited_at,m.forwarded_from,m.hidden_at,m.deleted_for_all_at,m.pinned_at,m.user_pinned_at,m.reactions,m.read,m.viewCount]);
   const reusable=reusableBubbles.get(String(m.id));
   if(reusable&&reusable.dataset.renderKey===renderKey){orderedMessageBubbles.push(reusable);return}
   const b=document.createElement('div');b.className='bubble '+(m.mine?'outgoing':'incoming');
@@ -926,6 +926,12 @@ async function markConversationReadIfVisible(conversationId){
  try{
   const {error}=await client.rpc('texra_mark_conversation_read',{p_conversation_id:conversationId});
   if(error)console.warn('Read receipt:',error.message);
+  else if(activeConversation()?.type==='channels'){
+   const chat=activeConversation();
+   const {data:readers,error:readersError}=await client.from('conversation_members').select('user_id,last_read_at').eq('conversation_id',conversationId);
+   if(readersError)console.warn('[TEXRA channel] refreshing view counts failed:',readersError.message);
+   else{chat.channelReaders=(readers||[]).filter(row=>row.last_read_at);(chat.messages||[]).forEach(message=>{message.viewCount=chat.channelReaders.filter(reader=>Date.parse(reader.last_read_at)>=Date.parse(message.created_at)).length});if(activeConversation()?.id===conversationId)renderMessages()}
+  }
  }finally{readReceiptInFlight.delete(conversationId)}
 }
 document.addEventListener('visibilitychange',()=>{
