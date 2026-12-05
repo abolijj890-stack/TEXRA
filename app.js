@@ -2028,7 +2028,7 @@ async function openConversationInfo(){
    $('channelProfileEdit')?.classList.toggle('hidden',!isChannelAdmin);
    $('channelProfileEdit').onclick=()=>{closeChannelProfile();handleChatAction('manage')};
    $('ownerChannelMembersCount').textContent=(members||[]).length.toLocaleString('fa-IR');
-   $('ownerChannelAdminsCount').textContent=(members||[]).filter(m=>m.role==='admin'||m.role==='owner').length.toLocaleString('fa-IR');
+   $('ownerChannelAdminsCount').textContent=(members||[]).filter(m=>m.role==='admin').length.toLocaleString('fa-IR');
    const ownerMuteKey='texra-muted-channel-'+chat.id;
    const ownerMuted=localStorage.getItem(ownerMuteKey)==='true';
    $('ownerChannelMuteLabel').textContent=ownerMuted?'فعال‌کردن صدا':'بی‌صدا کردن';
