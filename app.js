@@ -498,7 +498,7 @@ function renderMessages(){
    }
    else{const link=document.createElement('a');link.href=m.media_url;link.target='_blank';link.rel='noopener';link.textContent='📎 '+(m.media_name||'دریافت فایل');link.style.cssText='color:inherit;text-decoration:underline';c.append(link)}
   }else c.textContent=m.body;
-  const t=document.createElement('time');t.textContent=faTime(m.created_at);if(chat.type==='channels'){const views=document.createElement('span');views.className='channel-message-views';views.textContent='  ◉ '+Number(m.viewCount||0).toLocaleString('fa-IR');views.setAttribute('aria-label',Number(m.viewCount||0).toLocaleString('fa-IR')+' بازدید');t.append(views)}else if(m.mine){const ticks=document.createElement('span');ticks.className='message-read-ticks'+(m.read?' is-read':'');ticks.textContent=m.read?'  ✓✓':'  ✓';ticks.setAttribute('aria-label',m.read?'خوانده‌شده':'ارسال‌شده');t.append(ticks)}b.append(c,t);
+  const t=document.createElement('time');t.textContent=faTime(m.created_at);if(chat.type==='channels'){const views=document.createElement('span');views.className='channel-message-views';views.textContent='  👁 '+Number(m.viewCount||0).toLocaleString('fa-IR');views.setAttribute('aria-label',Number(m.viewCount||0).toLocaleString('fa-IR')+' بازدید');t.append(views)}else if(m.mine){const ticks=document.createElement('span');ticks.className='message-read-ticks'+(m.read?' is-read':'');ticks.textContent=m.read?'  ✓✓':'  ✓';ticks.setAttribute('aria-label',m.read?'خوانده‌شده':'ارسال‌شده');t.append(ticks)}b.append(c,t);
   if(m.edited_at||m.forwarded_from){const f=document.createElement('div');f.className='message-flags';f.textContent=[m.edited_at?'ویرایش‌شده':'',m.forwarded_from?'فورواردشده':''].filter(Boolean).join(' · ');b.append(f)}
   if(m.reply_to){const r=chat.messages.find(x=>x.id===m.reply_to);if(r){const el=document.createElement('div');el.textContent='↩ '+r.body;el.style.cssText='padding:4px 7px;margin-bottom:5px;border-right:2px solid #63d9ff;color:#b8dcf5;font-size:10px;background:#061b35aa;border-radius:5px';b.insertBefore(el,c)}}
   if(m.pinned_at||m.user_pinned_at){const f=document.createElement('div');f.className='message-flags';f.textContent='📌 سنجاق‌شده';b.append(f)}
@@ -960,9 +960,10 @@ async function syncChannelSubscriberDock(chat){
  const version=++channelDockSyncVersion;
  const dock=$('channelSubscriberDock'),form=$('messageForm'),app=$('app');
  if(!dock||!form||!app)return;
- dock.hidden=true;form.hidden=false;app.classList.remove('channel-view-active');
+ dock.hidden=true;form.hidden=false;app.classList.remove('channel-view-active','channel-chat-active');
  if(!chat||chat.type!=='channels')return;
- // Hide the composer before the asynchronous role lookup to prevent a microphone flash for subscribers.
+ // All channel posts scroll beneath a fixed header; subscribers additionally get the bottom dock.
+ app.classList.add('channel-chat-active');
  form.hidden=true;app.classList.add('channel-view-active');
  const [{data:member,error:memberError},{data:conversation,error:conversationError}]=await Promise.all([
   client.from('conversation_members').select('role').eq('conversation_id',chat.id).eq('user_id',currentUser.id).maybeSingle(),
@@ -973,7 +974,7 @@ async function syncChannelSubscriberDock(chat){
  if(conversationError)console.warn('[TEXRA channel] owner lookup failed:',conversationError.message);
  const role=member?.role||null,isCreator=conversation?.created_by===currentUser.id;
  const canPublish=isCreator||role==='owner'||role==='admin';
- if(canPublish){form.hidden=false;dock.hidden=true;app.classList.remove('channel-view-active');return}
+ if(canPublish){form.hidden=false;dock.hidden=true;app.classList.remove('channel-view-active');app.classList.add('channel-chat-active');return}
  form.hidden=true;dock.hidden=false;app.classList.add('channel-view-active');
  const muted=localStorage.getItem('texra-muted-channel-'+chat.id)==='true';
  const btn=$('channelDockMute');btn.dataset.muted=String(muted);
