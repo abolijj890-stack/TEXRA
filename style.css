@@ -1330,3 +1330,38 @@ html body #app #messageForm #attachmentInput{
   align-self:center!important;
   transform:none!important;
 }
+
+
+/* Correct subscriber dock vertical position: fixed compact bottom bar, not a tall flex area */
+@media(max-width:850px){
+  html body #app.mobile-chat.channel-view-active>.conversation>.channel-subscriber-dock:not([hidden]){
+    position:absolute!important;
+    inset-inline:0!important;
+    left:0!important;
+    right:0!important;
+    bottom:0!important;
+    top:auto!important;
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    height:104px!important;
+    min-height:104px!important;
+    max-height:104px!important;
+    margin:0!important;
+    padding:0 14px env(safe-area-inset-bottom)!important;
+    gap:12px!important;
+    transform:none!important;
+  }
+  html body #app.mobile-chat.channel-view-active>.conversation>.channel-subscriber-dock .channel-dock-mute,
+  html body #app.mobile-chat.channel-view-active>.conversation>.channel-subscriber-dock .channel-dock-profile{
+    position:relative!important;
+    top:auto!important;
+    bottom:auto!important;
+    align-self:center!important;
+    margin:0!important;
+    transform:none!important;
+  }
+}
