@@ -1278,3 +1278,7 @@ html body #app #messageForm #attachmentInput{
 .channel-owner-row i{font-style:normal;font-size:26px;width:42px;text-align:center}
 .channel-owner-settings{min-height:78px}
 @media(max-width:480px){.channel-owner-admin-panel{padding-left:12px;padding-right:12px}.channel-owner-actions{gap:7px}.channel-owner-actions button{min-height:88px;border-radius:22px}.channel-owner-actions button b{font-size:12px}.channel-owner-row{min-height:74px}.channel-owner-row span{font-size:16px}}
+
+.channel-message-views{display:inline-flex;align-items:center;gap:3px;color:var(--tx-ui-muted,#81909f);font-size:11px;direction:ltr;white-space:nowrap}
+.channel-dock-profile-icon,.channel-dock-mute-icon{display:inline-flex;align-items:center;justify-content:center}
+.channel-dock-profile-icon svg,.channel-dock-mute-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
