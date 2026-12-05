@@ -1317,3 +1317,16 @@ html body #app #messageForm #attachmentInput{
 #app.channel-view-active>.conversation>.channel-subscriber-dock:not([hidden]){
   display:flex!important;
 }
+
+
+/* Align the subscriber channel action buttons lower, matching the header card spacing */
+#app.channel-view-active>.conversation>.channel-subscriber-dock:not([hidden]){
+  align-items:flex-end!important;
+  padding-top:18px!important;
+  padding-bottom:calc(18px + env(safe-area-inset-bottom))!important;
+}
+#app.channel-view-active>.conversation>.channel-subscriber-dock .channel-dock-mute,
+#app.channel-view-active>.conversation>.channel-subscriber-dock .channel-dock-profile{
+  align-self:flex-end!important;
+  transform:translateY(8px)!important;
+}
