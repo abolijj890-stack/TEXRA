@@ -2021,6 +2021,42 @@ async function openConversationInfo(){
   $('channelProfileInvite').textContent=conversation.is_public?'کانال عمومی':'لینک دعوت';
   $('channelProfileInviteValue').textContent=conversation.is_public&&conversation.username?'texra.ir/'+conversation.username:(conversation.invite_code||'برای دریافت لینک دعوت از مدیر کانال کمک بگیر');
   const myMemberRow=(members||[]).find(m=>m.user_id===currentUser.id),isChannelMember=!!myMemberRow,myRole=myMemberRow?.role||'member';
+   const isChannelAdmin=isChannelMember&&(myRole==='owner'||myRole==='admin');
+   $('channelOwnerAdminPanel')?.classList.toggle('hidden',!isChannelAdmin);
+   $('channelProfileActions')?.classList.toggle('hidden',isChannelAdmin);
+   $('channelProfileManage').classList.toggle('hidden',!isChannelAdmin);
+   $('ownerChannelMembersCount').textContent=(members||[]).length.toLocaleString('fa-IR');
+   $('ownerChannelAdminsCount').textContent=(members||[]).filter(m=>m.role==='admin'||m.role==='owner').length.toLocaleString('fa-IR');
+   const ownerMuteKey='texra-muted-channel-'+chat.id;
+   const ownerMuted=localStorage.getItem(ownerMuteKey)==='true';
+   $('ownerChannelMuteLabel').textContent=ownerMuted?'فعال‌کردن صدا':'بی‌صدا کردن';
+   $('ownerChannelMute').classList.toggle('is-muted',ownerMuted);
+   $('ownerChannelMute').onclick=()=>{const muted=localStorage.getItem(ownerMuteKey)==='true';localStorage.setItem(ownerMuteKey,String(!muted));$('ownerChannelMuteLabel').textContent=muted?'بی‌صدا کردن':'فعال‌کردن صدا';$('ownerChannelMute').classList.toggle('is-muted',!muted)};
+   $('ownerChannelLive').onclick=()=>alert('قابلیت پخش زنده هنوز به TEXRA اضافه نشده است.');
+   $('ownerChannelStory').onclick=()=>alert('قابلیت استوری کانال هنوز به TEXRA اضافه نشده است.');
+   $('ownerChannelSettings').onclick=()=>{closeChannelProfile();handleChatAction('manage')};
+   async function showChannelPeople(role){
+    const selected=(members||[]).filter(m=>role==='admins'?(m.role==='owner'||m.role==='admin'):true);
+    const ids=selected.map(m=>m.user_id);
+    const {data:people,error:peopleError}=ids.length?await client.from('texra_profiles').select('user_id,username,display_name,avatar_url').in('user_id',ids):{data:[],error:null};
+    const byId=new Map((people||[]).map(p=>[p.user_id,p]));
+    const content=$('utilityContent');content.replaceChildren();
+    $('utilityTitle').textContent=role==='admins'?'مدیران کانال':'مشترکین کانال';
+    $('utilitySubtitle').textContent=selected.length.toLocaleString('fa-IR')+' نفر';
+    if(peopleError){content.textContent='دریافت فهرست ناموفق بود: '+peopleError.message}
+    else if(!selected.length){content.textContent='هنوز عضوی وجود ندارد.'}
+    else selected.forEach(member=>{
+     const p=byId.get(member.user_id)||{},item=document.createElement('div');item.className='utility-record';
+     const title=document.createElement('strong'),sub=document.createElement('p');
+     title.textContent=p.display_name||p.username||'کاربر TEXRA';
+     sub.textContent=(p.username?'@'+p.username+' · ':'')+(member.role==='owner'?'مالک':member.role==='admin'?'مدیر':'مشترک');
+     item.append(title,sub);content.append(item);
+    });
+    $('utilityOverlay').classList.add('show');applyBottomNavVisibility();
+   }
+   $('ownerChannelMembers').onclick=()=>showChannelPeople('members');
+   $('ownerChannelAdmins').onclick=()=>showChannelPeople('admins');
+
   $('channelProfileCount').textContent=isChannelMember?(members||[]).length.toLocaleString('fa-IR')+' مشترک':'کانال عمومی';
   $('channelProfileLeave').querySelector('b').textContent=isChannelMember?'ترک کانال':'عضویت در کانال';
   $('channelProfileLeave').querySelector('span').textContent=isChannelMember?'⇥':'＋';
