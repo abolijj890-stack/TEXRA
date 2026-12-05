@@ -345,7 +345,7 @@ async function searchTexraPublicEntities(rawQuery){
  if(users.length){
   makeSection('کاربران');
   users.forEach(user=>{
-   makeResult(user.display_name||user.username||'کاربر TEXRA','کاربر',user.username,user.avatar_url,'👤',()=>startConversation(user.user_id));
+   makeResult(user.display_name||user.username||'کاربر TEXRA','کاربر',user.username,user.avatar_url,'👤',()=>startConversation(user.user_id,user));
    count++;
   });
  }
@@ -772,14 +772,14 @@ async function loadConversationsNow(){
   }
  }else renderMessages();
 }
-async function startConversation(uid){
+async function startConversation(uid,profileOverride=null){
  if(!currentUser||!uid){alert('شناسه کاربر معتبر نیست.');return}
  if(uid===currentUser.id){setMainScreen('chats');return}
  if(personalConversationInFlight.has(uid))return personalConversationInFlight.get(uid);
  const task=(async()=>{
   let index=chats.findIndex(c=>c.type==='personal'&&c.otherUserId===uid);
   if(index>=0){setMainScreen('chats');openChat(index);return}
-  const profile=openedProfile?.user_id===uid?openedProfile:null;
+  const profile=profileOverride?.user_id===uid?profileOverride:(openedProfile?.user_id===uid?openedProfile:null);
   let savedContactName='';
   const {data:savedContact}=await client.from('texra_contacts').select('first_name,last_name').eq('owner_id',currentUser.id).eq('contact_user_id',uid).maybeSingle();
   if(savedContact)savedContactName=[savedContact.first_name,savedContact.last_name].filter(Boolean).join(' ').trim();
