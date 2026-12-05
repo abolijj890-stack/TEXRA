@@ -57,7 +57,7 @@ function renderActiveChatStatus(chat){
  const el=$('activeStatus');if(!el)return;
  el.classList.remove('status-online','status-offline');
  if(!chat){el.textContent='برای شروع، مخاطبی پیدا کن';return}
- if(chat.type!=='personal'){el.textContent=chat.type==='groups'?'گفتگوی گروهی':'کانال';return}
+ if(chat.type!=='personal'){const count=Number(chat.memberCount);el.textContent=chat.type==='groups'?'گفتگوی گروهی':(Number.isFinite(count)&&count>=0?count.toLocaleString('fa-IR')+' عضو':'کانال');return}
  const uid=String(chat.otherUserId||'');
  if(uid&&texraOnlineUsers.has(uid)){
   el.textContent='آنلاین';el.classList.add('status-online');return;
@@ -738,7 +738,7 @@ async function loadConversationsNow(){
    const profile=other?profileMap.get(other):null,last=latestByConversation.get(row.id);
    const previous=chats.find(existing=>existing.id===row.id);
    const savedName=other?contactNameMap.get(String(other))||'':'';
-   nextChats.push({id:row.id,name:type==='personal'?(savedName||profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,isVerified:type==='personal'&&(isTexraVerifiedUser(other)||isTexraSupportUsername(profile?.username)),messages:previous?.messages||[],polls:previous?.polls||[],messagesLoaded:!!previous?.messagesLoaded,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
+   nextChats.push({id:row.id,name:type==='personal'?(savedName||profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,isVerified:type==='personal'&&(isTexraVerifiedUser(other)||isTexraSupportUsername(profile?.username)),messages:previous?.messages||[],polls:previous?.polls||[],messagesLoaded:!!previous?.messagesLoaded,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,memberCount:(membersByConversation.get(row.id)||[]).length,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
   }
  }
  // گفتگوهای تکراری خصوصی برای هر مخاطب یکی می‌شوند: اولویت با گفتگوی دارای پیام و سپس آخرین فعالیت است.
