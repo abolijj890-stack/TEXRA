@@ -315,40 +315,63 @@ function renderChats(){
  if(!visibleCount){const empty=document.createElement('div');empty.className='texra-empty-state';empty.innerHTML='<div class="texra-empty-orbit"><span>✦</span><b>T</b></div><strong>'+(chats.some(c=>c.type!=='personal'||c.hasMessages)?'گفتگویی پیدا نشد':'هنوز گفتگویی نداری')+'</strong><p>'+(chats.length?'عبارت جست‌وجو یا فیلتر دیگری را امتحان کن.':'برای شروع ارتباط، یک گفتگوی تازه بساز یا از بخش مخاطبین کسی را پیدا کن.')+'</p>';$('chatList').appendChild(empty);}
 }
 let publicChannelSearchToken=0;
-async function searchPublicTexraChannels(rawQuery){
+async function searchTexraPublicEntities(rawQuery){
  const query=String(rawQuery||'').trim(),list=$('chatList');if(!list||query.length<2)return;
  const token=++publicChannelSearchToken,handle=query.replace(/^@/,'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,32);
  if(handle.length<2)return;
- const heading=document.createElement('div');heading.textContent='کانال‌های عمومی';heading.style.cssText='padding:12px 16px 6px;font-size:12px;font-weight:700;color:var(--muted,#8993a2)';list.append(heading);
- const loading=document.createElement('div');loading.textContent='در حال جستجوی کانال‌ها...';loading.style.cssText='padding:12px 16px;font-size:13px;color:var(--muted,#8993a2)';list.append(loading);
- const {data,error}=await client.from('conversations').select('id,title,username,avatar_url').eq('conversation_type','channel').eq('is_public',true).ilike('username',handle).limit(8);
- if(token!==publicChannelSearchToken||$('searchInput')?.value.trim()!==query)return;
- loading.remove();
- if(error||!data?.length){const state=document.createElement('div');state.textContent=error?'جستجوی کانال‌ها با خطا روبه‌رو شد: '+error.message:'کانال عمومی‌ای با آیدی @'+handle+' پیدا نشد.';state.style.cssText='padding:12px 16px;font-size:13px;color:var(--muted,#8993a2)';list.append(state);return}
- data.forEach(channel=>{
+ const makeSection=(title)=>{const h=document.createElement('div');h.textContent=title;h.style.cssText='padding:12px 16px 6px;font-size:12px;font-weight:700;color:var(--muted,#8993a2)';list.append(h)};
+ const makeState=(message)=>{const s=document.createElement('div');s.textContent=message;s.style.cssText='padding:10px 16px;font-size:13px;color:var(--muted,#8993a2)';list.append(s)};
+ const makeResult=(name,kind,username,avatarUrl,avatarFallback,onClick)=>{
   const button=document.createElement('button');button.type='button';button.className='chat-item public-channel-search-result';
   button.innerHTML='<div class="chat-avatar" aria-hidden="true"></div><div class="chat-info"><div class="chat-title-line"><span class="chat-name"></span><span class="chat-kind"></span></div><span class="chat-preview"></span></div><div class="chat-meta"><span class="chat-time"></span></div>';
   const avatar=button.querySelector('.chat-avatar');
-  if(channel.avatar_url){const img=document.createElement('img');img.src=channel.avatar_url;img.alt='';img.loading='lazy';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';avatar.append(img)}else avatar.textContent='📢';
-  button.querySelector('.chat-name').textContent=channel.title||'کانال بدون نام';button.querySelector('.chat-kind').textContent='عمومی';
-  button.querySelector('.chat-preview').textContent='@'+channel.username;button.querySelector('.chat-time').textContent='مشاهده پروفایل';
-  button.addEventListener('click',async()=>{
-   if(button.disabled)return;button.disabled=true;
-   try{
-    let index=chats.findIndex(c=>c.id===channel.id);
-    if(index<0){
-     publicChannelProfilePreviousIndex=activeChat;
-     publicChannelProfileTempId=channel.id;
-     chats.push({id:channel.id,name:channel.title||'کانال بدون نام',avatar:'📢',avatarUrl:channel.avatar_url||null,preview:'کانال عمومی',time:'',unread:0,type:'channels',messages:[],polls:[],messagesLoaded:false,isPublicProfilePreview:true});
-     index=chats.length-1;
-    }else{publicChannelProfilePreviousIndex=activeChat;publicChannelProfileTempId=null}
-    activeChat=index;
-    await openConversationInfo();
-   }catch(err){alert('باز کردن پروفایل کانال ناموفق بود: '+(err?.message||'خطای نامشخص'))}
-   finally{button.disabled=false}
+  if(avatarUrl){const img=document.createElement('img');img.src=avatarUrl;img.alt='';img.loading='lazy';img.decoding='async';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';avatar.append(img)}else avatar.textContent=avatarFallback;
+  button.querySelector('.chat-name').textContent=name||'بدون نام';button.querySelector('.chat-kind').textContent=kind;
+  button.querySelector('.chat-preview').textContent='@'+username;button.querySelector('.chat-time').textContent='باز کردن';
+  button.addEventListener('click',onClick);list.append(button);return button;
+ };
+ makeSection('نتایج جست‌وجوی سراسری');
+ const loading=document.createElement('div');loading.textContent='در حال جستجو...';loading.style.cssText='padding:10px 16px;font-size:13px;color:var(--muted,#8993a2)';list.append(loading);
+ const [userResult,channelResult]=await Promise.all([
+  client.rpc('texra_search_users',{p_query:handle}),
+  client.from('conversations').select('id,title,username,avatar_url').eq('conversation_type','channel').eq('is_public',true).ilike('username',handle).limit(8)
+ ]);
+ if(token!==publicChannelSearchToken||$('searchInput')?.value.trim()!==query)return;
+ loading.remove();
+ const usersError=userResult.error,channelsError=channelResult.error;
+ const users=(userResult.data||[]).filter(u=>String(u.username||'').toLowerCase()===handle);
+ const channels=channelResult.data||[];
+ let count=0;
+ if(users.length){
+  makeSection('کاربران');
+  users.forEach(user=>{
+   makeResult(user.display_name||user.username||'کاربر TEXRA','کاربر',user.username,user.avatar_url,'👤',()=>startConversation(user.user_id));
+   count++;
   });
-  list.append(button);
- });
+ }
+ if(channels.length){
+  makeSection('کانال‌های عمومی');
+  channels.forEach(channel=>{
+   makeResult(channel.title||'کانال بدون نام','کانال',channel.username,channel.avatar_url,'📢',async event=>{
+    const button=event.currentTarget;if(button.disabled)return;button.disabled=true;
+    try{
+     let index=chats.findIndex(c=>c.id===channel.id);
+     if(index<0){
+      publicChannelProfilePreviousIndex=activeChat;publicChannelProfileTempId=channel.id;
+      chats.push({id:channel.id,name:channel.title||'کانال بدون نام',avatar:'📢',avatarUrl:channel.avatar_url||null,preview:'کانال عمومی',time:'',unread:0,type:'channels',messages:[],polls:[],messagesLoaded:false,isPublicProfilePreview:true});
+      index=chats.length-1;
+     }else{publicChannelProfilePreviousIndex=activeChat;publicChannelProfileTempId=null}
+     activeChat=index;await openConversationInfo();
+    }catch(err){alert('باز کردن پروفایل کانال ناموفق بود: '+(err?.message||'خطای نامشخص'))}
+    finally{button.disabled=false}
+   });
+   count++;
+  });
+ }
+ if(!count){
+  if(usersError&&channelsError)makeState('جستجو با خطا روبه‌رو شد: '+(usersError.message||channelsError.message));
+  else makeState('کاربر یا کانال عمومی‌ای با آیدی @'+handle+' پیدا نشد.');
+ }
 }
 function syncBlockedComposer(chat){
  const form=$('messageForm'),notice=$('blockedComposerNotice');
@@ -1533,7 +1556,7 @@ $('ownerReportFilter')?.addEventListener('change',()=>loadOwnerAdminTab('reports
 client.auth.onAuthStateChange((event,session)=>{if(session?.user){$('loginPage').classList.add('hidden');setTimeout(()=>showDashboard(session.user),0)}else if(event==='SIGNED_OUT'){$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');applyBottomNavVisibility()}});
 async function checkSession(){try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){await showDashboard(data.session.user)}else if(!currentUser&&document.body.dataset.loaded!=='yes'){$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');applyBottomNavVisibility()}}catch(error){console.warn('TEXRA session check:',error);if(currentUser||document.body.dataset.loaded==='yes'){return}$('app').classList.add('hidden');$('loginPage').classList.remove('hidden');applyBottomNavVisibility();showLogin('برای ادامه، دوباره وضعیت ورود را بررسی کن.')}}
 checkSession();
-$('searchInput').addEventListener('input',()=>{renderChats();const q=$('searchInput').value.trim();if(q.length>=2)searchPublicTexraChannels(q)});
+$('searchInput').addEventListener('input',()=>{renderChats();const q=$('searchInput').value.trim();if(q.length>=2)searchTexraPublicEntities(q)});
 document.querySelectorAll('.tabs button').forEach(button=>button.addEventListener('click',()=>{currentFilter=button.dataset.filter;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b===button));renderChats()}));
 function updatePendingUpload(upload){
  if(upload.cancelled)return;
