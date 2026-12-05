@@ -1178,3 +1178,16 @@ html body #app #messageForm #attachmentInput{
     padding-bottom:0!important;
   }
 }
+
+/* Telegram-like channel subscriber dock */
+.channel-subscriber-dock{display:flex;align-items:center;gap:12px;padding:9px 13px calc(9px + env(safe-area-inset-bottom));background:var(--tx-ui-bg,var(--surface,#fff));border-top:1px solid var(--tx-ui-border,rgba(120,140,160,.18));direction:rtl;flex:0 0 auto;z-index:5}
+.channel-subscriber-dock[hidden]{display:none!important}
+.channel-dock-profile,.channel-dock-mute{height:52px;border:0;border-radius:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font:inherit}
+.channel-dock-profile{width:54px;flex:0 0 54px;background:var(--tx-surface,#fff);color:var(--tx-ui-accent,#2489e8);font-size:25px;box-shadow:0 2px 12px rgba(20,40,70,.08)}
+.channel-dock-mute{flex:1;gap:10px;background:var(--tx-ui-accent,#2489e8);color:#fff;padding:0 18px;font-size:14px}
+.channel-dock-mute.is-muted{background:var(--tx-surface,#fff);color:var(--tx-ui-text,#17212b);border:1px solid var(--tx-ui-border,#dce4ec)}
+.channel-dock-mute-icon{font-size:20px}.channel-dock-spacer{display:none}
+.channel-view-active .conversation-header{position:relative;z-index:8;background:color-mix(in srgb,var(--tx-surface,#fff) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:0 0 22px 22px;box-shadow:0 4px 18px rgba(20,40,70,.08)}
+.channel-view-active .header-profile-hit{border-radius:28px;background:color-mix(in srgb,var(--tx-surface,#fff) 82%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:5px 10px}
+.channel-view-active #messageForm[hidden]{display:none!important}
+@media(max-width:850px){.channel-subscriber-dock{padding-bottom:calc(10px + env(safe-area-inset-bottom))}}
