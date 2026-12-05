@@ -962,6 +962,8 @@ async function syncChannelSubscriberDock(chat){
  if(!dock||!form||!app)return;
  dock.hidden=true;form.hidden=false;app.classList.remove('channel-view-active');
  if(!chat||chat.type!=='channels')return;
+ // Hide the composer before the asynchronous role lookup to prevent a microphone flash for subscribers.
+ form.hidden=true;app.classList.add('channel-view-active');
  const [{data:member,error:memberError},{data:conversation,error:conversationError}]=await Promise.all([
   client.from('conversation_members').select('role').eq('conversation_id',chat.id).eq('user_id',currentUser.id).maybeSingle(),
   client.from('conversations').select('created_by').eq('id',chat.id).maybeSingle()
