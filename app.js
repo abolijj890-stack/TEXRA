@@ -407,7 +407,7 @@ function renderMessages(){
  syncBlockedComposer(chat);
  const uploadState=[...pendingUploads.values()].filter(u=>u.conversationId===chat?.id&&!u.cancelled).map(u=>[u.id,u.progress,u.isVoice,u.file?.name||'']);
  const signature=chat?JSON.stringify([blockedUserIds.has(String(chat.otherUserId||'')),
-  (chat.messages||[]).map(m=>[m.id,m.body,m.created_at,m.media_url,m.message_type,m.edited_at,m.forwarded_from,m.hidden_at,m.deleted_for_all_at,m.pinned_at,m.user_pinned_at,m.reactions,m.read]),
+  (chat.messages||[]).map(m=>[m.id,m.body,m.created_at,m.media_url,m.message_type,m.edited_at,m.forwarded_from,m.hidden_at,m.deleted_for_all_at,m.pinned_at,m.user_pinned_at,m.reactions,m.read,m.viewCount]),
   chat.polls||[],uploadState
  ]):'no-active-chat';
  if(chat&&lastRenderedConversationId===chat.id&&lastRenderedMessagesSignature===signature&&!messageToAnimateId){renderActiveChatStatus(chat);return}
@@ -498,7 +498,7 @@ function renderMessages(){
    }
    else{const link=document.createElement('a');link.href=m.media_url;link.target='_blank';link.rel='noopener';link.textContent='📎 '+(m.media_name||'دریافت فایل');link.style.cssText='color:inherit;text-decoration:underline';c.append(link)}
   }else c.textContent=m.body;
-  const t=document.createElement('time');t.textContent=faTime(m.created_at);if(m.mine){const ticks=document.createElement('span');ticks.className='message-read-ticks'+(m.read?' is-read':'');ticks.textContent=m.read?'  ✓✓':'  ✓';ticks.setAttribute('aria-label',m.read?'خوانده‌شده':'ارسال‌شده');t.append(ticks)}b.append(c,t);
+  const t=document.createElement('time');t.textContent=faTime(m.created_at);if(chat.type==='channels'){const views=document.createElement('span');views.className='channel-message-views';views.textContent='  ◉ '+Number(m.viewCount||0).toLocaleString('fa-IR');views.setAttribute('aria-label',Number(m.viewCount||0).toLocaleString('fa-IR')+' بازدید');t.append(views)}else if(m.mine){const ticks=document.createElement('span');ticks.className='message-read-ticks'+(m.read?' is-read':'');ticks.textContent=m.read?'  ✓✓':'  ✓';ticks.setAttribute('aria-label',m.read?'خوانده‌شده':'ارسال‌شده');t.append(ticks)}b.append(c,t);
   if(m.edited_at||m.forwarded_from){const f=document.createElement('div');f.className='message-flags';f.textContent=[m.edited_at?'ویرایش‌شده':'',m.forwarded_from?'فورواردشده':''].filter(Boolean).join(' · ');b.append(f)}
   if(m.reply_to){const r=chat.messages.find(x=>x.id===m.reply_to);if(r){const el=document.createElement('div');el.textContent='↩ '+r.body;el.style.cssText='padding:4px 7px;margin-bottom:5px;border-right:2px solid #63d9ff;color:#b8dcf5;font-size:10px;background:#061b35aa;border-radius:5px';b.insertBefore(el,c)}}
   if(m.pinned_at||m.user_pinned_at){const f=document.createElement('div');f.className='message-flags';f.textContent='📌 سنجاق‌شده';b.append(f)}
@@ -628,14 +628,17 @@ async function loadMessagesNow(cid){
  }
  const visibleRows=rows.map(m=>({...m,media_url:signedMedia.get(m.media_url)||(privatePaths.includes(m.media_url)?null:m.media_url)}));
  const ids=rows.map(m=>m.id);
- const [{data:states},{data:reactionRows},{data:pollRows}]=await Promise.all([
+ const activeChatForReceipts=chats.find(x=>x.id===cid);
+ const [{data:states},{data:reactionRows},{data:pollRows},{data:channelReaderRows,error:channelReaderError}]=await Promise.all([
   (ids.length?client.from('message_user_state').select('message_id,hidden_at,pinned_at').eq('user_id',currentUser.id).in('message_id',ids):Promise.resolve({data:[]})),
   ids.length?client.from('texra_message_reactions').select('message_id,reaction,user_id').in('message_id',ids):Promise.resolve({data:[]}),
-  client.from('texra_polls').select('*').eq('conversation_id',cid).order('created_at',{ascending:true})
+  client.from('texra_polls').select('*').eq('conversation_id',cid).order('created_at',{ascending:true}),
+  activeChatForReceipts?.type==='channels'?client.from('conversation_members').select('user_id,last_read_at').eq('conversation_id',cid):Promise.resolve({data:[],error:null})
  ]);
+ if(channelReaderError)console.warn('[TEXRA channel] view count lookup failed:',channelReaderError.message);
+ const channelReaders=(channelReaderRows||[]).filter(x=>x.last_read_at);
  const sm=new Map((states||[]).map(x=>[x.message_id,x]));
  let otherLastReadAt=null;
- const activeChatForReceipts=chats.find(x=>x.id===cid);
  if(activeChatForReceipts?.type==='personal'&&activeChatForReceipts.otherUserId){
   const [{data:otherMember,error:readStateError},{data:otherProfile,error:privacyReadError}]=await Promise.all([
    client.from('conversation_members').select('last_read_at').eq('conversation_id',cid).eq('user_id',activeChatForReceipts.otherUserId).maybeSingle(),
@@ -654,7 +657,8 @@ async function loadMessagesNow(cid){
  visibleRows.forEach(m=>mergedById.set(String(m.id),m));
  const mergedVisibleRows=[...mergedById.values()].sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||(String(a.id).localeCompare(String(b.id))));
  c.otherLastReadAt=otherLastReadAt;
- c.messages=mergedVisibleRows.map(m=>({...m,mine:m.sender_id===currentUser.id,read:!!(m.sender_id===currentUser.id&&otherLastReadAt&&Date.parse(otherLastReadAt)>=Date.parse(m.created_at)),hidden_at:sm.get(m.id)?.hidden_at??m.hidden_at??null,user_pinned_at:sm.get(m.id)?.pinned_at??m.user_pinned_at??null,reactions:reactionMap.get(m.id)||m.reactions||[]}));
+ if(c.type==='channels')c.channelReaders=channelReaders;
+ c.messages=mergedVisibleRows.map(m=>({...m,mine:m.sender_id===currentUser.id,read:!!(m.sender_id===currentUser.id&&otherLastReadAt&&Date.parse(otherLastReadAt)>=Date.parse(m.created_at)),viewCount:c.type==='channels'?channelReaders.filter(reader=>Date.parse(reader.last_read_at)>=Date.parse(m.created_at)).length:undefined,hidden_at:sm.get(m.id)?.hidden_at??m.hidden_at??null,user_pinned_at:sm.get(m.id)?.pinned_at??m.user_pinned_at??null,reactions:reactionMap.get(m.id)||m.reactions||[]}));
  const hadMessages=!!c.hasMessages;c.hasMessages=hadMessages||rows.length>0;
  c.messagesLoaded=true;
  c.polls=(pollRows||[]).map(p=>({...p,votes:votesByPoll[p.id]||[]}));
@@ -692,7 +696,7 @@ async function loadOlderMessages(cid){
   const stateMap=new Map((states||[]).map(x=>[x.message_id,x]));
   const reactionMap=new Map();
   for(const r of reactionRows||[]){if(!reactionMap.has(r.message_id))reactionMap.set(r.message_id,[]);const list=reactionMap.get(r.message_id),found=list.find(x=>x.reaction===r.reaction);if(found)found.count++;else list.push({reaction:r.reaction,count:1})}
-  const mapped=olderRows.map(m=>({...m,media_url:signedMedia.get(m.media_url)||(privatePaths.includes(m.media_url)?null:m.media_url),mine:m.sender_id===currentUser.id,read:!!(m.sender_id===currentUser.id&&chat.otherLastReadAt&&Date.parse(chat.otherLastReadAt)>=Date.parse(m.created_at)),hidden_at:stateMap.get(m.id)?.hidden_at||null,user_pinned_at:stateMap.get(m.id)?.pinned_at||null,reactions:reactionMap.get(m.id)||[]}));
+  const mapped=olderRows.map(m=>({...m,media_url:signedMedia.get(m.media_url)||(privatePaths.includes(m.media_url)?null:m.media_url),mine:m.sender_id===currentUser.id,read:!!(m.sender_id===currentUser.id&&chat.otherLastReadAt&&Date.parse(chat.otherLastReadAt)>=Date.parse(m.created_at)),viewCount:chat.type==='channels'?(chat.channelReaders||[]).filter(reader=>Date.parse(reader.last_read_at)>=Date.parse(m.created_at)).length:undefined,hidden_at:stateMap.get(m.id)?.hidden_at||null,user_pinned_at:stateMap.get(m.id)?.pinned_at||null,reactions:reactionMap.get(m.id)||[]}));
   const all=new Map((chat.messages||[]).map(m=>[String(m.id),m]));mapped.forEach(m=>all.set(String(m.id),m));
   chat.messages=[...all.values()].sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||(String(a.id).localeCompare(String(b.id))));
   page.oldestCreatedAt=olderRows[0].created_at;page.oldestId=olderRows[0].id;page.hasMore=olderRows.length===MESSAGE_PAGE_SIZE;
@@ -945,32 +949,32 @@ function applyLiveReadReceipt(conversationId,memberRow){
  }
  if(changed&&activeConversation()?.id===conversationId)renderMessages();
 }
+let channelDockSyncVersion=0;
 async function syncChannelSubscriberDock(chat){
+ const version=++channelDockSyncVersion;
  const dock=$('channelSubscriberDock'),form=$('messageForm'),app=$('app');
  if(!dock||!form||!app)return;
  dock.hidden=true;form.hidden=false;app.classList.remove('channel-view-active');
  if(!chat||chat.type!=='channels')return;
- let role=null,isCreator=false;
- const [{data:member},{data:conversation}]=await Promise.all([
+ const [{data:member,error:memberError},{data:conversation,error:conversationError}]=await Promise.all([
   client.from('conversation_members').select('role').eq('conversation_id',chat.id).eq('user_id',currentUser.id).maybeSingle(),
   client.from('conversations').select('created_by').eq('id',chat.id).maybeSingle()
  ]);
- role=member?.role||null;isCreator=conversation?.created_by===currentUser.id;
- const canPublish=isCreator||['owner','admin'].includes(role);
- if(canPublish)return;
+ if(version!==channelDockSyncVersion||activeConversation()?.id!==chat.id)return;
+ if(memberError)console.warn('[TEXRA channel] member role lookup failed:',memberError.message);
+ if(conversationError)console.warn('[TEXRA channel] owner lookup failed:',conversationError.message);
+ const role=member?.role||null,isCreator=conversation?.created_by===currentUser.id;
+ const canPublish=isCreator||role==='owner'||role==='admin';
+ if(canPublish){form.hidden=false;dock.hidden=true;app.classList.remove('channel-view-active');return}
  form.hidden=true;dock.hidden=false;app.classList.add('channel-view-active');
  const muted=localStorage.getItem('texra-muted-channel-'+chat.id)==='true';
- const btn=$('channelDockMute');
- btn.dataset.muted=String(muted);
+ const btn=$('channelDockMute');btn.dataset.muted=String(muted);
  $('channelDockMuteLabel').textContent=muted?'فعال‌کردن اعلان‌ها':'بی‌صدا کردن';
- btn.querySelector('.channel-dock-mute-icon').textContent=muted?'♬':'♩';
  btn.classList.toggle('is-muted',muted);
  btn.onclick=()=>{
-  const next=btn.dataset.muted!=='true';
-  btn.dataset.muted=String(next);
+  const next=btn.dataset.muted!=='true';btn.dataset.muted=String(next);
   try{localStorage.setItem('texra-muted-channel-'+chat.id,String(next))}catch(e){}
   $('channelDockMuteLabel').textContent=next?'فعال‌کردن اعلان‌ها':'بی‌صدا کردن';
-  btn.querySelector('.channel-dock-mute-icon').textContent=next?'♬':'♩';
   btn.classList.toggle('is-muted',next);
  };
  $('channelDockProfile').onclick=()=>openConversationInfo();
@@ -2021,8 +2025,11 @@ async function openConversationInfo(){
   $('channelProfileUsername').textContent=conversation.is_public&&conversation.username?'@'+conversation.username:'کانال خصوصی';
   $('channelProfileInvite').textContent=conversation.is_public?'کانال عمومی':'لینک دعوت';
   $('channelProfileInviteValue').textContent=conversation.is_public&&conversation.username?'texra.ir/'+conversation.username:(conversation.invite_code||'برای دریافت لینک دعوت از مدیر کانال کمک بگیر');
-  const myMemberRow=(members||[]).find(m=>m.user_id===currentUser.id),isChannelMember=!!myMemberRow,myRole=myMemberRow?.role||'member';
-   const isChannelAdmin=isChannelMember&&(myRole==='owner'||myRole==='admin');
+  const myMemberRow=(members||[]).find(m=>m.user_id===currentUser.id);
+   const isChannelCreator=conversation.created_by===currentUser.id;
+   const isChannelMember=!!myMemberRow||isChannelCreator;
+   const myRole=isChannelCreator?'owner':(myMemberRow?.role||'member');
+   const isChannelAdmin=isChannelCreator||myRole==='owner'||myRole==='admin';
    $('channelOwnerAdminPanel')?.classList.toggle('hidden',!isChannelAdmin);
    $('channelProfileActions')?.classList.toggle('hidden',isChannelAdmin);
    $('channelProfileManage').classList.add('hidden');
@@ -2035,8 +2042,8 @@ async function openConversationInfo(){
    $('ownerChannelMuteLabel').textContent=ownerMuted?'فعال‌کردن صدا':'بی‌صدا کردن';
    $('ownerChannelMute').classList.toggle('is-muted',ownerMuted);
    $('ownerChannelMute').onclick=()=>{const muted=localStorage.getItem(ownerMuteKey)==='true';localStorage.setItem(ownerMuteKey,String(!muted));$('ownerChannelMuteLabel').textContent=muted?'بی‌صدا کردن':'فعال‌کردن صدا';$('ownerChannelMute').classList.toggle('is-muted',!muted)};
-   $('ownerChannelLive').onclick=()=>alert('قابلیت پخش زنده هنوز به TEXRA اضافه نشده است.');
-   $('ownerChannelStory').onclick=()=>alert('قابلیت استوری کانال هنوز به TEXRA اضافه نشده است.');
+   $('ownerChannelLive').onclick=()=>{closeChannelProfile();handleChatAction('manage')};
+   $('ownerChannelStory').onclick=()=>$('channelProfileShare').click();
    $('ownerChannelSettings').onclick=()=>{closeChannelProfile();handleChatAction('manage')};
    async function showChannelPeople(role){
     const selected=(members||[]).filter(m=>role==='admins'?(m.role==='owner'||m.role==='admin'):true);
@@ -2063,7 +2070,7 @@ async function openConversationInfo(){
   $('channelProfileCount').textContent=isChannelMember?(members||[]).length.toLocaleString('fa-IR')+' مشترک':'کانال عمومی';
   $('channelProfileLeave').querySelector('b').textContent=isChannelMember?'ترک کانال':'عضویت در کانال';
   $('channelProfileLeave').querySelector('span').textContent=isChannelMember?'⇥':'＋';
-  $('channelProfileManage').classList.toggle('hidden',!(myRole==='owner'||myRole==='admin'));
+  $('channelProfileManage').classList.add('hidden');
   const {data:mediaRows,error:mediaError}=await client.from('messages').select('id,message_type,media_url,media_name,created_at').eq('conversation_id',chat.id).not('media_url','is',null).order('created_at',{ascending:false}).limit(90);
   const gallery=$('channelProfileGallery');gallery.replaceChildren();
   const validMedia=(mediaRows||[]).filter(m=>m.media_url&&!m.voice_once&&m.voice_expiry_seconds==null);
