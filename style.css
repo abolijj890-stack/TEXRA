@@ -1290,3 +1290,30 @@ html body #app #messageForm #attachmentInput{
  z-index:21!important;margin:0!important;
  box-sizing:border-box!important;
 }
+
+
+/* FINAL CHANNEL SUBSCRIBER MIC FIX — subscriber mode must never expose recording controls */
+#app.channel-view-active #messageForm,
+#app.channel-view-active .conversation #messageForm,
+#app.channel-view-active #messageForm[hidden]{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  position:absolute!important;
+  width:0!important;
+  height:0!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+#app.channel-view-active #micBtn,
+#app.channel-view-active .composer-mic-btn,
+#app.channel-view-active #recordingUI,
+#app.channel-view-active .texra-recording-ui{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+#app.channel-view-active>.conversation>.channel-subscriber-dock:not([hidden]){
+  display:flex!important;
+}
