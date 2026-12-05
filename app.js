@@ -2024,7 +2024,9 @@ async function openConversationInfo(){
    const isChannelAdmin=isChannelMember&&(myRole==='owner'||myRole==='admin');
    $('channelOwnerAdminPanel')?.classList.toggle('hidden',!isChannelAdmin);
    $('channelProfileActions')?.classList.toggle('hidden',isChannelAdmin);
-   $('channelProfileManage').classList.toggle('hidden',!isChannelAdmin);
+   $('channelProfileManage').classList.add('hidden');
+   $('channelProfileEdit')?.classList.toggle('hidden',!isChannelAdmin);
+   $('channelProfileEdit').onclick=()=>{closeChannelProfile();handleChatAction('manage')};
    $('ownerChannelMembersCount').textContent=(members||[]).length.toLocaleString('fa-IR');
    $('ownerChannelAdminsCount').textContent=(members||[]).filter(m=>m.role==='admin'||m.role==='owner').length.toLocaleString('fa-IR');
    const ownerMuteKey='texra-muted-channel-'+chat.id;
