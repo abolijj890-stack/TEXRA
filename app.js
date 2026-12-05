@@ -39,6 +39,20 @@ async function refreshTexraOnlineUsers(){
   if(previouslyOnline.has(uid)&&!texraOnlineUsers.has(uid))loadChatLastSeen(chat,true);
  }
 }
+function formatTexraLastSeen(value){
+ const date=new Date(value);
+ if(!value||Number.isNaN(date.getTime()))return 'آخرین بازدید نامشخص';
+ const now=new Date();
+ const time=date.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false});
+ const dayKey=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+ const todayKey=dayKey(now);
+ const yesterday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);
+ const seenKey=dayKey(date);
+ if(seenKey===todayKey)return 'آخرین بازدید ساعت '+time;
+ if(seenKey===dayKey(yesterday))return 'آخرین بازدید دیروز ساعت '+time;
+ const dateLabel=new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'long'}).format(date);
+ return 'آخرین بازدید '+dateLabel+' ساعت '+time;
+}
 function renderActiveChatStatus(chat){
  const el=$('activeStatus');if(!el)return;
  el.classList.remove('status-online','status-offline');
@@ -49,7 +63,7 @@ function renderActiveChatStatus(chat){
   el.textContent='آنلاین';el.classList.add('status-online');return;
  }
  const last=chat.lastSeenAt||texraLastSeenCache.get(uid);
- el.textContent=last?'آخرین بازدید در '+new Date(last).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}):'آخرین بازدید نامشخص';
+ el.textContent=formatTexraLastSeen(last);
  el.classList.add('status-offline');
 }
 function updateActiveChatStatus(){renderActiveChatStatus(activeConversation())}
@@ -60,7 +74,7 @@ function updateOpenedProfilePresence(){
   el.textContent='● آنلاین';el.style.color='#20b86a';el.classList.add('profile-status-online');el.classList.remove('profile-status-offline');return;
  }
  const last=texraLastSeenCache.get(uid)||openedProfile?.last_seen_at||null;
- el.textContent=last?'● آخرین بازدید در '+new Date(last).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}):'● آخرین بازدید نامشخص';
+ el.textContent='● '+formatTexraLastSeen(last);
  el.style.color='#9299a3';el.classList.add('profile-status-offline');el.classList.remove('profile-status-online');
 }
 async function loadProfileLastSeen(userId,forceRefresh=false){
