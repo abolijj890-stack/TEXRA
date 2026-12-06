@@ -410,7 +410,7 @@ function renderMessages(){
  const chat=activeConversation(),area=$('messages');
  syncBlockedComposer(chat);
  const uploadState=[...pendingUploads.values()].filter(u=>u.conversationId===chat?.id&&!u.cancelled).map(u=>[u.id,u.progress,u.isVoice,u.file?.name||'']);
- const signature=chat?JSON.stringify([blockedUserIds.has(String(chat.otherUserId||'')),
+ const signature=chat?JSON.stringify([blockedUserIds.has(String(chat.otherUserId||'')),chat.isChannelVerified===true,chat.isVerified===true,
   (chat.messages||[]).map(m=>[m.id,m.body,m.created_at,m.media_url,m.message_type,m.edited_at,m.forwarded_from,m.hidden_at,m.deleted_for_all_at,m.pinned_at,m.user_pinned_at,m.reactions,m.read,m.viewCount]),
   chat.polls||[],uploadState
  ]):'no-active-chat';
@@ -427,7 +427,7 @@ function renderMessages(){
  const orderedMessageBubbles=[];
  area.querySelectorAll('.poll-card,.texra-upload-bubble').forEach(el=>el.remove());
  if(!chat){lastRenderedConversationId=null;lastRenderedMessagesSignature='no-active-chat';area.replaceChildren();$('activeName').textContent='گفتگوهای TEXRA';$('activeVerified')?.classList.add('hidden');$('activeAvatar').textContent='T';$('activeStatus').textContent='برای شروع، مخاطبی پیدا کن';return}
- $('activeName').textContent=chat.name;$('activeVerified')?.classList.toggle('hidden',!(chat.type==='personal'&&chat.isVerified));$('activeAvatar').textContent=chat.avatar;renderActiveChatStatus(chat);
+ $('activeName').textContent=chat.name;$('activeVerified')?.classList.toggle('hidden',!((chat.type==='personal'&&chat.isVerified)||(chat.type==='channels'&&chat.isChannelVerified)));$('activeAvatar').textContent=chat.avatar;renderActiveChatStatus(chat);
  /* Keep a single LTR grid so outgoing bubbles stay physically right and incoming bubbles left. */
  area.style.setProperty('display','grid','important');
  area.style.setProperty('grid-template-columns','minmax(0,1fr)','important');
@@ -1630,7 +1630,7 @@ function renderOwnerVerifiedChannels(){
    const next=!c.verified;
    if(!confirm(next?'تیک آبی برای این کانال فعال شود؟':'تیک آبی این کانال برداشته شود؟'))return;
    btn.disabled=true;
-   try{await ownerAdminCall('set_channel_verified',{conversation_id:c.id,verified:next});c.verified=next;const localChat=chats.find(chat=>chat.id===c.id);if(localChat)localChat.isChannelVerified=next;renderChats();renderOwnerVerifiedChannels();ownerAdminStatus(next?'تیک آبی کانال فعال شد.':'تیک آبی کانال برداشته شد.')}
+   try{await ownerAdminCall('set_channel_verified',{conversation_id:c.id,verified:next});c.verified=next;const localChat=chats.find(chat=>chat.id===c.id);if(localChat)localChat.isChannelVerified=next;renderChats();if(activeConversation()?.id===c.id)renderMessages();renderOwnerVerifiedChannels();ownerAdminStatus(next?'تیک آبی کانال فعال شد.':'تیک آبی کانال برداشته شد.')}
    catch(e){ownerAdminStatus(e.message,true);btn.disabled=false}
   });
   row.append(info,btn);area.append(row);
