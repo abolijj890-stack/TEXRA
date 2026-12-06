@@ -1630,7 +1630,7 @@ function renderOwnerVerifiedChannels(){
    const next=!c.verified;
    if(!confirm(next?'تیک آبی برای این کانال فعال شود؟':'تیک آبی این کانال برداشته شود؟'))return;
    btn.disabled=true;
-   try{await ownerAdminCall('set_channel_verified',{conversation_id:c.id,verified:next});c.verified=next;renderOwnerVerifiedChannels();ownerAdminStatus(next?'تیک آبی کانال فعال شد.':'تیک آبی کانال برداشته شد.')}
+   try{await ownerAdminCall('set_channel_verified',{conversation_id:c.id,verified:next});c.verified=next;const localChat=chats.find(chat=>chat.id===c.id);if(localChat)localChat.isChannelVerified=next;renderChats();renderOwnerVerifiedChannels();ownerAdminStatus(next?'تیک آبی کانال فعال شد.':'تیک آبی کانال برداشته شد.')}
    catch(e){ownerAdminStatus(e.message,true);btn.disabled=false}
   });
   row.append(info,btn);area.append(row);
@@ -2055,7 +2055,7 @@ async function openConversationInfo(){
   if(membersError){$('channelProfileBio').textContent='دریافت اعضا ناموفق بود: '+membersError.message;return}
   const channelName=conversation.title||chat.name||'کانال TEXRA';
   $('channelProfileName').textContent=channelName;
-  $('channelProfileName').querySelectorAll('.texra-verified-badge').forEach(el=>el.remove());
+  if($('channelProfileName').nextElementSibling?.classList.contains('texra-verified-badge'))$('channelProfileName').nextElementSibling.remove();
   const {data:channelVerifiedRow}=await client.from('texra_admin_verified_channels').select('conversation_id').eq('conversation_id',chat.id).maybeSingle();
   if(channelVerifiedRow)$('channelProfileName').after(createVerifiedBadge());
   $('channelProfileAvatar').textContent=channelName.trim().slice(0,1);
