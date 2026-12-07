@@ -1409,3 +1409,20 @@ html body #app #messageForm #attachmentInput{
     transform:none!important;
   }
 }
+
+
+/* Keep verification badges close to their names in every title area. */
+.chat-title-line,
+.header-name-line,
+.channel-profile-hero h1,
+.profile-hero h2{
+ display:flex;
+ align-items:center;
+ justify-content:flex-start;
+ gap:5px;
+}
+.chat-title-line{min-width:0;flex-wrap:nowrap}
+.chat-title-line .chat-name{min-width:0;flex:0 1 auto}
+.header-name-line{width:max-content;max-width:100%;gap:5px}
+.channel-profile-hero h1{width:max-content;max-width:100%;margin-left:auto;margin-right:auto;gap:5px}
+.profile-hero h2{justify-content:center;gap:5px}
