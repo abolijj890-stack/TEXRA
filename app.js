@@ -533,6 +533,12 @@ function renderMessages(){
  const wantedMessages=new Set(orderedMessageBubbles);
  for(const oldBubble of reusableBubbles.values())if(!wantedMessages.has(oldBubble))oldBubble.remove();
  orderedMessageBubbles.forEach((bubble,index)=>{
+  /* A reused bubble may carry a stale hidden attribute or display:none from an earlier render. */
+  bubble.hidden=false;
+  bubble.removeAttribute('hidden');
+  bubble.style.setProperty('display','block','important');
+  bubble.style.setProperty('visibility','visible','important');
+  bubble.style.setProperty('opacity','1','important');
   const current=area.children[index]||null;
   if(current!==bubble)area.insertBefore(bubble,current);
  });
