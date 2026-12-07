@@ -443,6 +443,33 @@ function renderMessages(){
  area.style.setProperty('align-items','stretch','important');
  area.style.setProperty('direction','ltr','important');
  area.style.setProperty('gap','12px','important');
+ /* Runtime mobile layout recovery: prevent the message list from collapsing to 0x0. */
+ if(window.matchMedia('(max-width:850px)').matches){
+  const panel=area.parentElement;
+  const header=panel?.querySelector('.conversation-header');
+  const composer=panel?.querySelector('#messageForm');
+  if(panel){
+   panel.style.setProperty('position','absolute','important');
+   panel.style.setProperty('inset','0','important');
+   panel.style.setProperty('width','100%','important');
+   panel.style.setProperty('height','100dvh','important');
+   panel.style.setProperty('min-height','100dvh','important');
+   panel.style.setProperty('max-height','100dvh','important');
+   panel.style.setProperty('display','flex','important');
+   panel.style.setProperty('flex-direction','column','important');
+   panel.style.setProperty('overflow','hidden','important');
+  }
+  if(header)header.style.setProperty('flex','0 0 auto','important');
+  area.style.setProperty('position','relative','important');
+  area.style.setProperty('flex','1 1 auto','important');
+  area.style.setProperty('width','100%','important');
+  area.style.setProperty('height','auto','important');
+  area.style.setProperty('min-height','1px','important');
+  area.style.setProperty('max-height','none','important');
+  area.style.setProperty('align-self','stretch','important');
+  area.style.setProperty('overflow-y','auto','important');
+  if(composer)composer.style.setProperty('flex','0 0 auto','important');
+ }
  chat.messages.forEach((m,i)=>{
   if(m.hidden_at||m.deleted_for_all_at)return;
   const renderKey=JSON.stringify([m.body,m.created_at,m.media_url,m.message_type,m.edited_at,m.forwarded_from,m.hidden_at,m.deleted_for_all_at,m.pinned_at,m.user_pinned_at,m.reactions,m.read,m.viewCount]);
