@@ -298,7 +298,6 @@ function connectActiveConversationRealtime(conversationId,forceReconnect=false){
   if(activeMessageChannel!==channel)return;
   if(status==='SUBSCRIBED'){
    console.info('[TEXRA Chat Realtime] connected',conversationId);
-   realtimeRecoveryAttempt=0;
    // Reconcile any messages that may have arrived while the device was offline.
    scheduleRealtimeMessageLoad(conversationId);
   }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
@@ -328,7 +327,6 @@ function connectTexraRealtime(userId,forceReconnect=false){
   if(realtimeChannel!==channel)return;
   if(status==='SUBSCRIBED'){
    console.info('[TEXRA Realtime] connected');
-   realtimeRecoveryAttempt=0;
    scheduleRealtimeSync();
   }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
    console.warn('[TEXRA Realtime]',status,error?.message||'connection issue');
