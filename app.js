@@ -606,7 +606,11 @@ async function loadMessages(cid){
  const task=(async()=>{
   do{
    messageLoadAgain.delete(cid);
-   await loadMessagesNow(cid);
+   try{await loadMessagesNow(cid)}catch(error){
+    console.error('[TEXRA message loader crashed]',{conversationId:cid,error:error?.stack||error?.message||String(error)});
+    if(activeConversation()?.id===cid)alert('گزارش تشخیصی TEXRA: بارگذاری پیام‌ها در کد متوقف شد.\n\n'+(error?.message||String(error))+'\n\nجزئیات بیشتر در گزارش خطا ثبت شد.');
+    return;
+   }
   }while(messageLoadAgain.has(cid));
  })();
  messageLoadInFlight.set(cid,task);
@@ -699,6 +703,12 @@ async function loadMessagesNow(cid){
   lastRenderedConversationId=null;
   lastRenderedMessagesSignature=null;
   renderMessages();
+  const diagnostic={conversationId:cid,serverRows:rows.length,visibleRows:visibleRows.length,chatMessages:c.messages.length,renderedBubbles:$('messages')?.querySelectorAll('.bubble[data-message-id]').length??0,activeConversation:activeConversation()?.id===cid};
+  console.info('[TEXRA message display diagnostic]',diagnostic);
+  if(!window.__texraMessageDisplayDiagnosticShown){
+   window.__texraMessageDisplayDiagnosticShown=true;
+   alert('گزارش بررسی پیام‌های TEXRA\n\nپیام دریافتی از سرور: '+diagnostic.serverRows+'\nپیام قابل نمایش: '+diagnostic.visibleRows+'\nپیام در حافظه گفتگو: '+diagnostic.chatMessages+'\nحباب ساخته‌شده در صفحه: '+diagnostic.renderedBubbles+'\n\nاین گزارش را برای بررسی بفرست.');
+  }
   if(firstPageLoad)requestAnimationFrame(()=>{if(activeConversation()?.id===cid){const area=$('messages');area.scrollTop=area.scrollHeight}});
   markConversationReadIfVisible(cid);
  }
