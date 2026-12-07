@@ -694,6 +694,10 @@ async function loadMessagesNow(cid){
  c.polls=(pollRows||[]).map(p=>({...p,votes:votesByPoll[p.id]||[]}));
  const last=[...c.messages].reverse().find(x=>!x.deleted_for_all_at&&!x.hidden_at);const nextPreview=last?.body||'هنوز پیامی ارسال نشده',nextTime=last?faTime(last.created_at):'';const previewChanged=c.preview!==nextPreview||c.time!==nextTime;c.preview=nextPreview;c.time=nextTime;
  if(activeConversation()?.id===cid){
+  // Rebuild message bubbles from the confirmed server rows. The DOM can be cleared or
+  // replaced independently of the cached signature, so invalidate it before rendering.
+  lastRenderedConversationId=null;
+  lastRenderedMessagesSignature=null;
   renderMessages();
   if(firstPageLoad)requestAnimationFrame(()=>{if(activeConversation()?.id===cid){const area=$('messages');area.scrollTop=area.scrollHeight}});
   markConversationReadIfVisible(cid);
