@@ -1992,7 +1992,17 @@ $('messageForm').addEventListener('submit',async event=>{
   if(error)throw error;
   // Render the confirmed message without the 480ms fly-in animation that made the chat feel like it jumped.
   messageToAnimateId=null;
-  input.value='';resizeMessageInput();void stopOwnTypingBroadcast();replyTarget=null;$('replyPreview').classList.remove('show');await loadMessages(chat.id);input.focus({preventScroll:true});
+  const confirmedAt=new Date().toISOString();
+  chat.messages=Array.isArray(chat.messages)?chat.messages:[];
+  if(!chat.messages.some(item=>String(item.id)===String(sentMessage.id))){
+   chat.messages.push({id:sentMessage.id,conversation_id:chat.id,sender_id:currentUser.id,body:value,created_at:confirmedAt,mine:true,read:false});
+  }
+  chat.hasMessages=true;chat.messagesLoaded=false;chat.preview=value;chat.time=faTime(confirmedAt);
+  input.value='';resizeMessageInput();void stopOwnTypingBroadcast();replyTarget=null;$('replyPreview').classList.remove('show');
+  if(activeConversation()?.id===chat.id)renderMessages();
+  renderChats();
+  try{await loadMessages(chat.id)}catch(loadError){console.error('[TEXRA] Message sent, but history refresh failed:',loadError);if(activeConversation()?.id===chat.id)renderMessages()}
+  input.focus({preventScroll:true});
  }catch(error){alert('پیام ارسال نشد: '+(error?.message||'خطای ناشناخته'))}
  finally{messageSending=false;if(submitButton)submitButton.disabled=false}
 });
