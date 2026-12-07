@@ -7,7 +7,6 @@ html[data-texra-theme="dark"]{--tg-bg:#17212b;--tg-panel:#202b36;--tg-text:#f2f5
 .settings-eyebrow{font-size:9px;letter-spacing:2px;color:var(--tg-blue);font-weight:800}
 .settings-topline h2{font-size:23px;margin:5px 0 2px;color:var(--tg-text)}
 .settings-topline p{font-size:11px;color:var(--tg-muted);margin:0}
-.settings-top-icon{width:45px;height:45px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--tg-blue) 13%,var(--tg-panel));color:var(--tg-blue);font-size:22px}
 .settings-account-card{width:100%;display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--tg-line);border-radius:17px;background:var(--tg-panel);color:var(--tg-text);text-align:right;margin-bottom:20px;box-shadow:0 3px 12px #17212b0a}
 .settings-account-avatar{width:53px;height:53px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#24a1de,#1766b4);color:white;font-size:21px;flex-shrink:0}
 .settings-account-copy{display:grid;gap:3px;flex:1;min-width:0}.settings-account-copy strong{font-size:14px}.settings-account-copy small{font-size:10px;color:var(--tg-muted);direction:ltr;text-align:right}.settings-account-copy span{font-size:10px;color:var(--tg-blue)}
@@ -29,7 +28,7 @@ html[data-texra-theme="dark"]{--tg-bg:#17212b;--tg-panel:#202b36;--tg-text:#f2f5
 .profile-toolbar{height:56px;display:grid;grid-template-columns:42px 1fr 54px;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--tg-line);position:sticky;top:0;z-index:5;background:var(--tg-bg)}
 .profile-toolbar strong{font-size:15px;text-align:center}.profile-back-btn,.profile-edit-top{border:0;background:transparent;color:var(--tg-blue);font-size:14px}.profile-back-btn{font-size:27px}.profile-edit-top{font-weight:700}
 .profile-hero{padding:22px 16px 16px!important;text-align:center}.profile-photo-wrap{width:108px;height:108px;margin:0 auto 12px;position:relative}.profile-photo{width:108px!important;height:108px!important;margin:0!important;border:3px solid var(--tg-bg)!important;box-shadow:0 0 0 2px var(--tg-blue)!important}.profile-presence-dot{position:absolute;width:17px;height:17px;border:3px solid var(--tg-bg);border-radius:50%;background:#35c76f;bottom:2px;right:3px}
-.profile-hero h2{font-size:20px!important;color:var(--tg-text)!important;margin:5px 0!important}.profile-username{font-size:13px!important;color:var(--tg-blue)!important}.profile-presence{font-size:11px;color:var(--tg-muted);margin-top:7px}.profile-phone{font-size:12px;color:var(--tg-text);margin-top:8px;direction:ltr}
+.profile-hero h2{font-size:20px!important;color:var(--tg-text)!important;margin:5px 0!important}.profile-username{font-size:13px!important;color:var(--tg-blue)!important}.profile-presence{font-size:11px;color:var(--tg-muted);margin-top:7px}
 .profile-bio{font-size:12px!important;color:var(--tg-muted)!important;line-height:1.8!important}
 .profile-actions{grid-template-columns:repeat(4,1fr)!important;gap:7px!important;padding:0 14px 14px;margin:0!important}
 .profile-actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:63px;border:1px solid var(--tg-line)!important;border-radius:13px!important;background:var(--tg-soft)!important;color:var(--tg-text)!important;font-size:10px!important}
@@ -49,7 +48,7 @@ html[data-texra-theme="dark"] #app{background:#17212b!important}
 html[data-texra-theme="dark"] .chats,html[data-texra-theme="dark"] .conversation{background:#17212b!important;color:#f2f5f7!important}
 html[data-texra-theme="dark"] .dashboard-head,html[data-texra-theme="dark"] .conversation-header{background:#202b36!important;border-color:#2c3945!important;color:#f2f5f7!important}
 html[data-texra-theme="dark"] .chat-top,html[data-texra-theme="dark"] .chat-list,html[data-texra-theme="dark"] .view-screen{background:#17212b!important;color:#f2f5f7!important}
-html[data-texra-theme="dark"] .chat-item,html[data-texra-theme="dark"] .settings-card{background:#202b36!important;color:#f2f5f7!important;border-color:#2c3945!important}
+html[data-texra-theme="dark"] .chat-item{background:#202b36!important;color:#f2f5f7!important;border-color:#2c3945!important}
 html[data-texra-theme="dark"] .chat-item:hover,html[data-texra-theme="dark"] .chat-item.selected{background:#263746!important}
 html[data-texra-theme="dark"] .search,html[data-texra-theme="dark"] .search input{background:#202b36!important;color:#f2f5f7!important;border-color:#344453!important}
 html[data-texra-theme="dark"] .bottom-nav{background:#202b36!important;border-color:#2c3945!important}
@@ -120,9 +119,6 @@ html[data-texra-theme="dark"] .profile-presence-dot{background:#8b9aa7}
 .profile-actions button span{display:flex;color:#24A1DE!important}
 .profile-actions button .texra-icon{width:23px;height:23px}
 .profile-actions button.is-muted{color:#24A1DE!important}
-.profile-about-card{margin:0 14px 12px;padding:13px 15px;background:#0e1621;border-radius:9px}
-.profile-about-card>small{font-size:11px;color:#7d8b99}
-.profile-about-card .profile-bio{margin:7px 0 0!important;font-size:13px!important;line-height:1.7!important;color:#fff!important;white-space:pre-wrap;overflow-wrap:anywhere}
 .profile-option-list{margin:0 14px 12px;padding:0 14px;background:#0e1621;border-radius:9px;overflow:hidden}
 .profile-option-row{min-height:51px!important;padding:0 2px!important;gap:12px!important;border-bottom:1px solid #1b2835!important;background:transparent!important;color:#fff!important;font:400 13px Vazirmatn,sans-serif!important}
 .profile-option-row:last-child{border-bottom:0!important}
@@ -170,8 +166,6 @@ html[data-texra-theme="dark"] .profile-presence-dot{background:#8b9aa7}
 .profile-own .profile-photo{box-shadow:0 0 0 3px #24a1de55,0 12px 34px #0005!important}
 .profile-own .profile-hero h2{font-size:21px!important}
 .profile-own .profile-presence{display:inline-flex;margin:8px auto 0!important;padding:6px 12px;border:1px solid #24a1de35;border-radius:20px;background:#24a1de12;color:#8bcdf0!important}
-.profile-own .profile-about-card{border:1px solid #24a1de24;background:linear-gradient(145deg,#132b3d,#0e1621)}
-.profile-own .profile-about-card>small{color:#5bb8e8;font-weight:700}
 .profile-own .profile-option-list{border:1px solid #ffffff0d}
 .profile-own .profile-edit-top{padding:8px 11px;border:1px solid #24a1de55;border-radius:9px;background:#24a1de18}
 .profile-own .profile-username-card{border:1px solid #24a1de20}
@@ -341,16 +335,12 @@ html[data-texra-theme="dark"]{
 #profileModal .profile-actions button span,
 #profileModal .profile-actions button .texra-icon,
 #profileModal .profile-contact-toggle .texra-icon{color:#24a1de!important}
-#profileModal .profile-about-card,
-#profileModal.profile-own .profile-about-card,
 #profileModal .profile-option-list,
 #profileModal.profile-own .profile-option-list,
 #profileModal .profile-extra-sections .profile-section{
  background:var(--profile-panel)!important;color:var(--profile-text)!important;
  border:1px solid var(--profile-line)!important;box-shadow:0 3px 12px var(--profile-shadow)!important;
 }
-#profileModal .profile-about-card>small,
-#profileModal .profile-about-card .profile-bio,
 #profileModal .profile-option-row,
 #profileModal .profile-option-row b,
 #profileModal .profile-extra-sections .profile-section h3,
@@ -2613,7 +2603,7 @@ html body #app.mobile-chat #messages.messages > .bubble.incoming
 }
 #dashboardPanel .dashboard-brand{display:flex!important;align-items:center!important;gap:14px!important;min-width:0!important}
 #dashboardPanel .dashboard-wordmark strong{display:block!important;font:800 25px/1 Arial,sans-serif!important;letter-spacing:-.7px!important;color:#229bd2!important}
-#dashboardPanel .dashboard-brand small,#dashboardPanel .dashboard-mark{display:none!important}
+#dashboardPanel .dashboard-brand small{display:none!important}
 #dashboardPanel .chat-story-stack{display:flex!important;align-items:center!important;flex-direction:row!important;direction:ltr!important;padding-left:8px!important;min-width:120px!important;height:52px!important}
 #dashboardPanel .chat-story-avatar{position:relative!important;display:grid!important;place-items:center!important;flex:0 0 48px!important;width:48px!important;height:48px!important;margin-left:-12px!important;padding:0!important;overflow:hidden!important;border-radius:50%!important;border:3px solid #fff!important;outline:2px solid #35a9d8!important;color:#fff!important;font:700 19px Vazirmatn,sans-serif!important;box-shadow:none!important;cursor:pointer!important}
 #dashboardPanel .chat-story-avatar:first-child{margin-left:0!important}
@@ -3277,7 +3267,7 @@ html[data-texra-theme] body #profileImageViewer #profileImageBackBtn{
 .owner-admin-entry-copy b{font-size:13px;color:var(--text-primary,#17263b)}
 .owner-admin-entry-copy small{font-size:11px;color:var(--text-secondary,#7b8798)}
 .owner-admin-entry-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#1976d2;color:#fff;font-size:18px}
-#ownerAdminBtn,.owner-admin-list-head>button{border:0;border-radius:10px;background:#1677d2;color:#fff;padding:9px 12px;font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}
+#ownerAdminBtn{border:0;border-radius:10px;background:#1677d2;color:#fff;padding:9px 12px;font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}
 #ownerAdminBtn span{font-size:18px;margin-right:5px}
 .owner-admin-overlay{position:fixed;inset:0;z-index:12000;background:rgba(5,12,24,.62);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:16px}
 .owner-admin-overlay.show{display:flex}
@@ -3292,18 +3282,9 @@ html[data-texra-theme] body #profileImageViewer #profileImageBackBtn{
 .owner-admin-stats article{padding:15px;border:1px solid rgba(128,150,180,.2);border-radius:15px;background:rgba(128,150,180,.07);display:grid;gap:9px}
 .owner-admin-stats article span{font-size:11px;color:var(--text-secondary,#78869a)}
 .owner-admin-stats article strong{font-size:25px;color:#2186df;font-variant-numeric:tabular-nums}
-.owner-admin-list-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 12px}
-.owner-admin-list-head h3{margin:0 0 4px;font-size:16px}
-.owner-admin-list-head small{color:var(--text-secondary,#78869a);font-size:11px}
 .owner-admin-search{display:flex;align-items:center;gap:9px;padding:0 13px;height:44px;border:1px solid rgba(128,150,180,.25);border-radius:13px;background:rgba(128,150,180,.07)}
 .owner-admin-search span{font-size:22px;color:#2186df}
 .owner-admin-search input{width:100%;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:13px}
-.owner-admin-users{display:grid;gap:8px;margin-top:12px}
-.owner-admin-user{display:flex;align-items:center;gap:12px;padding:11px;border:1px solid rgba(128,150,180,.17);border-radius:13px}
-.owner-admin-user-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;background:rgba(31,130,220,.14);color:#2186df;font-weight:800}
-.owner-admin-user-copy{display:grid;gap:3px;min-width:0}
-.owner-admin-user-copy strong{font-size:13px}
-.owner-admin-user-copy small{font-size:10px;color:var(--text-secondary,#78869a);overflow-wrap:anywhere}
 .owner-admin-empty{padding:20px;text-align:center;color:var(--text-secondary,#78869a);font-size:12px}
 .owner-admin-footnote{margin-top:16px;padding-top:12px;border-top:1px solid rgba(128,150,180,.18);font-size:10px;line-height:1.8;color:var(--text-secondary,#78869a)}
 @media(max-width:520px){.owner-admin-card{padding:16px;border-radius:19px}.owner-admin-stats{gap:7px}.owner-admin-stats article{padding:11px 8px}.owner-admin-stats article span{font-size:10px}.owner-admin-stats article strong{font-size:21px}.owner-admin-entry{align-items:flex-start;flex-direction:column}.owner-admin-entry button{align-self:stretch}}
@@ -3369,9 +3350,6 @@ html[data-texra-theme="light"] .owner-admin-card{--text-primary:#17263b;--text-s
 .owner-admin-report-target{flex:1 0 100%;width:100%;min-width:0;box-sizing:border-box;margin-top:10px;padding:12px;border:1px solid var(--border-color,rgba(128,150,180,.25));border-radius:12px;background:var(--panel-bg,rgba(128,150,180,.06));display:grid;gap:8px;overflow-wrap:anywhere}
 .owner-admin-report-target[hidden]{display:none}
 .owner-admin-report-target small{font-size:11px;line-height:1.75;color:var(--text-secondary,#78869a)}
-.owner-admin-report-target-top{display:flex;align-items:center;gap:10px;min-width:0}
-.owner-admin-report-target-top>div{display:grid;gap:4px;min-width:0}
-.owner-admin-report-target-top img{width:46px;height:46px;flex:0 0 46px;object-fit:cover;border-radius:50%;background:var(--panel-bg,#eef2f7)}
 .owner-admin-report-controls{display:flex;flex-wrap:wrap;align-items:center;gap:7px;max-width:100%}
 .owner-admin-report-controls .owner-admin-action{white-space:nowrap}
 @media(max-width:560px){.owner-admin-report{display:flex;flex-direction:column;align-items:stretch}.owner-admin-report-controls{display:grid;grid-template-columns:1fr 1fr}.owner-admin-report-controls select{grid-column:1/-1;width:100%;min-width:0}.owner-admin-report-controls .owner-admin-action{width:100%;min-width:0}}
@@ -3602,11 +3580,11 @@ body{accent-color:var(--tx-brand)}
 .settings-section-title,.settings-menu-item small,.settings-account-copy small{
  color:var(--tx-muted)!important;
 }
-.chat-item,.settings-card,.settings-account-card,.settings-menu-card,
+.chat-item,.settings-account-card,.settings-menu-card,
 .settings-menu-item,.texra-manage-accounts-btn,.account-switch-item,
 .profile-info-card,.profile-channel-card,.profile-option-list,
 .profile-username-card,.profile-contact-toggle,.profile-actions button,
-.profile-own-actions button,.profile-section,.profile-about-card,
+.profile-own-actions button,.profile-section,
 .owner-admin-entry,.owner-admin-card,.owner-admin-panel,
 .utility-menu-item,.creation-choice,.creation-hint{
  background:var(--tx-surface)!important;color:var(--tx-ink)!important;
@@ -3632,7 +3610,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  outline:2px solid color-mix(in srgb,var(--tx-brand) 70%,transparent)!important;
  outline-offset:2px;
 }
-.settings-menu-icon,.settings-top-icon,.profile-option-icon,
+.settings-menu-icon,.profile-option-icon,
 .owner-admin-entry-icon,.profile-channel-avatar{
  background:var(--tx-brand-soft)!important;color:var(--tx-brand)!important;
 }
@@ -3662,8 +3640,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 #app>.conversation .composer textarea{background:transparent!important;color:var(--tx-ink)!important}
 #app>.conversation .composer-icon-btn{color:var(--tx-brand)!important}
 .profile-card,.profile-toolbar,.profile-music-sheet-card,
-.account-switch-card,.utility-sheet,.chat-options-sheet,.creation-step,
-.owner-admin-modal,.owner-admin-panel,.profile-extra-sections .profile-section{
+.account-switch-card,.utility-sheet,.chat-options-sheet,.creation-step,.owner-admin-panel,.profile-extra-sections .profile-section{
  background:var(--tx-surface)!important;color:var(--tx-ink)!important;
  border-color:var(--tx-border)!important;
 }
@@ -3674,7 +3651,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  color:var(--tx-brand)!important;
 }
 .profile-username-card,.profile-contact-toggle,.profile-actions button,
-.profile-own-actions button,.profile-option-list,.profile-about-card,
+.profile-own-actions button,.profile-option-list,
 .profile-extra-sections .profile-section{background:var(--tx-surface-2)!important;color:var(--tx-ink)!important}
 .profile-presence,.profile-presence-dot{color:var(--tx-muted)!important}
 .profile-hero h2{color:var(--tx-ink)!important}
@@ -3759,7 +3736,6 @@ html[data-texra-theme] #profileModal:not(.profile-own) .profile-actions button,
 html[data-texra-theme] #profileModal:not(.profile-own) .profile-info-card,
 html[data-texra-theme] #profileModal:not(.profile-own) .profile-username-card,
 html[data-texra-theme] #profileModal:not(.profile-own) .profile-option-list,
-html[data-texra-theme] #profileModal:not(.profile-own) .profile-about-card,
 html[data-texra-theme] #profileModal:not(.profile-own) .profile-section,
 html[data-texra-theme] #profileModal:not(.profile-own) .profile-channel-context,
 html[data-texra-theme] #profileModal:not(.profile-own) .profile-music-chip{
