@@ -572,6 +572,14 @@ function renderMessages(){
   if(keepAtBottom)area.scrollTop=area.scrollHeight;
   else if(anchor?.isConnected)area.scrollTop+=anchor.getBoundingClientRect().top-area.getBoundingClientRect().top-anchorOffset;
   else area.scrollTop=previousScrollTop;
+  /* Temporary on-screen geometry probe: helps identify invisible/off-screen message bubbles. */
+  const first=area.querySelector('.bubble[data-message-id]');
+  const ar=area.getBoundingClientRect(),br=first?.getBoundingClientRect(),cs=first?getComputedStyle(first):null,as=getComputedStyle(area);
+  let hit='none';
+  if(br&&br.width>0&&br.height>0){const el=document.elementFromPoint(Math.max(0,Math.min(innerWidth-1,br.left+br.width/2)),Math.max(0,Math.min(innerHeight-1,br.top+br.height/2)));hit=el?(el.id||el.className?.baseVal||el.className||el.tagName):'none'}
+  let probe=document.getElementById('texraMessageLayoutProbe');
+  if(!probe){probe=document.createElement('div');probe.id='texraMessageLayoutProbe';probe.style.cssText='position:fixed;top:calc(78px + env(safe-area-inset-top));left:8px;right:8px;z-index:2147483000;padding:9px 11px;border:1px solid #e59b36;border-radius:10px;background:#fff7e8;color:#35220a;font:11px/1.7 sans-serif;direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 3px 14px #0004;pointer-events:none';document.body.append(probe)}
+  probe.textContent='TEXRA MESSAGE LAYOUT DEBUG\\nchat='+chat.id+' | bubbles='+area.querySelectorAll('.bubble[data-message-id]').length+'\\narea='+Math.round(ar.width)+'x'+Math.round(ar.height)+' @ '+Math.round(ar.left)+','+Math.round(ar.top)+' | display='+as.display+' | visibility='+as.visibility+'\\nfirst='+ (first?.dataset.messageId||'none')+' | rect='+(br?Math.round(br.width)+'x'+Math.round(br.height)+' @ '+Math.round(br.left)+','+Math.round(br.top):'none')+'\\nbubble display='+(cs?.display||'n/a')+' visibility='+(cs?.visibility||'n/a')+' opacity='+(cs?.opacity||'n/a')+' z='+ (cs?.zIndex||'n/a')+'\\nhit-test='+hit+' | scroll='+area.scrollTop+'/'+area.scrollHeight;
  });
 }
 function openMessageActions(index,bubble){
