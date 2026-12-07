@@ -279,9 +279,9 @@ function bindTexraRealtimeLifecycle(){
  window.addEventListener('online',()=>recoverTexraRealtimeNow('network online'));
 }
 function connectActiveConversationRealtime(conversationId,forceReconnect=false){
- connectConversationTypingRealtime(conversationId);
- if(activeMessageChannel&&activeMessageChannelConversationId===conversationId&&!forceReconnect)return;
+ if(activeMessageChannel&&activeMessageChannelConversationId===conversationId&&!forceReconnect){connectConversationTypingRealtime(conversationId);return}
  if(forceReconnect)disconnectConversationTypingRealtime();
+ connectConversationTypingRealtime(conversationId);
  if(activeMessageChannel){client.removeChannel(activeMessageChannel);activeMessageChannel=null}
  activeMessageChannelConversationId=conversationId;
  if(!conversationId)return;
