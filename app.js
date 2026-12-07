@@ -11,6 +11,7 @@ let publicChannelProfilePreviousIndex=-1,publicChannelProfileTempId=null;
 let blockedUserIds=new Set();
 let texraPrivacySettings={last_seen_visibility:'everyone',typing_enabled:true};
 let activeMessageChannel=null,activeMessageChannelConversationId=null;
+let realtimeRecoveryTimer=null,realtimeRecoveryAttempt=0,realtimeLifecycleBound=false;
 let activeTypingChannel=null,activeTypingConversationId=null,typingChannelReady=false,typingBroadcastActive=false,typingLastSentAt=0,typingStopTimer=null,typingRemoteTimer=null;
 let messageToAnimateId=null;
 let lastRenderedConversationId=null,lastRenderedMessagesSignature=null;
@@ -245,34 +246,74 @@ function updateOwnTypingFromInput(){
  typingStopTimer=setTimeout(()=>{void stopOwnTypingBroadcast()},2200);
 }
 
-function connectActiveConversationRealtime(conversationId){
+function scheduleTexraRealtimeRecovery(reason=''){
+ if(!currentUser?.id||document.visibilityState==='hidden'||realtimeRecoveryTimer)return;
+ const delay=Math.min(1000*Math.pow(2,Math.min(realtimeRecoveryAttempt,5)),30000);
+ realtimeRecoveryAttempt++;
+ console.warn('[TEXRA Realtime] scheduling recovery',reason||'connection issue','in',delay,'ms');
+ realtimeRecoveryTimer=setTimeout(()=>{
+  realtimeRecoveryTimer=null;
+  const userId=currentUser?.id;if(!userId)return;
+  connectTexraRealtime(userId,true);
+  const chat=activeConversation();
+  if(chat){connectActiveConversationRealtime(chat.id,true);void loadMessages(chat.id)}
+  void loadConversations();
+ },delay);
+}
+function recoverTexraRealtimeNow(reason='foreground'){
+ if(!currentUser?.id)return;
+ if(realtimeRecoveryTimer){clearTimeout(realtimeRecoveryTimer);realtimeRecoveryTimer=null}
+ realtimeRecoveryAttempt=0;
+ console.info('[TEXRA Realtime] restoring subscriptions:',reason);
+ connectTexraRealtime(currentUser.id,true);
+ const chat=activeConversation();
+ if(chat){connectActiveConversationRealtime(chat.id,true);void loadMessages(chat.id)}
+ void loadConversations();
+}
+function bindTexraRealtimeLifecycle(){
+ if(realtimeLifecycleBound)return;
+ realtimeLifecycleBound=true;
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible')recoverTexraRealtimeNow('app became visible');
+ });
+ window.addEventListener('online',()=>recoverTexraRealtimeNow('network online'));
+}
+function connectActiveConversationRealtime(conversationId,forceReconnect=false){
  connectConversationTypingRealtime(conversationId);
- if(activeMessageChannel&&activeMessageChannelConversationId===conversationId)return;
+ if(activeMessageChannel&&activeMessageChannelConversationId===conversationId&&!forceReconnect)return;
+ if(forceReconnect)disconnectConversationTypingRealtime();
  if(activeMessageChannel){client.removeChannel(activeMessageChannel);activeMessageChannel=null}
  activeMessageChannelConversationId=conversationId;
  if(!conversationId)return;
- activeMessageChannel=client.channel('texra-chat-live-'+conversationId)
+ const channel=client.channel('texra-chat-live-'+conversationId)
   .on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'conversation_id=eq.'+conversationId},payload=>{
    scheduleRealtimeMessageLoad(conversationId);
    scheduleRealtimeSync();
   })
   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'conversation_members',filter:'conversation_id=eq.'+conversationId},payload=>{
-   // Update read ticks directly from the live row; do not reload the whole message history.
    applyLiveReadReceipt(conversationId,payload.new);
-  })
-  .subscribe((status,error)=>{
-   if(status==='SUBSCRIBED')console.info('[TEXRA Chat Realtime] connected',conversationId);
-   else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')console.warn('[TEXRA Chat Realtime]',status,error?.message||'connection issue',conversationId);
   });
+ activeMessageChannel=channel;
+ channel.subscribe((status,error)=>{
+  if(activeMessageChannel!==channel)return;
+  if(status==='SUBSCRIBED'){
+   console.info('[TEXRA Chat Realtime] connected',conversationId);
+   realtimeRecoveryAttempt=0;
+   // Reconcile any messages that may have arrived while the device was offline.
+   scheduleRealtimeMessageLoad(conversationId);
+  }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+   console.warn('[TEXRA Chat Realtime]',status,error?.message||'connection issue',conversationId);
+   scheduleTexraRealtimeRecovery(status);
+  }
+ });
 }
-function connectTexraRealtime(userId){
+function connectTexraRealtime(userId,forceReconnect=false){
+ bindTexraRealtimeLifecycle();
+ if(realtimeChannel&&!forceReconnect)return;
  if(realtimeChannel){client.removeChannel(realtimeChannel);realtimeChannel=null}
- realtimeChannel=client.channel('texra-live-'+userId)
+ const channel=client.channel('texra-live-'+userId)
   .on('postgres_changes',{event:'*',schema:'public',table:'messages'},payload=>{
    const conversationId=payload.new?.conversation_id||payload.old?.conversation_id;
-   // The active-conversation channel already reloads its messages. This global
-   // listener only refreshes the sidebar for conversations belonging to this user.
-   // Ignore unrelated traffic from other TEXRA conversations.
    if(conversationId&&chats.some(chat=>chat.id===conversationId))scheduleRealtimeSync();
   })
   .on('postgres_changes',{event:'*',schema:'public',table:'conversation_members',filter:'user_id=eq.'+userId},()=>{
@@ -281,11 +322,19 @@ function connectTexraRealtime(userId){
   .on('postgres_changes',{event:'*',schema:'public',table:'conversations'},payload=>{
    const conversationId=payload.new?.id||payload.old?.id;
    if(conversationId&&chats.some(chat=>chat.id===conversationId))scheduleRealtimeSync();
-  })
-  .subscribe((status,error)=>{
-   if(status==='SUBSCRIBED')console.info('[TEXRA Realtime] connected');
-   else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('[TEXRA Realtime]',status,error?.message||'connection issue');
   });
+ realtimeChannel=channel;
+ channel.subscribe((status,error)=>{
+  if(realtimeChannel!==channel)return;
+  if(status==='SUBSCRIBED'){
+   console.info('[TEXRA Realtime] connected');
+   realtimeRecoveryAttempt=0;
+   scheduleRealtimeSync();
+  }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+   console.warn('[TEXRA Realtime]',status,error?.message||'connection issue');
+   scheduleTexraRealtimeRecovery(status);
+  }
+ });
 }
 const faTime=v=>new Date(v).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
 const activeConversation=()=>chats[activeChat]||null;
