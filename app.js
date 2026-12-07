@@ -631,6 +631,24 @@ async function loadMessagesNow(cid){
   console.warn('[TEXRA] Ignoring empty message refresh; preserving visible messages.',cid);
   return;
  }
+ if(rows.length===0&&existingChat?.hasMessages){
+  const [{data:authResult},{data:membership,error:membershipError}]=await Promise.all([
+   client.auth.getUser(),
+   client.from('conversation_members').select('user_id').eq('conversation_id',cid).eq('user_id',currentUser.id).maybeSingle()
+  ]);
+  existingChat.messagesLoaded=false;
+  console.error('[TEXRA] Conversation has message history but RLS returned zero rows.',{
+   conversationId:cid,authUserId:authResult?.user?.id,currentUserId:currentUser?.id,
+   isMember:!!membership,membershipError:membershipError?.message
+  });
+  const detail=membershipError
+   ?'بررسی عضویت هم با خطا روبه‌رو شد: '+membershipError.message
+   :!membership
+    ?'حساب فعلی در فهرست اعضای این گفتگو پیدا نشد.'
+    :'حساب عضو گفتگو است، اما مجوز خواندن پیام‌ها یا سیاست امنیتی دیتابیس مانع دریافت آن‌ها شده است.';
+  alert('پیام‌ها حذف نشده‌اند؛ اما سرور برای این حساب هیچ پیامی برنگرداند.\n\n'+detail+'\n\nبرای بررسی دقیق‌تر، دوباره وارد گفتگو شو و گزارش این خطا را بفرست.');
+  return;
+ }
  const privatePaths=[...new Set(rows.filter(m=>m.media_url&&!m.voice_once&&m.voice_expiry_seconds==null&&!m.media_url.startsWith('http://')&&!m.media_url.startsWith('https://')).map(m=>m.media_url))];
  const signedMedia=new Map();
  if(privatePaths.length){
