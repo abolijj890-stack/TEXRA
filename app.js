@@ -437,10 +437,12 @@ function renderMessages(){
  if(!chat){lastRenderedConversationId=null;lastRenderedMessagesSignature='no-active-chat';area.replaceChildren();$('activeName').textContent='گفتگوهای TEXRA';$('activeVerified')?.classList.add('hidden');$('activeAvatar').textContent='T';$('activeStatus').textContent='برای شروع، مخاطبی پیدا کن';return}
  $('activeName').textContent=chat.name;$('activeVerified')?.classList.toggle('hidden',!((chat.type==='personal'&&chat.isVerified)||(chat.type==='channels'&&chat.isChannelVerified)));$('activeAvatar').textContent=chat.avatar;renderActiveChatStatus(chat);
  /* Keep a single LTR grid so outgoing bubbles stay physically right and incoming bubbles left. */
- area.style.setProperty('display','grid','important');
- area.style.setProperty('grid-template-columns','minmax(0,1fr)','important');
- area.style.setProperty('grid-auto-rows','max-content','important');
+ /* Use a vertical flex stack for message bubbles on every device. */
+ area.style.setProperty('display','flex','important');
+ area.style.setProperty('flex-direction','column','important');
+ area.style.setProperty('align-items','stretch','important');
  area.style.setProperty('direction','ltr','important');
+ area.style.setProperty('gap','12px','important');
  chat.messages.forEach((m,i)=>{
   if(m.hidden_at||m.deleted_for_all_at)return;
   const renderKey=JSON.stringify([m.body,m.created_at,m.media_url,m.message_type,m.edited_at,m.forwarded_from,m.hidden_at,m.deleted_for_all_at,m.pinned_at,m.user_pinned_at,m.reactions,m.read,m.viewCount]);
@@ -448,7 +450,12 @@ function renderMessages(){
   if(reusable&&reusable.dataset.renderKey===renderKey){orderedMessageBubbles.push(reusable);return}
   const b=document.createElement('div');b.className='bubble '+(m.mine?'outgoing':'incoming');
   /* Own (green) messages on the physical right; received (white) messages on the physical left. */
-  b.style.setProperty('justify-self',m.mine?'end':'start','important');
+  b.style.setProperty('align-self',m.mine?'flex-end':'flex-start','important');
+  b.style.setProperty('justify-self','auto','important');
+  b.style.setProperty('margin-left',m.mine?'auto':'0','important');
+  b.style.setProperty('margin-right',m.mine?'0':'auto','important');
+  b.style.setProperty('width','fit-content','important');
+  b.style.setProperty('max-width','min(82%,420px)','important');
   b.dataset.messageId=m.id;
   const c=document.createElement('div');
   if(m.media_url){
