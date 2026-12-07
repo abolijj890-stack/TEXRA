@@ -2520,23 +2520,32 @@ html body #app.mobile-chat #messages.messages > .bubble.incoming{
 }
 
 
-/* TEXRA ALIGNMENT FIX v8: own outgoing messages on RIGHT, incoming on LEFT */
+/* TEXRA ALIGNMENT FIX v8 — valid selectors, own messages right and incoming left. */
 html body #app #messages.messages,
-html body #app.mobile-chat #messages.messages{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr)!important;
-  grid-auto-rows:max-content!important;
-  align-content:start!important;
-  justify-items:stretch!important;
-  direction:ltr!important;
+html body #app.mobile-chat #messages.messages {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  direction: ltr !important;
 }
 html body #app #messages.messages > .bubble,
-html body #app.mobile-chat #messages.messages > .bubble
+html body #app.mobile-chat #messages.messages > .bubble {
+  direction: rtl !important;
+  width: fit-content !important;
+  max-width: min(82%, 420px) !important;
+}
 html body #app #messages.messages > .bubble.outgoing,
-html body #app.mobile-chat #messages.messages > .bubble.outgoing
+html body #app.mobile-chat #messages.messages > .bubble.outgoing {
+  align-self: flex-end !important;
+  margin-left: auto !important;
+  margin-right: 0 !important;
+}
 html body #app #messages.messages > .bubble.incoming,
-html body #app.mobile-chat #messages.messages > .bubble.incoming
-
+html body #app.mobile-chat #messages.messages > .bubble.incoming {
+  align-self: flex-start !important;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
 
 /* TEXRA profile refresh — Telegram Android contact layout */
 #profileModal.profile-modal{position:fixed!important;inset:0!important;z-index:220!important;padding:0!important;display:none!important;align-items:stretch!important;justify-content:stretch!important;background:#f0f0f4!important;backdrop-filter:none!important}
@@ -3924,60 +3933,51 @@ html body #profileModal.profile-own .profile-hero h2{gap:4px!important}
 #channelProfileName{display:inline!important}
 #channelProfileName+.texra-verified-badge{display:inline-flex!important;margin-inline-start:4px!important;vertical-align:middle!important}
 
-/* TEXRA CHAT LAYOUT RECOVERY — one authoritative mobile layout.
-   Normal chats use CSS Grid so the message viewport always receives the
-   space between the header and composer. Channel views keep their overlay
-   header/dock, but their containing panel gets an explicit viewport size. */
+/* TEXRA MOBILE CHAT VIEWPORT — fixed-height flex layout for reliable message area sizing.
+   Keep the channel overlay layout separate from ordinary personal/group chats. */
 @media (max-width: 850px) {
   html body #app.mobile-chat:not(.channel-chat-active) > .conversation {
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
-    height: 100dvh !important;
-    min-height: 100dvh !important;
-    max-height: 100dvh !important;
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: auto minmax(0, 1fr) auto auto !important;
-    align-content: stretch !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
     overflow: hidden !important;
   }
   html body #app.mobile-chat:not(.channel-chat-active) > .conversation > .conversation-header {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    min-width: 0 !important;
-    flex: none !important;
+    position: relative !important;
+    flex: 0 0 auto !important;
+    min-height: 58px !important;
   }
   html body #app.mobile-chat:not(.channel-chat-active) > .conversation > #messages.messages {
-    grid-column: 1 !important;
-    grid-row: 2 !important;
     position: relative !important;
     inset: auto !important;
+    display: flex !important;
+    flex: 1 1 0% !important;
     width: 100% !important;
     height: auto !important;
     min-width: 0 !important;
-    min-height: 0 !important;
+    min-height: 1px !important;
     max-height: none !important;
-    flex: none !important;
     align-self: stretch !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
-    overscroll-behavior: contain !important;
+    overscroll-behavior-y: contain !important;
   }
   html body #app.mobile-chat:not(.channel-chat-active) > .conversation > .reply-preview {
-    grid-column: 1 !important;
-    grid-row: 3 !important;
-    min-width: 0 !important;
+    position: relative !important;
+    flex: 0 0 auto !important;
   }
   html body #app.mobile-chat:not(.channel-chat-active) > .conversation > #messageForm {
-    grid-column: 1 !important;
-    grid-row: 4 !important;
     position: relative !important;
     inset: auto !important;
+    flex: 0 0 auto !important;
     width: auto !important;
     min-width: 0 !important;
-    flex: none !important;
     transform: none !important;
     margin: 0 9px max(5px, env(safe-area-inset-bottom)) !important;
   }
@@ -3988,9 +3988,9 @@ html body #profileModal.profile-own .profile-hero h2{gap:4px!important}
     position: absolute !important;
     inset: 0 !important;
     width: 100% !important;
-    height: 100dvh !important;
-    min-height: 100dvh !important;
-    max-height: 100dvh !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
     display: block !important;
     overflow: hidden !important;
   }
