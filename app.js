@@ -768,7 +768,7 @@ async function loadConversationsNow(){
    ?await client.from('texra_admin_verified_users').select('user_id').in('user_id',otherIds)
    :{data:[],error:null};
   if(verifiedUserError)console.warn('Verified user badges unavailable:',verifiedUserError.message);
-  else texraVerifiedUserIds=new Set([...(texraVerifiedUserIds||[]),...(verifiedUserRows||[]).map(x=>x.user_id)]);
+  else{otherIds.forEach(id=>texraVerifiedUserIds.delete(id));(verifiedUserRows||[]).forEach(x=>texraVerifiedUserIds.add(x.user_id));}
 
   // Saved contact names are private to the current account.
   const {data:contactRows,error:contactNamesError}=otherIds.length
@@ -1081,6 +1081,7 @@ async function openProfile(userId){
  openedProfile=p;openedProfileIsMine=userId===currentUser.id;let savedProfileDisplayName='';if(!openedProfileIsMine){const {data:contactAlias,error:contactAliasError}=await client.from('texra_contacts').select('first_name,last_name').eq('owner_id',currentUser.id).eq('contact_user_id',userId).maybeSingle();if(contactAliasError)console.warn('Saved profile name unavailable:',contactAliasError.message);if(contactAlias)savedProfileDisplayName=[contactAlias.first_name,contactAlias.last_name].filter(Boolean).join(' ').trim()}const visibleProfileName=savedProfileDisplayName||p.display_name||'کاربر TEXRA';document.querySelectorAll('[data-profile-tab]').forEach(tab=>tab.classList.toggle('active',openedProfileIsMine?tab.dataset.profileTab==='posts':tab.dataset.profileTab==='media'));$('profileMediaEmpty').textContent=openedProfileIsMine?'هنوز پستی منتشر نشده است.':'رسانه‌ای برای نمایش وجود ندارد.';$('profileChannelContext')?.classList.add('hidden');if(openedProfileIsMine)$('app').classList.remove('mobile-chat','chat-screen-open');const profileModal=$('profileModal');profileModal.classList.toggle('profile-own',openedProfileIsMine);$('profileReportBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileBlockBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileBlockBtn')?.querySelector('b')&&( $('profileBlockBtn').querySelector('b').textContent='مسدود کردن کاربر');if(!openedProfileIsMine){const {data:blockedRow,error:blockStatusError}=await client.from('texra_user_blocks').select('blocked_id').eq('blocker_id',currentUser.id).eq('blocked_id',userId).maybeSingle();if(blockStatusError){showProfileToast('وضعیت مسدودسازی دریافت نشد');}else if(blockedRow){$('profileBlockBtn')?.querySelector('b')&&($('profileBlockBtn').querySelector('b').textContent='رفع مسدودی کاربر');}}document.querySelectorAll('[data-profile-panel]').forEach(el=>el.classList.toggle('hidden',openedProfileIsMine));$('profileNotificationsBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileToolbarTitle').textContent=openedProfileIsMine?'پروفایل من':'اطلاعات پروفایل';$('profileMoreBtn')?.classList.remove('hidden');$('profileEditTopBtn')?.classList.toggle('hidden',!openedProfileIsMine);$('profileOwnActions')?.classList.toggle('hidden',!openedProfileIsMine);$('profilePhone').textContent='';$('profilePresence').textContent=openedProfileIsMine?'⚠ رتبه منفی':'';$('profilePresence').classList.remove('profile-status-online','profile-status-offline');$('profileBirthDate').textContent=p.birth_date?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'long'}).format(new Date(p.birth_date+'T12:00:00')):'';$('profileAboutLabel').textContent=openedProfileIsMine?'بیوگرافی من':'بیوگرافی';
  const {data:verifiedProfileRow,error:verifiedProfileError}=await client.from('texra_admin_verified_users').select('user_id').eq('user_id',p.user_id).maybeSingle();
  if(verifiedProfileError)console.warn('Verified profile status unavailable:',verifiedProfileError.message);
+ if(verifiedProfileRow)texraVerifiedUserIds.add(p.user_id);else if(!verifiedProfileError)texraVerifiedUserIds.delete(p.user_id);
  const isOwner=isTexraOwnerAccount(p.user_id),isVerified=isTexraVerifiedUser(p.user_id)||!!verifiedProfileRow,isSupport=isTexraSupportUsername(p.username);
  $('profileVerified').classList.toggle('hidden',!(isVerified||isSupport));
  $('profileVerified').setAttribute('aria-label',isSupport&&!isOwner?'حساب پشتیبانی رسمی':'حساب تأییدشده');
@@ -1436,7 +1437,7 @@ function renderOwnerVerifiedUsers(){
    ownerText('b',u.profile?.display_name||u.profile?.username||'کاربر TEXRA'),
    ownerText('small',u.profile?.username?'@'+u.profile.username:u.email||'بدون ایمیل'),
    ownerText('small','شناسه: '+u.id),
-   ownerText('span',u.is_owner?'مالک اصلی':u.verified?'دارای تیک آبی':'بدون تیک آبی','owner-admin-state '+(u.verified?'active':'banned'))
+   ownerText('span',u.is_owner?'مالک اصلی':u.verified?'دارای تیک آبی':'بدون تیک آبی','owner-admin-state '+(u.verified?'active':''))
   );
   const btn=ownerText('button',u.is_owner?'تیک ثابت مالک':u.verified?'برداشتن تیک آبی':'فعال‌کردن تیک آبی','owner-admin-action '+(u.verified?'secondary':''));
   btn.type='button';btn.disabled=!!u.is_owner;
@@ -1449,7 +1450,7 @@ function renderOwnerVerifiedUsers(){
     await ownerAdminCall('set_user_verified',{user_id:u.id,verified:next});
     u.verified=next;
     if(next)texraVerifiedUserIds.add(u.id);else texraVerifiedUserIds.delete(u.id);
-    chats.forEach(chat=>{if(chat.type==='personal'&&chat.otherUserId===u.id)chat.isVerified=next||isTexraSupportUsername(chat.username)});
+    chats.forEach(chat=>{if(chat.type==='personal'&&chat.otherUserId===u.id)chat.isVerified=next||isTexraSupportUsername(u.profile?.username)});
     renderChats();
     if(activeConversation()?.type==='personal'&&activeConversation()?.otherUserId===u.id)renderMessages();
     if(openedProfile?.user_id===u.id)$('profileVerified')?.classList.toggle('hidden',!next&&!isTexraSupportUsername(openedProfile.username));
