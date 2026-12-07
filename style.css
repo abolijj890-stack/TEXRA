@@ -1426,3 +1426,37 @@ html body #app #messageForm #attachmentInput{
 .header-name-line{width:max-content;max-width:100%;gap:5px}
 .channel-profile-hero h1{width:max-content;max-width:100%;margin-left:auto;margin-right:auto;gap:5px}
 .profile-hero h2{justify-content:center;gap:5px}
+
+
+/* TEXRA CHAT HEIGHT RECOVERY: keep the message list in the available viewport space */
+@media(max-width:850px){
+  html body #app.mobile-chat>.conversation{
+    position:absolute!important;
+    inset:0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    height:100dvh!important;
+    min-height:100dvh!important;
+    max-height:100dvh!important;
+    overflow:hidden!important;
+  }
+  html body #app.mobile-chat>.conversation>.conversation-header{
+    flex:0 0 auto!important;
+  }
+  html body #app.mobile-chat>.conversation>#messages.messages{
+    position:relative!important;
+    display:flex!important;
+    flex:1 1 auto!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:1px!important;
+    max-height:none!important;
+    align-self:stretch!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+  }
+  html body #app.mobile-chat>.conversation>#messageForm.composer{
+    flex:0 0 auto!important;
+  }
+}
