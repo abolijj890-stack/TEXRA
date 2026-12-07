@@ -701,7 +701,7 @@ async function loadMessagesNow(cid){
   ]);
   if(readStateError)console.warn('Message read status unavailable:',readStateError.message);
   if(privacyReadError)console.warn('Read receipt privacy unavailable:',privacyReadError.message);
-  activeChatForReceipts.otherReadReceiptsEnabled=!privacyReadError&&otherReadReceiptsEnabled===true;
+  activeChatForReceipts.otherReadReceiptsEnabled=texraPrivacySettings.read_receipts_enabled!==false&&!privacyReadError&&otherReadReceiptsEnabled===true;
   if(!readStateError&&activeChatForReceipts.otherReadReceiptsEnabled)otherLastReadAt=otherMember?.last_read_at||null;
  }
  const reactionMap=new Map();for(const r of reactionRows||[]){if(!reactionMap.has(r.message_id))reactionMap.set(r.message_id,[]);const arr=reactionMap.get(r.message_id);let found=arr.find(x=>x.reaction===r.reaction);if(found)found.count++;else arr.push({reaction:r.reaction,count:1})}
@@ -1018,7 +1018,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 function applyLiveReadReceipt(conversationId,memberRow){
  const chat=chats.find(item=>item.id===conversationId);
- if(!chat||chat.type!=='personal'||chat.otherReadReceiptsEnabled===false||!memberRow||memberRow.user_id!==chat.otherUserId)return;
+ if(!chat||chat.type!=='personal'||texraPrivacySettings.read_receipts_enabled===false||chat.otherReadReceiptsEnabled===false||!memberRow||memberRow.user_id!==chat.otherUserId)return;
  const next=memberRow.last_read_at||null;
  if(chat.otherLastReadAt===next)return;
  chat.otherLastReadAt=next;
@@ -2477,6 +2477,13 @@ async function saveTexraPrivacySettings(){
  const {data,error}=await client.from('texra_profiles').update({privacy_settings:next}).eq('user_id',currentUser.id).select('user_id').maybeSingle();
  if(error||!data?.user_id){if(status)status.textContent='ذخیره انجام نشد؛ دوباره تلاش کن.';console.warn('[TEXRA Privacy] save failed:',error?.message);return}
  texraPrivacySettings=next;
+ if(!readReceiptsEnabled){
+  chats.filter(chat=>chat.type==='personal').forEach(chat=>{chat.otherLastReadAt=null;chat.otherReadReceiptsEnabled=false;(chat.messages||[]).forEach(message=>{if(message.mine)message.read=false})});
+  if(activeConversation()?.type==='personal')renderMessages();
+ }else if(activeConversation()?.type==='personal'){
+  const activeId=activeConversation().id;
+  await loadMessages(activeId);
+ }
  if(!typingEnabled)await stopOwnTypingBroadcast();
  if(texraPresenceChannel&&document.visibilityState==='visible')await setOwnPresenceVisible(true);
  if(status)status.textContent='تنظیمات ذخیره شد ✓';
