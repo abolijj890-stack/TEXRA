@@ -5,6 +5,7 @@
  #app:not(.mobile-chat){background:radial-gradient(ellipse at 8% 4%,#fff 0,transparent 38%),radial-gradient(ellipse at 100% 28%,#8bc7ff70 0,transparent 42%),linear-gradient(145deg,#eaf4ff 0%,#dcecff 48%,#f4f8ff 100%)!important}
  #dashboardPanel{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
  #dashboardPanel>.dashboard-head{position:relative;z-index:2;padding:calc(13px + env(safe-area-inset-top)) 17px 13px!important;background:linear-gradient(115deg,rgba(255,255,255,.78),rgba(220,239,255,.56))!important;border:1px solid rgba(255,255,255,.78)!important;border-width:0 0 1px!important;box-shadow:0 3px 10px rgba(67,126,183,.05)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
+ #dashboardPanel .dashboard-mark{width:46px!important;height:46px!important;border-radius:17px!important;background:linear-gradient(145deg,#35b5ff,#0872e9)!important;box-shadow:0 8px 22px #1688f84a,inset 0 1px 1px #ffffffa8!important}
  #dashboardPanel .dashboard-brand strong{font-size:21px!important;letter-spacing:.5px;color:#143c6b!important}
  #dashboardPanel .dashboard-brand small{font-size:8px!important;letter-spacing:1.2px;color:#628bb6!important}
  #dashboardPanel .head-actions{gap:9px!important}
@@ -102,7 +103,7 @@ body:before{
  border:1px solid rgba(105,176,220,.28)!important;border-radius:14px!important;
 }
 .login-card input::placeholder{color:#718ba5!important}
-.login-card .logo,.brand-logo{
+.login-card .logo,.brand-logo,.dashboard-mark{
  background:linear-gradient(145deg,#00d9f5,#176be9)!important;color:#031322!important;
  border:1px solid rgba(142,239,255,.65)!important;
  box-shadow:0 0 24px rgba(0,217,245,.24),inset 0 1px rgba(255,255,255,.5)!important;
@@ -174,9 +175,12 @@ body:before{
 .composer .tool{background:#142c45!important;color:#79c9dc!important}
 .composer button{background:linear-gradient(130deg,#087fe9,#00bcd7)!important;color:#001723!important}
 .view-screen{color:var(--tx-text)!important}
-.screen-title{color:#bcefff!important}.profile-section,.utility-record{
+.screen-title{color:#bcefff!important}
+.settings-card,.profile-section,.utility-record{
  background:rgba(17,32,52,.78)!important;border:1px solid var(--tx-line)!important;color:#dceeff!important;
-}.contact-row{color:#c1d8ec!important;border-color:var(--tx-line)!important}.contact-row small{color:#7e9ab5!important}
+}
+.settings-option,.contact-row{color:#c1d8ec!important;border-color:var(--tx-line)!important}
+.settings-option span:last-child,.contact-row small{color:#7e9ab5!important}
 .profile-modal{background:rgba(3,10,19,.88)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
 .profile-card{
  background:linear-gradient(155deg,#101f34,#091626)!important;border:1px solid rgba(105,180,220,.2)!important;
@@ -279,6 +283,31 @@ body:before{
 #contactsList button.contact-row strong{color:#e2f5ff;font-size:13px}
 #contactsList button.contact-row small{color:#7fa8c3;font-size:11px;direction:ltr;text-align:right}
 #settingsScreen{padding-top:18px!important}
+#settingsScreen .settings-user{
+ display:flex;align-items:center;gap:13px;
+ padding:16px!important;border-radius:20px!important;
+ background:linear-gradient(125deg,rgba(16,54,78,.82),rgba(16,31,53,.86))!important;
+ border-color:rgba(0,210,239,.22)!important;
+ box-shadow:0 12px 28px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.06)!important;
+}
+#settingsScreen .settings-user .avatar{
+ border:1px solid rgba(94,221,242,.38);
+ box-shadow:0 0 22px rgba(0,196,226,.13);
+}
+#settingsScreen .settings-user strong{color:#e6f8ff}
+#settingsScreen .settings-card:not(.settings-user){
+ margin-top:14px!important;padding:5px 13px!important;
+ border-radius:19px!important;
+ background:rgba(13,28,47,.78)!important;
+}
+#settingsScreen .settings-option{
+ min-height:53px;padding:12px 5px!important;
+ display:flex;align-items:center;justify-content:space-between;
+ border-bottom:1px solid rgba(113,175,211,.12)!important;
+ font-size:13px!important;
+}
+#settingsScreen .settings-option:last-child{border-bottom:0!important}
+#settingsScreen .settings-option:active{background:rgba(0,194,225,.08)}
 .conversation{position:relative}
 .conversation .messages{padding-bottom:22px}
 .conversation .composer{
@@ -319,6 +348,7 @@ body:before{
   min-height:56px!important;
  }
  .conversation .messages{padding-bottom:16px!important}
+ #settingsScreen .settings-option{min-height:55px}
 }
 @media(min-width:851px){
  .conversation .composer{margin:12px 18px 16px!important}
