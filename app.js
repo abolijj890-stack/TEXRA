@@ -1420,7 +1420,7 @@ let ownerVerifiedUsersData=[];
 async function loadOwnerVerifiedUsers(){
  const d=await ownerAdminCall('list_verified_users');
  ownerVerifiedUsersData=d.users||[];
- texraVerifiedUserIds=new Set(ownerVerifiedUsersData.filter(u=>u.verified).map(u=>u.id));
+ ownerVerifiedUsersData.forEach(u=>{if(u.verified)texraVerifiedUserIds.add(u.id);else texraVerifiedUserIds.delete(u.id)});
  renderOwnerVerifiedUsers();
 }
 function renderOwnerVerifiedUsers(){
