@@ -103,7 +103,7 @@ body:before{
  border:1px solid rgba(105,176,220,.28)!important;border-radius:14px!important;
 }
 .login-card input::placeholder{color:#718ba5!important}
-.login-card .logo,.brand-logo,.dashboard-mark{
+.login-card .logo,.brand-logo{
  background:linear-gradient(145deg,#00d9f5,#176be9)!important;color:#031322!important;
  border:1px solid rgba(142,239,255,.65)!important;
  box-shadow:0 0 24px rgba(0,217,245,.24),inset 0 1px rgba(255,255,255,.5)!important;
@@ -175,20 +175,16 @@ body:before{
 .composer .tool{background:#142c45!important;color:#79c9dc!important}
 .composer button{background:linear-gradient(130deg,#087fe9,#00bcd7)!important;color:#001723!important}
 .view-screen{color:var(--tx-text)!important}
-.screen-title{color:#bcefff!important}
-.settings-card,.profile-section,.utility-record{
+.screen-title{color:#bcefff!important}.profile-section,.utility-record{
  background:rgba(17,32,52,.78)!important;border:1px solid var(--tx-line)!important;color:#dceeff!important;
-}
-.settings-option,.contact-row{color:#c1d8ec!important;border-color:var(--tx-line)!important}
-.settings-option span:last-child,.contact-row small{color:#7e9ab5!important}
+}.contact-row{color:#c1d8ec!important;border-color:var(--tx-line)!important}.contact-row small{color:#7e9ab5!important}
 .profile-modal{background:rgba(3,10,19,.88)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
 .profile-card{
  background:linear-gradient(155deg,#101f34,#091626)!important;border:1px solid rgba(105,180,220,.2)!important;
  color:#e7f5ff!important;box-shadow:0 24px 80px rgba(0,0,0,.48)!important;
 }
 .profile-close{background:#18314c!important;border:1px solid var(--tx-line)!important;color:#8de8f7!important}
-.profile-hero h2,.profile-section h3{color:#c9f3ff!important}
-.profile-username,.profile-note{color:#86b8d2!important}
+.profile-hero h2,.profile-section h3{color:#c9f3ff!important}.profile-note{color:#86b8d2!important}
 .profile-bio,.profile-edit-grid label{color:#9ab3ca!important}
 .profile-photo{background:#10263e!important;border-color:#00cce8!important}
 .owner-label{background:rgba(0,195,226,.1)!important;border-color:rgba(0,217,245,.25)!important;color:#69e6f4!important}
