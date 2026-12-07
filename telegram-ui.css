@@ -3938,3 +3938,14 @@ html[data-texra-theme] #profileModal:not(.profile-own) .profile-more-menu-item.d
  .texra-support-reports-toolbar>div{width:100%}
  .texra-support-reports-toolbar select{flex:1;min-width:0}
 }
+
+
+/* Compact verified badge spacing: the old 5px side margins doubled the visual gap. */
+.texra-verified-badge{margin-inline:0!important}
+#dashboardPanel .chat-title-line{gap:3px!important}
+html body #app>.conversation>.conversation-header .header-name-line,
+html body #app.mobile-chat>.conversation>.conversation-header .header-name-line{gap:3px!important}
+html body #profileModal .profile-hero h2,
+html body #profileModal.profile-own .profile-hero h2{gap:4px!important}
+#channelProfileName{display:inline!important}
+#channelProfileName+.texra-verified-badge{display:inline-flex!important;margin-inline-start:4px!important;vertical-align:middle!important}
