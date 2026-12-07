@@ -830,7 +830,7 @@ async function loadConversationsNow(){
  renderChats();
  if(activeChat>=0){
   const active=chats[activeChat];
-  if(!active.messagesLoaded){renderMessages();await loadMessages(active.id)}
+  if(!active.messagesLoaded||(active.hasMessages&&!active.messages?.some(m=>!m.hidden_at&&!m.deleted_for_all_at))){active.messagesLoaded=false;renderMessages();await loadMessages(active.id)}
   else{
    renderActiveChatStatus(active);
    $('activeName').textContent=active.name||'گفتگو';
@@ -1035,8 +1035,8 @@ function openChat(i) {
   renderChats();
   renderMessages();
   if(chats[i].type==='personal')loadChatLastSeen(chats[i]);
-  if(chats[i].messagesLoaded)markConversationReadIfVisible(chats[i].id);
-  else loadMessages(chats[i].id).then(()=>markConversationReadIfVisible(chats[i].id));
+  if(chats[i].messagesLoaded&&(!chats[i].hasMessages||chats[i].messages?.some(m=>!m.hidden_at&&!m.deleted_for_all_at)))markConversationReadIfVisible(chats[i].id);
+  else{chats[i].messagesLoaded=false;loadMessages(chats[i].id).then(()=>markConversationReadIfVisible(chats[i].id));}
 
   requestAnimationFrame(() => {
     const area = $('messages');
