@@ -1956,6 +1956,8 @@ function updateRecordButton(){
 function formatRecordingTime(ms){const t=Math.max(0,Math.floor(ms/1000));return '0:'+String(t).padStart(2,'0')+','+String(Math.floor((ms%1000)/100)) }
 function showRecordingUI(locked=false){
  recordingLocked=locked;
+ const allowLimitedVoice=activeConversation()?.type==='personal';
+ recordingLock.classList.toggle('hidden',!allowLimitedVoice);
  recordingUI.classList.add('active');$('messageForm').classList.add('is-recording');
  recordingUI.classList.toggle('locked',locked);
  recordingHint.textContent=locked?'':'برای لغو کردن، نوار را بکشید';
@@ -1988,7 +1990,7 @@ async function beginRecording(){
    const mode=recordingMode,blob=new Blob(recordingChunks,{type:activeRecorder?.mimeType||(mode==='video'?'video/webm':'audio/webm')});
    recordingStream?.getTracks().forEach(t=>t.stop());recordingStream=null;
    const shouldSend=recordingShouldSend;
-   const voiceOptions=mode==='audio'&&(selectedVoiceOnce||selectedVoiceExpiry!==null)?{once:selectedVoiceOnce,expirySeconds:selectedVoiceExpiry}:null;
+   const voiceOptions=mode==='audio'&&activeConversation()?.type==='personal'&&(selectedVoiceOnce||selectedVoiceExpiry!==null)?{once:selectedVoiceOnce,expirySeconds:selectedVoiceExpiry}:null;
    selectedVoiceOnce=false;selectedVoiceExpiry=null;paintVoiceOnceLock(false);
    activeRecorder=null;recordingShouldSend=false;recordingHoldStarted=false;hideRecordingUI();
    if(shouldSend&&blob.size){
@@ -2048,7 +2050,7 @@ document.addEventListener('pointercancel',event=>{
 recordingCancel.addEventListener('click',cancelRecording);
 recordingPause.addEventListener('click',toggleRecordingPause);
 recordingSend.addEventListener('click',()=>stopRecording(true));
-recordingLock.addEventListener('click',()=>{showRecordingUI(true);selectedVoiceOnce=!selectedVoiceOnce;selectedVoiceExpiry=null;paintVoiceOnceLock(selectedVoiceOnce);recordingHint.textContent=selectedVoiceOnce?'فقط یک بار پخش':'برای لغو کردن، نوار را بکشید';$('voiceOptionsMenu').classList.toggle('show',selectedVoiceOnce)});
+recordingLock.addEventListener('click',()=>{if(activeConversation()?.type!=='personal')return;showRecordingUI(true);selectedVoiceOnce=!selectedVoiceOnce;selectedVoiceExpiry=null;paintVoiceOnceLock(selectedVoiceOnce);recordingHint.textContent=selectedVoiceOnce?'فقط یک بار پخش':'برای لغو کردن، نوار را بکشید';$('voiceOptionsMenu').classList.toggle('show',selectedVoiceOnce)});
 function paintVoiceOnceLock(active){recordingLock.classList.toggle('voice-once-selected',active);recordingLock.setAttribute('aria-pressed',String(active));if(active){recordingLock.style.setProperty('background','#bfe8ff','important');recordingLock.style.setProperty('background-color','#bfe8ff','important');recordingLock.style.setProperty('background-image','linear-gradient(145deg,#e4f7ff 0%,#a9ddff 100%)','important');recordingLock.style.setProperty('color','#075985','important');recordingLock.style.setProperty('border','1px solid #8bcfff','important');recordingLock.style.setProperty('box-shadow','0 0 0 2px rgba(153,215,255,.35),0 0 16px rgba(125,200,255,.95),inset 0 1px 3px rgba(255,255,255,.95)','important');}else{['background','background-color','background-image','color','border','box-shadow'].forEach(property=>recordingLock.style.removeProperty(property));}}
 
 updateRecordButton();
