@@ -632,7 +632,15 @@ async function loadMessagesNow(cid){
  // A transient empty response must not erase a conversation already on screen.
  const existingChat=chats.find(x=>x.id===cid);
  if(rows.length===0&&existingChat?.messages?.some(m=>!m.hidden_at&&!m.deleted_for_all_at)){
-  console.warn('[TEXRA] Ignoring empty message refresh; preserving visible messages.',cid);
+  console.warn('[TEXRA] Server returned no rows; preserving cached messages and forcing a visible render.',cid);
+  if(activeConversation()?.id===cid){
+   lastRenderedConversationId=null;
+   lastRenderedMessagesSignature=null;
+   renderMessages();
+   const diagnostic={conversationId:cid,serverRows:0,cachedMessages:existingChat.messages.length,renderedBubbles:$('messages')?.querySelectorAll('.bubble[data-message-id]').length??0,activeConversation:true};
+   console.info('[TEXRA empty-refresh diagnostic]',diagnostic);
+   alert('گزارش تشخیصی TEXRA\\n\\nسرور پیام برنگرداند: ۰\\nپیام ذخیره‌شده در حافظه: '+diagnostic.cachedMessages+'\\nحباب قابل مشاهده در صفحه: '+diagnostic.renderedBubbles+'\\n\\nاین گزارش را برای بررسی بفرست.');
+  }
   return;
  }
  if(rows.length===0&&existingChat?.hasMessages){
