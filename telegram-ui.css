@@ -4171,3 +4171,18 @@ html:not([data-texra-theme="dark"]) .texra-sticker-card{background:#edf4ee;borde
  html body #app>.conversation.media-keyboard-open>#emojiMenu .texra-emoji-grid button,
  html body #app.mobile-chat>.conversation.media-keyboard-open>#emojiMenu .texra-emoji-grid button{height:42px!important;font-size:25px!important}
 }
+
+
+/* Prefer Android's Google Noto color emoji glyphs in the TEXRA picker. */
+.texra-emoji-grid button,
+.texra-emoji-categories button{
+ font-family:"Noto Color Emoji","Noto Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif!important;
+ font-variant-emoji:emoji;
+ font-weight:400!important;
+ text-shadow:none!important;
+}
+.texra-emoji-grid button{
+ background:transparent!important;
+ box-shadow:none!important;
+ border:0!important;
+}
