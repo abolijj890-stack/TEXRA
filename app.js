@@ -858,19 +858,20 @@ async function loadConversationsNow(){
   const membersByConversation=new Map();
   for(const member of memberRows||[]){if(!membersByConversation.has(member.conversation_id))membersByConversation.set(member.conversation_id,[]);membersByConversation.get(member.conversation_id).push(member.user_id)}
   const otherIds=[...new Set(validRows.filter(row=>row.conversation_type==='personal').map(row=>(membersByConversation.get(row.id)||[]).find(id=>id!==currentUser.id)).filter(Boolean))];
-  const {data:profiles,error:profilesError}=otherIds.length?await client.from('texra_profiles').select('user_id,display_name,username,avatar_url').in('user_id',otherIds):{data:[],error:null};
+  const [profileResult,verifiedUserResult,contactResult]=await Promise.all([
+   otherIds.length?client.from('texra_profiles').select('user_id,display_name,username,avatar_url').in('user_id',otherIds):Promise.resolve({data:[],error:null}),
+   otherIds.length?client.from('texra_admin_verified_users').select('user_id').in('user_id',otherIds):Promise.resolve({data:[],error:null}),
+   otherIds.length?client.from('texra_contacts').select('contact_user_id,first_name,last_name').eq('owner_id',currentUser.id).in('contact_user_id',otherIds):Promise.resolve({data:[],error:null})
+  ]);
+  const {data:profiles,error:profilesError}=profileResult;
   if(profilesError){alert('پروفایل مخاطبان دریافت نشد؛ فهرست قبلی حفظ شد. '+profilesError.message);return;}
   const profileMap=new Map((profiles||[]).map(p=>[p.user_id,p]));
-  const {data:verifiedUserRows,error:verifiedUserError}=otherIds.length
-   ?await client.from('texra_admin_verified_users').select('user_id').in('user_id',otherIds)
-   :{data:[],error:null};
+  const {data:verifiedUserRows,error:verifiedUserError}=verifiedUserResult;
   if(verifiedUserError)console.warn('Verified user badges unavailable:',verifiedUserError.message);
   else{otherIds.forEach(id=>texraVerifiedUserIds.delete(id));(verifiedUserRows||[]).forEach(x=>texraVerifiedUserIds.add(x.user_id));}
 
   // Saved contact names are private to the current account.
-  const {data:contactRows,error:contactNamesError}=otherIds.length
-   ?await client.from('texra_contacts').select('contact_user_id,first_name,last_name').eq('owner_id',currentUser.id).in('contact_user_id',otherIds)
-   :{data:[],error:null};
+  const {data:contactRows,error:contactNamesError}=contactResult;
   if(contactNamesError)console.warn('Saved contact names unavailable:',contactNamesError.message);
   const contactNameMap=new Map((contactRows||[]).map(c=>[String(c.contact_user_id),[c.first_name,c.last_name].filter(Boolean).join(' ').trim()]));
 
