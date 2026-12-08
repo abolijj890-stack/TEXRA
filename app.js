@@ -315,14 +315,8 @@ function connectTexraRealtime(userId,forceReconnect=false){
    const conversationId=payload.new?.conversation_id||payload.old?.conversation_id;
    if(conversationId&&chats.some(chat=>chat.id===conversationId))scheduleRealtimeSync();
   })
-  // Only membership INSERT/DELETE should reload the conversation list.
-  // UPDATE also fires for last_read_at changes; listening to every UPDATE caused
-  // mark-read -> realtime event -> reload -> mark-read feedback loops.
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'conversation_members',filter:'user_id=eq.'+userId},()=>{
+  .on('postgres_changes',{event:'*',schema:'public',table:'conversation_members',filter:'user_id=eq.'+userId},()=>{
    scheduleRealtimeSync();
-  })
-  .on('postgres_changes',{event:'DELETE',schema:'public',table:'conversation_members'},payload=>{
-   if(payload.old?.user_id===userId)scheduleRealtimeSync();
   })
   .on('postgres_changes',{event:'*',schema:'public',table:'conversations'},payload=>{
    const conversationId=payload.new?.id||payload.old?.id;
@@ -838,92 +832,50 @@ async function loadConversationsNow(){
  const ids=(mine||[]).map(x=>x.conversation_id).filter(Boolean);
  const readMap=new Map((mine||[]).map(x=>[x.conversation_id,x.last_read_at]));
  const myRoleMap=new Map((mine||[]).map(x=>[x.conversation_id,x.role||null]));
- const blockUnreadPromise=Promise.all([
+ const [{data:blockRows},{data:unreadRows,error:unreadError}]=await Promise.all([
   client.from('texra_user_blocks').select('blocked_id').eq('blocker_id',currentUser.id),
   client.rpc('texra_unread_counts')
  ]);
+ blockedUserIds=new Set((blockRows||[]).map(x=>x.blocked_id));
+ // فهرست مسدودسازی فقط از دیتابیس خوانده می‌شود؛ کش محلی قدیمی نباید گفتگوهای معتبر را پنهان کند.
+ const unreadMap=new Map((unreadRows||[]).map(x=>[x.conversation_id,Number(x.unread_count)||0]));
  const nextChats=[];
- let blockRows=[],unreadRows=[],unreadError=null;
  if(ids.length){
-  const [conversationResult,blockUnreadResult]=await Promise.all([
-   client.from('conversations').select('*').in('id',ids).order('created_at',{ascending:false}),
-   blockUnreadPromise
-  ]);
-  const {data:rows,error:e}=conversationResult;
-  const [blockResult,unreadResult]=blockUnreadResult;blockRows=blockResult.data;unreadRows=unreadResult.data;unreadError=unreadResult.error;
+  const {data:rows,error:e}=await client.from('conversations').select('*').in('id',ids).order('created_at',{ascending:false});
   if(e){alert('خطا در فهرست گفتگوها: '+e.message);return}
-  blockedUserIds=new Set((blockRows||[]).map(x=>x.blocked_id));
-  // فهرست مسدودسازی فقط از دیتابیس خوانده می‌شود؛ کش محلی قدیمی نباید گفتگوهای معتبر را پنهان کند.
-  const unreadMap=new Map((unreadRows||[]).map(x=>[x.conversation_id,Number(x.unread_count)||0]));
   const validRows=rows||[],conversationIds=validRows.map(x=>x.id);
-  // Paint the conversation list as soon as membership + conversation rows arrive.
-  // Profile/member/unread enrichment continues below without blocking first paint.
-  const instantChats=validRows.map(row=>{
-   const previous=chats.find(existing=>existing.id===row.id);
-   const type=row.conversation_type==='personal'?'personal':row.conversation_type==='channel'?'channels':'groups';
-   return {id:row.id,name:previous?.name||(type==='personal'?'گفتگوی خصوصی':row.title||'گفتگوی جدید'),avatar:previous?.avatar||(type==='personal'?'👤':'👥'),avatarUrl:previous?.avatarUrl||row.avatar_url||null,preview:previous?.preview||(row.has_messages?'در حال دریافت پیام‌ها…':'هنوز پیامی ارسال نشده'),time:previous?.time||'',unread:previous?.unread||0,type,otherUserId:previous?.otherUserId||null,isVerified:!!previous?.isVerified,hasMessages:!!row.has_messages,conversationType:row.conversation_type,isChannelVerified:!!previous?.isChannelVerified,channelRole:previous?.channelRole||null,createdBy:row.created_by||null,memberCount:previous?.memberCount||0,createdAt:row.created_at,lastMessageAt:previous?.lastMessageAt||null,messages:previous?.messages||[],polls:previous?.polls||[],messagesLoaded:!!previous?.messagesLoaded,lastReadAt:previous?.lastReadAt||null};
-  });
-  instantChats.sort((a,b)=>(Date.parse(b.lastMessageAt||b.createdAt||0)||0)-(Date.parse(a.lastMessageAt||a.createdAt||0)||0));
-  chats=instantChats;
-  activeChat=previousActiveId?chats.findIndex(c=>c.id===previousActiveId):-1;
-  if(activeChat<0)activeChat=chats.length?0:-1;
-  activeChatId=chats[activeChat]?.id||null;
-  renderChats();
   const channelIds=validRows.filter(x=>x.conversation_type==='channel').map(x=>x.id);
-  // Independent lookups run together to reduce round-trip delays on slower networks.
-  const [verifiedChannelResult,memberResult]=await Promise.all([
-   channelIds.length?client.from('texra_admin_verified_channels').select('conversation_id').in('conversation_id',channelIds):Promise.resolve({data:[],error:null}),
-   client.from('conversation_members').select('conversation_id,user_id').in('conversation_id',conversationIds)
-  ]);
-  const {data:verifiedChannelRows,error:verifiedChannelError}=verifiedChannelResult;
-  const {data:memberRows,error:membersError}=memberResult;
+  const {data:verifiedChannelRows,error:verifiedChannelError}=channelIds.length?await client.from('texra_admin_verified_channels').select('conversation_id').in('conversation_id',channelIds):{data:[],error:null};
   if(verifiedChannelError)console.warn('Verified channel badges unavailable:',verifiedChannelError.message);
   const verifiedChannelIds=new Set((verifiedChannelRows||[]).map(x=>x.conversation_id));
-  if(membersError){alert('اطلاعات اعضا دریافت نشد؛ فهرست قبلی حفظ شد. '+membersError.message);return;}
+  const [{data:memberRows,error:membersError},latestResults]=await Promise.all([
+   client.from('conversation_members').select('conversation_id,user_id').in('conversation_id',conversationIds),
+   Promise.all(conversationIds.map(async conversationId=>{
+    const result=await client.from('messages').select('conversation_id,body,created_at,deleted_for_all_at').eq('conversation_id',conversationId).is('deleted_for_all_at',null).order('created_at',{ascending:false}).limit(1);
+    return {conversationId,...result};
+   }))
+  ]);
+  const latestErrors=latestResults.filter(result=>result.error);
+  if(membersError||latestErrors.length){const detail=membersError?.message||latestErrors[0]?.error?.message||'خطای نامشخص';alert('اطلاعات اعضا یا آخرین پیام‌ها کامل دریافت نشد؛ فهرست قبلی حفظ شد. '+detail);return;}
+  const recentMessages=latestResults.flatMap(result=>result.data||[]);
   const membersByConversation=new Map();
   for(const member of memberRows||[]){if(!membersByConversation.has(member.conversation_id))membersByConversation.set(member.conversation_id,[]);membersByConversation.get(member.conversation_id).push(member.user_id)}
   const otherIds=[...new Set(validRows.filter(row=>row.conversation_type==='personal').map(row=>(membersByConversation.get(row.id)||[]).find(id=>id!==currentUser.id)).filter(Boolean))];
-  const [profileResult,verifiedUserResult,contactResult]=await Promise.all([
-   otherIds.length?client.from('texra_profiles').select('user_id,display_name,username,avatar_url').in('user_id',otherIds):Promise.resolve({data:[],error:null}),
-   otherIds.length?client.from('texra_admin_verified_users').select('user_id').in('user_id',otherIds):Promise.resolve({data:[],error:null}),
-   otherIds.length?client.from('texra_contacts').select('contact_user_id,first_name,last_name').eq('owner_id',currentUser.id).in('contact_user_id',otherIds):Promise.resolve({data:[],error:null})
-  ]);
-  const {data:profiles,error:profilesError}=profileResult;
+  const {data:profiles,error:profilesError}=otherIds.length?await client.from('texra_profiles').select('user_id,display_name,username,avatar_url').in('user_id',otherIds):{data:[],error:null};
   if(profilesError){alert('پروفایل مخاطبان دریافت نشد؛ فهرست قبلی حفظ شد. '+profilesError.message);return;}
   const profileMap=new Map((profiles||[]).map(p=>[p.user_id,p]));
-  const {data:verifiedUserRows,error:verifiedUserError}=verifiedUserResult;
+  const {data:verifiedUserRows,error:verifiedUserError}=otherIds.length
+   ?await client.from('texra_admin_verified_users').select('user_id').in('user_id',otherIds)
+   :{data:[],error:null};
   if(verifiedUserError)console.warn('Verified user badges unavailable:',verifiedUserError.message);
   else{otherIds.forEach(id=>texraVerifiedUserIds.delete(id));(verifiedUserRows||[]).forEach(x=>texraVerifiedUserIds.add(x.user_id));}
 
   // Saved contact names are private to the current account.
-  const {data:contactRows,error:contactNamesError}=contactResult;
+  const {data:contactRows,error:contactNamesError}=otherIds.length
+   ?await client.from('texra_contacts').select('contact_user_id,first_name,last_name').eq('owner_id',currentUser.id).in('contact_user_id',otherIds)
+   :{data:[],error:null};
   if(contactNamesError)console.warn('Saved contact names unavailable:',contactNamesError.message);
   const contactNameMap=new Map((contactRows||[]).map(c=>[String(c.contact_user_id),[c.first_name,c.last_name].filter(Boolean).join(' ').trim()]));
-
-  // نمایش سریع ردیف‌های گفتگو؛ دریافت پیش‌نمایش آخرین پیام در پس‌زمینه ادامه پیدا می‌کند.
-  const provisionalChats=validRows.map(row=>{
-   const other=(membersByConversation.get(row.id)||[]).find(id=>id!==currentUser.id);
-   const type=row.conversation_type==='personal'?'personal':row.conversation_type==='channel'?'channels':'groups';
-   const profile=other?profileMap.get(other):null,previous=chats.find(existing=>existing.id===row.id);
-   const savedName=other?contactNameMap.get(String(other))||'':'';
-   return {id:row.id,name:type==='personal'?(savedName||profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:previous?.preview||'در حال دریافت پیام‌ها…',time:previous?.time||'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,isVerified:type==='personal'&&(isTexraVerifiedUser(other)||isTexraSupportUsername(profile?.username)),messages:previous?.messages||[],polls:previous?.polls||[],messagesLoaded:!!previous?.messagesLoaded,hasMessages:!!row.has_messages,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,isChannelVerified:type==='channels'&&verifiedChannelIds.has(row.id),channelRole:myRoleMap.get(row.id)||null,createdBy:row.created_by||null,memberCount:(membersByConversation.get(row.id)||[]).length,createdAt:row.created_at,lastMessageAt:previous?.lastMessageAt||null};
-  });
-  provisionalChats.sort((a,b)=>(Date.parse(b.lastMessageAt||b.createdAt||0)||0)-(Date.parse(a.lastMessageAt||a.createdAt||0)||0));
-  chats=provisionalChats;
-  saveTexraRecentChatsCache();
-  activeChat=activeChatId?chats.findIndex(chat=>chat.id===activeChatId):-1;
-  if(activeChat<0)activeChat=chats.length?0:-1;
-  activeChatId=chats[activeChat]?.id||null;
-  renderChats();
-
-  const latestResults=await Promise.all(conversationIds.map(async conversationId=>{
-   const result=await client.from('messages').select('conversation_id,body,created_at,deleted_for_all_at').eq('conversation_id',conversationId).is('deleted_for_all_at',null).order('created_at',{ascending:false}).limit(1);
-   return {conversationId,...result};
-  }));
-  const latestErrors=latestResults.filter(result=>result.error);
-  if(latestErrors.length){console.warn('Latest conversation previews unavailable:',latestErrors[0].error.message);}
-  const recentMessages=latestResults.flatMap(result=>result.data||[]);
-  nextChats.length=0;
   const latestByConversation=new Map();
   for(const message of recentMessages||[])if(!latestByConversation.has(message.conversation_id))latestByConversation.set(message.conversation_id,message);
   // همه گفتگوهای خصوصی در حافظه می‌مانند؛ گفتگوهای بدون پیام فقط در رابط کاربری پنهان هستند.
@@ -936,10 +888,6 @@ async function loadConversationsNow(){
    const savedName=other?contactNameMap.get(String(other))||'':'';
    nextChats.push({id:row.id,name:type==='personal'?(savedName||profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,isVerified:type==='personal'&&(isTexraVerifiedUser(other)||isTexraSupportUsername(profile?.username)),messages:previous?.messages||[],polls:previous?.polls||[],messagesLoaded:!!previous?.messagesLoaded,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,isChannelVerified:type==='channels'&&verifiedChannelIds.has(row.id),channelRole:myRoleMap.get(row.id)||null,createdBy:row.created_by||null,memberCount:(membersByConversation.get(row.id)||[]).length,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
   }
- }else{
-  const [blockUnreadResult]=await Promise.all([blockUnreadPromise]);
-  const [blockResult,unreadResult]=blockUnreadResult;blockRows=blockResult.data;unreadRows=unreadResult.data;unreadError=unreadResult.error;
-  blockedUserIds=new Set((blockRows||[]).map(x=>x.blocked_id));
  }
  // گفتگوهای تکراری خصوصی برای هر مخاطب یکی می‌شوند: اولویت با گفتگوی دارای پیام و سپس آخرین فعالیت است.
  const dedupedChats=[],personalIndexes=new Map();
@@ -961,7 +909,6 @@ async function loadConversationsNow(){
  // Preserve the selection that is active NOW, not the one captured before network requests.
  const selectedIdAtCommit=activeConversation()?.id||null;
  chats=dedupedChats;
- saveTexraRecentChatsCache();
  activeChat=selectedIdAtCommit?chats.findIndex(c=>c.id===selectedIdAtCommit):-1;
  if(activeChat<0&&previousActiveChat?.type==='personal'&&previousActiveChat.otherUserId)activeChat=chats.findIndex(c=>c.type==='personal'&&c.otherUserId===previousActiveChat.otherUserId);
  if(activeChat<0)activeChat=chats.length?0:-1;
@@ -982,8 +929,6 @@ async function startConversation(uid,profileOverride=null){
  if(uid===currentUser.id){setMainScreen('chats');return}
  if(personalConversationInFlight.has(uid))return personalConversationInFlight.get(uid);
  const task=(async()=>{
-  // ایجاد/بازیابی گفتگوی خصوصی را مستقیم به RPC واگذار کن؛ منتظر بارگذاری کل فهرست گفتگوها نمان.
-  // RPC بر اساس کاربر مقابل گفتگوی موجود را برمی‌گرداند یا در صورت نیاز می‌سازد.
   let index=chats.findIndex(c=>c.type==='personal'&&c.otherUserId===uid);
   if(index>=0){setMainScreen('chats');openChat(index);return}
   const profile=profileOverride?.user_id===uid?profileOverride:(openedProfile?.user_id===uid?openedProfile:null);
@@ -1210,10 +1155,7 @@ async function showPendingAdminWarnings(){
  if(ackError)console.warn('[TEXRA moderation] warning acknowledgement failed:',ackError.message);
 }
 
-function texraConversationCacheKey(userId){return 'texra-recent-chats-v1-'+String(userId||'')}
-function saveTexraRecentChatsCache(userId=currentUser?.id){if(!userId||!Array.isArray(chats))return;try{const snapshot=chats.map(c=>({id:c.id,name:c.name,avatar:c.avatar,avatarUrl:c.avatarUrl||null,preview:c.preview||'',time:c.time||'',unread:Number(c.unread)||0,type:c.type,otherUserId:c.otherUserId||null,isVerified:!!c.isVerified,hasMessages:!!c.hasMessages,conversationType:c.conversationType,isChannelVerified:!!c.isChannelVerified,channelRole:c.channelRole||null,createdBy:c.createdBy||null,memberCount:Number(c.memberCount)||0,createdAt:c.createdAt||null,lastMessageAt:c.lastMessageAt||null}));localStorage.setItem(texraConversationCacheKey(userId),JSON.stringify({version:1,savedAt:Date.now(),chats:snapshot}))}catch(error){console.warn('[TEXRA cache] could not save recent chats:',error?.message||error)}}
-function restoreTexraRecentChatsCache(userId){if(!userId)return false;try{const raw=localStorage.getItem(texraConversationCacheKey(userId));if(!raw)return false;const parsed=JSON.parse(raw);if(parsed?.version!==1||!Array.isArray(parsed.chats))return false;chats=parsed.chats.filter(c=>c&&typeof c.id==='string'&&c.type).map(c=>({...c,messages:[],polls:[],messagesLoaded:false,lastReadAt:null}));const wanted=activeChatId&&chats.some(c=>c.id===activeChatId)?activeChatId:null;activeChat=wanted?chats.findIndex(c=>c.id===wanted):(chats.length?0:-1);activeChatId=chats[activeChat]?.id||null;return chats.length>0}catch(error){console.warn('[TEXRA cache] could not restore recent chats:',error?.message||error);return false}}
-async function showDashboard(user){if(!user?.id)return;try{localStorage.setItem('texra-account-meta-'+ACTIVE_ACCOUNT_SLOT,JSON.stringify({id:user.id,email:user.email||'',name:user.user_metadata?.display_name||(user.email?user.email.split('@')[0]:'کاربر TEXRA')}))}catch(e){}if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;if(dashboardInitPromise&&dashboardInitUserId===user.id)return dashboardInitPromise;dashboardInitUserId=user.id;dashboardInitPromise=(async()=>{currentUser=user;$('ownerAdminSection')?.classList.toggle('hidden',!isTexraOwner(user));const linkedMain=readTexraAccountMeta('main');const linkedSecond=readTexraAccountMeta('second');const isLinkedAccount=user.id===linkedMain?.id||user.id===linkedSecond?.id;$('manageAccountsBtn')?.classList.toggle('hidden',!isLinkedAccount);connectTexraPresence(user.id);$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');setMainScreen('chats');if(restoreTexraRecentChatsCache(user.id))renderChats();setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');connectTexraRealtime(user.id);document.body.dataset.loaded='yes';const profileTask=(async()=>{const {data:myProfile,error}=await client.from('texra_profiles').select('username,display_name,avatar_url,avatar_background_url,bio,music_url,music_name,first_name,last_name,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(error)console.warn('Own profile startup lookup failed:',error.message);if(myProfile){$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent})();const conversationsTask=loadConversations();void showPendingAdminWarnings().catch(error=>console.warn('Pending admin warnings unavailable:',error));await Promise.all([profileTask,conversationsTask]);if(currentUser?.id===user.id&&chats.length===0){try{await loadConversations()}catch(retryError){console.warn('[TEXRA] Empty conversation list retry failed:',retryError)}}await consumeInviteLink()})().finally(()=>{dashboardInitPromise=null;dashboardInitUserId=null});return dashboardInitPromise}
+async function showDashboard(user){if(!user?.id)return;try{localStorage.setItem('texra-account-meta-'+ACTIVE_ACCOUNT_SLOT,JSON.stringify({id:user.id,email:user.email||'',name:user.user_metadata?.display_name||(user.email?user.email.split('@')[0]:'کاربر TEXRA')}))}catch(e){}if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;if(dashboardInitPromise&&dashboardInitUserId===user.id)return dashboardInitPromise;dashboardInitUserId=user.id;dashboardInitPromise=(async()=>{currentUser=user;$('ownerAdminSection')?.classList.toggle('hidden',!isTexraOwner(user));const linkedMain=readTexraAccountMeta('main');const linkedSecond=readTexraAccountMeta('second');const isLinkedAccount=user.id===linkedMain?.id||user.id===linkedSecond?.id;$('manageAccountsBtn')?.classList.toggle('hidden',!isLinkedAccount);connectTexraPresence(user.id);$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');const {data:myProfile}=await client.from('texra_profiles').select('username,display_name,avatar_url,avatar_background_url,bio,music_url,music_name,first_name,last_name,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(myProfile){$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;document.body.dataset.loaded='yes';setMainScreen('chats');await loadConversations();await showPendingAdminWarnings();setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');connectTexraRealtime(user.id);await consumeInviteLink()})().finally(()=>{dashboardInitPromise=null;dashboardInitUserId=null});return dashboardInitPromise}
 
 async function consumeInviteLink(){
  const params=new URLSearchParams(location.search);
@@ -1245,22 +1187,9 @@ let profileScrollBeforeEdit=0;
 async function openProfile(userId){
  const {data:p,error}=await client.from('texra_profiles').select('user_id,username,display_name,bio,avatar_url,avatar_background_url,music_url,music_name,first_name,last_name,channel_id,channel_name,channel_members,channel_last_post').eq('user_id',userId).maybeSingle();
  if(error||!p){alert('پروفایل دریافت نشد: '+(error?.message||'کاربر پیدا نشد'));return}
- const isMine=userId===currentUser.id;
- let legacyContactIds=[];try{legacyContactIds=JSON.parse(localStorage.getItem('texra-contacts-'+currentUser.id)||'[]');if(!Array.isArray(legacyContactIds))legacyContactIds=[]}catch(e){legacyContactIds=[]}
- // انتقال مخاطبین قدیمی در پس‌زمینه انجام می‌شود تا بازشدن پروفایل منتظر آن نماند.
- void migrateLegacyContactsToCloud().catch(error=>console.warn('Legacy contacts migration deferred:',error));
- const [birthResult,aliasResult,blockResult,verifiedResult,savedContactResult,channelResult]=await Promise.all([
-  isMine?client.rpc('texra_get_own_birth_date'):Promise.resolve({data:null,error:null}),
-  !isMine?client.from('texra_contacts').select('first_name,last_name').eq('owner_id',currentUser.id).eq('contact_user_id',userId).maybeSingle():Promise.resolve({data:null,error:null}),
-  !isMine?client.from('texra_user_blocks').select('blocked_id').eq('blocker_id',currentUser.id).eq('blocked_id',userId).maybeSingle():Promise.resolve({data:null,error:null}),
-  client.from('texra_admin_verified_users').select('user_id').eq('user_id',p.user_id).maybeSingle(),
-  client.from('texra_contacts').select('contact_user_id').eq('owner_id',currentUser.id).eq('contact_user_id',userId).maybeSingle(),
-  p.channel_id?client.from('conversations').select('avatar_url').eq('id',p.channel_id).maybeSingle():Promise.resolve({data:null,error:null})
- ]);
- if(isMine){if(!birthResult.error)p.birth_date=birthResult.data;else console.warn('Own birth date unavailable:',birthResult.error.message)}else p.birth_date=null;
- const contactAlias=aliasResult.data,contactAliasError=aliasResult.error,blockedRow=blockResult.data,blockStatusError=blockResult.error,verifiedProfileRow=verifiedResult.data,verifiedProfileError=verifiedResult.error,savedContact=savedContactResult.data||(legacyContactIds.includes(userId)?{contact_user_id:userId}:null),channelInfo=channelResult.data;
- openedProfile=p;openedProfileIsMine=userId===currentUser.id;let savedProfileDisplayName='';if(contactAliasError)console.warn('Saved profile name unavailable:',contactAliasError.message);if(contactAlias)savedProfileDisplayName=[contactAlias.first_name,contactAlias.last_name].filter(Boolean).join(' ').trim();const visibleProfileName=savedProfileDisplayName||p.display_name||'کاربر TEXRA';document.querySelectorAll('[data-profile-tab]').forEach(tab=>tab.classList.toggle('active',openedProfileIsMine?tab.dataset.profileTab==='posts':tab.dataset.profileTab==='media'));$('profileMediaEmpty').textContent=openedProfileIsMine?'هنوز پستی منتشر نشده است.':'رسانه‌ای برای نمایش وجود ندارد.';$('profileChannelContext')?.classList.add('hidden');if(openedProfileIsMine)$('app').classList.remove('mobile-chat','chat-screen-open');const profileModal=$('profileModal');profileModal.classList.toggle('profile-own',openedProfileIsMine);$('profileReportBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileBlockBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileBlockBtn')?.querySelector('b')&&( $('profileBlockBtn').querySelector('b').textContent='مسدود کردن کاربر');if(!openedProfileIsMine){if(blockStatusError){showProfileToast('وضعیت مسدودسازی دریافت نشد');}else if(blockedRow){$('profileBlockBtn')?.querySelector('b')&&($('profileBlockBtn').querySelector('b').textContent='رفع مسدودی کاربر');}}document.querySelectorAll('[data-profile-panel]').forEach(el=>el.classList.toggle('hidden',openedProfileIsMine));$('profileNotificationsBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileToolbarTitle').textContent=openedProfileIsMine?'پروفایل من':'اطلاعات پروفایل';$('profileMoreBtn')?.classList.remove('hidden');$('profileEditTopBtn')?.classList.toggle('hidden',!openedProfileIsMine);$('profileOwnActions')?.classList.toggle('hidden',!openedProfileIsMine);$('profilePhone').textContent='';$('profilePresence').textContent=openedProfileIsMine?'⚠ رتبه منفی':'';$('profilePresence').classList.remove('profile-status-online','profile-status-offline');$('profileBirthDate').textContent=p.birth_date?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'long'}).format(new Date(p.birth_date+'T12:00:00')):'';$('profileAboutLabel').textContent=openedProfileIsMine?'بیوگرافی من':'بیوگرافی';
- 
+ if(userId===currentUser.id){const {data:ownBirthDate,error:birthDateError}=await client.rpc('texra_get_own_birth_date');if(!birthDateError)p.birth_date=ownBirthDate;else console.warn('Own birth date unavailable:',birthDateError.message)}else{p.birth_date=null}
+ openedProfile=p;openedProfileIsMine=userId===currentUser.id;let savedProfileDisplayName='';if(!openedProfileIsMine){const {data:contactAlias,error:contactAliasError}=await client.from('texra_contacts').select('first_name,last_name').eq('owner_id',currentUser.id).eq('contact_user_id',userId).maybeSingle();if(contactAliasError)console.warn('Saved profile name unavailable:',contactAliasError.message);if(contactAlias)savedProfileDisplayName=[contactAlias.first_name,contactAlias.last_name].filter(Boolean).join(' ').trim()}const visibleProfileName=savedProfileDisplayName||p.display_name||'کاربر TEXRA';document.querySelectorAll('[data-profile-tab]').forEach(tab=>tab.classList.toggle('active',openedProfileIsMine?tab.dataset.profileTab==='posts':tab.dataset.profileTab==='media'));$('profileMediaEmpty').textContent=openedProfileIsMine?'هنوز پستی منتشر نشده است.':'رسانه‌ای برای نمایش وجود ندارد.';$('profileChannelContext')?.classList.add('hidden');if(openedProfileIsMine)$('app').classList.remove('mobile-chat','chat-screen-open');const profileModal=$('profileModal');profileModal.classList.toggle('profile-own',openedProfileIsMine);$('profileReportBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileBlockBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileBlockBtn')?.querySelector('b')&&( $('profileBlockBtn').querySelector('b').textContent='مسدود کردن کاربر');if(!openedProfileIsMine){const {data:blockedRow,error:blockStatusError}=await client.from('texra_user_blocks').select('blocked_id').eq('blocker_id',currentUser.id).eq('blocked_id',userId).maybeSingle();if(blockStatusError){showProfileToast('وضعیت مسدودسازی دریافت نشد');}else if(blockedRow){$('profileBlockBtn')?.querySelector('b')&&($('profileBlockBtn').querySelector('b').textContent='رفع مسدودی کاربر');}}document.querySelectorAll('[data-profile-panel]').forEach(el=>el.classList.toggle('hidden',openedProfileIsMine));$('profileNotificationsBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileToolbarTitle').textContent=openedProfileIsMine?'پروفایل من':'اطلاعات پروفایل';$('profileMoreBtn')?.classList.remove('hidden');$('profileEditTopBtn')?.classList.toggle('hidden',!openedProfileIsMine);$('profileOwnActions')?.classList.toggle('hidden',!openedProfileIsMine);$('profilePhone').textContent='';$('profilePresence').textContent=openedProfileIsMine?'⚠ رتبه منفی':'';$('profilePresence').classList.remove('profile-status-online','profile-status-offline');$('profileBirthDate').textContent=p.birth_date?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'long'}).format(new Date(p.birth_date+'T12:00:00')):'';$('profileAboutLabel').textContent=openedProfileIsMine?'بیوگرافی من':'بیوگرافی';
+ const {data:verifiedProfileRow,error:verifiedProfileError}=await client.from('texra_admin_verified_users').select('user_id').eq('user_id',p.user_id).maybeSingle();
  if(verifiedProfileError)console.warn('Verified profile status unavailable:',verifiedProfileError.message);
  if(verifiedProfileRow)texraVerifiedUserIds.add(p.user_id);else if(!verifiedProfileError)texraVerifiedUserIds.delete(p.user_id);
  const isOwner=isTexraOwnerAccount(p.user_id),isVerified=isTexraVerifiedUser(p.user_id)||!!verifiedProfileRow,isSupport=isTexraSupportUsername(p.username);
@@ -1269,7 +1198,7 @@ async function openProfile(userId){
  $('ownerLabel').classList.toggle('hidden',!(isOwner||isSupport));
  $('ownerLabel').classList.toggle('support-label',isSupport&&!isOwner);
  if(isOwner)$('ownerLabel').textContent='مالک تکسرا';else if(isSupport)$('ownerLabel').textContent='پشتیبانی رسمی TEXRA';
- setProfileAvatar($('profilePhoto'),p.avatar_url,p.avatar_background_url);$('profilePhotoHint')?.classList.toggle('hidden',!p.avatar_url);$('profilePhoto').setAttribute('aria-disabled',p.avatar_url?'false':'true');$('publicProfileName').textContent=visibleProfileName;$('publicProfileUsername').textContent='@'+(p.username||'username');$('copyProfileUsername').dataset.username='@'+(p.username||'');$('profileContactToggle').classList.remove('is-contact');$('profileContactToggle').querySelector('span').textContent='افزودن به مخاطبین';$('profileContactToggle').classList.toggle('hidden',openedProfileIsMine);$('profileRemoveContactBtn')?.classList.add('hidden');if(savedContact){$('profileContactToggle').classList.add('hidden');$('profileRemoveContactBtn')?.classList.remove('hidden')}else{$('profileContactToggle').classList.remove('hidden');$('profileRemoveContactBtn')?.classList.add('hidden')}$('publicProfileBio').textContent=p.bio||'بیو ندارد';$('profileChannelSection').classList.toggle('hidden',!p.channel_id);$('profileChannelEmpty').style.display=p.channel_id?'none':'block';$('profileChannelContent').textContent=p.channel_id&&p.channel_name?p.channel_name:'';$('profileChannelMembers').textContent=p.channel_id&&p.channel_members?(p.channel_members+' مشترک'):'';$('profileChannelDate').textContent=p.channel_id?(p.channel_last_post||''):'';const channelAvatar=$('profileChannelAvatar');channelAvatar.style.backgroundImage='';channelAvatar.textContent=(p.channel_name||'ک').trim().slice(0,1);if(p.channel_id&&channelInfo?.avatar_url){channelAvatar.textContent='';channelAvatar.style.backgroundImage='url("'+channelInfo.avatar_url.replace(/"/g,'%22')+'")';channelAvatar.style.backgroundSize='cover';channelAvatar.style.backgroundPosition='center'}
+ setProfileAvatar($('profilePhoto'),p.avatar_url,p.avatar_background_url);$('profilePhotoHint')?.classList.toggle('hidden',!p.avatar_url);$('profilePhoto').setAttribute('aria-disabled',p.avatar_url?'false':'true');$('publicProfileName').textContent=visibleProfileName;$('publicProfileUsername').textContent='@'+(p.username||'username');$('copyProfileUsername').dataset.username='@'+(p.username||'');$('profileContactToggle').classList.remove('is-contact');$('profileContactToggle').querySelector('span').textContent='افزودن به مخاطبین';$('profileContactToggle').classList.toggle('hidden',openedProfileIsMine);$('profileRemoveContactBtn')?.classList.add('hidden');await migrateLegacyContactsToCloud();const {data:savedContact}=await client.from('texra_contacts').select('contact_user_id').eq('owner_id',currentUser.id).eq('contact_user_id',userId).maybeSingle();if(savedContact){$('profileContactToggle').classList.add('hidden');$('profileRemoveContactBtn')?.classList.remove('hidden')}else{$('profileContactToggle').classList.remove('hidden');$('profileRemoveContactBtn')?.classList.add('hidden')}$('publicProfileBio').textContent=p.bio||'بیو ندارد';$('profileChannelSection').classList.toggle('hidden',!p.channel_id);$('profileChannelEmpty').style.display=p.channel_id?'none':'block';$('profileChannelContent').textContent=p.channel_id&&p.channel_name?p.channel_name:'';$('profileChannelMembers').textContent=p.channel_id&&p.channel_members?(p.channel_members+' مشترک'):'';$('profileChannelDate').textContent=p.channel_id?(p.channel_last_post||''):'';const channelAvatar=$('profileChannelAvatar');channelAvatar.style.backgroundImage='';channelAvatar.textContent=(p.channel_name||'ک').trim().slice(0,1);if(p.channel_id){const {data:channelInfo}=await client.from('conversations').select('avatar_url').eq('id',p.channel_id).maybeSingle();if(channelInfo?.avatar_url){channelAvatar.textContent='';channelAvatar.style.backgroundImage='url("'+channelInfo.avatar_url.replace(/"/g,'%22')+'")';channelAvatar.style.backgroundSize='cover';channelAvatar.style.backgroundPosition='center'}}
  $('profileMusicPlayer').innerHTML='';$('profileMusicEmpty').style.display='none';const musicChip=$('profileMusicChip'),musicAudio=$('profileMusicAudio');musicAudio.pause();musicAudio.removeAttribute('src');musicChip.classList.toggle('hidden',!p.music_url);if(p.music_url){musicAudio.src=p.music_url;$('profileMusicTitle').textContent=p.music_name||'موسیقی پروفایل';musicChip.setAttribute('aria-label','پخش '+(p.music_name||'موسیقی پروفایل'))}
  $('publicProfileActions').classList.toggle('hidden',openedProfileIsMine);$('editMyProfileBtn').classList.toggle('hidden',!openedProfileIsMine);$('profileEditor').classList.add('hidden');$('profileModal').classList.remove('profile-editing');
  const profileLayer=$('profileModal');
