@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="telegram-ui.css?v=sticker-packs-v1-20261208">
 </head>
 <body>
-<section id="loginPage" class="hidden">
+<section id="loginPage">
  <div class="login-card">
   <div class="logo">T</div><h1>TEXRA</h1><div class="tagline">THE FUTURE OF CONNECTION</div>
   <h2>به TEXRA خوش آمدی</h2><p>مسیر ارتباطات جدید از اینجا آغاز می‌شود.</p>
@@ -325,8 +325,36 @@
   <div class="texra-privacy-footer"><span id="privacySaveStatus" role="status"></span><button type="button" id="privacySaveBtn">ذخیره تنظیمات</button></div>
  </section>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=network-startup-optimization-20261208"></script>
+<script>
+(function(){
+ const sources=[
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+  'https://unpkg.com/@supabase/supabase-js@2'
+ ];
+ function loadSupabase(index){
+  if(index>=sources.length){
+   const message=document.getElementById('loginMessage');
+   if(message)message.textContent='بارگذاری سرویس ورود ناموفق بود. اتصال اینترنت یا فیلترشکن را بررسی و صفحه را دوباره بارگذاری کن.';
+   return;
+  }
+  const script=document.createElement('script');
+  script.src=sources[index];
+  script.onload=function(){
+   if(!window.supabase||!window.supabase.createClient){loadSupabase(index+1);return;}
+   const appScript=document.createElement('script');
+   appScript.src='app.js?v=startup-cdn-fallback-20261208';
+   appScript.onerror=function(){
+    const message=document.getElementById('loginMessage');
+    if(message)message.textContent='بارگذاری TEXRA کامل نشد. صفحه را دوباره بارگذاری کن.';
+   };
+   document.body.appendChild(appScript);
+  };
+  script.onerror=function(){loadSupabase(index+1);};
+  document.head.appendChild(script);
+ }
+ loadSupabase(0);
+})();
+</script>
 <style>
 /* TEXRA account manager — inherits the active messenger theme */
 .texra-manage-accounts-btn{width:100%;display:flex;align-items:center;gap:12px;margin:10px 0 16px;padding:13px 15px;border:1px solid var(--tx-ui-border,rgba(95,174,255,.2));border-radius:16px;background:var(--tx-ui-bg,rgba(22,35,58,.65));color:var(--tx-ui-text,inherit);text-align:right;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
