@@ -4186,3 +4186,9 @@ html:not([data-texra-theme="dark"]) .texra-sticker-card{background:#edf4ee;borde
  box-shadow:none!important;
  border:0!important;
 }
+
+
+/* Consistent Noto Emoji artwork inside the custom emoji picker. */
+.texra-emoji-grid button{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
+.texra-emoji-grid button .texra-emoji-art{display:block!important;width:32px!important;height:32px!important;max-width:100%!important;object-fit:contain!important;pointer-events:none!important}
+.texra-emoji-grid button.emoji-native-fallback{font-family:inherit!important;font-size:27px!important}
