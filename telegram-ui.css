@@ -4173,11 +4173,11 @@ html:not([data-texra-theme="dark"]) .texra-sticker-card{background:#edf4ee;borde
 }
 
 
-/* Prefer Android's Google Noto color emoji glyphs in the TEXRA picker. */
+/* Let Android/Chrome choose its native color-emoji font (Noto Color Emoji on Android). */
 .texra-emoji-grid button,
 .texra-emoji-categories button{
- font-family:"Noto Color Emoji","Noto Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif!important;
- font-variant-emoji:emoji;
+ font-family:inherit!important;
+ font-variant-emoji:normal;
  font-weight:400!important;
  text-shadow:none!important;
 }
