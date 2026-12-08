@@ -832,17 +832,23 @@ async function loadConversationsNow(){
  const ids=(mine||[]).map(x=>x.conversation_id).filter(Boolean);
  const readMap=new Map((mine||[]).map(x=>[x.conversation_id,x.last_read_at]));
  const myRoleMap=new Map((mine||[]).map(x=>[x.conversation_id,x.role||null]));
- const [{data:blockRows},{data:unreadRows,error:unreadError}]=await Promise.all([
+ const blockUnreadPromise=Promise.all([
   client.from('texra_user_blocks').select('blocked_id').eq('blocker_id',currentUser.id),
   client.rpc('texra_unread_counts')
  ]);
- blockedUserIds=new Set((blockRows||[]).map(x=>x.blocked_id));
- // فهرست مسدودسازی فقط از دیتابیس خوانده می‌شود؛ کش محلی قدیمی نباید گفتگوهای معتبر را پنهان کند.
- const unreadMap=new Map((unreadRows||[]).map(x=>[x.conversation_id,Number(x.unread_count)||0]));
  const nextChats=[];
+ let blockRows=[],unreadRows=[],unreadError=null;
  if(ids.length){
-  const {data:rows,error:e}=await client.from('conversations').select('*').in('id',ids).order('created_at',{ascending:false});
+  const [conversationResult,blockUnreadResult]=await Promise.all([
+   client.from('conversations').select('*').in('id',ids).order('created_at',{ascending:false}),
+   blockUnreadPromise
+  ]);
+  const {data:rows,error:e}=conversationResult;
+  [({data:blockRows}={}),({data:unreadRows,error:unreadError}={})]=blockUnreadResult;
   if(e){alert('خطا در فهرست گفتگوها: '+e.message);return}
+  blockedUserIds=new Set((blockRows||[]).map(x=>x.blocked_id));
+  // فهرست مسدودسازی فقط از دیتابیس خوانده می‌شود؛ کش محلی قدیمی نباید گفتگوهای معتبر را پنهان کند.
+  const unreadMap=new Map((unreadRows||[]).map(x=>[x.conversation_id,Number(x.unread_count)||0]));
   const validRows=rows||[],conversationIds=validRows.map(x=>x.id);
   const channelIds=validRows.filter(x=>x.conversation_type==='channel').map(x=>x.id);
   // Independent lookups run together to reduce round-trip delays on slower networks.
@@ -910,6 +916,10 @@ async function loadConversationsNow(){
    const savedName=other?contactNameMap.get(String(other))||'':'';
    nextChats.push({id:row.id,name:type==='personal'?(savedName||profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:last?.body||'هنوز پیامی ارسال نشده',time:last?faTime(last.created_at):'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,isVerified:type==='personal'&&(isTexraVerifiedUser(other)||isTexraSupportUsername(profile?.username)),messages:previous?.messages||[],polls:previous?.polls||[],messagesLoaded:!!previous?.messagesLoaded,hasMessages:!!row.has_messages||!!last,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,isChannelVerified:type==='channels'&&verifiedChannelIds.has(row.id),channelRole:myRoleMap.get(row.id)||null,createdBy:row.created_by||null,memberCount:(membersByConversation.get(row.id)||[]).length,createdAt:row.created_at,lastMessageAt:last?.created_at||null});
   }
+ }else{
+  const [blockUnreadResult]=await Promise.all([blockUnreadPromise]);
+  [({data:blockRows}={}),({data:unreadRows,error:unreadError}={})]=blockUnreadResult;
+  blockedUserIds=new Set((blockRows||[]).map(x=>x.blocked_id));
  }
  // گفتگوهای تکراری خصوصی برای هر مخاطب یکی می‌شوند: اولویت با گفتگوی دارای پیام و سپس آخرین فعالیت است.
  const dedupedChats=[],personalIndexes=new Map();
@@ -1212,12 +1222,14 @@ async function openProfile(userId){
  const {data:p,error}=await client.from('texra_profiles').select('user_id,username,display_name,bio,avatar_url,avatar_background_url,music_url,music_name,first_name,last_name,channel_id,channel_name,channel_members,channel_last_post').eq('user_id',userId).maybeSingle();
  if(error||!p){alert('پروفایل دریافت نشد: '+(error?.message||'کاربر پیدا نشد'));return}
  const isMine=userId===currentUser.id;
+ // انتقال مخاطبین قدیمی در پس‌زمینه انجام می‌شود تا بازشدن پروفایل منتظر آن نماند.
+ void migrateLegacyContactsToCloud().catch(error=>console.warn('Legacy contacts migration deferred:',error));
  const [birthResult,aliasResult,blockResult,verifiedResult,savedContactResult,channelResult]=await Promise.all([
   isMine?client.rpc('texra_get_own_birth_date'):Promise.resolve({data:null,error:null}),
   !isMine?client.from('texra_contacts').select('first_name,last_name').eq('owner_id',currentUser.id).eq('contact_user_id',userId).maybeSingle():Promise.resolve({data:null,error:null}),
   !isMine?client.from('texra_user_blocks').select('blocked_id').eq('blocker_id',currentUser.id).eq('blocked_id',userId).maybeSingle():Promise.resolve({data:null,error:null}),
   client.from('texra_admin_verified_users').select('user_id').eq('user_id',p.user_id).maybeSingle(),
-  (async()=>{await migrateLegacyContactsToCloud();return client.from('texra_contacts').select('contact_user_id').eq('owner_id',currentUser.id).eq('contact_user_id',userId).maybeSingle()})(),
+  client.from('texra_contacts').select('contact_user_id').eq('owner_id',currentUser.id).eq('contact_user_id',userId).maybeSingle(),
   p.channel_id?client.from('conversations').select('avatar_url').eq('id',p.channel_id).maybeSingle():Promise.resolve({data:null,error:null})
  ]);
  if(isMine){if(!birthResult.error)p.birth_date=birthResult.data;else console.warn('Own birth date unavailable:',birthResult.error.message)}else p.birth_date=null;
