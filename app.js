@@ -1940,15 +1940,46 @@ document.querySelectorAll('[data-attach]').forEach(button=>button.addEventListen
  $('attachmentInput').accept=kind==='image'?'image/*':'image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.zip,.txt';
  $('attachmentInput').click();
 }));
+const TEXRA_EMOJI_SETS={
+ recent:['😀','😂','🥹','😍','😘','😊','😉','❤️','🔥','👍','🙏','🎉','😎','🤔','😭','💙','✨','🌹','🥰','😅'],
+ smileys:['😀','😃','😄','😁','😆','😅','😂','🤣','🥲','🥹','☺️','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🫢','🫣','🤫','🤔','🫡','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','😮‍💨','🤥','😌','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🥵','🥶','🥴','😵','🤯','🤠','🥳','🥸','😎','🤓','🧐','😕','🫤','😟','🙁','☹️','😮','😯','😲','😳','🥺','😦','😧','😨','😰','😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬','😈','👿','💀','☠️','💩','🤡','👻','👽','🤖'],
+ people:['👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','✌️','🤞','🫰','🤟','🤘','🤙','👈','👉','👆','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','🫶','👐','🤲','🙏','✍️','💅','🤳','💪','🦾','🦿','🦵','🦶','👂','🦻','👃','🧠','👀','👁️','👅','👄','🫦','❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝'],
+ animals:['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐻‍❄️','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🙈','🙉','🙊','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🪱','🦋','🐌','🐞','🐜','🪲','🕷️','🦂','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦀','🐠','🐟','🐬','🐳','🦈','🐊','🐅','🐆','🦓','🦍','🦧','🐘','🦛','🦏','🐪','🐫','🦒','🦘','🐃','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐈','🐓','🦃','🦚','🦜','🦢','🦩','🕊️','🐇','🦝','🦨','🦡','🦦','🦥','🐁','🐀','🐿️','🦔','🌵','🎄','🌲','🌳','🌴','🌱','🌿','☘️','🍀','🍁','🍂','🍃','🌾','🌺','🌻','🌹','🥀','🌷','🌼','🌸','💐'],
+ food:['🍇','🍈','🍉','🍊','🍋','🍌','🍍','🥭','🍎','🍏','🍐','🍑','🍒','🍓','🫐','🥝','🍅','🫒','🥥','🥑','🍆','🥔','🥕','🌽','🌶️','🫑','🥒','🥬','🥦','🧄','🧅','🍄','🥜','🫘','🌰','🍞','🥐','🥖','🫓','🥨','🥯','🥞','🧇','🧀','🍖','🍗','🥩','🥓','🍔','🍟','🍕','🌭','🥪','🌮','🌯','🫔','🥙','🧆','🥚','🍳','🥘','🍲','🫕','🥣','🥗','🍿','🧈','🧂','🥫','🍱','🍘','🍙','🍚','🍛','🍜','🍝','🍠','🍢','🍣','🍤','🍥','🥮','🍡','🥟','🥠','🥡','🦪','🍦','🍧','🍨','🍩','🍪','🎂','🍰','🧁','🥧','🍫','🍬','🍭','🍮','🍯','🍼','🥛','☕','🫖','🍵','🍶','🍺','🥤','🧋','🧃'],
+ activities:['⚽','🏀','🏈','⚾','🥎','🎾','🏐','🏉','🥏','🎱','🪀','🏓','🏸','🏒','🏑','🥍','🏏','🪃','🥅','⛳','🪁','🏹','🎣','🤿','🥊','🥋','🎽','🛹','🛼','🛷','⛸️','🥌','🎿','⛷️','🏂','🪂','🏋️','🤼','🤸','⛹️','🤺','🤾','🏌️','🏇','🧘','🏄','🏊','🤽','🚣','🧗','🚵','🚴','🏆','🥇','🥈','🥉','🏅','🎖️','🎗️','🎫','🎟️','🎪','🤹','🎭','🩰','🎨','🎬','🎤','🎧','🎼','🎹','🥁','🪘','🎷','🎺','🪗','🎸','🪕','🎻','🪈','🎲','♟️','🎯','🎳','🎮','🕹️','🧩'],
+ travel:['🚗','🚕','🚙','🚌','🚎','🏎️','🚓','🚑','🚒','🚐','🛻','🚚','🚛','🚜','🛵','🏍️','🛺','🚲','🛴','🛹','🛞','🚨','🚔','🚍','🚘','🚖','🚡','🚠','🚟','🚃','🚋','🚞','🚝','🚄','🚅','🚈','🚂','✈️','🛫','🛬','🛩️','💺','🚁','🚟','🚀','🛸','🚢','⛵','🛶','🚤','🛥️','🛳️','⛴️','⚓','🗺️','🗽','🗼','🏰','🏯','🏟️','🎡','🎢','🎠','🏖️','🏝️','🏜️','🌋','⛰️','🏔️','🗻','🏕️','⛺','🏠','🏡','🏢','🏙️','🌃','🌆','🌇','🌉','🌌'],
+ objects:['⌚','📱','💻','⌨️','🖥️','🖨️','🖱️','🖲️','💽','💾','💿','📀','📷','📸','📹','🎥','📽️','🎞️','📞','☎️','📟','📠','🔋','🪫','🔌','💡','🔦','🕯️','🪔','🧯','🛢️','💸','💵','💴','💶','💷','🪙','💰','💳','🧾','💎','⚖️','🪜','🧰','🪛','🔧','🔨','⚒️','🛠️','⛏️','🪚','🔩','⚙️','🪤','🧲','🔫','💣','🧨','🪓','🗡️','⚔️','🛡️','🚬','⚰️','⚱️','🏺','🔮','📿','🧿','💈','⚗️','🔭','🔬','🕳️','🩹','🩺','💊','💉','🩸','🧬','🦠','🧫','🧪','🌡️','🧹','🧺','🧻','🪣','🧼','🪥','🧽','🧴','🛎️','🔑','🗝️','🚪','🪑','🛏️','🛋️','🪞','🪟','🛒','🎁','🎈','🎀','🎊','🎉','📦','📫','📮','📚','📖','📝','✏️','🖊️','📌','📍','📎','🖇️','📐','📏','🗂️','📅','📆','🗒️','📋','📁','📂','🗃️','🗄️','🗑️'],
+ symbols:['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','☮️','✝️','☪️','🕉️','☸️','✡️','🔯','🕎','☯️','☦️','🛐','⛎','♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','🆔','⚛️','🉑','☢️','☣️','📴','📳','🈶','🈚','🈸','🈺','🈷️','✴️','🆚','💮','🉐','㊙️','㊗️','🈴','🈵','🈹','🈲','🅰️','🅱️','🆎','🆑','🅾️','🆘','❌','⭕','🚫','💯','💢','♨️','🚷','🚯','🚳','🚱','🔞','📵','🚭','❗','❓','‼️','⁉️','🔅','🔆','〽️','⚠️','🚸','🔱','⚜️','🔰','♻️','✅','☑️','✔️','❎','➕','➖','➗','✖️','♾️','💲','💱','™️','©️','®️','🔚','🔙','🔛','🔝','🔜']
+};
+let texraRecentEmojis=[];
+function renderTexraEmojis(){
+ const grid=$('texraEmojiGrid'),search=$('texraEmojiSearch');if(!grid)return;
+ const active=document.querySelector('[data-emoji-category].active')?.dataset.emojiCategory||'recent';
+ const term=(search?.value||'').trim();
+ let list=active==='recent'?(texraRecentEmojis.length?texraRecentEmojis:TEXRA_EMOJI_SETS.recent):(TEXRA_EMOJI_SETS[active]||[]);
+ if(term)list=[...new Set(Object.values(TEXRA_EMOJI_SETS).flat())].filter(e=>e.includes(term));
+ grid.replaceChildren();
+ list.forEach(emoji=>{const b=document.createElement('button');b.type='button';b.dataset.emoji=emoji;b.textContent=emoji;b.setAttribute('aria-label',emoji);grid.append(b)});
+}
 $('emojiBtn').addEventListener('click',event=>{
  event.stopPropagation();$('attachMenu').classList.remove('open');$('emojiMenu').classList.toggle('open');
+ if($('emojiMenu').classList.contains('open'))renderTexraEmojis();
 });
 $('emojiMenu').addEventListener('click',event=>{
+ const tab=event.target.closest('[data-media-tab]');
+ if(tab){document.querySelectorAll('[data-media-tab]').forEach(b=>{b.classList.toggle('active',b===tab);b.setAttribute('aria-selected',b===tab?'true':'false')});document.querySelectorAll('[data-media-pane]').forEach(p=>p.classList.toggle('active',p.dataset.mediaPane===tab.dataset.mediaTab));return}
+ const category=event.target.closest('[data-emoji-category]');
+ if(category){document.querySelectorAll('[data-emoji-category]').forEach(b=>b.classList.toggle('active',b===category));renderTexraEmojis();return}
  const button=event.target.closest('[data-emoji]');if(!button)return;
- const input=$('messageInput'),start=input.selectionStart,end=input.selectionEnd;
- input.setRangeText(button.dataset.emoji,start,end,'end');input.focus();resizeMessageInput();
- $('emojiMenu').classList.remove('open');
+ const input=$('messageInput'),start=input.selectionStart,end=input.selectionEnd,emoji=button.dataset.emoji;
+ input.setRangeText(emoji,start,end,'end');input.focus();resizeMessageInput();
+ texraRecentEmojis=[emoji,...texraRecentEmojis.filter(e=>e!==emoji)].slice(0,30);
 });
+$('texraEmojiSearch')?.addEventListener('input',renderTexraEmojis);
+$('texraChooseSticker')?.addEventListener('click',()=>$('texraStickerInput').click());
+$('texraChooseGif')?.addEventListener('click',()=>$('texraGifInput').click());
+$('texraStickerInput')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(file){if(file.size>15*1024*1024)alert('حجم فایل باید حداکثر ۱۵ مگابایت باشد.');else await sendAttachment(file)}e.target.value=''});
+$('texraGifInput')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(file){if(file.size>15*1024*1024)alert('حجم GIF باید حداکثر ۱۵ مگابایت باشد.');else await sendAttachment(file)}e.target.value=''});
 document.addEventListener('click',event=>{
  if(!event.target.closest('.composer-attach-wrap'))$('attachMenu').classList.remove('open');
  if(!event.target.closest('.composer-emoji-menu')&&!event.target.closest('#emojiBtn'))$('emojiMenu').classList.remove('open');
