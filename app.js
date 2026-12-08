@@ -6,8 +6,8 @@ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{stora
 const $=id=>document.getElementById(id);
 // Keep the account manager responsive even if another startup handler fails.
 document.addEventListener('click',event=>{const trigger=event.target?.closest?.('#manageAccountsBtn');if(!trigger)return;event.preventDefault();event.stopPropagation();openTexraAccountManager()},true);
-let currentUser=null,activeChat=-1,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false,selectedProfileChannel=null;
-let publicChannelProfilePreviousIndex=-1,publicChannelProfileTempId=null;
+let currentUser=null,activeChat=-1,activeChatId=null,currentFilter='all',chats=[],selectedMessageIndex=null,pendingMessageOperation=null,replyTarget=null,realtimeChannel=null,openedProfile=null,openedProfileIsMine=false,selectedProfileChannel=null;
+let publicChannelProfilePreviousIndex=-1,publicChannelProfilePreviousId=null,publicChannelProfileTempId=null;
 let blockedUserIds=new Set();
 let texraPrivacySettings={last_seen_visibility:'everyone',typing_enabled:true};
 let activeMessageChannel=null,activeMessageChannelConversationId=null;
@@ -335,7 +335,7 @@ function connectTexraRealtime(userId,forceReconnect=false){
  });
 }
 const faTime=v=>new Date(v).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
-const activeConversation=()=>chats[activeChat]||null;
+const activeConversation=()=>activeChatId?chats.find(chat=>String(chat.id)===String(activeChatId))||null:chats[activeChat]||null;
 function showLogin(message,success=false){$('loginMessage').textContent=message;$('loginMessage').className='login-message'+(success?' success':'')}
 function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function chatInitialColor(chat){
@@ -416,11 +416,11 @@ async function searchTexraPublicEntities(rawQuery){
     try{
      let index=chats.findIndex(c=>c.id===channel.id);
      if(index<0){
-      publicChannelProfilePreviousIndex=activeChat;publicChannelProfileTempId=channel.id;
+      publicChannelProfilePreviousIndex=activeChat;publicChannelProfilePreviousId=activeConversation()?.id||null;publicChannelProfileTempId=channel.id;
       chats.push({id:channel.id,name:channel.title||'کانال بدون نام',avatar:'📢',avatarUrl:channel.avatar_url||null,preview:'کانال عمومی',time:'',unread:0,type:'channels',messages:[],polls:[],messagesLoaded:false,isPublicProfilePreview:true});
       index=chats.length-1;
-     }else{publicChannelProfilePreviousIndex=activeChat;publicChannelProfileTempId=null}
-     activeChat=index;await openConversationInfo();
+     }else{publicChannelProfilePreviousIndex=activeChat;publicChannelProfilePreviousId=activeConversation()?.id||null;publicChannelProfileTempId=null}
+     activeChat=index;activeChatId=chats[index]?.id||null;await openConversationInfo();
     }catch(err){alert('باز کردن پروفایل کانال ناموفق بود: '+(err?.message||'خطای نامشخص'))}
     finally{button.disabled=false}
    });
@@ -912,6 +912,7 @@ async function loadConversationsNow(){
  activeChat=selectedIdAtCommit?chats.findIndex(c=>c.id===selectedIdAtCommit):-1;
  if(activeChat<0&&previousActiveChat?.type==='personal'&&previousActiveChat.otherUserId)activeChat=chats.findIndex(c=>c.type==='personal'&&c.otherUserId===previousActiveChat.otherUserId);
  if(activeChat<0)activeChat=chats.length?0:-1;
+ activeChatId=chats[activeChat]?.id||null;
  renderChats();
  if(activeChat>=0){
   const active=chats[activeChat];
@@ -1016,7 +1017,7 @@ async function handleChatAction(action){
   const {error}=await client.from('texra_user_blocks').upsert({blocker_id:currentUser.id,blocked_id:chat.otherUserId},{onConflict:'blocker_id,blocked_id'});
   if(error){alert('مسدودسازی انجام نشد: '+error.message);return}
   // وضعیت مسدودسازی در دیتابیس ثبت می‌شود و به کش محلی وابسته نیست.
-  chats=chats.filter(c=>c.otherUserId!==chat.otherUserId);activeChat=chats.length?0:-1;if(activeChat>=0){for(const c of chats)if(!c.messages?.length)await loadMessages(c.id)}renderChats();renderMessages();if(innerWidth<=850)$('app').classList.remove('mobile-chat');alert('کاربر در حساب TEXRA مسدود شد.');return;
+  chats=chats.filter(c=>c.otherUserId!==chat.otherUserId);activeChat=chats.length?0:-1;activeChatId=chats[activeChat]?.id||null;if(activeChat>=0){for(const c of chats)if(!c.messages?.length)await loadMessages(c.id)}renderChats();renderMessages();if(innerWidth<=850)$('app').classList.remove('mobile-chat');alert('کاربر در حساب TEXRA مسدود شد.');return;
  }
  if(action==='delete' || action==='deleteAll'){
   const forEveryone=action==='deleteAll';
@@ -1030,7 +1031,7 @@ async function handleChatAction(action){
   });
   if(error){alert((forEveryone?'حذف دوطرفه':'حذف برای شما')+' انجام نشد: '+error.message);return}
   chats=chats.filter(c=>c.id!==chat.id);
-  activeChat=chats.length?0:-1;
+  activeChat=chats.length?0:-1;activeChatId=chats[activeChat]?.id||null;
   renderChats();
   renderMessages();
   if(activeChat>=0 && !chats[activeChat].messagesLoaded){
@@ -1113,6 +1114,7 @@ function openChat(target) {
 
   if(activeTypingConversationId&&activeTypingConversationId!==selectedChat.id)disconnectConversationTypingRealtime();
   activeChat = i;
+  activeChatId = selectedChat.id;
   syncChannelSubscriberDock(selectedChat);
   connectActiveConversationRealtime(selectedChat.id);
   selectedChat.unread = 0;
@@ -2336,7 +2338,7 @@ async function openConversationInfo(){
   const isMuted=localStorage.getItem('texra-muted-channel-'+chat.id)==='true';
   $('channelProfileMute').dataset.muted=String(isMuted);$('channelProfileMuteLabel').textContent=isMuted?'فعال‌کردن صدا':'بی‌صدا کردن';$('channelProfileMute').classList.toggle('is-muted',isMuted);
   $('channelProfileShare').onclick=async()=>{const link=conversation.is_public&&conversation.username?location.origin+location.pathname+'?channel='+encodeURIComponent(conversation.username):conversation.invite_code?location.origin+location.pathname+'?invite='+encodeURIComponent(conversation.invite_code):'';if(!link){alert('لینک اشتراک‌گذاری برای این کانال در دسترس نیست.');return}try{if(navigator.share)await navigator.share({title:channelName,url:link});else{await navigator.clipboard.writeText(link);alert('لینک کانال کپی شد.')}}catch(e){if(e?.name!=='AbortError')prompt('لینک کانال:',link)}};
-  $('channelProfileLeave').onclick=async()=>{if(!isChannelMember){if(!confirm('به این کانال عمومی ملحق شوی؟'))return;const {error}=await client.rpc('texra_join_public_channel',{p_conversation_id:chat.id});if(error){alert('عضویت در کانال ناموفق بود: '+error.message);return}await loadConversations();const joinedIndex=chats.findIndex(c=>c.id===chat.id);if(joinedIndex>=0)activeChat=joinedIndex;await openConversationInfo();return}if(!confirm('از این کانال خارج شوی؟'))return;const {error}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:'leave',p_target_user_id:null,p_value:null});if(error){alert('خروج از کانال ناموفق بود: '+error.message);return}closeChannelProfile();await loadConversations();renderChats()};
+  $('channelProfileLeave').onclick=async()=>{if(!isChannelMember){if(!confirm('به این کانال عمومی ملحق شوی؟'))return;const {error}=await client.rpc('texra_join_public_channel',{p_conversation_id:chat.id});if(error){alert('عضویت در کانال ناموفق بود: '+error.message);return}await loadConversations();const joinedIndex=chats.findIndex(c=>c.id===chat.id);if(joinedIndex>=0){activeChat=joinedIndex;activeChatId=chats[joinedIndex].id}await openConversationInfo();return}if(!confirm('از این کانال خارج شوی؟'))return;const {error}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:'leave',p_target_user_id:null,p_value:null});if(error){alert('خروج از کانال ناموفق بود: '+error.message);return}closeChannelProfile();await loadConversations();renderChats()};
   $('channelProfileManage').onclick=()=>{closeChannelProfile();handleChatAction('manage')};
   $('channelProfileInviteQr').onclick=async()=>{const link=conversation.is_public&&conversation.username?location.origin+location.pathname+'?channel='+encodeURIComponent(conversation.username):conversation.invite_code?location.origin+location.pathname+'?invite='+encodeURIComponent(conversation.invite_code):'';if(!link){alert('لینک دعوت در دسترس نیست.');return}try{await navigator.clipboard.writeText(link);alert('لینک دعوت کپی شد.')}catch(e){prompt('لینک دعوت:',link)}};
   $('channelProfileScreen').querySelectorAll('[data-channel-profile-close]').forEach(b=>b.onclick=closeChannelProfile);
@@ -2364,7 +2366,7 @@ async function openConversationInfo(){
 function openChannelMediaViewer(node){
  const viewer=$('channelMediaViewer');viewer.replaceChildren();const close=document.createElement('button');close.type='button';close.className='channel-media-viewer-close';close.textContent='×';close.onclick=()=>{viewer.classList.remove('show');viewer.replaceChildren()};viewer.append(close,node);viewer.classList.add('show');
 }
-function closeChannelProfile(){const layer=$('channelProfileScreen');if(!layer)return;layer.classList.remove('show');document.body.classList.remove('texra-channel-profile-open');if(publicChannelProfileTempId){const index=chats.findIndex(c=>c.id===publicChannelProfileTempId&&c.isPublicProfilePreview);if(index>=0){chats.splice(index,1);if(activeChat===index)activeChat=publicChannelProfilePreviousIndex>=0?Math.min(publicChannelProfilePreviousIndex,chats.length-1):-1;else if(activeChat>index)activeChat--}}publicChannelProfileTempId=null;publicChannelProfilePreviousIndex=-1}
+function closeChannelProfile(){const layer=$('channelProfileScreen');if(!layer)return;layer.classList.remove('show');document.body.classList.remove('texra-channel-profile-open');if(publicChannelProfileTempId){const tempId=publicChannelProfileTempId,index=chats.findIndex(c=>c.id===tempId&&c.isPublicProfilePreview);if(index>=0)chats.splice(index,1);if(activeChatId===tempId){activeChatId=publicChannelProfilePreviousId||null;activeChat=activeChatId?chats.findIndex(c=>c.id===activeChatId):-1;if(activeChat<0){activeChat=chats.length?Math.min(publicChannelProfilePreviousIndex,chats.length-1):-1;activeChatId=chats[activeChat]?.id||null}}else{activeChat=activeChatId?chats.findIndex(c=>c.id===activeChatId):-1;if(activeChat<0)activeChat=chats.length?0:-1;activeChatId=chats[activeChat]?.id||null}}publicChannelProfileTempId=null;publicChannelProfilePreviousIndex=-1;publicChannelProfilePreviousId=null}
 
 function applyBottomNavVisibility(){
  const app=$('app'),nav=document.querySelector('.bottom-nav');
