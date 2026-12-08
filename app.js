@@ -1993,9 +1993,81 @@ $('emojiMenu').addEventListener('click',event=>{
  texraRecentEmojis=[emoji,...texraRecentEmojis.filter(e=>e!==emoji)].slice(0,30);
 });
 $('texraEmojiSearch')?.addEventListener('input',renderTexraEmojis);
+
+// TEXRA sticker packs: stored locally in IndexedDB on this browser/device.
+const TEXRA_STICKER_DB='texra-sticker-library-v1';
+let texraStickerDb=null,texraStickerRecords=[],texraActiveStickerPack='default';
+let texraStickerObjectUrls=[];
+function openTexraStickerDb(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(TEXRA_STICKER_DB,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('items'))db.createObjectStore('items',{keyPath:'id'})};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+ });
+}
+function texraStickerTx(mode,work){
+ return new Promise((resolve,reject)=>{
+  const tx=texraStickerDb.transaction('items',mode),store=tx.objectStore('items');
+  let result;try{result=work(store)}catch(error){reject(error);return}
+  tx.oncomplete=()=>resolve(result?.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('ذخیره‌سازی ناموفق بود.'));
+ });
+}
+async function loadTexraStickerLibrary(){
+ try{
+  texraStickerDb=await openTexraStickerDb();
+  const all=await new Promise((resolve,reject)=>{const tx=texraStickerDb.transaction('items','readonly'),req=tx.objectStore('items').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});
+  if(!all.some(x=>x.id==='default'&&x.kind==='pack'))await texraStickerTx('readwrite',s=>s.put({id:'default',kind:'pack',name:'استیکرهای من',createdAt:Date.now()}));
+  texraStickerRecords=all.filter(x=>x.kind==='pack'||x.kind==='sticker');
+  if(!texraStickerRecords.some(x=>x.id==='default'))texraStickerRecords.push({id:'default',kind:'pack',name:'استیکرهای من'});
+  renderTexraStickerPacks();
+ }catch(error){console.error('TEXRA sticker library:',error);$('texraStickerGrid').textContent='ذخیره‌سازی استیکر در این مرورگر در دسترس نیست.'}
+}
+function renderTexraStickerPacks(){
+ const nav=$('texraStickerPacks'),grid=$('texraStickerGrid');if(!nav||!grid)return;
+ texraStickerObjectUrls.forEach(URL.revokeObjectURL);texraStickerObjectUrls=[];
+ const packs=texraStickerRecords.filter(x=>x.kind==='pack').sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+ if(!packs.some(x=>x.id===texraActiveStickerPack))texraActiveStickerPack=packs[0]?.id||'default';
+ nav.replaceChildren();
+ packs.forEach(pack=>{const b=document.createElement('button');b.type='button';b.className='texra-sticker-pack'+(pack.id===texraActiveStickerPack?' active':'');b.dataset.stickerPack=pack.id;b.textContent=pack.name;nav.append(b)});
+ const stickers=texraStickerRecords.filter(x=>x.kind==='sticker'&&x.packId===texraActiveStickerPack);
+ grid.replaceChildren();
+ if(!stickers.length){const empty=document.createElement('div');empty.className='texra-sticker-empty';empty.textContent='این پک هنوز استیکری ندارد. با «＋ استیکر» چند تصویر اضافه کن.';grid.append(empty);return}
+ stickers.forEach(sticker=>{
+  const card=document.createElement('div');card.className='texra-sticker-card';
+  const send=document.createElement('button');send.type='button';send.className='texra-sticker-send';send.dataset.stickerSend=sticker.id;send.title='ارسال استیکر';
+  const img=document.createElement('img');img.alt=sticker.name||'استیکر';img.loading='lazy';const url=URL.createObjectURL(sticker.blob);texraStickerObjectUrls.push(url);img.src=url;send.append(img);
+  const remove=document.createElement('button');remove.type='button';remove.className='texra-sticker-delete';remove.dataset.stickerDelete=sticker.id;remove.textContent='×';remove.title='حذف استیکر';
+  card.append(send,remove);grid.append(card);
+ });
+}
+$('texraAddStickerPack')?.addEventListener('click',async()=>{
+ const name=prompt('نام پک جدید را بنویس:');if(!name||!name.trim())return;
+ const pack={id:'pack-'+crypto.randomUUID(),kind:'pack',name:name.trim().slice(0,32),createdAt:Date.now()};
+ try{await texraStickerTx('readwrite',s=>s.put(pack));texraStickerRecords.push(pack);texraActiveStickerPack=pack.id;renderTexraStickerPacks()}catch(e){alert('ساخت پک ناموفق بود.')}
+});
 $('texraChooseSticker')?.addEventListener('click',()=>$('texraStickerInput').click());
+$('texraStickerPacks')?.addEventListener('click',e=>{const b=e.target.closest('[data-sticker-pack]');if(!b)return;texraActiveStickerPack=b.dataset.stickerPack;renderTexraStickerPacks()});
+$('texraStickerGrid')?.addEventListener('click',async e=>{
+ const del=e.target.closest('[data-sticker-delete]');
+ if(del){const id=del.dataset.stickerDelete;try{await texraStickerTx('readwrite',s=>s.delete(id));texraStickerRecords=texraStickerRecords.filter(x=>x.id!==id);renderTexraStickerPacks()}catch(err){alert('حذف استیکر انجام نشد.')}return}
+ const btn=e.target.closest('[data-sticker-send]');if(!btn)return;
+ const item=texraStickerRecords.find(x=>x.id===btn.dataset.stickerSend);if(!item)return;
+ const file=new File([item.blob],item.name||'texra-sticker.webp',{type:item.type||item.blob.type||'image/webp'});
+ await sendAttachment(file);
+});
+$('texraStickerInput')?.addEventListener('change',async e=>{
+ const files=[...(e.target.files||[])];e.target.value='';if(!files.length)return;
+ if(!texraStickerDb)await loadTexraStickerLibrary();
+ for(const file of files){
+  if(!file.type.startsWith('image/')){alert('فقط فایل تصویری می‌توانی به پک اضافه کنی.');continue}
+  if(file.size>15*1024*1024){alert('حجم هر استیکر باید حداکثر ۱۵ مگابایت باشد.');continue}
+  const item={id:'sticker-'+crypto.randomUUID(),kind:'sticker',packId:texraActiveStickerPack,name:file.name,type:file.type,blob:file,createdAt:Date.now()};
+  try{await texraStickerTx('readwrite',s=>s.put(item));texraStickerRecords.push(item)}catch(err){alert('ذخیره استیکر ناموفق بود.');break}
+ }
+ renderTexraStickerPacks();
+});
+loadTexraStickerLibrary();
 $('texraChooseGif')?.addEventListener('click',()=>$('texraGifInput').click());
-$('texraStickerInput')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(file){if(file.size>15*1024*1024)alert('حجم فایل باید حداکثر ۱۵ مگابایت باشد.');else await sendAttachment(file)}e.target.value=''});
 $('texraGifInput')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(file){if(file.size>15*1024*1024)alert('حجم GIF باید حداکثر ۱۵ مگابایت باشد.');else await sendAttachment(file)}e.target.value=''});
 document.addEventListener('click',event=>{
  if(!event.target.closest('.composer-attach-wrap'))$('attachMenu').classList.remove('open');
