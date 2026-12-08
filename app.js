@@ -851,7 +851,7 @@ async function loadConversationsNow(){
   const [{data:memberRows,error:membersError},latestResults]=await Promise.all([
    client.from('conversation_members').select('conversation_id,user_id').in('conversation_id',conversationIds),
    Promise.all(conversationIds.map(async conversationId=>{
-    const result=await client.from('messages').select('conversation_id,body,created_at').eq('conversation_id',conversationId).order('created_at',{ascending:false}).limit(1);
+    const result=await client.from('messages').select('conversation_id,body,created_at,deleted_for_all_at').eq('conversation_id',conversationId).is('deleted_for_all_at',null).order('created_at',{ascending:false}).limit(1);
     return {conversationId,...result};
    }))
   ]);
