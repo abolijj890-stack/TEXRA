@@ -562,3 +562,9 @@ html[data-texra-theme="light"] #app>.conversation .composer textarea{color:#1721
  #app.mobile-chat .composer{margin:0 10px calc(9px + env(safe-area-inset-bottom))!important;min-height:56px;border-radius:16px!important}
 }
 @media(prefers-reduced-motion:reduce){#app>.conversation .bubble,.texra-audio-wave i{animation:none!important;transition:none!important}}
+
+/* Fix: keep the mobile login surface filling the complete WebView viewport. */
+@media(max-width:850px){
+ #loginPage{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:100vh!important;min-height:100dvh!important;}
+ #loginPage .login-card{max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain;}
+}
