@@ -1998,7 +1998,7 @@ $('emojiMenu').addEventListener('click',event=>{
  if(category){document.querySelectorAll('[data-emoji-category]').forEach(b=>b.classList.toggle('active',b===category));renderTexraEmojis();return}
  const button=event.target.closest('[data-emoji]');if(!button)return;
  const input=$('messageInput'),start=input.selectionStart,end=input.selectionEnd,emoji=button.dataset.emoji;
- input.setRangeText(emoji,start,end,'end');input.focus();resizeMessageInput();
+ input.setRangeText(emoji,start,end,'end');if(!$('emojiMenu').classList.contains('open'))input.focus();resizeMessageInput();
  texraRecentEmojis=[emoji,...texraRecentEmojis.filter(e=>e!==emoji)].slice(0,30);
 });
 $('texraEmojiSearch')?.addEventListener('input',renderTexraEmojis);
