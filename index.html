@@ -342,7 +342,7 @@
   script.onload=function(){
    if(!window.supabase||!window.supabase.createClient){loadSupabase(index+1);return;}
    const appScript=document.createElement('script');
-   appScript.src='app.js?v=startup-cdn-fallback-20261208';
+   appScript.src='app.js?v=saved-chat-20261209';
    appScript.onerror=function(){
     const message=document.getElementById('loginMessage');
     if(message)message.textContent='بارگذاری TEXRA کامل نشد. صفحه را دوباره بارگذاری کن.';
