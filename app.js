@@ -905,20 +905,23 @@ async function loadConversationsNow(){
  if(previousActiveChat?.type==='personal'&&!dedupedChats.some(c=>c.type==='personal'&&(c.otherUserId===previousActiveChat.otherUserId||c.id===previousActiveChat.id)))dedupedChats.unshift(previousActiveChat);
  if(unreadError)console.warn('Unread count unavailable:',unreadError.message);
  dedupedChats.sort((a,b)=>(Date.parse(b.lastMessageAt||b.createdAt||0)||0)-(Date.parse(a.lastMessageAt||a.createdAt||0)||0));
+ // A conversation reload can finish after the user has selected another chat.
+ // Preserve the selection that is active NOW, not the one captured before network requests.
+ const selectedIdAtCommit=activeConversation()?.id||null;
  chats=dedupedChats;
- activeChat=previousActiveId?chats.findIndex(c=>c.id===previousActiveId):-1;
+ activeChat=selectedIdAtCommit?chats.findIndex(c=>c.id===selectedIdAtCommit):-1;
  if(activeChat<0&&previousActiveChat?.type==='personal'&&previousActiveChat.otherUserId)activeChat=chats.findIndex(c=>c.type==='personal'&&c.otherUserId===previousActiveChat.otherUserId);
  if(activeChat<0)activeChat=chats.length?0:-1;
  renderChats();
  if(activeChat>=0){
   const active=chats[activeChat];
+  syncChannelSubscriberDock(active);
+  connectActiveConversationRealtime(active.id);
   if(!active.messagesLoaded||(active.hasMessages&&!active.messages?.some(m=>!m.hidden_at&&!m.deleted_for_all_at))){active.messagesLoaded=false;renderMessages();await loadMessages(active.id)}
   else{
-   renderActiveChatStatus(active);
-   $('activeName').textContent=active.name||'گفتگو';
-   $('activeVerified')?.classList.toggle('hidden',!(active.type==='personal'&&active.isVerified));
+   renderMessages();
   }
- }else renderMessages();
+ }else{syncChannelSubscriberDock(null);renderMessages();}
 }
 async function startConversation(uid,profileOverride=null){
  if(!currentUser||!uid){alert('شناسه کاربر معتبر نیست.');return}
