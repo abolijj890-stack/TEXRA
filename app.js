@@ -844,7 +844,7 @@ async function loadConversationsNow(){
    blockUnreadPromise
   ]);
   const {data:rows,error:e}=conversationResult;
-  [({data:blockRows}={}),({data:unreadRows,error:unreadError}={})]=blockUnreadResult;
+  const [blockResult,unreadResult]=blockUnreadResult;blockRows=blockResult.data;unreadRows=unreadResult.data;unreadError=unreadResult.error;
   if(e){alert('خطا در فهرست گفتگوها: '+e.message);return}
   blockedUserIds=new Set((blockRows||[]).map(x=>x.blocked_id));
   // فهرست مسدودسازی فقط از دیتابیس خوانده می‌شود؛ کش محلی قدیمی نباید گفتگوهای معتبر را پنهان کند.
@@ -918,7 +918,7 @@ async function loadConversationsNow(){
   }
  }else{
   const [blockUnreadResult]=await Promise.all([blockUnreadPromise]);
-  [({data:blockRows}={}),({data:unreadRows,error:unreadError}={})]=blockUnreadResult;
+  const [blockResult,unreadResult]=blockUnreadResult;blockRows=blockResult.data;unreadRows=unreadResult.data;unreadError=unreadResult.error;
   blockedUserIds=new Set((blockRows||[]).map(x=>x.blocked_id));
  }
  // گفتگوهای تکراری خصوصی برای هر مخاطب یکی می‌شوند: اولویت با گفتگوی دارای پیام و سپس آخرین فعالیت است.
