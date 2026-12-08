@@ -2376,7 +2376,7 @@ async function openSavedMessages(){
  try{
   const {data:savedConversationId,error}=await client.rpc('texra_open_saved_conversation');
   if(error)throw error;
-  await loadConversations();
+  if(!chats.some(chat=>String(chat.id)===String(savedConversationId)))await loadConversations();
   const savedChat=chats.find(chat=>String(chat.id)===String(savedConversationId));
   if(!savedChat)throw new Error('گفتگوی ذخیره‌شده دریافت نشد؛ دوباره تلاش کن.');
   setMainScreen('chats');
