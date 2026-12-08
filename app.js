@@ -349,14 +349,14 @@ function fillChatAvatar(el,chat){
 }
 function renderChatStoryStack(){
  const stack=$('chatStoryStack');if(!stack)return;stack.replaceChildren();
- chats.slice(0,4).forEach((chat,index)=>{const chip=document.createElement('button');chip.type='button';chip.className='chat-story-avatar';chip.title=chat.name||'گفتگو';chip.setAttribute('aria-label','باز کردن گفتگوی '+(chat.name||''));fillChatAvatar(chip,chat);chip.addEventListener('click',()=>openChat(chats.indexOf(chat)));stack.append(chip)});
+ chats.slice(0,4).forEach((chat,index)=>{const chip=document.createElement('button');chip.type='button';chip.className='chat-story-avatar';chip.title=chat.name||'گفتگو';chip.setAttribute('aria-label','باز کردن گفتگوی '+(chat.name||''));fillChatAvatar(chip,chat);chip.addEventListener('click',()=>openChat(chat.id));stack.append(chip)});
 }
 function renderChats(){
  const query=$('searchInput').value.trim().toLowerCase();publicChannelSearchToken++;$('chatList').innerHTML='';let visibleCount=0;
  renderChatStoryStack();
  chats.forEach((chat,index)=>{const matches=(chat.name||'').toLowerCase().includes(query)||(chat.preview||'').toLowerCase().includes(query);const filter=currentFilter==='all'||(currentFilter==='unread'&&chat.unread>0)||(currentFilter==='groups'&&chat.type==='groups')||(currentFilter==='channels'&&chat.type==='channels');if(!matches||!filter)return;visibleCount++;
  const b=document.createElement('button');b.className='chat-item'+(index===activeChat?' selected':'');b.innerHTML='<div class="chat-avatar" aria-hidden="true"></div><div class="chat-info"><div class="chat-title-line"><span class="chat-name"></span><span class="chat-kind"></span></div><span class="chat-preview"></span></div><div class="chat-meta"><span class="chat-time"></span><span class="unread"></span></div>';
- fillChatAvatar(b.querySelector('.chat-avatar'),chat);b.querySelector('.chat-name').textContent=chat.name||'گفتگو';if((chat.type==='personal'&&chat.isVerified)||(chat.type==='channels'&&chat.isChannelVerified))b.querySelector('.chat-title-line').insertBefore(createVerifiedBadge(),b.querySelector('.chat-kind'));b.querySelector('.chat-kind').textContent=chat.type==='groups'?'گروه':chat.type==='channels'?'کانال':'';b.querySelector('.chat-preview').textContent=chat.preview||'هنوز پیامی ارسال نشده است';b.querySelector('.chat-time').textContent=chat.time||'';const badge=b.querySelector('.unread');if(chat.unread)badge.textContent=chat.unread;else badge.remove();b.addEventListener('click',()=>openChat(index));$('chatList').appendChild(b);
+ fillChatAvatar(b.querySelector('.chat-avatar'),chat);b.querySelector('.chat-name').textContent=chat.name||'گفتگو';if((chat.type==='personal'&&chat.isVerified)||(chat.type==='channels'&&chat.isChannelVerified))b.querySelector('.chat-title-line').insertBefore(createVerifiedBadge(),b.querySelector('.chat-kind'));b.querySelector('.chat-kind').textContent=chat.type==='groups'?'گروه':chat.type==='channels'?'کانال':'';b.querySelector('.chat-preview').textContent=chat.preview||'هنوز پیامی ارسال نشده است';b.querySelector('.chat-time').textContent=chat.time||'';const badge=b.querySelector('.unread');if(chat.unread)badge.textContent=chat.unread;else badge.remove();b.addEventListener('click',()=>openChat(chat.id));$('chatList').appendChild(b);
  });
  if(!visibleCount){const empty=document.createElement('div');empty.className='texra-empty-state';empty.innerHTML='<div class="texra-empty-orbit"><span>✦</span><b>T</b></div><strong>'+(chats.some(c=>c.type!=='personal'||c.hasMessages)?'گفتگویی پیدا نشد':'هنوز گفتگویی نداری')+'</strong><p>'+(chats.length?'عبارت جست‌وجو یا فیلتر دیگری را امتحان کن.':'برای شروع ارتباط، یک گفتگوی تازه بساز یا از بخش مخاطبین کسی را پیدا کن.')+'</p>';$('chatList').appendChild(empty);}
 }
@@ -1101,14 +1101,18 @@ function syncChannelSubscriberDock(chat){
  };
  $('channelDockProfile').onclick=()=>openConversationInfo();
 }
-function openChat(i) {
+function openChat(target) {
+  // Resolve by stable conversation ID when invoked from rendered UI. List indexes
+  // can become stale if conversations are inserted, removed, or reordered.
+  const i=typeof target==='number'?target:chats.findIndex(chat=>String(chat.id)===String(target));
   if (i < 0 || !chats[i]) return;
+  const selectedChat=chats[i];
 
-  if(activeTypingConversationId&&activeTypingConversationId!==chats[i].id)disconnectConversationTypingRealtime();
+  if(activeTypingConversationId&&activeTypingConversationId!==selectedChat.id)disconnectConversationTypingRealtime();
   activeChat = i;
-  syncChannelSubscriberDock(chats[i]);
-  connectActiveConversationRealtime(chats[i].id);
-  chats[i].unread = 0;
+  syncChannelSubscriberDock(selectedChat);
+  connectActiveConversationRealtime(selectedChat.id);
+  selectedChat.unread = 0;
 
   $('app').classList.add('chat-screen-open');
   if (window.innerWidth <= 850) $('app').classList.add('mobile-chat');
