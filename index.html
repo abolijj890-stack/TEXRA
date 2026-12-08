@@ -12,7 +12,7 @@
 
 
 
-<link rel="stylesheet" href="telegram-ui.css?v=css-selector-audit-20261207-16">
+<link rel="stylesheet" href="telegram-ui.css?v=media-panel-v1-20261208">
 </head>
 <body>
 <section id="loginPage" class="hidden">
@@ -117,9 +117,36 @@
      <button type="button" class="recording-control hidden" id="recordingPause" aria-label="توقف موقت">Ⅱ</button>
      <button type="button" class="recording-control recording-send hidden" id="recordingSend" aria-label="ارسال ضبط"><svg viewBox="0 0 24 24"><path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z"/></svg></button>
     </div>
-    <div class="composer-emoji-menu" id="emojiMenu" aria-label="انتخاب ایموجی">
-     <button type="button" data-emoji="😀">😀</button><button type="button" data-emoji="😂">😂</button><button type="button" data-emoji="🥹">🥹</button><button type="button" data-emoji="😍">😍</button><button type="button" data-emoji="😘">😘</button><button type="button" data-emoji="😊">😊</button><button type="button" data-emoji="😉">😉</button><button type="button" data-emoji="❤️">❤️</button><button type="button" data-emoji="🔥">🔥</button><button type="button" data-emoji="👍">👍</button><button type="button" data-emoji="🙏">🙏</button><button type="button" data-emoji="🎉">🎉</button><button type="button" data-emoji="😎">😎</button><button type="button" data-emoji="🤔">🤔</button><button type="button" data-emoji="😭">😭</button><button type="button" data-emoji="💙">💙</button><button type="button" data-emoji="✨">✨</button><button type="button" data-emoji="🌹">🌹</button><button type="button" data-emoji="🥰">🥰</button><button type="button" data-emoji="😅">😅</button>
+    <div class="composer-emoji-menu" id="emojiMenu" aria-label="پنل ایموجی، استیکر و GIF">
+     <div class="texra-media-tabs" role="tablist" aria-label="نوع رسانه">
+      <button type="button" class="active" data-media-tab="emoji" role="tab" aria-selected="true">ایموجی</button>
+      <button type="button" data-media-tab="stickers" role="tab" aria-selected="false">استیکر</button>
+      <button type="button" data-media-tab="gifs" role="tab" aria-selected="false">GIF</button>
+     </div>
+     <section class="texra-media-pane active" data-media-pane="emoji">
+      <input id="texraEmojiSearch" class="texra-emoji-search" type="search" placeholder="جست‌وجوی ایموجی..." aria-label="جست‌وجوی ایموجی">
+      <nav class="texra-emoji-categories" aria-label="دسته‌بندی ایموجی">
+       <button type="button" class="active" data-emoji-category="recent" title="اخیر">◷</button>
+       <button type="button" data-emoji-category="smileys" title="صورتک‌ها">☺</button>
+       <button type="button" data-emoji-category="people" title="آدم‌ها">👋</button>
+       <button type="button" data-emoji-category="animals" title="طبیعت">🐻</button>
+       <button type="button" data-emoji-category="food" title="غذا">🍕</button>
+       <button type="button" data-emoji-category="activities" title="فعالیت‌ها">⚽</button>
+       <button type="button" data-emoji-category="travel" title="سفر">🚗</button>
+       <button type="button" data-emoji-category="objects" title="اشیا">💡</button>
+       <button type="button" data-emoji-category="symbols" title="نمادها">❤️</button>
+      </nav>
+      <div class="texra-emoji-grid" id="texraEmojiGrid"></div>
+     </section>
+     <section class="texra-media-pane" data-media-pane="stickers">
+      <div class="texra-media-empty"><div class="texra-media-empty-icon">🎭</div><strong>استیکرهای TEXRA</strong><p>می‌توانی تصویر استیکر دلخواهت را از گوشی انتخاب و در گفتگو ارسال کنی.</p><button type="button" id="texraChooseSticker">انتخاب استیکر از گوشی</button></div>
+     </section>
+     <section class="texra-media-pane" data-media-pane="gifs">
+      <div class="texra-media-empty"><div class="texra-media-empty-icon">🎬</div><strong>GIFهای متحرک</strong><p>فایل GIF یا ویدیوی کوتاهت را انتخاب کن تا در گفتگو ارسال شود.</p><button type="button" id="texraChooseGif">انتخاب GIF از گوشی</button></div>
+     </section>
     </div>
+    <input id="texraStickerInput" type="file" accept="image/webp,image/png,image/jpeg,image/gif" hidden>
+    <input id="texraGifInput" type="file" accept="image/gif,image/webp,video/mp4" hidden>
    </form>
   <div class="channel-subscriber-dock" id="channelSubscriberDock" hidden>
    <button type="button" class="channel-dock-profile" id="channelDockProfile" aria-label="مشاهده اطلاعات کانال"><span class="channel-dock-profile-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span></button>
