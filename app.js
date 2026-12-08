@@ -1984,7 +1984,14 @@ function renderTexraEmojis(){
   list=term.length<=3?all.filter(e=>e.includes(term)):([...new Set(matched)].length?[...new Set(matched)]:all.filter(e=>e.includes(term)));
  }
  grid.replaceChildren();
- list.forEach(emoji=>{const b=document.createElement('button');b.type='button';b.dataset.emoji=emoji;b.textContent=emoji;b.setAttribute('aria-label',emoji);grid.append(b)});
+ list.forEach(emoji=>{
+   const b=document.createElement('button');b.type='button';b.dataset.emoji=emoji;b.setAttribute('aria-label',emoji);
+   const codepoints=Array.from(emoji).map(ch=>ch.codePointAt(0)).filter(cp=>cp!==0xfe0f).map(cp=>cp.toString(16).padStart(4,'0'));
+   const img=document.createElement('img');img.className='texra-emoji-art';img.alt='';img.draggable=false;img.loading='lazy';img.decoding='async';
+   img.src='https://cdn.jsdelivr.net/gh/googlefonts/noto-emoji@main/2D/svg/emoji_u'+codepoints.join('_')+'.svg';
+   img.onerror=()=>{img.remove();b.textContent=emoji;b.classList.add('emoji-native-fallback')};
+   b.append(img);grid.append(b);
+  });
 }
 $('emojiBtn').addEventListener('click',event=>{
  event.stopPropagation();const open=!$('emojiMenu').classList.contains('open');setTexraMediaKeyboard(open);
