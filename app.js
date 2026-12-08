@@ -1928,7 +1928,7 @@ $('messageInput').addEventListener('input',()=>{resizeMessageInput();updateOwnTy
 $('messageInput').addEventListener('keydown',event=>{
  if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit()}
 });
-function setTexraMediaKeyboard(open){const menu=$('emojiMenu'),form=$('messageForm');menu?.classList.toggle('open',!!open);form?.classList.toggle('media-keyboard-open',!!open);if(open){$('attachMenu')?.classList.remove('open');$('messageInput')?.blur();}}
+function setTexraMediaKeyboard(open){const menu=$('emojiMenu'),form=$('messageForm'),conversation=form?.closest('.conversation');if(menu&&form&&menu.parentElement===form)form.insertAdjacentElement('afterend',menu);menu?.classList.toggle('open',!!open);conversation?.classList.toggle('media-keyboard-open',!!open);form?.classList.toggle('media-keyboard-open',!!open);if(open){$('attachMenu')?.classList.remove('open');$('messageInput')?.blur();}}
 $('attachBtn').addEventListener('click',event=>{
  event.stopPropagation();setTexraMediaKeyboard(false);$('attachMenu').classList.toggle('open');
 });
