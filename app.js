@@ -855,7 +855,6 @@ async function loadConversationsNow(){
   if(verifiedChannelError)console.warn('Verified channel badges unavailable:',verifiedChannelError.message);
   const verifiedChannelIds=new Set((verifiedChannelRows||[]).map(x=>x.conversation_id));
   if(membersError){alert('اطلاعات اعضا دریافت نشد؛ فهرست قبلی حفظ شد. '+membersError.message);return;}
-  const recentMessages=latestResults.flatMap(result=>result.data||[]);
   const membersByConversation=new Map();
   for(const member of memberRows||[]){if(!membersByConversation.has(member.conversation_id))membersByConversation.set(member.conversation_id,[]);membersByConversation.get(member.conversation_id).push(member.user_id)}
   const otherIds=[...new Set(validRows.filter(row=>row.conversation_type==='personal').map(row=>(membersByConversation.get(row.id)||[]).find(id=>id!==currentUser.id)).filter(Boolean))];
