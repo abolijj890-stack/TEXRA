@@ -1928,8 +1928,9 @@ $('messageInput').addEventListener('input',()=>{resizeMessageInput();updateOwnTy
 $('messageInput').addEventListener('keydown',event=>{
  if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit()}
 });
+function setTexraMediaKeyboard(open){const menu=$('emojiMenu'),form=$('messageForm');menu?.classList.toggle('open',!!open);form?.classList.toggle('media-keyboard-open',!!open);if(open){$('attachMenu')?.classList.remove('open');$('messageInput')?.blur();}}
 $('attachBtn').addEventListener('click',event=>{
- event.stopPropagation();$('emojiMenu').classList.remove('open');$('attachMenu').classList.toggle('open');
+ event.stopPropagation();setTexraMediaKeyboard(false);$('attachMenu').classList.toggle('open');
 });
 document.querySelectorAll('[data-attach]').forEach(button=>button.addEventListener('click',()=>{
  const kind=button.dataset.attach;$('attachMenu').classList.remove('open');
@@ -1986,9 +1987,10 @@ function renderTexraEmojis(){
  list.forEach(emoji=>{const b=document.createElement('button');b.type='button';b.dataset.emoji=emoji;b.textContent=emoji;b.setAttribute('aria-label',emoji);grid.append(b)});
 }
 $('emojiBtn').addEventListener('click',event=>{
- event.stopPropagation();$('attachMenu').classList.remove('open');$('emojiMenu').classList.toggle('open');
- if($('emojiMenu').classList.contains('open'))renderTexraEmojis();
+ event.stopPropagation();const open=!$('emojiMenu').classList.contains('open');setTexraMediaKeyboard(open);
+ if(open)renderTexraEmojis();
 });
+$('messageInput').addEventListener('focus',()=>setTexraMediaKeyboard(false));
 $('emojiMenu').addEventListener('click',event=>{
  const tab=event.target.closest('[data-media-tab]');
  if(tab){document.querySelectorAll('[data-media-tab]').forEach(b=>{b.classList.toggle('active',b===tab);b.setAttribute('aria-selected',b===tab?'true':'false')});document.querySelectorAll('[data-media-pane]').forEach(p=>p.classList.toggle('active',p.dataset.mediaPane===tab.dataset.mediaTab));return}
@@ -2078,7 +2080,7 @@ $('texraChooseGif')?.addEventListener('click',()=>$('texraGifInput').click());
 $('texraGifInput')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(file){if(file.size>15*1024*1024)alert('حجم GIF باید حداکثر ۱۵ مگابایت باشد.');else await sendAttachment(file)}e.target.value=''});
 document.addEventListener('click',event=>{
  if(!event.target.closest('.composer-attach-wrap'))$('attachMenu').classList.remove('open');
- if(!event.target.closest('.composer-emoji-menu')&&!event.target.closest('#emojiBtn'))$('emojiMenu').classList.remove('open');
+ if(!event.target.closest('.composer-emoji-menu')&&!event.target.closest('#emojiBtn'))setTexraMediaKeyboard(false);
 });
 let activeRecorder=null,recordingChunks=[],recordingStream=null,recordingMode='audio',recordingStartedAt=0,recordingClock=null,recordingLocked=false,recordingPaused=false,recordingPointerId=null,recordingStartX=0,recordingStartY=0,recordingHoldTimer=null,recordingHoldStarted=false,recordingFingerDown=false,recordingLockRequested=false;
 let selectedVoiceExpiry=null,selectedVoiceOnce=false;
