@@ -315,8 +315,14 @@ function connectTexraRealtime(userId,forceReconnect=false){
    const conversationId=payload.new?.conversation_id||payload.old?.conversation_id;
    if(conversationId&&chats.some(chat=>chat.id===conversationId))scheduleRealtimeSync();
   })
-  .on('postgres_changes',{event:'*',schema:'public',table:'conversation_members',filter:'user_id=eq.'+userId},()=>{
+  // Only membership INSERT/DELETE should reload the conversation list.
+  // UPDATE also fires for last_read_at changes; listening to every UPDATE caused
+  // mark-read -> realtime event -> reload -> mark-read feedback loops.
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'conversation_members',filter:'user_id=eq.'+userId},()=>{
    scheduleRealtimeSync();
+  })
+  .on('postgres_changes',{event:'DELETE',schema:'public',table:'conversation_members'},payload=>{
+   if(payload.old?.user_id===userId)scheduleRealtimeSync();
   })
   .on('postgres_changes',{event:'*',schema:'public',table:'conversations'},payload=>{
    const conversationId=payload.new?.id||payload.old?.id;
