@@ -4027,3 +4027,17 @@ html:not([data-texra-theme="dark"]) .texra-emoji-search{background:#edf5ee;color
 html:not([data-texra-theme="dark"]) .texra-media-tabs{background:#eaf2eb}
 html:not([data-texra-theme="dark"]) .texra-media-tabs button{color:#64806a!important}
 html:not([data-texra-theme="dark"]) .texra-media-empty p{color:#6e8873}
+
+/* Keep the native file chooser controls hidden; the styled TEXRA buttons trigger them. */
+#texraStickerInput[hidden],
+#texraGifInput[hidden]{
+  display:none!important;
+  width:0!important;
+  height:0!important;
+  min-width:0!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  flex:0 0 0!important;
+}
