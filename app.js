@@ -1109,10 +1109,18 @@ function openChat(target) {
   const i=typeof target==='number'?target:chats.findIndex(chat=>String(chat.id)===String(target));
   if (i < 0 || !chats[i]) return;
   const selectedChat=chats[i];
+  const draftInput=$('messageInput');
+  if(activeChatId&&draftInput){
+   try{localStorage.setItem('texra-draft-'+String(currentUser?.id||'guest')+'-'+String(activeChatId),draftInput.value)}catch(e){}
+  }
 
   if(activeTypingConversationId&&activeTypingConversationId!==selectedChat.id)disconnectConversationTypingRealtime();
   activeChat = i;
   activeChatId = selectedChat.id;
+  if(draftInput){
+   try{draftInput.value=localStorage.getItem('texra-draft-'+String(currentUser?.id||'guest')+'-'+String(selectedChat.id))||''}catch(e){draftInput.value=''}
+   resizeMessageInput();
+  }
   syncChannelSubscriberDock(selectedChat);
   connectActiveConversationRealtime(selectedChat.id);
   selectedChat.unread = 0;
@@ -1924,7 +1932,10 @@ function resizeMessageInput(){
  form.classList.toggle('has-text',!!input.value.trim());
 }
 // Keyboard sizing is handled by the browser's resizes-content viewport; do not reposition the app using visualViewport.offsetTop.
-$('messageInput').addEventListener('input',()=>{resizeMessageInput();updateOwnTypingFromInput()});
+$('messageInput').addEventListener('input',()=>{
+ resizeMessageInput();updateOwnTypingFromInput();
+ if(activeChatId){try{localStorage.setItem('texra-draft-'+String(currentUser?.id||'guest')+'-'+String(activeChatId),$('messageInput').value)}catch(e){}}
+});
 $('messageInput').addEventListener('keydown',event=>{
  if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit()}
 });
@@ -2229,7 +2240,7 @@ $('messageForm').addEventListener('submit',async event=>{
    chat.messages.push({id:sentMessage.id,conversation_id:chat.id,sender_id:currentUser.id,body:value,created_at:confirmedAt,mine:true,read:false});
   }
   chat.hasMessages=true;chat.messagesLoaded=true;chat.preview=value;chat.time=faTime(confirmedAt);
-  input.value='';resizeMessageInput();void stopOwnTypingBroadcast();replyTarget=null;$('replyPreview').classList.remove('show');
+  input.value='';try{localStorage.removeItem('texra-draft-'+String(currentUser?.id||'guest')+'-'+String(chat.id))}catch(e){}resizeMessageInput();void stopOwnTypingBroadcast();replyTarget=null;$('replyPreview').classList.remove('show');
   if(activeConversation()?.id===chat.id)renderMessages();
   renderChats();
   // The INSERT is already committed. The active-chat Realtime subscription refreshes
