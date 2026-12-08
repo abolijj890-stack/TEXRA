@@ -846,20 +846,15 @@ async function loadConversationsNow(){
   const validRows=rows||[],conversationIds=validRows.map(x=>x.id);
   const channelIds=validRows.filter(x=>x.conversation_type==='channel').map(x=>x.id);
   // Independent lookups run together to reduce round-trip delays on slower networks.
-  const [verifiedChannelResult,memberResult,latestResults]=await Promise.all([
+  const [verifiedChannelResult,memberResult]=await Promise.all([
    channelIds.length?client.from('texra_admin_verified_channels').select('conversation_id').in('conversation_id',channelIds):Promise.resolve({data:[],error:null}),
-   client.from('conversation_members').select('conversation_id,user_id').in('conversation_id',conversationIds),
-   Promise.all(conversationIds.map(async conversationId=>{
-    const result=await client.from('messages').select('conversation_id,body,created_at,deleted_for_all_at').eq('conversation_id',conversationId).is('deleted_for_all_at',null).order('created_at',{ascending:false}).limit(1);
-    return {conversationId,...result};
-   }))
+   client.from('conversation_members').select('conversation_id,user_id').in('conversation_id',conversationIds)
   ]);
   const {data:verifiedChannelRows,error:verifiedChannelError}=verifiedChannelResult;
   const {data:memberRows,error:membersError}=memberResult;
   if(verifiedChannelError)console.warn('Verified channel badges unavailable:',verifiedChannelError.message);
   const verifiedChannelIds=new Set((verifiedChannelRows||[]).map(x=>x.conversation_id));
-  const latestErrors=latestResults.filter(result=>result.error);
-  if(membersError||latestErrors.length){const detail=membersError?.message||latestErrors[0]?.error?.message||'خطای نامشخص';alert('اطلاعات اعضا یا آخرین پیام‌ها کامل دریافت نشد؛ فهرست قبلی حفظ شد. '+detail);return;}
+  if(membersError){alert('اطلاعات اعضا دریافت نشد؛ فهرست قبلی حفظ شد. '+membersError.message);return;}
   const recentMessages=latestResults.flatMap(result=>result.data||[]);
   const membersByConversation=new Map();
   for(const member of memberRows||[]){if(!membersByConversation.has(member.conversation_id))membersByConversation.set(member.conversation_id,[]);membersByConversation.get(member.conversation_id).push(member.user_id)}
@@ -879,6 +874,30 @@ async function loadConversationsNow(){
    :{data:[],error:null};
   if(contactNamesError)console.warn('Saved contact names unavailable:',contactNamesError.message);
   const contactNameMap=new Map((contactRows||[]).map(c=>[String(c.contact_user_id),[c.first_name,c.last_name].filter(Boolean).join(' ').trim()]));
+
+  // نمایش سریع ردیف‌های گفتگو؛ دریافت پیش‌نمایش آخرین پیام در پس‌زمینه ادامه پیدا می‌کند.
+  const provisionalChats=validRows.map(row=>{
+   const other=(membersByConversation.get(row.id)||[]).find(id=>id!==currentUser.id);
+   const type=row.conversation_type==='personal'?'personal':row.conversation_type==='channel'?'channels':'groups';
+   const profile=other?profileMap.get(other):null,previous=chats.find(existing=>existing.id===row.id);
+   const savedName=other?contactNameMap.get(String(other))||'':'';
+   return {id:row.id,name:type==='personal'?(savedName||profile?.display_name||profile?.username||'کاربر TEXRA'):(row.title||'گفتگوی جدید'),avatar:type==='personal'?'👤':'👥',avatarUrl:type==='personal'?(profile?.avatar_url||null):(row.avatar_url||null),preview:previous?.preview||'در حال دریافت پیام‌ها…',time:previous?.time||'',unread:unreadMap.get(row.id)||0,type,otherUserId:other||null,isVerified:type==='personal'&&(isTexraVerifiedUser(other)||isTexraSupportUsername(profile?.username)),messages:previous?.messages||[],polls:previous?.polls||[],messagesLoaded:!!previous?.messagesLoaded,hasMessages:!!row.has_messages,lastReadAt:readMap.get(row.id)||null,conversationType:row.conversation_type,isChannelVerified:type==='channels'&&verifiedChannelIds.has(row.id),channelRole:myRoleMap.get(row.id)||null,createdBy:row.created_by||null,memberCount:(membersByConversation.get(row.id)||[]).length,createdAt:row.created_at,lastMessageAt:previous?.lastMessageAt||null};
+  });
+  provisionalChats.sort((a,b)=>(Date.parse(b.lastMessageAt||b.createdAt||0)||0)-(Date.parse(a.lastMessageAt||a.createdAt||0)||0));
+  chats=provisionalChats;
+  activeChat=activeChatId?chats.findIndex(chat=>chat.id===activeChatId):-1;
+  if(activeChat<0)activeChat=chats.length?0:-1;
+  activeChatId=chats[activeChat]?.id||null;
+  renderChats();
+
+  const latestResults=await Promise.all(conversationIds.map(async conversationId=>{
+   const result=await client.from('messages').select('conversation_id,body,created_at,deleted_for_all_at').eq('conversation_id',conversationId).is('deleted_for_all_at',null).order('created_at',{ascending:false}).limit(1);
+   return {conversationId,...result};
+  }));
+  const latestErrors=latestResults.filter(result=>result.error);
+  if(latestErrors.length){console.warn('Latest conversation previews unavailable:',latestErrors[0].error.message);}
+  const recentMessages=latestResults.flatMap(result=>result.data||[]);
+  nextChats.length=0;
   const latestByConversation=new Map();
   for(const message of recentMessages||[])if(!latestByConversation.has(message.conversation_id))latestByConversation.set(message.conversation_id,message);
   // همه گفتگوهای خصوصی در حافظه می‌مانند؛ گفتگوهای بدون پیام فقط در رابط کاربری پنهان هستند.
