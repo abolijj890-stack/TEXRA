@@ -961,8 +961,8 @@ async function startConversation(uid,profileOverride=null){
  if(uid===currentUser.id){setMainScreen('chats');return}
  if(personalConversationInFlight.has(uid))return personalConversationInFlight.get(uid);
  const task=(async()=>{
-  // اگر بارگذاری اولیه هنوز فهرست را نساخته، قبل از افزودن مخاطب دوباره همه گفتگوها را دریافت کن.
-  if(!chats.length){try{await loadConversations()}catch(retryError){console.warn('[TEXRA] Conversation preflight failed:',retryError)}}
+  // ایجاد/بازیابی گفتگوی خصوصی را مستقیم به RPC واگذار کن؛ منتظر بارگذاری کل فهرست گفتگوها نمان.
+  // RPC بر اساس کاربر مقابل گفتگوی موجود را برمی‌گرداند یا در صورت نیاز می‌سازد.
   let index=chats.findIndex(c=>c.type==='personal'&&c.otherUserId===uid);
   if(index>=0){setMainScreen('chats');openChat(index);return}
   const profile=profileOverride?.user_id===uid?profileOverride:(openedProfile?.user_id===uid?openedProfile:null);
