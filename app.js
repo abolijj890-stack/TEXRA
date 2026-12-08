@@ -850,6 +850,19 @@ async function loadConversationsNow(){
   // فهرست مسدودسازی فقط از دیتابیس خوانده می‌شود؛ کش محلی قدیمی نباید گفتگوهای معتبر را پنهان کند.
   const unreadMap=new Map((unreadRows||[]).map(x=>[x.conversation_id,Number(x.unread_count)||0]));
   const validRows=rows||[],conversationIds=validRows.map(x=>x.id);
+  // Paint the conversation list as soon as membership + conversation rows arrive.
+  // Profile/member/unread enrichment continues below without blocking first paint.
+  const instantChats=validRows.map(row=>{
+   const previous=chats.find(existing=>existing.id===row.id);
+   const type=row.conversation_type==='personal'?'personal':row.conversation_type==='channel'?'channels':'groups';
+   return {id:row.id,name:previous?.name||(type==='personal'?'گفتگوی خصوصی':row.title||'گفتگوی جدید'),avatar:previous?.avatar||(type==='personal'?'👤':'👥'),avatarUrl:previous?.avatarUrl||row.avatar_url||null,preview:previous?.preview||(row.has_messages?'در حال دریافت پیام‌ها…':'هنوز پیامی ارسال نشده'),time:previous?.time||'',unread:previous?.unread||0,type,otherUserId:previous?.otherUserId||null,isVerified:!!previous?.isVerified,hasMessages:!!row.has_messages,conversationType:row.conversation_type,isChannelVerified:!!previous?.isChannelVerified,channelRole:previous?.channelRole||null,createdBy:row.created_by||null,memberCount:previous?.memberCount||0,createdAt:row.created_at,lastMessageAt:previous?.lastMessageAt||null,messages:previous?.messages||[],polls:previous?.polls||[],messagesLoaded:!!previous?.messagesLoaded,lastReadAt:previous?.lastReadAt||null};
+  });
+  instantChats.sort((a,b)=>(Date.parse(b.lastMessageAt||b.createdAt||0)||0)-(Date.parse(a.lastMessageAt||a.createdAt||0)||0));
+  chats=instantChats;
+  activeChat=previousActiveId?chats.findIndex(c=>c.id===previousActiveId):-1;
+  if(activeChat<0)activeChat=chats.length?0:-1;
+  activeChatId=chats[activeChat]?.id||null;
+  renderChats();
   const channelIds=validRows.filter(x=>x.conversation_type==='channel').map(x=>x.id);
   // Independent lookups run together to reduce round-trip delays on slower networks.
   const [verifiedChannelResult,memberResult]=await Promise.all([
