@@ -3998,3 +3998,32 @@ html body #profileModal.profile-own .profile-hero h2{gap:4px!important}
     display: none !important;
   }
 }
+
+
+/* TEXRA media keyboard */
+.composer-emoji-menu{right:0!important;left:0!important;width:min(390px,calc(100vw - 28px));max-width:390px;box-sizing:border-box;padding:10px!important;grid-template-columns:1fr!important;gap:0!important;max-height:min(430px,62vh);overflow:hidden}
+.composer-emoji-menu.open{display:flex!important;flex-direction:column}
+.texra-media-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:3px;margin-bottom:9px;border-radius:12px;background:#ffffff0b}
+.texra-media-tabs button{border:0!important;width:auto!important;height:36px!important;border-radius:9px!important;background:transparent!important;color:#9eb3c7!important;font:600 12px Vazirmatn,sans-serif!important}
+.texra-media-tabs button.active{background:#24a1de!important;color:#fff!important;box-shadow:0 3px 10px #24a1de35}
+.texra-media-pane{display:none;min-height:0;overflow:auto;overscroll-behavior:contain}
+.texra-media-pane.active{display:block}
+.texra-emoji-search{width:100%;height:38px;box-sizing:border-box;border:1px solid #ffffff20;border-radius:11px;background:#ffffff0b;color:inherit;padding:0 12px;outline:none;font:12px Vazirmatn,sans-serif;margin-bottom:8px}
+.texra-emoji-search:focus{border-color:#24a1de}
+.texra-emoji-categories{display:flex;gap:4px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.texra-emoji-categories button{flex:0 0 32px;width:32px!important;height:32px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:inherit;font-size:17px!important}
+.texra-emoji-categories button.active{background:#24a1de25!important;outline:1px solid #24a1de70}
+.texra-emoji-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;max-height:230px;overflow:auto}
+.texra-emoji-grid button{width:100%!important;height:38px!important;border:0!important;border-radius:8px!important;background:transparent!important;font-size:23px!important}
+.texra-emoji-grid button:hover{background:#ffffff16!important}
+.texra-media-empty{min-height:185px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 16px;color:inherit}
+.texra-media-empty-icon{font-size:38px;margin-bottom:8px}
+.texra-media-empty strong{font-size:13px}
+.texra-media-empty p{max-width:260px;margin:7px 0 13px;color:#9eb3c7;font:11px/1.9 Vazirmatn,sans-serif}
+.texra-media-empty button{height:38px!important;width:auto!important;padding:0 17px!important;border:0!important;border-radius:10px!important;background:#168bd0!important;color:#fff!important;font:600 11px Vazirmatn,sans-serif!important}
+@media(max-width:520px){.composer-emoji-menu{width:calc(100vw - 26px);max-width:none;max-height:55vh}.texra-emoji-grid{grid-template-columns:repeat(7,minmax(0,1fr));max-height:190px}}
+html:not([data-texra-theme="dark"]) .composer-emoji-menu{background:rgba(249,253,250,.98)!important;border-color:#dbe9dc!important;color:#213629!important;box-shadow:0 14px 35px rgba(35,75,43,.2)!important}
+html:not([data-texra-theme="dark"]) .texra-emoji-search{background:#edf5ee;color:#243b2b;border-color:#d5e5d7}
+html:not([data-texra-theme="dark"]) .texra-media-tabs{background:#eaf2eb}
+html:not([data-texra-theme="dark"]) .texra-media-tabs button{color:#64806a!important}
+html:not([data-texra-theme="dark"]) .texra-media-empty p{color:#6e8873}
