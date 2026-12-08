@@ -2082,11 +2082,12 @@ $('messageForm').addEventListener('submit',async event=>{
   if(!chat.messages.some(item=>String(item.id)===String(sentMessage.id))){
    chat.messages.push({id:sentMessage.id,conversation_id:chat.id,sender_id:currentUser.id,body:value,created_at:confirmedAt,mine:true,read:false});
   }
-  chat.hasMessages=true;chat.messagesLoaded=false;chat.preview=value;chat.time=faTime(confirmedAt);
+  chat.hasMessages=true;chat.messagesLoaded=true;chat.preview=value;chat.time=faTime(confirmedAt);
   input.value='';resizeMessageInput();void stopOwnTypingBroadcast();replyTarget=null;$('replyPreview').classList.remove('show');
   if(activeConversation()?.id===chat.id)renderMessages();
   renderChats();
-  try{await loadMessages(chat.id)}catch(loadError){console.error('[TEXRA] Message sent, but history refresh failed:',loadError);if(activeConversation()?.id===chat.id)renderMessages()}
+  // The INSERT is already committed. The active-chat Realtime subscription refreshes
+  // server state; avoid a second full history fetch on the send path.
   input.focus({preventScroll:true});
  }catch(error){alert('پیام ارسال نشد: '+(error?.message||'خطای ناشناخته'))}
  finally{messageSending=false;if(submitButton)submitButton.disabled=false}
