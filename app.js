@@ -1957,7 +1957,24 @@ function renderTexraEmojis(){
  const active=document.querySelector('[data-emoji-category].active')?.dataset.emojiCategory||'recent';
  const term=(search?.value||'').trim();
  let list=active==='recent'?(texraRecentEmojis.length?texraRecentEmojis:TEXRA_EMOJI_SETS.recent):(TEXRA_EMOJI_SETS[active]||[]);
- if(term)list=[...new Set(Object.values(TEXRA_EMOJI_SETS).flat())].filter(e=>e.includes(term));
+ if(term){
+  const words={
+   'خنده':['😀','😃','😄','😁','😆','😅','😂','🤣','🥲','🥹','😹'],'خوشحال':['😀','😃','😄','😊','🥰','😍','🥳'],
+   'عشق':['❤️','🧡','💛','💚','💙','💜','💕','💞','💓','💗','💖','💘','💝','🥰','😍','😘'],
+   'قلب':['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','💕','💞','💓','💗','💖'],
+   'گریه':['😢','😭','🥹','😿'],'ناراحت':['😔','🙁','☹️','😢','😭','😞','🥺'],'عصبانی':['😡','😠','🤬','👿'],
+   'بوس':['😘','😗','😙','😚','💋'],'خواب':['😴','🥱','😪'],'آتش':['🔥'],'گل':['🌹','🌷','🌻','🌺','🌸','💐'],
+   'حیوان':['🐶','🐱','🐻','🐼','🦊','🐸','🦁','🐯'],'سگ':['🐶','🐕'],'گربه':['🐱','🐈','😺','😸','😹'],
+   'غذا':['🍕','🍔','🍟','🍎','🍉','🍓','🍰','🍦'],'قهوه':['☕'],'ماشین':['🚗','🚕','🚙'],
+   'هواپیما':['✈️','🛫','🛬'],'موسیقی':['🎵','🎶','🎧','🎤','🎸'],'بازی':['🎮','🕹️','🎲'],
+   'مبارک':['🎉','🎊','🎂','🎁'],'تایید':['👍','👌','✅','☑️','✔️'],'نه':['👎','❌','🙅'],
+   'دست':['👋','👏','🙏','👍','👎','🤝','🫶'],'پول':['💵','💶','💷','💴','💰','💳']
+  };
+  const key=term.toLocaleLowerCase('fa');
+  const all=[...new Set(Object.values(TEXRA_EMOJI_SETS).flat())];
+  const matched=Object.entries(words).filter(([name])=>name.includes(key)||key.includes(name)).flatMap(([,items])=>items);
+  list=term.length<=3?all.filter(e=>e.includes(term)):([...new Set(matched)].length?[...new Set(matched)]:all.filter(e=>e.includes(term)));
+ }
  grid.replaceChildren();
  list.forEach(emoji=>{const b=document.createElement('button');b.type='button';b.dataset.emoji=emoji;b.textContent=emoji;b.setAttribute('aria-label',emoji);grid.append(b)});
 }
