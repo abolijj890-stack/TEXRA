@@ -4041,3 +4041,23 @@ html:not([data-texra-theme="dark"]) .texra-media-empty p{color:#6e8873}
   border:0!important;
   flex:0 0 0!important;
 }
+
+/* TEXRA local sticker packs */
+.texra-sticker-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}
+.texra-sticker-toolbar>div:first-child{display:flex;flex-direction:column;gap:3px}
+.texra-sticker-toolbar strong{font:700 12px Vazirmatn,sans-serif}
+.texra-sticker-toolbar small{font:10px Vazirmatn,sans-serif;color:#9eb3c7}
+.texra-sticker-actions{display:flex;gap:5px}
+.texra-sticker-actions button{border:0!important;border-radius:9px!important;padding:7px 9px!important;background:#168bd0!important;color:#fff!important;font:600 10px Vazirmatn,sans-serif!important;white-space:nowrap}
+.texra-sticker-packs{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 9px;scrollbar-width:none}
+.texra-sticker-pack{flex:0 0 auto;width:auto!important;height:31px!important;padding:0 12px!important;border:1px solid #ffffff20!important;border-radius:18px!important;background:#ffffff09!important;color:inherit!important;font:500 10px Vazirmatn,sans-serif!important}
+.texra-sticker-pack.active{background:#24a1de!important;border-color:#24a1de!important;color:#fff!important}
+.texra-sticker-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:230px;overflow:auto;padding:2px}
+.texra-sticker-card{position:relative;min-width:0;aspect-ratio:1;border-radius:12px;background:#ffffff0b;border:1px solid #ffffff12;overflow:hidden}
+.texra-sticker-send{width:100%!important;height:100%!important;padding:5px!important;border:0!important;border-radius:0!important;background:transparent!important;display:grid;place-items:center}
+.texra-sticker-send img{display:block;width:100%;height:100%;object-fit:contain}
+.texra-sticker-delete{position:absolute;top:3px;right:3px;width:21px!important;height:21px!important;border:0!important;border-radius:50%!important;background:#d94848!important;color:#fff!important;font:15px/1 sans-serif!important;opacity:.92}
+.texra-sticker-empty{grid-column:1/-1;min-height:110px;display:grid;place-items:center;text-align:center;padding:12px;color:#9eb3c7;font:11px/1.9 Vazirmatn,sans-serif}
+html:not([data-texra-theme="dark"]) .texra-sticker-toolbar small,html:not([data-texra-theme="dark"]) .texra-sticker-empty{color:#718a76}
+html:not([data-texra-theme="dark"]) .texra-sticker-pack{background:#edf5ee!important;border-color:#dbe8dc!important;color:#4f6c55!important}
+html:not([data-texra-theme="dark"]) .texra-sticker-card{background:#edf4ee;border-color:#dbe8dc}
