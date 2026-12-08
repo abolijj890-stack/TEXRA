@@ -2671,6 +2671,81 @@ $('cancelReply').addEventListener('click',()=>{replyTarget=null;$('replyPreview'
 renderChats();
 
 
+/* TEXRA local backup: excludes authentication/session credentials. */
+const TEXRA_BACKUP_VERSION=1;
+function texraBackupAllowedKey(key){
+ return key==='texra-theme'||key==='texra_wallpaper'||key==='texra-preview'||key==='texra-motion'||key==='texra-active-account'||/^texra-(draft|muted-channel|muted|contacts|contact-details|account-meta)-(main|second|[^]+)$/.test(key);
+}
+function texraBytesToBase64(bytes){
+ let binary='';const chunk=0x8000;
+ for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+chunk,bytes.length)));
+ return btoa(binary);
+}
+async function texraBlobToBase64(blob){return texraBytesToBase64(new Uint8Array(await blob.arrayBuffer()))}
+async function exportTexraLocalBackup(){
+ const status=$('texraBackupStatus'),button=$('texraBackupExport');
+ try{
+  if(status)status.textContent='در حال آماده‌سازی فایل پشتیبان…';
+  if(button)button.disabled=true;
+  const local={};
+  for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&texraBackupAllowedKey(key))local[key]=localStorage.getItem(key)}
+  const db=await openTexraStickerDb();
+  const records=await new Promise((resolve,reject)=>{const tx=db.transaction('items','readonly'),req=tx.objectStore('items').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});
+  db.close();
+  const stickers=[];
+  for(const item of records){
+   if(!item||!['pack','sticker'].includes(item.kind))continue;
+   const clean={id:String(item.id||''),kind:item.kind,name:String(item.name||'').slice(0,100),createdAt:Number(item.createdAt)||0};
+   if(item.packId)clean.packId=String(item.packId);
+   if(item.blob instanceof Blob)clean.blob={type:item.blob.type||'application/octet-stream',data:await texraBlobToBase64(item.blob)};
+   stickers.push(clean);
+  }
+  const payload={app:'TEXRA',backupVersion:TEXRA_BACKUP_VERSION,createdAt:new Date().toISOString(),local,stickers};
+  const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='TEXRA-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  if(status)status.textContent='فایل پشتیبان ساخته شد. آن را در جای امن نگه دار.';
+ }catch(error){console.error('TEXRA backup export:',error);if(status)status.textContent='ساخت پشتیبان ناموفق بود. فضای ذخیره‌سازی را بررسی کن.'}
+ finally{if(button)button.disabled=false}
+}
+async function importTexraLocalBackup(file){
+ const status=$('texraBackupStatus');
+ if(!file)return;
+ try{
+  if(file.size>35*1024*1024)throw new Error('فایل پشتیبان بیش از حد بزرگ است.');
+  const payload=JSON.parse(await file.text());
+  if(payload?.app!=='TEXRA'||payload?.backupVersion!==TEXRA_BACKUP_VERSION||!payload.local||typeof payload.local!=='object'||!Array.isArray(payload.stickers))throw new Error('ساختار فایل پشتیبان معتبر نیست.');
+  if(!confirm('اطلاعات محلی موجود با اطلاعات فایل پشتیبان ادغام می‌شوند. ادامه می‌دهی؟'))return;
+  if(status)status.textContent='در حال بازیابی اطلاعات…';
+  for(const [key,value] of Object.entries(payload.local)){
+   if(texraBackupAllowedKey(key)&&typeof value==='string')localStorage.setItem(key,value);
+  }
+  const db=await openTexraStickerDb();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('items','readwrite'),store=tx.objectStore('items');
+   for(const item of payload.stickers){
+    if(!item||!['pack','sticker'].includes(item.kind)||typeof item.id!=='string'||!item.id||item.id.length>160)continue;
+    const record={id:item.id,kind:item.kind,name:String(item.name||'').slice(0,100),createdAt:Number(item.createdAt)||Date.now()};
+    if(item.kind==='sticker'){
+     if(!item.blob||typeof item.blob.data!=='string'||item.blob.data.length>12*1024*1024)continue;
+     const binary=atob(item.blob.data),bytes=new Uint8Array(binary.length);
+     for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+     record.blob=new Blob([bytes],{type:String(item.blob.type||'image/png').slice(0,100)});
+     record.packId=String(item.packId||'default');
+    }
+    store.put(record);
+   }
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('بازیابی ناموفق بود.'));
+  });
+  db.close();
+  if(status)status.textContent='بازیابی انجام شد. برای اعمال همه تنظیمات، TEXRA را یک‌بار ببند و دوباره باز کن.';
+ }catch(error){console.error('TEXRA backup import:',error);if(status)status.textContent=error.message==='فایل پشتیبان بیش از حد بزرگ است.'?error.message:'خواندن یا بازیابی فایل پشتیبان ناموفق بود.'}
+}
+$('texraBackupExport')?.addEventListener('click',exportTexraLocalBackup);
+$('texraBackupImport')?.addEventListener('click',()=>$('texraBackupFile')?.click());
+$('texraBackupFile')?.addEventListener('change',async event=>{const file=event.target.files?.[0];await importTexraLocalBackup(file);event.target.value=''});
+
 /* Telegram-inspired profile and settings interactions */
 (function initTelegramInspiredUI(){
  const applyTheme=(theme)=>{
