@@ -139,13 +139,15 @@
       <div class="texra-emoji-grid" id="texraEmojiGrid"></div>
      </section>
      <section class="texra-media-pane" data-media-pane="stickers">
-      <div class="texra-media-empty"><div class="texra-media-empty-icon">🎭</div><strong>استیکرهای TEXRA</strong><p>می‌توانی تصویر استیکر دلخواهت را از گوشی انتخاب و در گفتگو ارسال کنی.</p><button type="button" id="texraChooseSticker">انتخاب استیکر از گوشی</button></div>
+      <div class="texra-sticker-toolbar"><div><strong>پک‌های استیکر من</strong><small>پک‌ها روی همین دستگاه ذخیره می‌شوند</small></div><div class="texra-sticker-actions"><button type="button" id="texraAddStickerPack">＋ پک جدید</button><button type="button" id="texraChooseSticker">＋ استیکر</button></div></div>
+      <nav class="texra-sticker-packs" id="texraStickerPacks" aria-label="پک‌های استیکر"></nav>
+      <div class="texra-sticker-grid" id="texraStickerGrid"><div class="texra-sticker-empty">در حال بارگذاری پک‌ها…</div></div>
      </section>
      <section class="texra-media-pane" data-media-pane="gifs">
       <div class="texra-media-empty"><div class="texra-media-empty-icon">🎬</div><strong>GIFهای متحرک</strong><p>فایل GIF یا ویدیوی کوتاهت را انتخاب کن تا در گفتگو ارسال شود.</p><button type="button" id="texraChooseGif">انتخاب GIF از گوشی</button></div>
      </section>
     </div>
-    <input id="texraStickerInput" type="file" accept="image/webp,image/png,image/jpeg,image/gif" hidden style="display:none!important">
+    <input id="texraStickerInput" type="file" accept="image/webp,image/png,image/jpeg,image/gif" multiple hidden style="display:none!important">
     <input id="texraGifInput" type="file" accept="image/gif,image/webp,video/mp4" hidden style="display:none!important">
    </form>
   <div class="channel-subscriber-dock" id="channelSubscriberDock" hidden>
