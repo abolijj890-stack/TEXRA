@@ -990,7 +990,7 @@ function openUserReportSheet(target){
 }
 function closeUserReportSheet(){ $('userReportOverlay')?.classList.remove('show');pendingReportTarget=null;applyBottomNavVisibility() }
 function closeChatOptions(){$('chatOptionsOverlay').classList.remove('show');applyBottomNavVisibility()}
-function openChatOptions(){const chat=activeConversation();if(!chat)return alert('اول یک گفتگو را باز کن.');const actions=$('chatOptionsOverlay').querySelectorAll('[data-chat-action]');actions.forEach(button=>{button.hidden=chat.type==='saved'&&button.dataset.chatAction!=='close'});$('chatOptionsOverlay').querySelector('[data-chat-action="reportConversation"]')?.classList.toggle('hidden',!['groups','channels'].includes(chat.type));$('chatOptionsOverlay').classList.add('show');applyBottomNavVisibility()}
+function openChatOptions(){const chat=activeConversation();if(!chat)return alert('اول یک گفتگو را باز کن.');const actions=$('chatOptionsOverlay').querySelectorAll('[data-chat-action]');actions.forEach(button=>{const hide=chat.type==='saved'&&button.dataset.chatAction!=='close';button.hidden=hide;button.classList.toggle('hidden',hide)});$('chatOptionsOverlay').querySelector('[data-chat-action="reportConversation"]')?.classList.toggle('hidden',!['groups','channels'].includes(chat.type));$('chatOptionsOverlay').classList.add('show');applyBottomNavVisibility()}
 async function handleChatAction(action){
  const chat=activeConversation();if(!chat)return;closeChatOptions();
  if(action==='close')return;
