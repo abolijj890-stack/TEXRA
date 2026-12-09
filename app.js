@@ -457,6 +457,7 @@ async function loadTexraStories(){
 }
 function renderChatStoryStack(){
  const stack=$('chatStoryStack');if(!stack)return;stack.replaceChildren();
+ const storyBar=stack.closest('.texra-stories-bar');storyBar?.style.setProperty('display','none','important');
  if(!currentUser?.id)return;
  const own=texraStoryGroups.find(g=>g.user_id===currentUser.id);
  const ownProfile=texraOwnProfileCache?.userId===currentUser.id?texraOwnProfileCache.profile:null;
@@ -481,6 +482,7 @@ function renderChatStoryStack(){
   const label=document.createElement('span');label.className='texra-story-label';label.textContent=group.name;item.append(label);
   stack.append(item);
  });
+ storyBar?.style.setProperty('display',stack.childElementCount?'flex':'none','important');
 }
 function openTexraStoryGroup(userId){
  const index=texraStoryGroups.findIndex(g=>g.user_id===userId);
