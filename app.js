@@ -2564,7 +2564,13 @@ async function createGroupOrChannel(kind){
  }
  render();overlay.classList.add('show');applyBottomNavVisibility();
 }
-$('newChatBtn').addEventListener('click',openTexraStoryComposer);
+$('newChatBtn').addEventListener('click',()=>{
+ const choice=prompt('شروع گفتگوی جدید:\\n1 - گفتگوی خصوصی\\n2 - ساخت گروه\\n3 - ساخت کانال\\n\\nشماره را وارد کن:');
+ if(choice==='2'){createGroupOrChannel('group');return}
+ if(choice==='3'){createGroupOrChannel('channel');return}
+ renderContacts();setMainScreen('contacts');$('contactSearch').focus();
+});
+$('storyCameraBtn').addEventListener('click',openTexraStoryComposer);
 
 async function openSavedMessages(){
  closeUtility();
