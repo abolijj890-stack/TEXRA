@@ -593,14 +593,14 @@ html[data-texra-theme="light"] #app>.conversation .composer textarea{color:#1721
 @media(max-width:850px){
  #dashboardPanel>.story-camera,
  #dashboardPanel>.new-chat{
-  width:50px!important;height:50px!important;min-width:50px!important;
-  min-height:50px!important;max-width:50px!important;max-height:50px!important;
-  right:18px!important;
+  width:42px!important;height:42px!important;min-width:42px!important;
+  min-height:42px!important;max-width:42px!important;max-height:42px!important;
+  right:16px!important;
  }
- #dashboardPanel>.story-camera{bottom:calc(120px + env(safe-area-inset-bottom))!important}
- #dashboardPanel>.story-camera svg{width:23px!important;height:23px!important}
+ #dashboardPanel>.story-camera{bottom:calc(100px + env(safe-area-inset-bottom))!important}
+ #dashboardPanel>.story-camera svg{width:20px!important;height:20px!important}
  #dashboardPanel>.new-chat{
-  bottom:calc(62px + env(safe-area-inset-bottom))!important;
-  font-size:30px!important;
+  bottom:calc(42px + env(safe-area-inset-bottom))!important;
+  font-size:25px!important;
  }
 }
