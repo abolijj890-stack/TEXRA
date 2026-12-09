@@ -460,7 +460,8 @@ function renderChatStoryStack(){
  if(!currentUser?.id)return;
  const own=texraStoryGroups.find(g=>g.user_id===currentUser.id);
  const ownProfile=texraOwnProfileCache?.userId===currentUser.id?texraOwnProfileCache.profile:null;
- const ownItem=document.createElement('div');ownItem.className='texra-story-item texra-story-own-item';
+ if(own?.stories?.length){
+  const ownItem=document.createElement('div');ownItem.className='texra-story-item texra-story-own-item';
  const ownWrap=document.createElement('div');ownWrap.className='texra-story-own-wrap';
  const ownChip=document.createElement('button');ownChip.type='button';ownChip.className='chat-story-avatar texra-story-own'+(own?.stories?.length?' texra-story-unseen':' texra-story-empty');ownChip.title=own?.stories?.length?'استوری من':'افزودن استوری';ownChip.setAttribute('aria-label',own?.stories?.length?'مشاهده استوری من':'افزودن استوری');
  fillChatAvatar(ownChip,{name:ownProfile?.display_name||'من',avatarUrl:own?.avatarUrl||ownProfile?.avatar_url||null,otherUserId:currentUser.id});
@@ -469,6 +470,7 @@ function renderChatStoryStack(){
  const add=document.createElement('button');add.type='button';add.className='texra-story-add';add.textContent='+';add.title='افزودن استوری';add.setAttribute('aria-label','افزودن استوری');add.addEventListener('click',openTexraStoryComposer);ownWrap.append(add);
  ownItem.append(ownWrap);
  const ownLabel=document.createElement('span');ownLabel.className='texra-story-label';ownLabel.textContent='استوری من';ownItem.append(ownLabel);stack.append(ownItem);
+ }
  texraStoryGroups.filter(g=>g.user_id!==currentUser.id&&g.stories?.length).slice(0,20).forEach(group=>{
   const item=document.createElement('div');item.className='texra-story-item';
   const chip=document.createElement('button');chip.type='button';chip.className='chat-story-avatar '+(group.stories.some(story=>!texraStorySeenIds.has(story.id))?'texra-story-unseen':'texra-story-seen');
@@ -552,10 +554,6 @@ async function deleteCurrentTexraStory(){
  const refreshed=texraStoryGroups.find(g=>g.user_id===currentUser.id);texraStoryViewerGroupIndex=texraStoryGroups.indexOf(refreshed);texraStoryViewerStoryIndex=Math.min(texraStoryViewerStoryIndex,refreshed.stories.length-1);void renderTexraStoryViewer();
 }
 
-function renderChatStoryStack(){
- const stack=$('chatStoryStack');if(!stack)return;stack.replaceChildren();
- chats.slice(0,4).forEach((chat,index)=>{const chip=document.createElement('button');chip.type='button';chip.className='chat-story-avatar';chip.title=chat.name||'گفتگو';chip.setAttribute('aria-label','باز کردن گفتگوی '+(chat.name||''));fillChatAvatar(chip,chat);chip.addEventListener('click',()=>openChat(chat.id));stack.append(chip)});
-}
 function renderChats(){
  const query=$('searchInput').value.trim().toLowerCase();publicChannelSearchToken++;$('chatList').innerHTML='';let visibleCount=0;
  renderChatStoryStack();
@@ -2778,7 +2776,7 @@ function applyBottomNavVisibility(){
  const show=!!app&&!app.classList.contains('hidden')&&(onAllowedRoot||ownProfileRoot)&&!anySecondaryPage&&!chatOpen;
  nav.style.setProperty('display',show?'grid':'none','important');
 }
-function setMainScreen(screen){const chatMode=screen==='chats';$('app').dataset.mainScreen=screen;$('chatList').style.display=chatMode?'block':'none';$('chatTop').style.display=chatMode?'block':'none';$('newChatBtn').style.display=chatMode?'block':'none';$('contactsScreen').classList.toggle('active',screen==='contacts');$('settingsScreen').classList.toggle('active',screen==='settings');document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));applyBottomNavVisibility()}
+function setMainScreen(screen){const chatMode=screen==='chats';$('app').dataset.mainScreen=screen;$('dashboardPanel')?.querySelector('.texra-stories-bar')?.style.setProperty('display',chatMode?'flex':'none','important');$('chatList').style.display=chatMode?'block':'none';$('chatTop').style.display=chatMode?'block':'none';$('newChatBtn').style.display=chatMode?'block':'none';$('contactsScreen').classList.toggle('active',screen==='contacts');$('settingsScreen').classList.toggle('active',screen==='settings');document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));applyBottomNavVisibility()}
 async function migrateLegacyContactsToCloud(){
  if(!currentUser?.id)return true;
  let ids=[],details={};
