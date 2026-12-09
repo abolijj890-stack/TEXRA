@@ -4194,6 +4194,8 @@ html:not([data-texra-theme="dark"]) .texra-sticker-card{background:#edf4ee;borde
 .texra-emoji-grid button.emoji-native-fallback{font-family:inherit!important;font-size:27px!important}
 
 /* TEXRA story tray — Soroush-style layout, isolated from chat list */
+#app:not([data-main-screen="chats"]) #dashboardPanel>.texra-stories-bar{display:none!important}
+
 #dashboardPanel>.texra-stories-bar{
  flex:0 0 auto!important;width:100%!important;min-height:126px!important;
  display:flex!important;align-items:center!important;box-sizing:border-box!important;
