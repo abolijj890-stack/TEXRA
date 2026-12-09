@@ -320,6 +320,7 @@ function connectTexraRealtime(userId,forceReconnect=false){
    scheduleRealtimeSync();
   })
   .on('postgres_changes',{event:'*',schema:'public',table:'texra_stories'},()=>{void loadTexraStories()})
+  .on('postgres_changes',{event:'*',schema:'public',table:'texra_story_views'},()=>{void loadTexraStories().then(()=>{if($('texraStoryViewer')?.classList.contains('show'))void renderTexraStoryViewer()})})
   .on('postgres_changes',{event:'*',schema:'public',table:'conversations'},payload=>{
    const conversationId=payload.new?.id||payload.old?.id;
    if(conversationId&&chats.some(chat=>chat.id===conversationId))scheduleRealtimeSync();
@@ -351,6 +352,7 @@ function fillChatAvatar(el,chat){
 }
 
 let texraStoryGroups=[];
+let texraStoryLoadedForUser=null;
 let texraStorySeenIds=new Set();
 let texraStoryPendingFile=null;
 let texraStoryPreviewUrl=null;
@@ -429,14 +431,18 @@ async function publishTexraStory(){
 }
 async function loadTexraStories(){
  if(!currentUser?.id)return;
+ const requestedUserId=currentUser.id;
+ if(texraStoryLoadedForUser!==requestedUserId){texraStoryGroups=[];texraStorySeenIds.clear();texraStoryLoadedForUser=requestedUserId;renderChatStoryStack()}
  ensureTexraStoryUI();
  const {data:rows,error}=await client.from('texra_stories').select('id,user_id,media_path,media_type,caption,audience,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(200);
+ if(currentUser?.id!==requestedUserId)return;
  if(error){console.warn('[TEXRA Stories] load failed:',error.message);renderChatStoryStack();return}
  const allRows=rows||[],ids=allRows.map(x=>x.id),userIds=[...new Set(allRows.map(x=>x.user_id))];
  const [{data:profiles,error:profileError},{data:views,error:viewError}]=await Promise.all([
   userIds.length?client.from('texra_profiles').select('user_id,display_name,username,avatar_url').in('user_id',userIds):Promise.resolve({data:[],error:null}),
   ids.length?client.from('texra_story_views').select('story_id,viewer_id,viewed_at').in('story_id',ids):Promise.resolve({data:[],error:null})
  ]);
+ if(currentUser?.id!==requestedUserId)return;
  if(profileError)console.warn('[TEXRA Stories] profile names unavailable:',profileError.message);
  if(viewError)console.warn('[TEXRA Stories] view states unavailable:',viewError.message);
  const profileMap=new Map((profiles||[]).map(p=>[p.user_id,p]));
@@ -476,6 +482,7 @@ function openTexraStoryGroup(userId){
  void renderTexraStoryViewer();
 }
 function closeTexraStoryViewer(){
+ texraStoryRenderToken++;
  $('texraStoryViewer')?.classList.remove('show');
  $('texraStoryViewersPanel')?.classList.add('hidden');
  const stage=$('texraStoryStage');if(stage){stage.querySelectorAll('video').forEach(v=>v.pause());stage.replaceChildren()}
@@ -485,7 +492,6 @@ async function renderTexraStoryViewer(){
  const token=++texraStoryRenderToken;
  $('texraStoryOwnerName').textContent=group.name;
  $('texraStoryCreatedAt').textContent=new Date(story.created_at).toLocaleString('fa-IR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
- $('texraStoryCaption').value=$('texraStoryCaption').value;
  $('texraStoryViewerCaption').textContent=story.caption||'';
  $('texraStoryDeleteBtn').classList.toggle('hidden',group.user_id!==currentUser.id);
  $('texraStoryViewersBtn').classList.toggle('hidden',group.user_id!==currentUser.id);
