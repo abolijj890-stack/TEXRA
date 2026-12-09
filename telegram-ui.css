@@ -4251,3 +4251,5 @@ html[data-texra-theme="dark"] #dashboardPanel>.texra-stories-bar{--texra-story-a
 html:not([data-texra-theme="dark"]) #dashboardPanel>.texra-stories-bar{--texra-story-avatar-border:#fff;--texra-story-tray-bg:#fff;--texra-story-label-color:#242424}
 /* Owner badge: retain the exact verified-burst silhouette, recolor the entire mark black. */
 #app .verified-mark.texra-owner-verified-badge{background:#080808!important;background-color:#080808!important;background-image:none!important;box-shadow:0 2px 8px #0004!important;}
+/* Profile modal is outside #app, so explicitly keep the owner's full badge black there too. */
+#profileModal .verified-mark.texra-owner-verified-badge{background:#080808!important;background-color:#080808!important;background-image:none!important;box-shadow:0 2px 8px #0004!important;}
