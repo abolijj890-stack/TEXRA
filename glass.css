@@ -597,10 +597,10 @@ html[data-texra-theme="light"] #app>.conversation .composer textarea{color:#1721
   min-height:30px!important;max-width:30px!important;max-height:30px!important;
   right:16px!important;
  }
- #dashboardPanel>.story-camera{bottom:calc(82px + env(safe-area-inset-bottom))!important}
- #dashboardPanel>.story-camera svg{width:16px!important;height:16px!important}
- #dashboardPanel>.new-chat{
-  bottom:calc(42px + env(safe-area-inset-bottom))!important;
+ #dashboardPanel button#storyCameraBtn{bottom:calc(130px + env(safe-area-inset-bottom))!important}
+ #dashboardPanel button#storyCameraBtn svg{width:16px!important;height:16px!important}
+ #dashboardPanel button#newChatBtn{
+  bottom:calc(61px + env(safe-area-inset-bottom))!important;
   font-size:21px!important;
  }
 }
