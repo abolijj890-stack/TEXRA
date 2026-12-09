@@ -4194,6 +4194,12 @@ html:not([data-texra-theme="dark"]) .texra-sticker-card{background:#edf4ee;borde
 .texra-emoji-grid button.emoji-native-fallback{font-family:inherit!important;font-size:27px!important}
 
 /* TEXRA story tray — Soroush-style layout, isolated from chat list */
+#dashboardPanel>.texra-stories-bar:not(.has-stories){
+ display:none!important;flex:0 0 0!important;width:0!important;min-width:0!important;
+ height:0!important;min-height:0!important;max-height:0!important;
+ margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
+}
+
 #app:not([data-main-screen="chats"]) #dashboardPanel>.texra-stories-bar{display:none!important}
 
 #dashboardPanel>.texra-stories-bar{
