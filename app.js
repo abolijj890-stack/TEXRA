@@ -561,7 +561,7 @@ function renderChats(){
  renderChatStoryStack();
  chats.forEach((chat,index)=>{const matches=(chat.name||'').toLowerCase().includes(query)||(chat.preview||'').toLowerCase().includes(query);const filter=currentFilter==='all'||(currentFilter==='unread'&&chat.unread>0)||(currentFilter==='groups'&&chat.type==='groups')||(currentFilter==='channels'&&chat.type==='channels');if(!matches||!filter)return;visibleCount++;
  const b=document.createElement('button');b.className='chat-item'+(index===activeChat?' selected':'');b.innerHTML='<div class="chat-avatar" aria-hidden="true"></div><div class="chat-info"><div class="chat-title-line"><span class="chat-name"></span><span class="chat-kind"></span></div><span class="chat-preview"></span></div><div class="chat-meta"><span class="chat-time"></span><span class="unread"></span></div>';
- fillChatAvatar(b.querySelector('.chat-avatar'),chat);b.querySelector('.chat-name').textContent=chat.name||'گفتگو';if((chat.type==='personal'&&chat.isVerified)||(chat.type==='channels'&&chat.isChannelVerified))b.querySelector('.chat-title-line').insertBefore(createVerifiedBadge(),b.querySelector('.chat-kind'));b.querySelector('.chat-kind').textContent=chat.type==='groups'?'گروه':chat.type==='channels'?'کانال':chat.type==='saved'?'ذخیره‌شده':'';b.querySelector('.chat-preview').textContent=chat.preview||'هنوز پیامی ارسال نشده است';b.querySelector('.chat-time').textContent=chat.time||'';const badge=b.querySelector('.unread');if(chat.unread)badge.textContent=chat.unread;else badge.remove();b.addEventListener('click',()=>openChat(chat.id));$('chatList').appendChild(b);
+ fillChatAvatar(b.querySelector('.chat-avatar'),chat);b.querySelector('.chat-name').textContent=chat.name||'گفتگو';if(chat.type==='personal'&&isTexraOwnerAccount(chat.otherUserId))b.querySelector('.chat-title-line').insertBefore(createOwnerVerifiedBadge(),b.querySelector('.chat-kind'));else if((chat.type==='personal'&&chat.isVerified)||(chat.type==='channels'&&chat.isChannelVerified))b.querySelector('.chat-title-line').insertBefore(createVerifiedBadge(),b.querySelector('.chat-kind'));b.querySelector('.chat-kind').textContent=chat.type==='groups'?'گروه':chat.type==='channels'?'کانال':chat.type==='saved'?'ذخیره‌شده':'';b.querySelector('.chat-preview').textContent=chat.preview||'هنوز پیامی ارسال نشده است';b.querySelector('.chat-time').textContent=chat.time||'';const badge=b.querySelector('.unread');if(chat.unread)badge.textContent=chat.unread;else badge.remove();b.addEventListener('click',()=>openChat(chat.id));$('chatList').appendChild(b);
  });
  if(!visibleCount){const empty=document.createElement('div');empty.className='texra-empty-state';empty.innerHTML='<div class="texra-empty-orbit"><span>✦</span><b>T</b></div><strong>'+(chats.some(c=>c.type!=='personal'||c.hasMessages)?'گفتگویی پیدا نشد':'هنوز گفتگویی نداری')+'</strong><p>'+(chats.length?'عبارت جست‌وجو یا فیلتر دیگری را امتحان کن.':'برای شروع ارتباط، یک گفتگوی تازه بساز یا از بخش مخاطبین کسی را پیدا کن.')+'</p>';$('chatList').appendChild(empty);}
 }
@@ -686,7 +686,7 @@ function renderMessages(){
  const orderedMessageBubbles=[];
  area.querySelectorAll('.poll-card,.texra-upload-bubble').forEach(el=>el.remove());
  if(!chat){lastRenderedConversationId=null;lastRenderedMessagesSignature='no-active-chat';area.replaceChildren();$('activeName').textContent='گفتگوهای TEXRA';$('activeVerified')?.classList.add('hidden');$('activeAvatar').textContent='T';$('activeStatus').textContent='برای شروع، مخاطبی پیدا کن';return}
- $('activeName').textContent=chat.name;$('activeVerified')?.classList.toggle('hidden',!((chat.type==='personal'&&chat.isVerified)||(chat.type==='channels'&&chat.isChannelVerified)));fillChatAvatar($('activeAvatar'),chat);renderActiveChatStatus(chat);
+ $('activeName').textContent=chat.name;const activeBadge=$('activeVerified');const isOwnerChat=chat.type==='personal'&&isTexraOwnerAccount(chat.otherUserId);activeBadge?.classList.toggle('hidden',!((chat.type==='personal'&&chat.isVerified)||(chat.type==='channels'&&chat.isChannelVerified)));if(activeBadge){activeBadge.classList.toggle('texra-owner-verified-badge',isOwnerChat);activeBadge.innerHTML=isOwnerChat?ownerBadgeSvg():'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 12.4l3.1 3.1 6.7-7"/></svg>';}fillChatAvatar($('activeAvatar'),chat);renderActiveChatStatus(chat);
  /* Keep a single LTR grid so outgoing bubbles stay physically right and incoming bubbles left. */
  /* Use a vertical flex stack for message bubbles on every device. */
  area.style.setProperty('display','flex','important');
@@ -1418,6 +1418,8 @@ function isTexraOwnerAccount(userId){return userId===TEXRA_CREATOR_USER_ID;}
 function isTexraVerifiedUser(userId){return isTexraOwnerAccount(userId)||texraVerifiedUserIds.has(userId);}
 function isTexraSupportUsername(username){return String(username||'').trim().replace(/^@/,'').toLowerCase()===TEXRA_SUPPORT_USERNAME;}
 function createVerifiedBadge(){const badge=document.createElement('span');badge.className='verified-mark texra-verified-badge';badge.setAttribute('role','img');badge.setAttribute('aria-label','حساب تأییدشده');badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 12.4l3.1 3.1 6.7-7"/></svg>';return badge;}
+function ownerBadgeSvg(){return '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.2" fill="#101012" stroke="#d7ad52" stroke-width="2.2"/><circle cx="16" cy="16" r="10.8" fill="none" stroke="#8f6a27" stroke-width=".8"/><path d="M9.8 16.3l4.1 4.1 8.5-9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.2 7.2l.8 1.5 1.5.8-1.5.8-.8 1.5-.8-1.5-1.5-.8 1.5-.8zM26.8 21.8l.6 1.1 1.1.6-1.1.6-.6 1.1-.6-1.1-1.1-.6 1.1-.6z" fill="#e2bd69"/></svg>';}
+function createOwnerVerifiedBadge(){const badge=document.createElement('span');badge.className='verified-mark texra-verified-badge texra-owner-verified-badge';badge.setAttribute('role','img');badge.setAttribute('aria-label','مالک تأییدشده TEXRA');badge.innerHTML=ownerBadgeSvg();return badge;}
 let profileScrollBeforeEdit=0;
 async function openProfile(userId){
  let p,error;
@@ -1433,7 +1435,9 @@ async function openProfile(userId){
  const applyProfileVerification=()=>{
   const isVerified=isTexraVerifiedUser(p.user_id);
   $('profileVerified').classList.toggle('hidden',!(isVerified||isSupport));
-  $('profileVerified').setAttribute('aria-label',isSupport&&!isOwner?'حساب پشتیبانی رسمی':'حساب تأییدشده');
+  $('profileVerified').classList.toggle('texra-owner-verified-badge',isOwner);
+  $('profileVerified').innerHTML=isOwner?ownerBadgeSvg():'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 12.4l3.1 3.1 6.7-7"/></svg>';
+  $('profileVerified').setAttribute('aria-label',isOwner?'مالک تأییدشده TEXRA':isSupport?'حساب پشتیبانی رسمی':'حساب تأییدشده');
   $('ownerLabel').classList.toggle('hidden',!(isOwner||isSupport));
   $('ownerLabel').classList.toggle('support-label',isSupport&&!isOwner);
   if(isOwner)$('ownerLabel').textContent='مالک تکسرا';else if(isSupport)$('ownerLabel').textContent='پشتیبانی رسمی TEXRA';
