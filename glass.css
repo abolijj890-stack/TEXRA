@@ -591,16 +591,19 @@ html[data-texra-theme="light"] #app>.conversation .composer textarea{color:#1721
 
 /* Compact floating story and new-chat actions */
 @media(max-width:850px){
- #dashboardPanel>.story-camera,
- #dashboardPanel>.new-chat{
-  width:30px!important;height:30px!important;min-width:30px!important;
-  min-height:30px!important;max-width:30px!important;max-height:30px!important;
-  right:16px!important;
+ #dashboardPanel button#storyCameraBtn,
+ #dashboardPanel button#newChatBtn{
+  width:30px!important;height:30px!important;
+  min-width:30px!important;min-height:30px!important;
+  max-width:30px!important;max-height:30px!important;
+  right:16px!important;left:auto!important;
  }
- #dashboardPanel button#storyCameraBtn{bottom:calc(130px + env(safe-area-inset-bottom))!important}
+ #dashboardPanel button#storyCameraBtn{
+  bottom:calc(130px + env(safe-area-inset-bottom))!important;
+ }
  #dashboardPanel button#storyCameraBtn svg{width:16px!important;height:16px!important}
  #dashboardPanel button#newChatBtn{
   bottom:calc(61px + env(safe-area-inset-bottom))!important;
-  font-size:21px!important;
+  padding:0!important;font-size:21px!important;line-height:1!important;
  }
 }
