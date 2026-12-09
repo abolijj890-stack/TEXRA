@@ -460,12 +460,12 @@ function renderChatStoryStack(){
  if(!currentUser?.id)return;
  const own=texraStoryGroups.find(g=>g.user_id===currentUser.id);
  const ownProfile=texraOwnProfileCache?.userId===currentUser.id?texraOwnProfileCache.profile:null;
- const wrap=document.createElement('div');wrap.className='texra-story-own-wrap';
- const ownChip=document.createElement('button');ownChip.type='button';ownChip.className='chat-story-avatar texra-story-own';ownChip.title='استوری من';ownChip.setAttribute('aria-label','مشاهده استوری من');
- fillChatAvatar(ownChip,{name:ownProfile?.display_name||'من',avatarUrl:own?.avatarUrl||ownProfile?.avatar_url||null,otherUserId:currentUser.id});
- ownChip.addEventListener('click',()=>own?.stories?.length?openTexraStoryGroup(currentUser.id):openTexraStoryComposer());
- const add=document.createElement('button');add.type='button';add.className='texra-story-add';add.textContent='+';add.title='افزودن استوری';add.setAttribute('aria-label','افزودن استوری');add.addEventListener('click',openTexraStoryComposer);
- wrap.append(ownChip,add);stack.append(wrap);
+ if(own?.stories?.length){
+  const ownChip=document.createElement('button');ownChip.type='button';ownChip.className='chat-story-avatar texra-story-own';ownChip.title='استوری من';ownChip.setAttribute('aria-label','مشاهده استوری من');
+  fillChatAvatar(ownChip,{name:ownProfile?.display_name||'من',avatarUrl:own?.avatarUrl||ownProfile?.avatar_url||null,otherUserId:currentUser.id});
+  ownChip.addEventListener('click',()=>openTexraStoryGroup(currentUser.id));
+  stack.append(ownChip);
+ }
  texraStoryGroups.filter(g=>g.user_id!==currentUser.id).slice(0,8).forEach(group=>{
   const chip=document.createElement('button');chip.type='button';chip.className='chat-story-avatar '+(group.stories.some(story=>!texraStorySeenIds.has(story.id))?'texra-story-unseen':'texra-story-seen');
   chip.title=group.name;chip.setAttribute('aria-label','استوری '+group.name);
@@ -2564,12 +2564,7 @@ async function createGroupOrChannel(kind){
  }
  render();overlay.classList.add('show');applyBottomNavVisibility();
 }
-$('newChatBtn').addEventListener('click',()=>{
- const choice=prompt('شروع گفتگوی جدید:\\n1 - گفتگوی خصوصی\\n2 - ساخت گروه\\n3 - ساخت کانال\\n\\nشماره را وارد کن:');
- if(choice==='2'){createGroupOrChannel('group');return}
- if(choice==='3'){createGroupOrChannel('channel');return}
- renderContacts();setMainScreen('contacts');$('contactSearch').focus();
-});
+$('newChatBtn').addEventListener('click',openTexraStoryComposer);
 
 async function openSavedMessages(){
  closeUtility();
@@ -2829,7 +2824,7 @@ document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('c
  if(screen==='settings'){$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent;}
  setMainScreen(screen)
 }));
-$('focusSearchBtn').addEventListener('click',()=>$('searchInput').focus());$('settingsLogout').addEventListener('click',logout);
+$('settingsLogout').addEventListener('click',logout);
 function readTexraAccountMeta(slot){try{const raw=localStorage.getItem('texra-account-meta-'+slot);return raw?JSON.parse(raw):null}catch(e){return null}}
 function openTexraAccountManager(){
  const overlay=$('accountSwitchOverlay');if(!overlay)return;
