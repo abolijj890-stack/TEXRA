@@ -437,7 +437,7 @@ async function loadTexraStories(){
  const {data:rows,error}=await client.from('texra_stories').select('id,user_id,media_path,media_type,caption,audience,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(200);
  if(currentUser?.id!==requestedUserId)return;
  if(error){console.warn('[TEXRA Stories] load failed:',error.message);renderChatStoryStack();return}
- const allRows=rows||[],ids=allRows.map(x=>x.id),userIds=[...new Set(allRows.map(x=>x.user_id))];
+ const allRows=(rows||[]).filter(row=>row?.id&&row?.user_id&&row?.media_path&&row?.expires_at&&new Date(row.expires_at).getTime()>Date.now()),ids=allRows.map(x=>x.id),userIds=[...new Set(allRows.map(x=>x.user_id))];
  const [{data:profiles,error:profileError},{data:views,error:viewError}]=await Promise.all([
   userIds.length?client.from('texra_profiles').select('user_id,display_name,username,avatar_url').in('user_id',userIds):Promise.resolve({data:[],error:null}),
   ids.length?client.from('texra_story_views').select('story_id,viewer_id,viewed_at').in('story_id',ids):Promise.resolve({data:[],error:null})
