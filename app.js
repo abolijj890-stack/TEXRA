@@ -386,7 +386,7 @@ function ensureTexraStoryUI(){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('texraStoryViewersPanel').classList.contains('hidden'))$('texraStoryViewersPanel').classList.add('hidden');else{closeTexraStoryComposer();closeTexraStoryViewer()}}});
 }
 function prepareTexraStoryFile(file){
- const allowed=file.type.startsWith('image/')||['video/mp4','video/webm'].includes(file.type);
+ const allowed=['image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif','video/mp4','video/webm'].includes(file.type);
  if(!allowed){alert('فقط عکس یا ویدئوی MP4 و WebM قابل انتشار است.');return}
  if(file.size>15*1024*1024){alert('حجم فایل باید حداکثر ۱۵ مگابایت باشد.');return}
  texraStoryPendingFile=file;
@@ -415,7 +415,7 @@ async function publishTexraStory(){
  const button=$('texraStoryPublish');button.disabled=true;
  const status=$('texraStoryComposeStatus');status.textContent='در حال بارگذاری استوری…';
  const storyId=crypto.randomUUID();
- const extension=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm' })[file.type]||'bin';
+ const extension=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/heic':'heic','image/heif':'heif','video/mp4':'mp4','video/webm':'webm' })[file.type]||'bin';
  const path=currentUser.id+'/stories/'+storyId+'.'+extension;
  const audience=$('texraStoryAudience').value==='contacts'?'contacts':'everyone';
  try{
