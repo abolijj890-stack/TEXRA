@@ -686,7 +686,7 @@ function renderMessages(){
  const orderedMessageBubbles=[];
  area.querySelectorAll('.poll-card,.texra-upload-bubble').forEach(el=>el.remove());
  if(!chat){lastRenderedConversationId=null;lastRenderedMessagesSignature='no-active-chat';area.replaceChildren();$('activeName').textContent='گفتگوهای TEXRA';$('activeVerified')?.classList.add('hidden');$('activeAvatar').textContent='T';$('activeStatus').textContent='برای شروع، مخاطبی پیدا کن';return}
- $('activeName').textContent=chat.name;$('activeVerified')?.classList.toggle('hidden',!((chat.type==='personal'&&chat.isVerified)||(chat.type==='channels'&&chat.isChannelVerified)));$('activeAvatar').textContent=chat.avatar;renderActiveChatStatus(chat);
+ $('activeName').textContent=chat.name;$('activeVerified')?.classList.toggle('hidden',!((chat.type==='personal'&&chat.isVerified)||(chat.type==='channels'&&chat.isChannelVerified)));fillChatAvatar($('activeAvatar'),chat);renderActiveChatStatus(chat);
  /* Keep a single LTR grid so outgoing bubbles stay physically right and incoming bubbles left. */
  /* Use a vertical flex stack for message bubbles on every device. */
  area.style.setProperty('display','flex','important');
