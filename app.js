@@ -457,7 +457,7 @@ async function loadTexraStories(){
 }
 function renderChatStoryStack(){
  const stack=$('chatStoryStack');if(!stack)return;stack.replaceChildren();
- const storyBar=stack.closest('.texra-stories-bar');storyBar?.style.setProperty('display','none','important');
+ const storyBar=stack.closest('.texra-stories-bar');storyBar?.classList.remove('has-stories');
  if(!currentUser?.id)return;
  const own=texraStoryGroups.find(g=>g.user_id===currentUser.id);
  const ownProfile=texraOwnProfileCache?.userId===currentUser.id?texraOwnProfileCache.profile:null;
@@ -482,7 +482,7 @@ function renderChatStoryStack(){
   const label=document.createElement('span');label.className='texra-story-label';label.textContent=group.name;item.append(label);
   stack.append(item);
  });
- storyBar?.style.setProperty('display',stack.childElementCount?'flex':'none','important');
+ storyBar?.classList.toggle('has-stories',stack.childElementCount>0);
 }
 function openTexraStoryGroup(userId){
  const index=texraStoryGroups.findIndex(g=>g.user_id===userId);
@@ -2778,7 +2778,7 @@ function applyBottomNavVisibility(){
  const show=!!app&&!app.classList.contains('hidden')&&(onAllowedRoot||ownProfileRoot)&&!anySecondaryPage&&!chatOpen;
  nav.style.setProperty('display',show?'grid':'none','important');
 }
-function setMainScreen(screen){const chatMode=screen==='chats';$('app').dataset.mainScreen=screen;const storyStack=$('chatStoryStack');$('dashboardPanel')?.querySelector('.texra-stories-bar')?.style.setProperty('display',chatMode&&storyStack?.childElementCount>0?'flex':'none','important');$('chatList').style.display=chatMode?'block':'none';$('chatTop').style.display=chatMode?'block':'none';$('newChatBtn').style.display=chatMode?'block':'none';$('contactsScreen').classList.toggle('active',screen==='contacts');$('settingsScreen').classList.toggle('active',screen==='settings');document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));applyBottomNavVisibility()}
+function setMainScreen(screen){const chatMode=screen==='chats';$('app').dataset.mainScreen=screen;const storyStack=$('chatStoryStack');const storyBar=storyStack?.closest('.texra-stories-bar');storyBar?.classList.toggle('has-stories',chatMode&&storyStack.childElementCount>0);$('chatList').style.display=chatMode?'block':'none';$('chatTop').style.display=chatMode?'block':'none';$('newChatBtn').style.display=chatMode?'block':'none';$('contactsScreen').classList.toggle('active',screen==='contacts');$('settingsScreen').classList.toggle('active',screen==='settings');document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));applyBottomNavVisibility()}
 async function migrateLegacyContactsToCloud(){
  if(!currentUser?.id)return true;
  let ids=[],details={};
