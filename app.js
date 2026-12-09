@@ -319,6 +319,7 @@ function connectTexraRealtime(userId,forceReconnect=false){
   .on('postgres_changes',{event:'*',schema:'public',table:'conversation_members',filter:'user_id=eq.'+userId},()=>{
    scheduleRealtimeSync();
   })
+  .on('postgres_changes',{event:'*',schema:'public',table:'texra_stories'},()=>{void loadTexraStories()})
   .on('postgres_changes',{event:'*',schema:'public',table:'conversations'},payload=>{
    const conversationId=payload.new?.id||payload.old?.id;
    if(conversationId&&chats.some(chat=>chat.id===conversationId))scheduleRealtimeSync();
@@ -348,6 +349,197 @@ function fillChatAvatar(el,chat){
  if(chat.avatarUrl){const img=document.createElement('img');img.src=chat.avatarUrl;img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>{el.classList.remove('has-photo');el.style.setProperty('background',chatInitialColor(chat),'important');el.textContent=Array.from((chat.name||'T').trim())[0]||'T'};el.append(img);return}
  el.style.setProperty('background',chatInitialColor(chat),'important');el.textContent=Array.from((chat.name||'T').trim())[0]||'T';
 }
+
+let texraStoryGroups=[];
+let texraStorySeenIds=new Set();
+let texraStoryPendingFile=null;
+let texraStoryPreviewUrl=null;
+let texraStoryViewerGroupIndex=0;
+let texraStoryViewerStoryIndex=0;
+let texraStoryRenderToken=0;
+function ensureTexraStoryUI(){
+ if($('texraStoryComposer'))return;
+ const fileInput=document.createElement('input');
+ fileInput.type='file';fileInput.id='texraStoryFileInput';fileInput.accept='image/*,video/mp4,video/webm';fileInput.hidden=true;
+ document.body.append(fileInput);
+ const composer=document.createElement('div');composer.id='texraStoryComposer';composer.className='texra-story-overlay';
+ composer.innerHTML='<section class="texra-story-composer-card" role="dialog" aria-modal="true" aria-labelledby="texraStoryComposerTitle"><header><div><small>TEXRA STORIES</small><h2 id="texraStoryComposerTitle">انتشار استوری</h2></div><button type="button" id="texraStoryComposerClose" aria-label="بستن">×</button></header><div class="texra-story-compose-preview" id="texraStoryComposePreview"><span>پیش‌نمایش استوری</span></div><button type="button" class="texra-story-change-file" id="texraStoryChangeFile">انتخاب فایل دیگر</button><textarea id="texraStoryCaption" maxlength="300" rows="2" placeholder="یک توضیح کوتاه بنویس..."></textarea><label class="texra-story-audience-label" for="texraStoryAudience">چه کسانی استوری را ببینند؟</label><select id="texraStoryAudience"><option value="everyone">همه کاربران TEXRA</option><option value="contacts">فقط مخاطبان من</option></select><p id="texraStoryComposeStatus" role="status"></p><footer><button type="button" id="texraStoryCancel">انصراف</button><button type="button" id="texraStoryPublish">انتشار استوری</button></footer></section>';
+ document.body.append(composer);
+ const viewer=document.createElement('div');viewer.id='texraStoryViewer';viewer.className='texra-story-viewer';
+ viewer.innerHTML='<div class="texra-story-viewer-card"><div class="texra-story-progress" id="texraStoryProgress"></div><header><div class="texra-story-owner-avatar" id="texraStoryOwnerAvatar">T</div><div class="texra-story-owner-copy"><b id="texraStoryOwnerName">کاربر TEXRA</b><small id="texraStoryCreatedAt"></small></div><button type="button" id="texraStoryViewersBtn" class="texra-story-viewer-action">بازدیدها</button><button type="button" id="texraStoryDeleteBtn" class="texra-story-viewer-action danger">حذف</button><button type="button" id="texraStoryViewerClose" class="texra-story-viewer-close" aria-label="بستن">×</button></header><div class="texra-story-stage" id="texraStoryStage"></div><p class="texra-story-caption" id="texraStoryViewerCaption"></p><div class="texra-story-nav"><button type="button" id="texraStoryPrev" aria-label="استوری قبلی">‹</button><button type="button" id="texraStoryNext" aria-label="استوری بعدی">›</button></div><section class="texra-story-viewers-panel hidden" id="texraStoryViewersPanel"><div class="texra-story-viewers-head"><b>بازدیدکنندگان</b><button type="button" id="texraStoryViewersClose">×</button></div><div id="texraStoryViewersList"></div></section></div>';
+ document.body.append(viewer);
+ fileInput.addEventListener('change',()=>{const file=fileInput.files?.[0];if(file)prepareTexraStoryFile(file)});
+ $('texraStoryChangeFile').addEventListener('click',()=>fileInput.click());
+ $('texraStoryComposerClose').addEventListener('click',closeTexraStoryComposer);
+ $('texraStoryCancel').addEventListener('click',closeTexraStoryComposer);
+ $('texraStoryPublish').addEventListener('click',publishTexraStory);
+ composer.addEventListener('click',e=>{if(e.target===composer)closeTexraStoryComposer()});
+ $('texraStoryViewerClose').addEventListener('click',closeTexraStoryViewer);
+ $('texraStoryPrev').addEventListener('click',()=>moveTexraStory(-1));
+ $('texraStoryNext').addEventListener('click',()=>moveTexraStory(1));
+ $('texraStoryDeleteBtn').addEventListener('click',deleteCurrentTexraStory);
+ $('texraStoryViewersBtn').addEventListener('click',loadTexraStoryViewers);
+ $('texraStoryViewersClose').addEventListener('click',()=>$('texraStoryViewersPanel').classList.add('hidden'));
+ viewer.addEventListener('click',e=>{if(e.target===viewer)closeTexraStoryViewer()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('texraStoryViewersPanel').classList.contains('hidden'))$('texraStoryViewersPanel').classList.add('hidden');else{closeTexraStoryComposer();closeTexraStoryViewer()}}});
+}
+function prepareTexraStoryFile(file){
+ const allowed=file.type.startsWith('image/')||['video/mp4','video/webm'].includes(file.type);
+ if(!allowed){alert('فقط عکس یا ویدئوی MP4 و WebM قابل انتشار است.');return}
+ if(file.size>15*1024*1024){alert('حجم فایل باید حداکثر ۱۵ مگابایت باشد.');return}
+ texraStoryPendingFile=file;
+ if(texraStoryPreviewUrl)URL.revokeObjectURL(texraStoryPreviewUrl);
+ texraStoryPreviewUrl=URL.createObjectURL(file);
+ const preview=$('texraStoryComposePreview');preview.replaceChildren();
+ const media=document.createElement(file.type.startsWith('video/')?'video':'img');
+ media.src=texraStoryPreviewUrl;
+ if(media.tagName==='VIDEO'){media.controls=true;media.muted=true;media.playsInline=true}
+ else media.alt='پیش‌نمایش استوری';
+ preview.append(media);
+ $('texraStoryCaption').value='';
+ $('texraStoryComposeStatus').textContent='فایل آماده انتشار است.';
+ $('texraStoryComposer').classList.add('show');
+}
+function openTexraStoryComposer(){if(!currentUser?.id)return;ensureTexraStoryUI();$('texraStoryFileInput').value='';$('texraStoryFileInput').click()}
+function closeTexraStoryComposer(){
+ const overlay=$('texraStoryComposer');if(overlay)overlay.classList.remove('show');
+ if(texraStoryPreviewUrl){URL.revokeObjectURL(texraStoryPreviewUrl);texraStoryPreviewUrl=null}
+ texraStoryPendingFile=null;
+ const preview=$('texraStoryComposePreview');if(preview)preview.innerHTML='<span>پیش‌نمایش استوری</span>';
+ if($('texraStoryFileInput'))$('texraStoryFileInput').value='';
+}
+async function publishTexraStory(){
+ const file=texraStoryPendingFile;if(!file||!currentUser?.id)return;
+ const button=$('texraStoryPublish');button.disabled=true;
+ const status=$('texraStoryComposeStatus');status.textContent='در حال بارگذاری استوری…';
+ const storyId=crypto.randomUUID();
+ const extension=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm' })[file.type]||'bin';
+ const path=currentUser.id+'/stories/'+storyId+'.'+extension;
+ const audience=$('texraStoryAudience').value==='contacts'?'contacts':'everyone';
+ try{
+  const {error:uploadError}=await client.storage.from('texra-private-media').upload(path,file,{cacheControl:'3600',contentType:file.type,upsert:false});
+  if(uploadError)throw uploadError;
+  const {error:insertError}=await client.from('texra_stories').insert({id:storyId,user_id:currentUser.id,media_path:path,media_type:file.type.startsWith('video/')?'video':'image',caption:$('texraStoryCaption').value.trim().slice(0,300),audience});
+  if(insertError){await client.storage.from('texra-private-media').remove([path]);throw insertError}
+  closeTexraStoryComposer();
+  await loadTexraStories();
+  showProfileToast('استوری با موفقیت منتشر شد ✨');
+ }catch(error){console.error('[TEXRA Stories] publish failed:',error);status.textContent='انتشار انجام نشد: '+(error.message||'خطای نامشخص')}
+ finally{button.disabled=false}
+}
+async function loadTexraStories(){
+ if(!currentUser?.id)return;
+ ensureTexraStoryUI();
+ const {data:rows,error}=await client.from('texra_stories').select('id,user_id,media_path,media_type,caption,audience,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(200);
+ if(error){console.warn('[TEXRA Stories] load failed:',error.message);renderChatStoryStack();return}
+ const allRows=rows||[],ids=allRows.map(x=>x.id),userIds=[...new Set(allRows.map(x=>x.user_id))];
+ const [{data:profiles,error:profileError},{data:views,error:viewError}]=await Promise.all([
+  userIds.length?client.from('texra_profiles').select('user_id,display_name,username,avatar_url').in('user_id',userIds):Promise.resolve({data:[],error:null}),
+  ids.length?client.from('texra_story_views').select('story_id,viewer_id,viewed_at').in('story_id',ids):Promise.resolve({data:[],error:null})
+ ]);
+ if(profileError)console.warn('[TEXRA Stories] profile names unavailable:',profileError.message);
+ if(viewError)console.warn('[TEXRA Stories] view states unavailable:',viewError.message);
+ const profileMap=new Map((profiles||[]).map(p=>[p.user_id,p]));
+ texraStorySeenIds=new Set((views||[]).filter(v=>v.viewer_id===currentUser.id).map(v=>v.story_id));
+ const groups=new Map();
+ for(const row of allRows){
+  if(!groups.has(row.user_id)){const p=profileMap.get(row.user_id)||{};groups.set(row.user_id,{user_id:row.user_id,name:p.display_name||p.username||'کاربر TEXRA',username:p.username||'',avatarUrl:p.avatar_url||null,stories:[]})}
+  const group=groups.get(row.user_id);group.stories.push({...row,viewCount:(views||[]).filter(v=>v.story_id===row.id).length});
+ }
+ texraStoryGroups=[...groups.values()].sort((a,b)=>{if(a.user_id===currentUser.id)return -1;if(b.user_id===currentUser.id)return 1;return new Date(b.stories[b.stories.length-1].created_at)-new Date(a.stories[a.stories.length-1].created_at)});
+ renderChatStoryStack();
+}
+function renderChatStoryStack(){
+ const stack=$('chatStoryStack');if(!stack)return;stack.replaceChildren();
+ if(!currentUser?.id)return;
+ const own=texraStoryGroups.find(g=>g.user_id===currentUser.id);
+ const ownProfile=texraOwnProfileCache?.userId===currentUser.id?texraOwnProfileCache.profile:null;
+ const wrap=document.createElement('div');wrap.className='texra-story-own-wrap';
+ const ownChip=document.createElement('button');ownChip.type='button';ownChip.className='chat-story-avatar texra-story-own';ownChip.title='استوری من';ownChip.setAttribute('aria-label','مشاهده استوری من');
+ fillChatAvatar(ownChip,{name:ownProfile?.display_name||'من',avatarUrl:own?.avatarUrl||ownProfile?.avatar_url||null,otherUserId:currentUser.id});
+ ownChip.addEventListener('click',()=>own?.stories?.length?openTexraStoryGroup(currentUser.id):openTexraStoryComposer());
+ const add=document.createElement('button');add.type='button';add.className='texra-story-add';add.textContent='+';add.title='افزودن استوری';add.setAttribute('aria-label','افزودن استوری');add.addEventListener('click',openTexraStoryComposer);
+ wrap.append(ownChip,add);stack.append(wrap);
+ texraStoryGroups.filter(g=>g.user_id!==currentUser.id).slice(0,8).forEach(group=>{
+  const chip=document.createElement('button');chip.type='button';chip.className='chat-story-avatar '+(group.stories.some(story=>!texraStorySeenIds.has(story.id))?'texra-story-unseen':'texra-story-seen');
+  chip.title=group.name;chip.setAttribute('aria-label','استوری '+group.name);
+  fillChatAvatar(chip,{name:group.name,avatarUrl:group.avatarUrl,otherUserId:group.user_id});
+  chip.addEventListener('click',()=>openTexraStoryGroup(group.user_id));
+  stack.append(chip);
+ });
+}
+function openTexraStoryGroup(userId){
+ const index=texraStoryGroups.findIndex(g=>g.user_id===userId);
+ if(index<0)return;
+ texraStoryViewerGroupIndex=index;texraStoryViewerStoryIndex=0;
+ $('texraStoryViewer').classList.add('show');
+ void renderTexraStoryViewer();
+}
+function closeTexraStoryViewer(){
+ $('texraStoryViewer')?.classList.remove('show');
+ $('texraStoryViewersPanel')?.classList.add('hidden');
+ const stage=$('texraStoryStage');if(stage){stage.querySelectorAll('video').forEach(v=>v.pause());stage.replaceChildren()}
+}
+async function renderTexraStoryViewer(){
+ const group=texraStoryGroups[texraStoryViewerGroupIndex],story=group?.stories?.[texraStoryViewerStoryIndex];if(!group||!story){closeTexraStoryViewer();return}
+ const token=++texraStoryRenderToken;
+ $('texraStoryOwnerName').textContent=group.name;
+ $('texraStoryCreatedAt').textContent=new Date(story.created_at).toLocaleString('fa-IR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ $('texraStoryCaption').value=$('texraStoryCaption').value;
+ $('texraStoryViewerCaption').textContent=story.caption||'';
+ $('texraStoryDeleteBtn').classList.toggle('hidden',group.user_id!==currentUser.id);
+ $('texraStoryViewersBtn').classList.toggle('hidden',group.user_id!==currentUser.id);
+ const ownerAvatar=$('texraStoryOwnerAvatar');ownerAvatar.replaceChildren();if(group.avatarUrl){const img=document.createElement('img');img.src=group.avatarUrl;img.alt='';ownerAvatar.append(img)}else ownerAvatar.textContent=Array.from(group.name||'T')[0]||'T';
+ $('texraStoryProgress').innerHTML=group.stories.map((item,i)=>'<i class="'+(i<texraStoryViewerStoryIndex?'done':i===texraStoryViewerStoryIndex?'active':'')+'"></i>').join('');
+ $('texraStoryViewersBtn').textContent='بازدیدها · '+(story.viewCount||0);
+ $('texraStoryViewersPanel').classList.add('hidden');
+ const stage=$('texraStoryStage');stage.replaceChildren();
+ const loading=document.createElement('div');loading.className='texra-story-loading';loading.textContent='در حال بارگذاری…';stage.append(loading);
+ const {data,error}=await client.storage.from('texra-private-media').createSignedUrl(story.media_path,3600);
+ if(token!==texraStoryRenderToken)return;
+ if(error||!data?.signedUrl){stage.textContent='نمایش استوری ممکن نیست.';console.warn('[TEXRA Stories] signed URL failed:',error?.message);return}
+ stage.replaceChildren();
+ const media=document.createElement(story.media_type==='video'?'video':'img');media.src=data.signedUrl;
+ if(story.media_type==='video'){media.controls=true;media.autoplay=true;media.playsInline=true}
+ else{media.alt='استوری '+group.name}
+ stage.append(media);
+ if(group.user_id!==currentUser.id&&!texraStorySeenIds.has(story.id)){
+  const {error:viewError}=await client.from('texra_story_views').upsert({story_id:story.id,viewer_id:currentUser.id},{onConflict:'story_id,viewer_id',ignoreDuplicates:true});
+  if(!viewError){texraStorySeenIds.add(story.id);renderChatStoryStack()}
+ }
+}
+function moveTexraStory(direction){
+ const group=texraStoryGroups[texraStoryViewerGroupIndex];if(!group)return;
+ let next=texraStoryViewerStoryIndex+direction;
+ if(next>=0&&next<group.stories.length){texraStoryViewerStoryIndex=next;void renderTexraStoryViewer();return}
+ const groupIndex=texraStoryViewerGroupIndex+direction;
+ if(groupIndex>=0&&groupIndex<texraStoryGroups.length){texraStoryViewerGroupIndex=groupIndex;texraStoryViewerStoryIndex=direction>0?0:texraStoryGroups[groupIndex].stories.length-1;void renderTexraStoryViewer();return}
+ closeTexraStoryViewer();
+}
+async function loadTexraStoryViewers(){
+ const group=texraStoryGroups[texraStoryViewerGroupIndex],story=group?.stories?.[texraStoryViewerStoryIndex];
+ if(!story||group.user_id!==currentUser.id)return;
+ const panel=$('texraStoryViewersPanel'),list=$('texraStoryViewersList');panel.classList.remove('hidden');list.textContent='در حال دریافت…';
+ const {data:views,error}=await client.from('texra_story_views').select('viewer_id,viewed_at').eq('story_id',story.id).order('viewed_at',{ascending:false});
+ if(error){list.textContent='فهرست بازدیدکنندگان دریافت نشد.';return}
+ const ids=[...new Set((views||[]).map(v=>v.viewer_id))];
+ const {data:profiles}=ids.length?await client.from('texra_profiles').select('user_id,display_name,username,avatar_url').in('user_id',ids):{data:[],error:null};
+ const map=new Map((profiles||[]).map(p=>[p.user_id,p]));list.replaceChildren();
+ if(!views?.length){list.textContent='هنوز بازدیدی ثبت نشده است.';return}
+ views.forEach(view=>{const p=map.get(view.viewer_id)||{},row=document.createElement('div');row.className='texra-story-viewer-row';const avatar=document.createElement('span');avatar.className='texra-story-viewer-mini';if(p.avatar_url){const img=document.createElement('img');img.src=p.avatar_url;img.alt='';avatar.append(img)}else avatar.textContent=Array.from(p.display_name||p.username||'T')[0]||'T';const copy=document.createElement('span');copy.textContent=p.display_name||p.username||'کاربر TEXRA';const time=document.createElement('small');time.textContent=new Date(view.viewed_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});row.append(avatar,copy,time);list.append(row)});
+}
+async function deleteCurrentTexraStory(){
+ const group=texraStoryGroups[texraStoryViewerGroupIndex],story=group?.stories?.[texraStoryViewerStoryIndex];
+ if(!story||group.user_id!==currentUser.id||!confirm('این استوری حذف شود؟'))return;
+ const {error}=await client.from('texra_stories').delete().eq('id',story.id);
+ if(error){showProfileToast('حذف استوری ناموفق بود: '+error.message);return}
+ const {error:storageError}=await client.storage.from('texra-private-media').remove([story.media_path]);
+ if(storageError)console.warn('[TEXRA Stories] media cleanup failed:',storageError.message);
+ await loadTexraStories();
+ if(!texraStoryGroups.some(g=>g.user_id===currentUser.id&&g.stories.length)){closeTexraStoryViewer();return}
+ const refreshed=texraStoryGroups.find(g=>g.user_id===currentUser.id);texraStoryViewerGroupIndex=texraStoryGroups.indexOf(refreshed);texraStoryViewerStoryIndex=Math.min(texraStoryViewerStoryIndex,refreshed.stories.length-1);void renderTexraStoryViewer();
+}
+
 function renderChatStoryStack(){
  const stack=$('chatStoryStack');if(!stack)return;stack.replaceChildren();
  chats.slice(0,4).forEach((chat,index)=>{const chip=document.createElement('button');chip.type='button';chip.className='chat-story-avatar';chip.title=chat.name||'گفتگو';chip.setAttribute('aria-label','باز کردن گفتگوی '+(chat.name||''));fillChatAvatar(chip,chat);chip.addEventListener('click',()=>openChat(chat.id));stack.append(chip)});
@@ -1186,7 +1378,7 @@ async function showPendingAdminWarnings(){
 }
 
 let texraOwnProfileCache=null;
-async function showDashboard(user){if(!user?.id)return;try{localStorage.setItem('texra-account-meta-'+ACTIVE_ACCOUNT_SLOT,JSON.stringify({id:user.id,email:user.email||'',name:user.user_metadata?.display_name||(user.email?user.email.split('@')[0]:'کاربر TEXRA')}))}catch(e){}if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;if(dashboardInitPromise&&dashboardInitUserId===user.id)return dashboardInitPromise;dashboardInitUserId=user.id;dashboardInitPromise=(async()=>{currentUser=user;$('ownerAdminSection')?.classList.toggle('hidden',!isTexraOwner(user));const linkedMain=readTexraAccountMeta('main');const linkedSecond=readTexraAccountMeta('second');const isLinkedAccount=user.id===linkedMain?.id||user.id===linkedSecond?.id;$('manageAccountsBtn')?.classList.toggle('hidden',!isLinkedAccount);connectTexraPresence(user.id);$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');document.body.dataset.loaded='yes';setMainScreen('chats');const profileTask=(async()=>{const {data:myProfile}=await client.from('texra_profiles').select('user_id,username,display_name,bio,avatar_url,avatar_background_url,music_url,music_name,first_name,last_name,channel_id,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(myProfile){texraOwnProfileCache={userId:user.id,profile:myProfile};$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent})();const conversationsTask=loadConversations();const warningsTask=showPendingAdminWarnings();await Promise.all([profileTask,conversationsTask,warningsTask]);setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');connectTexraRealtime(user.id);await consumeInviteLink()})().finally(()=>{dashboardInitPromise=null;dashboardInitUserId=null});return dashboardInitPromise}
+async function showDashboard(user){if(!user?.id)return;try{localStorage.setItem('texra-account-meta-'+ACTIVE_ACCOUNT_SLOT,JSON.stringify({id:user.id,email:user.email||'',name:user.user_metadata?.display_name||(user.email?user.email.split('@')[0]:'کاربر TEXRA')}))}catch(e){}if(currentUser?.id===user.id&&document.body.dataset.loaded==='yes')return;if(dashboardInitPromise&&dashboardInitUserId===user.id)return dashboardInitPromise;dashboardInitUserId=user.id;dashboardInitPromise=(async()=>{currentUser=user;$('ownerAdminSection')?.classList.toggle('hidden',!isTexraOwner(user));const linkedMain=readTexraAccountMeta('main');const linkedSecond=readTexraAccountMeta('second');const isLinkedAccount=user.id===linkedMain?.id||user.id===linkedSecond?.id;$('manageAccountsBtn')?.classList.toggle('hidden',!isLinkedAccount);connectTexraPresence(user.id);$('loginPage').classList.add('hidden');$('app').classList.remove('hidden');const email=user.email||'';$('profileEmail').textContent=email;$('profileName').textContent=user.user_metadata?.display_name||(email?email.split('@')[0]:'کاربر TEXRA');document.body.dataset.loaded='yes';setMainScreen('chats');const profileTask=(async()=>{const {data:myProfile}=await client.from('texra_profiles').select('user_id,username,display_name,bio,avatar_url,avatar_background_url,music_url,music_name,first_name,last_name,channel_id,channel_name,channel_members,channel_last_post').eq('user_id',user.id).maybeSingle();if(myProfile){texraOwnProfileCache={userId:user.id,profile:myProfile};$('profileName').textContent=myProfile.display_name;$('profileEmail').textContent=email+'  ·  @'+myProfile.username;const av=$('sidebarAvatar');if(av)setProfileAvatar(av,myProfile.avatar_url,myProfile.avatar_background_url)}$('settingsName').textContent=$('profileName').textContent;$('settingsEmail').textContent=$('profileEmail').textContent})();const conversationsTask=loadConversations();const storiesTask=loadTexraStories();const warningsTask=showPendingAdminWarnings();await Promise.all([profileTask,conversationsTask,storiesTask,warningsTask]);setWallpaper(localStorage.getItem('texra_wallpaper')||'earth');connectTexraRealtime(user.id);await consumeInviteLink()})().finally(()=>{dashboardInitPromise=null;dashboardInitUserId=null});return dashboardInitPromise}
 
 async function consumeInviteLink(){
  const params=new URLSearchParams(location.search);
