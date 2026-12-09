@@ -1424,18 +1424,3 @@ html body #app #messageForm #attachmentInput{
 .channel-profile-hero h1{width:max-content;max-width:100%;margin-left:auto;margin-right:auto;gap:5px}
 .profile-hero h2{justify-content:center;gap:5px}
 
-
-/* TEXRA story camera action — compact, lower floating control */
-@media(max-width:850px){
- #dashboardPanel > .new-chat{
-  position:fixed!important;right:22px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;
-  z-index:30!important;width:58px!important;height:58px!important;min-height:58px!important;
-  margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;
-  display:grid!important;place-items:center!important;
-  background:linear-gradient(145deg,#16b8e9,#0878d9)!important;
-  box-shadow:0 7px 20px #0878d955, inset 0 1px 2px #ffffff70!important;
-  color:#fff!important;font-size:0!important;
- }
- #dashboardPanel > .new-chat svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-}
-@media(min-width:851px){#dashboardPanel > .new-chat{width:58px;height:58px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:0}#dashboardPanel > .new-chat svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}}
