@@ -607,3 +607,8 @@ html[data-texra-theme="light"] #app>.conversation .composer textarea{color:#1721
 /* Header chat avatar: show the complete profile photo inside the circle */
 #activeAvatar{overflow:hidden!important;border-radius:50%!important;isolation:isolate;}
 #activeAvatar>img{display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important;border:0!important;border-radius:50%!important;image-rendering:auto!important;}
+
+
+/* Chat list avatars: fill the circular frame with the full profile photo */
+#dashboardPanel .chat-item .chat-avatar{overflow:hidden!important;border-radius:50%!important;flex:0 0 54px!important;isolation:isolate;}
+#dashboardPanel .chat-item .chat-avatar>img{display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important;border:0!important;border-radius:50%!important;image-rendering:auto!important;}
