@@ -589,21 +589,16 @@ html[data-texra-theme="light"] #app>.conversation .composer textarea{color:#1721
  #dashboardPanel button#storyCameraBtn svg{width:27px!important;height:27px!important;display:block!important;fill:none!important;stroke:#fff!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 }
 
-/* Compact floating story and new-chat actions */
+/* Floating actions are shown only on the conversation list */
 @media(max-width:850px){
- #dashboardPanel button#storyCameraBtn,
- #dashboardPanel button#newChatBtn{
-  width:30px!important;height:30px!important;
-  min-width:30px!important;min-height:30px!important;
-  max-width:30px!important;max-height:30px!important;
-  right:16px!important;left:auto!important;
- }
- #dashboardPanel button#storyCameraBtn{
-  bottom:calc(130px + env(safe-area-inset-bottom))!important;
- }
- #dashboardPanel button#storyCameraBtn svg{width:16px!important;height:16px!important}
- #dashboardPanel button#newChatBtn{
-  bottom:calc(61px + env(safe-area-inset-bottom))!important;
-  padding:0!important;font-size:21px!important;line-height:1!important;
- }
+ #app[data-main-screen="contacts"] #dashboardPanel button#storyCameraBtn,
+ #app[data-main-screen="contacts"] #dashboardPanel button#newChatBtn,
+ #app[data-main-screen="settings"] #dashboardPanel button#storyCameraBtn,
+ #app[data-main-screen="settings"] #dashboardPanel button#newChatBtn,
+ #app.mobile-chat #dashboardPanel button#storyCameraBtn,
+ #app.mobile-chat #dashboardPanel button#newChatBtn,
+ #app.chat-screen-open #dashboardPanel button#storyCameraBtn,
+ #app.chat-screen-open #dashboardPanel button#newChatBtn{display:none!important}
+ #app[data-main-screen="chats"]:not(.mobile-chat):not(.chat-screen-open) #dashboardPanel button#storyCameraBtn,
+ #app[data-main-screen="chats"]:not(.mobile-chat):not(.chat-screen-open) #dashboardPanel button#newChatBtn{display:grid!important;place-items:center!important}
 }
