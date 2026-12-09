@@ -4192,3 +4192,52 @@ html:not([data-texra-theme="dark"]) .texra-sticker-card{background:#edf4ee;borde
 .texra-emoji-grid button{display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
 .texra-emoji-grid button .texra-emoji-art{display:block!important;width:32px!important;height:32px!important;max-width:100%!important;object-fit:contain!important;pointer-events:none!important}
 .texra-emoji-grid button.emoji-native-fallback{font-family:inherit!important;font-size:27px!important}
+
+/* TEXRA story tray — Soroush-style layout, isolated from chat list */
+#dashboardPanel>.texra-stories-bar{
+ flex:0 0 auto!important;width:100%!important;min-height:126px!important;
+ display:flex!important;align-items:center!important;box-sizing:border-box!important;
+ padding:9px 12px 7px!important;overflow:hidden!important;border:0!important;
+}
+#dashboardPanel .chat-story-stack{
+ display:flex!important;flex-direction:row!important;direction:rtl!important;
+ align-items:flex-start!important;justify-content:flex-start!important;
+ gap:12px!important;width:100%!important;min-width:0!important;height:auto!important;
+ min-height:108px!important;padding:3px 4px 6px!important;margin:0!important;
+ overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;
+ -webkit-overflow-scrolling:touch!important;
+}
+#dashboardPanel .chat-story-stack::-webkit-scrollbar{display:none!important}
+#dashboardPanel .texra-story-item{
+ flex:0 0 84px!important;width:84px!important;min-width:84px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:flex-start!important;gap:7px!important;overflow:visible!important;
+}
+#dashboardPanel .texra-story-own-wrap{position:relative!important;flex:0 0 84px!important;width:84px!important;height:84px!important}
+#dashboardPanel .chat-story-avatar{
+ position:relative!important;display:grid!important;place-items:center!important;
+ flex:0 0 80px!important;width:80px!important;height:80px!important;
+ margin:2px!important;padding:0!important;overflow:hidden!important;
+ border-radius:50%!important;border:3px solid var(--texra-story-avatar-border,#fff)!important;
+ outline:2px solid #25a8e6!important;color:inherit!important;
+ font:700 19px Vazirmatn,sans-serif!important;box-shadow:none!important;cursor:pointer!important;
+}
+#dashboardPanel .chat-story-avatar.texra-story-seen{outline-color:#aab5c2!important}
+#dashboardPanel .chat-story-avatar.texra-story-unseen{outline-color:#20a8e8!important}
+#dashboardPanel .chat-story-avatar.texra-story-empty{outline:0!important;border:0!important}
+#dashboardPanel .chat-story-avatar img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+#dashboardPanel .texra-story-add{
+ position:absolute!important;right:-1px!important;bottom:0!important;width:27px!important;height:27px!important;
+ min-width:27px!important;min-height:27px!important;padding:0!important;
+ border:2px solid var(--texra-story-tray-bg,#fff)!important;border-radius:50%!important;
+ background:#168fe5!important;color:#fff!important;display:grid!important;place-items:center!important;
+ font:500 24px/24px Arial,sans-serif!important;z-index:3!important;box-shadow:0 1px 4px #0002!important;
+}
+#dashboardPanel .texra-story-label{
+ display:block!important;width:84px!important;max-width:84px!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;white-space:nowrap!important;text-align:center!important;
+ direction:rtl!important;color:var(--texra-story-label-color,inherit)!important;
+ font:500 12px/1.5 Vazirmatn,sans-serif!important;
+}
+html[data-texra-theme="dark"] #dashboardPanel>.texra-stories-bar{--texra-story-avatar-border:#17212b;--texra-story-tray-bg:#101b24;--texra-story-label-color:#e6edf3}
+html:not([data-texra-theme="dark"]) #dashboardPanel>.texra-stories-bar{--texra-story-avatar-border:#fff;--texra-story-tray-bg:#fff;--texra-story-label-color:#242424}
