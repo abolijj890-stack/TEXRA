@@ -602,3 +602,8 @@ html[data-texra-theme="light"] #app>.conversation .composer textarea{color:#1721
  #app[data-main-screen="chats"]:not(.mobile-chat):not(.chat-screen-open) #dashboardPanel button#storyCameraBtn,
  #app[data-main-screen="chats"]:not(.mobile-chat):not(.chat-screen-open) #dashboardPanel button#newChatBtn{display:grid!important;place-items:center!important}
 }
+
+
+/* Header chat avatar: show the complete profile photo inside the circle */
+#activeAvatar{overflow:hidden!important;border-radius:50%!important;isolation:isolate;}
+#activeAvatar>img{display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center center!important;border:0!important;border-radius:50%!important;image-rendering:auto!important;}
