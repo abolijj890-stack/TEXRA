@@ -460,18 +460,24 @@ function renderChatStoryStack(){
  if(!currentUser?.id)return;
  const own=texraStoryGroups.find(g=>g.user_id===currentUser.id);
  const ownProfile=texraOwnProfileCache?.userId===currentUser.id?texraOwnProfileCache.profile:null;
- if(own?.stories?.length){
-  const ownChip=document.createElement('button');ownChip.type='button';ownChip.className='chat-story-avatar texra-story-own';ownChip.title='استوری من';ownChip.setAttribute('aria-label','مشاهده استوری من');
-  fillChatAvatar(ownChip,{name:ownProfile?.display_name||'من',avatarUrl:own?.avatarUrl||ownProfile?.avatar_url||null,otherUserId:currentUser.id});
-  ownChip.addEventListener('click',()=>openTexraStoryGroup(currentUser.id));
-  stack.append(ownChip);
- }
- texraStoryGroups.filter(g=>g.user_id!==currentUser.id).slice(0,8).forEach(group=>{
+ const ownItem=document.createElement('div');ownItem.className='texra-story-item texra-story-own-item';
+ const ownWrap=document.createElement('div');ownWrap.className='texra-story-own-wrap';
+ const ownChip=document.createElement('button');ownChip.type='button';ownChip.className='chat-story-avatar texra-story-own'+(own?.stories?.length?' texra-story-unseen':' texra-story-empty');ownChip.title=own?.stories?.length?'استوری من':'افزودن استوری';ownChip.setAttribute('aria-label',own?.stories?.length?'مشاهده استوری من':'افزودن استوری');
+ fillChatAvatar(ownChip,{name:ownProfile?.display_name||'من',avatarUrl:own?.avatarUrl||ownProfile?.avatar_url||null,otherUserId:currentUser.id});
+ ownChip.addEventListener('click',()=>{if(own?.stories?.length)openTexraStoryGroup(currentUser.id);else openTexraStoryComposer()});
+ ownWrap.append(ownChip);
+ const add=document.createElement('button');add.type='button';add.className='texra-story-add';add.textContent='+';add.title='افزودن استوری';add.setAttribute('aria-label','افزودن استوری');add.addEventListener('click',openTexraStoryComposer);ownWrap.append(add);
+ ownItem.append(ownWrap);
+ const ownLabel=document.createElement('span');ownLabel.className='texra-story-label';ownLabel.textContent='استوری من';ownItem.append(ownLabel);stack.append(ownItem);
+ texraStoryGroups.filter(g=>g.user_id!==currentUser.id&&g.stories?.length).slice(0,20).forEach(group=>{
+  const item=document.createElement('div');item.className='texra-story-item';
   const chip=document.createElement('button');chip.type='button';chip.className='chat-story-avatar '+(group.stories.some(story=>!texraStorySeenIds.has(story.id))?'texra-story-unseen':'texra-story-seen');
   chip.title=group.name;chip.setAttribute('aria-label','استوری '+group.name);
   fillChatAvatar(chip,{name:group.name,avatarUrl:group.avatarUrl,otherUserId:group.user_id});
   chip.addEventListener('click',()=>openTexraStoryGroup(group.user_id));
-  stack.append(chip);
+  item.append(chip);
+  const label=document.createElement('span');label.className='texra-story-label';label.textContent=group.name;item.append(label);
+  stack.append(item);
  });
 }
 function openTexraStoryGroup(userId){
