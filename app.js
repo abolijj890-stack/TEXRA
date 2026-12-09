@@ -1418,7 +1418,7 @@ function isTexraOwnerAccount(userId){return userId===TEXRA_CREATOR_USER_ID;}
 function isTexraVerifiedUser(userId){return isTexraOwnerAccount(userId)||texraVerifiedUserIds.has(userId);}
 function isTexraSupportUsername(username){return String(username||'').trim().replace(/^@/,'').toLowerCase()===TEXRA_SUPPORT_USERNAME;}
 function createVerifiedBadge(){const badge=document.createElement('span');badge.className='verified-mark texra-verified-badge';badge.setAttribute('role','img');badge.setAttribute('aria-label','حساب تأییدشده');badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 12.4l3.1 3.1 6.7-7"/></svg>';return badge;}
-function ownerBadgeSvg(){return '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.2" fill="#101012" stroke="#d7ad52" stroke-width="2.2"/><circle cx="16" cy="16" r="10.8" fill="none" stroke="#8f6a27" stroke-width=".8"/><path d="M9.8 16.3l4.1 4.1 8.5-9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.2 7.2l.8 1.5 1.5.8-1.5.8-.8 1.5-.8-1.5-1.5-.8 1.5-.8zM26.8 21.8l.6 1.1 1.1.6-1.1.6-.6 1.1-.6-1.1-1.1-.6 1.1-.6z" fill="#e2bd69"/></svg>';}
+function ownerBadgeSvg(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 12.4l3.1 3.1 6.7-7"/></svg>';}
 function createOwnerVerifiedBadge(){const badge=document.createElement('span');badge.className='verified-mark texra-verified-badge texra-owner-verified-badge';badge.setAttribute('role','img');badge.setAttribute('aria-label','مالک تأییدشده TEXRA');badge.innerHTML=ownerBadgeSvg();return badge;}
 let profileScrollBeforeEdit=0;
 async function openProfile(userId){
