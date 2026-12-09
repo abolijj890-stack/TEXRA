@@ -12,7 +12,7 @@
 
 
 
-<link rel="stylesheet" href="telegram-ui.css?v=sticker-packs-v1-20261208">
+<link rel="stylesheet" href="telegram-ui.css?v=story-empty-collapse-v2-20261209">
 </head>
 <body>
 <section id="loginPage">
@@ -344,7 +344,7 @@
   script.onload=function(){
    if(!window.supabase||!window.supabase.createClient){loadSupabase(index+1);return;}
    const appScript=document.createElement('script');
-   appScript.src='app.js?v=stories-v1-20261209';
+   appScript.src='app.js?v=story-empty-collapse-v2-20261209';
    appScript.onerror=function(){
     const message=document.getElementById('loginMessage');
     if(message)message.textContent='بارگذاری TEXRA کامل نشد. صفحه را دوباره بارگذاری کن.';
