@@ -2778,7 +2778,7 @@ function applyBottomNavVisibility(){
  const show=!!app&&!app.classList.contains('hidden')&&(onAllowedRoot||ownProfileRoot)&&!anySecondaryPage&&!chatOpen;
  nav.style.setProperty('display',show?'grid':'none','important');
 }
-function setMainScreen(screen){const chatMode=screen==='chats';$('app').dataset.mainScreen=screen;$('dashboardPanel')?.querySelector('.texra-stories-bar')?.style.setProperty('display',chatMode?'flex':'none','important');$('chatList').style.display=chatMode?'block':'none';$('chatTop').style.display=chatMode?'block':'none';$('newChatBtn').style.display=chatMode?'block':'none';$('contactsScreen').classList.toggle('active',screen==='contacts');$('settingsScreen').classList.toggle('active',screen==='settings');document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));applyBottomNavVisibility()}
+function setMainScreen(screen){const chatMode=screen==='chats';$('app').dataset.mainScreen=screen;const storyStack=$('chatStoryStack');$('dashboardPanel')?.querySelector('.texra-stories-bar')?.style.setProperty('display',chatMode&&storyStack?.childElementCount>0?'flex':'none','important');$('chatList').style.display=chatMode?'block':'none';$('chatTop').style.display=chatMode?'block':'none';$('newChatBtn').style.display=chatMode?'block':'none';$('contactsScreen').classList.toggle('active',screen==='contacts');$('settingsScreen').classList.toggle('active',screen==='settings');document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));applyBottomNavVisibility()}
 async function migrateLegacyContactsToCloud(){
  if(!currentUser?.id)return true;
  let ids=[],details={};
