@@ -4269,3 +4269,16 @@ html[data-texra-theme="dark"] body #profileModal:not(.profile-own) .profile-back
   opacity:1!important;
   visibility:visible!important;
 }
+
+
+/* TEXRA public profile action icons — keep SVGs visible in dark theme */
+html[data-texra-theme="dark"] body #profileModal:not(.profile-own) .profile-actions button span svg.texra-icon{
+  color:#65bdff!important;
+  stroke:#65bdff!important;
+  fill:none!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+html[data-texra-theme="dark"] body #profileModal:not(.profile-own) .profile-actions button span{
+  color:#65bdff!important;
+}
