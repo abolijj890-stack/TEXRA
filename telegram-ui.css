@@ -4255,7 +4255,17 @@ html:not([data-texra-theme="dark"]) #dashboardPanel>.texra-stories-bar{--texra-s
 #profileModal .verified-mark.texra-owner-verified-badge{background:#080808!important;background-color:#080808!important;background-image:none!important;box-shadow:0 2px 8px #0004!important;}
 
 
-/* TEXRA profile back arrow — keep the glyph visible in dark theme */
-html[data-texra-theme="dark"] #profileModal:not(.profile-own) .profile-back-btn::before{
-  color:var(--tx-profile-accent,#36a4f5)!important;
+/* TEXRA profile back arrow — enforce clear contrast in dark theme */
+html[data-texra-theme="dark"] body #profileModal:not(.profile-own) .profile-back-btn{
+  background:#192633!important;
+  color:#65bdff!important;
+  border:1px solid #344656!important;
+}
+html[data-texra-theme="dark"] body #profileModal:not(.profile-own) .profile-back-btn::before{
+  content:"←"!important;
+  display:block!important;
+  color:#65bdff!important;
+  -webkit-text-fill-color:#65bdff!important;
+  opacity:1!important;
+  visibility:visible!important;
 }
