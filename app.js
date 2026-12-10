@@ -1000,10 +1000,6 @@ async function loadMessagesNow(cid){
   renderMessages();
   const diagnostic={conversationId:cid,serverRows:rows.length,visibleRows:visibleRows.length,chatMessages:c.messages.length,renderedBubbles:$('messages')?.querySelectorAll('.bubble[data-message-id]').length??0,activeConversation:activeConversation()?.id===cid};
   console.info('[TEXRA message display diagnostic]',diagnostic);
-  if(!window.__texraMessageDisplayDiagnosticShown){
-   window.__texraMessageDisplayDiagnosticShown=true;
-   alert('گزارش بررسی پیام‌های TEXRA\n\nپیام دریافتی از سرور: '+diagnostic.serverRows+'\nپیام قابل نمایش: '+diagnostic.visibleRows+'\nپیام در حافظه گفتگو: '+diagnostic.chatMessages+'\nحباب ساخته‌شده در صفحه: '+diagnostic.renderedBubbles+'\n\nاین گزارش را برای بررسی بفرست.');
-  }
   if(firstPageLoad)requestAnimationFrame(()=>{if(activeConversation()?.id===cid){const area=$('messages');area.scrollTop=area.scrollHeight}});
   markConversationReadIfVisible(cid);
  }
