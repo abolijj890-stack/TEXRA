@@ -2339,6 +2339,7 @@ document.addEventListener('click',event=>{
 let activeRecorder=null,recordingChunks=[],recordingStream=null,recordingMode='audio',recordingStartedAt=0,recordingClock=null,recordingLocked=false,recordingPaused=false,recordingPointerId=null,recordingStartX=0,recordingStartY=0,recordingHoldTimer=null,recordingHoldStarted=false,recordingFingerDown=false,recordingLockRequested=false;
 let selectedVoiceExpiry=null,selectedVoiceOnce=false;
 const recordButton=$('micBtn'),recordingUI=$('recordingUI'),recordingTimer=$('recordingTimer'),recordingHint=$('recordingHint'),recordingCancel=$('recordingCancel'),recordingPause=$('recordingPause'),recordingSend=$('recordingSend'),recordingLock=$('recordingLock');
+ const recordingButtonWrap=recordButton.closest('.composer-send-wrap');
 function updateRecordButton(){
  const camera=recordingMode==='video';
  recordButton.innerHTML=camera?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>';
@@ -2350,7 +2351,7 @@ function showRecordingUI(locked=false){
  recordingLocked=locked;
  const allowLimitedVoice=activeConversation()?.type==='personal';
  recordingLock.classList.toggle('hidden',!allowLimitedVoice);
- recordingUI.classList.add('active');$('messageForm').classList.add('is-recording');
+ recordingUI.classList.add('active');$('messageForm').classList.add('is-recording');if(recordingButtonWrap)recordingButtonWrap.style.setProperty('display','none','important');
  recordingUI.classList.toggle('locked',locked);
  recordingHint.textContent=locked?'':'برای لغو کردن، نوار را بکشید';
  recordingCancel.textContent=locked?'لغو':'';
@@ -2360,7 +2361,7 @@ function showRecordingUI(locked=false){
 }
 function hideRecordingUI(){
  recordingHoldStarted=false;recordingLockRequested=false;
- recordingUI.classList.remove('active','locked');$('messageForm').classList.remove('is-recording');
+ recordingUI.classList.remove('active','locked');$('messageForm').classList.remove('is-recording');if(recordingButtonWrap)recordingButtonWrap.style.removeProperty('display');
  recordButton.classList.remove('recording');
  recordingLock.classList.add('hidden');$('voiceOptionsMenu').classList.remove('show');
  if(recordingClock){clearInterval(recordingClock);recordingClock=null}
