@@ -1425,3 +1425,14 @@ html body #app #messageForm #attachmentInput{
 .channel-profile-hero h1{width:max-content;max-width:100%;margin-left:auto;margin-right:auto;gap:5px}
 .profile-hero h2{justify-content:center;gap:5px}
 
+
+
+/* TEXRA VOICE LOCK FIX — fully remove the mic control while the locked recorder UI is active */
+html body #messageForm.is-recording>.composer-send-wrap,
+html body #messageForm.is-recording #micBtn,
+html body #messageForm.is-recording .composer-mic-btn{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
