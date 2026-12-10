@@ -2422,7 +2422,16 @@ recordButton.addEventListener('pointerdown',event=>{
 document.addEventListener('pointermove',event=>{
  if(recordingPointerId===null||event.pointerId!==recordingPointerId||!recordingHoldStarted||recordingLockRequested)return;
  const dy=event.clientY-recordingStartY,dx=event.clientX-recordingStartX;
- if(dy<-65){recordingLockRequested=true;if(activeRecorder&&activeRecorder.state==='recording'){showRecordingUI(true);recordButton.classList.remove('recording')}}
+ if(dy<-65){
+  recordingLockRequested=true;
+  if(activeRecorder&&activeRecorder.state==='recording'){
+   showRecordingUI(true);
+   recordButton.classList.remove('recording');
+   try{if(recordButton.hasPointerCapture(event.pointerId))recordButton.releasePointerCapture(event.pointerId)}catch(e){}
+   clearTimeout(recordingHoldTimer);recordingHoldTimer=null;
+   recordingPointerId=null;recordingFingerDown=false;
+  }
+ }
  else if(dx <= -90){cancelRecording()}
 });
 document.addEventListener('pointerup',event=>{
