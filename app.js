@@ -2471,11 +2471,11 @@ $('messageForm').addEventListener('submit',async event=>{
  if(!currentUser?.id)return alert('نشست شما معتبر نیست؛ دوباره وارد حساب شو.');
  messageSending=true;const submitButton=$('sendMessageBtn');if(submitButton)submitButton.disabled=true;
  try{
-  const {data:sentMessage,error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:value,...(replyTarget?{reply_to:replyTarget.id}:{})}).select('id').single();
+  const {data:sentMessage,error}=await client.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,body:value,...(replyTarget?{reply_to:replyTarget.id}:{})}).select('id,created_at').single();
   if(error)throw error;
   // Render the confirmed message without the 480ms fly-in animation that made the chat feel like it jumped.
   messageToAnimateId=null;
-  const confirmedAt=new Date().toISOString();
+  const confirmedAt=sentMessage.created_at||new Date().toISOString();
   chat.messages=Array.isArray(chat.messages)?chat.messages:[];
   if(!chat.messages.some(item=>String(item.id)===String(sentMessage.id))){
    chat.messages.push({id:sentMessage.id,conversation_id:chat.id,sender_id:currentUser.id,body:value,created_at:confirmedAt,mine:true,read:false});
