@@ -219,3 +219,15 @@ Official Matrix ecosystem documentation lists both Trixnity and matrix-rust-sdk 
 - This verifies Gradle dependency resolution and Android compilation for the current branch, including Trixnity 5.12.0, SQLitenity encrypted driver 0.0.8, and the Keystore-backed key-store source.
 - It does NOT verify runtime database creation/open/reopen, encryption behavior on a physical phone, Matrix login/sync, or homeserver connectivity. No Matrix homeserver is configured yet.
 - The artifact is a debug/test build (the existing debug application ID suffix remains `.launchtest`), not a release APK for distribution.
+
+
+## Encrypted Matrix Room database wiring and test (2026-12-11)
+
+- Added `TexraMatrixRoomDatabase.kt`: the Trixnity Room database file is placed under Android `noBackupFilesDir`, beside the Keystore-wrapped database key, and receives SQLitenity's encrypted SQLite driver.
+- Added `createTexraEncryptedMatrixRepositoriesModule(context)` as the repository-module factory to pass into Trixnity `MatrixClient.create(...)`.
+- Confirmed the exact Trixnity 5.12.0 database API exposes `account(): AccountDao`, and the Room database builder supports the `setDriver(...)` extension point used by the factory.
+- Added an Android instrumentation test that forces database creation, closes and reopens it with the same Keystore-protected key, and verifies that a separately generated wrong key cannot open the same database.
+- Added Android test runner dependencies and configured GitHub Actions to run `:app:connectedDebugAndroidTest` on an Android emulator after building the debug APK.
+- The test is committed but its latest workflow execution has not yet been confirmed. Do not treat encryption as runtime-verified until the emulator test passes.
+- Test database uses a separate filename and is removed after the test. No production Matrix account, website, Supabase data, or user messages are involved.
+- Matrix homeserver and account provisioning remain unconfigured. The repository factory is ready to be supplied to a future MatrixClient, but no persistent Matrix session is being created yet.
