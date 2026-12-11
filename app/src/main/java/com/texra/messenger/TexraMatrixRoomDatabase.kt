@@ -1,0 +1,28 @@
+package com.texra.messenger
+
+import android.content.Context
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
+import de.connect2x.trixnity.client.store.repository.room.TrixnityRoomDatabase
+import java.io.File
+
+/**
+ * Creates the persistent Trixnity Room builder with SQLitenity encryption.
+ *
+ * Keep the database beside its Keystore-wrapped key in noBackupFilesDir:
+ * Android must not restore the encrypted database without its Keystore key.
+ * Pass the returned builder to RepositoriesModule.room(...) when creating
+ * the MatrixClient. Do not create a Matrix session until runtime open/reopen
+ * and key-loss behavior have been tested on a dedicated test installation.
+ */
+fun createTexraMatrixRoomDatabaseBuilder(
+    context: Context
+): RoomDatabase.Builder<TrixnityRoomDatabase> {
+    val appContext = context.applicationContext
+    val databaseFile = File(appContext.noBackupFilesDir, "texra-matrix.db")
+
+    return Room.databaseBuilder<TrixnityRoomDatabase>(
+        context = appContext,
+        name = databaseFile.absolutePath
+    ).setDriver(createTexraEncryptedMatrixDriver(appContext))
+}
