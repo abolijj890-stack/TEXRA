@@ -231,3 +231,27 @@ Official Matrix ecosystem documentation lists both Trixnity and matrix-rust-sdk 
 - The test is committed but its latest workflow execution has not yet been confirmed. Do not treat encryption as runtime-verified until the emulator test passes.
 - Test database uses a separate filename and is removed after the test. No production Matrix account, website, Supabase data, or user messages are involved.
 - Matrix homeserver and account provisioning remain unconfigured. The repository factory is ready to be supplied to a future MatrixClient, but no persistent Matrix session is being created yet.
+
+
+## Supabase-to-Matrix identity provisioning design (planning only)
+
+The Android app must not create unrelated Matrix accounts or contain Synapse administrator credentials.
+
+Proposed flow once a private homeserver exists:
+
+1. The user signs in to TEXRA through the existing Supabase Auth flow.
+2. The Android app calls a server-side provisioning endpoint with the Supabase access token.
+3. The endpoint validates the JWT and derives the owner exclusively from the verified Supabase `auth.uid()`; it must not trust a client-supplied Supabase user ID.
+4. The server maintains a one-to-one mapping from Supabase user UUID to a stable Matrix user ID. Repeated requests return the existing mapping rather than creating duplicate Matrix accounts.
+5. Only the server holds the Synapse administrator credential and performs account provisioning through the homeserver admin API.
+6. The endpoint returns only the Matrix connection details and the user's own Matrix authentication data needed by Trixnity. The app stores Matrix session/repository secrets only in the encrypted Room database protected by Android Keystore.
+7. Provisioning must be rate-limited, auditable, and idempotent. Account deletion/deactivation and token revocation need an explicit lifecycle before production.
+
+Security boundaries:
+- Never ship Synapse admin tokens, service-role keys, or server secrets in the APK.
+- Never accept a client-selected Matrix user ID as proof of ownership.
+- Do not reuse the user's Supabase password as a Matrix password.
+- Keep Supabase as the source of truth for TEXRA identity, profile, verification, and admin privileges.
+- Matrix handles messaging only. Sharing message history with the existing website requires a separately designed Matrix web client or bridge/migration; the current Supabase website does not automatically sync Matrix messages.
+
+Status: design only. No Supabase schema, Edge Function, homeserver, or production account has been created or modified. A homeserver URL and deployment plan are still needed before implementing provisioning.
