@@ -150,3 +150,13 @@ Official Matrix ecosystem documentation lists both Trixnity and matrix-rust-sdk 
 - Do not lock the production SDK choice until the prototype verifies Android build compatibility, login/session persistence, sync, room timeline, media upload/download, E2EE device verification/recovery, and offline/reconnect behavior.
 - Keep Matrix Rust SDK as a fallback candidate if Trixnity has a blocker in any required capability.
 - This is an evaluation only: no SDK dependency or Android source code has been added yet.
+
+
+## Android project — Matrix dependency wiring (2026-12-11)
+
+- Existing native Android app module was inspected before editing. Its Supabase Auth, PostgREST, Realtime, Storage, Compose UI, login flow, deep-link callback, and current package/application IDs were preserved.
+- Added Trixnity 5.12.0 dependencies to the existing app/build.gradle.kts: trixnity-client-jvm, trixnity-client-repository-room, and trixnity-client-cryptodriver-vodozemac-jvm.
+- The existing TEXRA UI and Supabase authentication code were not replaced.
+- Verification performed: fetched the updated Gradle file from the branch and confirmed all three dependency declarations are present.
+- Not yet verified: Gradle dependency resolution, Android compilation, runtime Matrix login, or Matrix sync. A build environment/test homeserver is still required.
+- No production Supabase tables, policies, Edge Functions, or website files were changed.
