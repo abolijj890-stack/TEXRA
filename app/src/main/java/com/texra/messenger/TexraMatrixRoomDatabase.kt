@@ -3,6 +3,7 @@ package com.texra.messenger
 import android.content.Context
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
+import de.connect2x.trixnity.client.RepositoriesModule
 import de.connect2x.trixnity.client.store.repository.room.TrixnityRoomDatabase
 import java.io.File
 
@@ -26,3 +27,7 @@ fun createTexraMatrixRoomDatabaseBuilder(
         name = databaseFile.absolutePath
     ).setDriver(createTexraEncryptedMatrixDriver(appContext))
 }
+
+/** Build Trixnity's repository module using TEXRA's encrypted on-disk Room database. */
+fun createTexraEncryptedMatrixRepositoriesModule(context: Context) =
+    RepositoriesModule.room(createTexraMatrixRoomDatabaseBuilder(context))
