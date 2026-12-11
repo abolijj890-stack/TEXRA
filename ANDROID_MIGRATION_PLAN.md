@@ -203,3 +203,10 @@ Official Matrix ecosystem documentation lists both Trixnity and matrix-rust-sdk 
 - Existing key material is never silently replaced if decryption fails. A missing key file creates a new key; an existing but unreadable/corrupt key fails closed.
 - Not yet verified: Gradle resolution, Android compilation, encrypted database open/reopen, wrong-key rejection, or runtime Matrix sync. GitHub Actions has not reported a run for the checked commit yet.
 - No production homeserver, website, or Supabase resources were changed.
+
+## Android CI setup correction (2026-12-11)
+
+- The first CI attempt after adding the encrypted Matrix key provider stopped before Gradle compilation, during Android SDK setup.
+- Job logs identified the cause: `android-actions/setup-android@v3` attempted to install Google's removed `tools` SDK package, producing `Failed to find package 'tools'`.
+- Updated the workflow to `android-actions/setup-android@v4`, whose current setup no longer requests that removed package by default.
+- The next workflow run must still complete the Android SDK install and Gradle build before dependency resolution or Kotlin compilation can be considered verified.
