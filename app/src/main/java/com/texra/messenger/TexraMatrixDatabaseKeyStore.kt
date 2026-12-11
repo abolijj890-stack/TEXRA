@@ -2,7 +2,6 @@ package com.texra.messenger
 
 import android.content.Context
 import android.util.AtomicFile
-import android.util.Base64
 import de.connect2x.sqlitenity.encrypted.driver.EncryptedSQLiteDriver
 import de.connect2x.sqlitenity.encrypted.driver.EncryptionKey
 import java.io.File
@@ -15,8 +14,9 @@ import java.security.SecureRandom
  *
  * The 32-byte database key is wrapped by the non-exportable Android Keystore
  * key in [TexraSecureStorage]. Only the wrapped value is written to app storage.
- * The wrapped value and database are kept under noBackupFilesDir so Android
- * backup/restore cannot separate the encrypted database from its Keystore key.
+ * The wrapped key is kept under noBackupFilesDir. The eventual Room database
+ * must use that same no-backup directory so Android backup cannot separate the
+ * encrypted database from its Keystore key.
  */
 object TexraMatrixDatabaseKeyStore {
     private const val KEY_FILE_NAME = "texra-matrix-db-key-v1.enc"
@@ -39,10 +39,7 @@ object TexraMatrixDatabaseKeyStore {
             createAndPersistWrappedKey(atomicFile)
         }
 
-        val rawKey = Base64.decode(
-            TexraSecureStorage.decrypt(wrappedKey),
-            Base64.NO_WRAP
-        )
+        val rawKey = TexraSecureStorage.decryptBytes(wrappedKey)
 
         try {
             require(rawKey.size == DATABASE_KEY_BYTES) {
@@ -60,8 +57,7 @@ object TexraMatrixDatabaseKeyStore {
         SecureRandom().nextBytes(rawKey)
 
         try {
-            val encodedRawKey = Base64.encodeToString(rawKey, Base64.NO_WRAP)
-            val wrappedKey = TexraSecureStorage.encrypt(encodedRawKey)
+            val wrappedKey = TexraSecureStorage.encryptBytes(rawKey)
             val output: FileOutputStream = atomicFile.startWrite()
 
             try {
