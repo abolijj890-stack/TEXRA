@@ -210,3 +210,12 @@ Official Matrix ecosystem documentation lists both Trixnity and matrix-rust-sdk 
 - Job logs identified the cause: `android-actions/setup-android@v3` attempted to install Google's removed `tools` SDK package, producing `Failed to find package 'tools'`.
 - Updated the workflow to `android-actions/setup-android@v4`, whose current setup no longer requests that removed package by default.
 - The next workflow run must still complete the Android SDK install and Gradle build before dependency resolution or Kotlin compilation can be considered verified.
+
+## First successful Android CI build with encrypted Matrix driver (2026-12-11)
+
+- After upgrading `android-actions/setup-android` to v4, the workflow completed successfully.
+- GitHub Actions run: https://github.com/abolijj890-stack/TEXRA/actions/runs/48854075368
+- Confirmed `:app:assembleDebug` completed with `BUILD SUCCESSFUL`; the workflow uploaded the `texra-android-debug` artifact.
+- This verifies Gradle dependency resolution and Android compilation for the current branch, including Trixnity 5.12.0, SQLitenity encrypted driver 0.0.8, and the Keystore-backed key-store source.
+- It does NOT verify runtime database creation/open/reopen, encryption behavior on a physical phone, Matrix login/sync, or homeserver connectivity. No Matrix homeserver is configured yet.
+- The artifact is a debug/test build (the existing debug application ID suffix remains `.launchtest`), not a release APK for distribution.
