@@ -191,3 +191,15 @@ Official Matrix ecosystem documentation lists both Trixnity and matrix-rust-sdk 
 - Not yet implemented: adding the encrypted-driver dependency to the TEXRA app, deriving/protecting a real database key with Android Keystore, creating the on-disk database builder, or wiring it into MatrixClient. The existing `TexraSecureStorage` AES/GCM primitive is not yet a database-key provider.
 - Next: inspect SQLitenity 0.0.8's exact `EncryptionKey` and Android driver API, then implement a production key lifecycle and database factory. Do not persist Matrix credentials or crypto state until this is implemented and tested.
 - No production homeserver, website, or Supabase resources were changed.
+
+## Matrix Room encryption key groundwork (2026-12-11)
+
+- Added the SQLitenity encrypted SQLite driver dependency at version 0.0.8 to the native app module.
+- Added `TexraMatrixDatabaseKeyStore.kt`. It generates a random 32-byte database key, wraps it with the Android Keystore AES-GCM key through `TexraSecureStorage`, and stores only the wrapped value in `noBackupFilesDir` using `AtomicFile`.
+- Added byte-array encrypt/decrypt methods to `TexraSecureStorage` so the raw database key does not need to be converted into an immutable plaintext String for storage.
+- The key store exposes `createTexraEncryptedMatrixDriver(context)`, which constructs SQLitenity's `EncryptedSQLiteDriver` with the recovered raw key. The raw byte array is cleared after conversion to SQLitenity's `EncryptionKey` value.
+- Verified against the exact Trixnity `v5.12.0` Room test source: it imports the same SQLitenity driver and key types and passes the driver through Room's `setDriver(...)` hook.
+- Important: the Matrix Room database itself is NOT yet created or connected to this driver. When that is wired, its database file must also live in `noBackupFilesDir`; otherwise backup/restore could separate the database from its Keystore-protected key.
+- Existing key material is never silently replaced if decryption fails. A missing key file creates a new key; an existing but unreadable/corrupt key fails closed.
+- Not yet verified: Gradle resolution, Android compilation, encrypted database open/reopen, wrong-key rejection, or runtime Matrix sync. GitHub Actions has not reported a run for the checked commit yet.
+- No production homeserver, website, or Supabase resources were changed.
