@@ -95,3 +95,33 @@ The following names were found in the current web client source. This is a sourc
 - Inspect exact columns, RPC argument/return shapes, Storage policies, and Edge Function request/response contracts before writing repositories or data models.
 - Verify every native query is compatible with current RLS and authenticated-user behavior.
 - Do not modify Supabase schema, policies, functions, or production website as part of this inventory pass.
+
+
+## Architecture decision — Matrix messaging engine (2026-12-11)
+
+The user approved Matrix as the messaging engine and a fully TEXRA-owned native interface. Matrix is not to dictate the app's visual design.
+
+### Responsibilities
+- Native UI: custom TEXRA design implemented in Kotlin + Jetpack Compose; do not ship the Element X UI as-is.
+- Messaging transport/state: Matrix protocol, using a maintained Android-compatible Matrix SDK after a compatibility review (evaluate Matrix Rust SDK first).
+- Matrix homeserver: Synapse (self-hosted or managed), to be provisioned and secured before production use.
+- Supabase remains the source of truth for TEXRA account identity, profile data, owner/admin console, existing application settings, and other non-message product data.
+- Do not embed Matrix server secrets or Supabase service-role credentials in the Android app.
+
+### Migration and compatibility constraints
+1. Do not alter the production website or its current Supabase messaging tables while building the native Matrix prototype.
+2. Do not silently create unrelated Matrix identities or expose homeserver registration to the public. Define a secure account-linking/provisioning flow that maps each authenticated TEXRA user to one Matrix user.
+3. Decide and document how messages will be shared between the existing Supabase-powered website and the Matrix-powered native app before enabling Matrix in production. Until a deliberate bridge or coordinated client migration exists, the two clients would otherwise have separate message histories and realtime conversations.
+4. Keep TEXRA's branding, navigation, themes, chat bubbles, profile surfaces, owner badge, and product-specific controls independent of Matrix.
+5. Prototype with test accounts and a non-production homeserver first. No production data migration, Supabase schema change, or website change without a separate explicit review.
+
+### Next implementation sequence
+1. Compare maintained Android Matrix SDK options and verify current Gradle/Kotlin/Android requirements.
+2. Specify identity linking between Supabase Auth and Matrix accounts.
+3. Define a safe test homeserver deployment and environment configuration.
+4. Add a minimal native Compose shell with TEXRA theme tokens, then a Matrix login/sync/chat vertical slice using test accounts.
+5. Test compatibility, offline/reconnect behavior, push notifications, attachments, and encryption before feature expansion.
+
+### Current status
+- Decision recorded; this is architecture documentation only.
+- No Android source, production website, Supabase schema, or production Matrix server has been changed or deployed by this decision.
