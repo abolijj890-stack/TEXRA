@@ -70,6 +70,7 @@ dependencies {
     implementation(platform("de.connect2x.trixnity:trixnity-bom:5.12.0"))
     implementation("de.connect2x.trixnity:trixnity-client")
     implementation("de.connect2x.trixnity:trixnity-client-repository-room")
+    implementation("de.connect2x.trixnity:trixnity-client-media-okio")
     implementation("de.connect2x.trixnity:trixnity-client-cryptodriver-vodozemac")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
