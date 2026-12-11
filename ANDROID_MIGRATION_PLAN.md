@@ -171,3 +171,13 @@ Official Matrix ecosystem documentation lists both Trixnity and matrix-rust-sdk 
 - Official Trixnity docs state that the Room repository stores secrets and should be encrypted. Do not implement persistent Matrix login/session storage until a secure Android Keystore-backed database key and encrypted Room driver are in place.
 - Next: verify CI build, then implement a test-only Matrix client lifecycle using a dedicated test homeserver/account. No production Matrix homeserver, user mapping, or Supabase migration has been configured.
 - No production website or Supabase data/schema/policies/functions were changed.
+
+
+## Android local encryption groundwork (2026-12-11)
+
+- Added `TexraSecureStorage.kt` on `texra-android-native`.
+- It creates a non-exportable AES-256 key in Android Keystore and provides AES/GCM/NoPadding string encryption/decryption. Each encryption uses a fresh randomized 96-bit IV; the stored Base64 payload is IV followed by authenticated ciphertext.
+- The new file was fetched back from GitHub and verified after commit.
+- This is a cryptographic primitive only. It is not yet wired to Trixnity's Room repository, Supabase sessions, preferences, or any production data.
+- Do not claim the Matrix database is encrypted yet. Next implementation task is to verify the exact Trixnity Room repository customization/encryption extension points and build an encrypted database layer before persisting Matrix credentials or crypto state.
+- Build status remains unverified until the branch CI workflow completes successfully. No production homeserver exists/configured, and no production website or Supabase resources were changed.
