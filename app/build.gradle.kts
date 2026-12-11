@@ -66,5 +66,10 @@ dependencies {
     implementation("io.github.jan-tennert.supabase:storage-kt")
     implementation("io.ktor:ktor-client-android:3.4.0")
 
+    // Matrix protocol client (Trixnity); UI remains fully TEXRA-owned.
+    implementation("de.connect2x.trixnity:trixnity-client-jvm:5.12.0")
+    implementation("de.connect2x.trixnity:trixnity-client-repository-room:5.12.0")
+    implementation("de.connect2x.trixnity:trixnity-client-cryptodriver-vodozemac-jvm:5.12.0")
+
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
