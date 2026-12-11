@@ -74,3 +74,24 @@ The production website was inspected read-only from `main`. No production files 
 2. Record platform-sensitive behavior (file picking, audio recording/playback, notifications, deep links, lifecycle/realtime recovery).
 3. Convert the inventory into a native screen/feature checklist with implementation and test status.
 4. Only then add the Android Gradle/Compose skeleton and implement one vertical slice at a time.
+
+
+## Backend integration inventory — first code scan (2026-12-11)
+
+The following names were found in the current web client source. This is a source-code inventory, not yet a complete schema or permission audit.
+
+### Tables referenced by the client
+`conversation_members`, `conversations`, `message_user_state`, `messages`, `texra_admin_reports`, `texra_admin_user_warnings`, `texra_admin_verified_channels`, `texra_admin_verified_users`, `texra_contacts`, `texra_message_reactions`, `texra_poll_votes`, `texra_polls`, `texra_profiles`, `texra_saved_messages`, `texra_stories`, `texra_story_views`, `texra_user_blocks`, `texra_user_presence`.
+
+### RPC functions referenced by the client
+`texra_create_conversation_v2`, `texra_delete_conversation`, `texra_delete_message`, `texra_edit_message`, `texra_get_chat_read_receipts_enabled`, `texra_get_own_privacy_settings`, `texra_join_by_invite`, `texra_join_public_channel`, `texra_join_public_group`, `texra_manage_conversation`, `texra_mark_conversation_read`, `texra_open_personal_conversation`, `texra_open_saved_conversation`, `texra_pin_message`, `texra_search_users`, `texra_unread_counts`.
+
+### Storage and Edge Functions
+- Storage buckets identified in the client and current project context: `texra-media`, `texra-private-media`, and `texra-voice`. The app must preserve which assets are public versus signed/private and must not store service-role credentials.
+- Edge Functions invoked by the web client: `texra-owner-admin`, `texra-support-admin`, `texra-voice-play`.
+- Story media and message attachments require private-object access/signing; public profile and group/channel imagery use the public media bucket; limited voice playback uses its dedicated controlled flow.
+
+### Remaining backend audit
+- Inspect exact columns, RPC argument/return shapes, Storage policies, and Edge Function request/response contracts before writing repositories or data models.
+- Verify every native query is compatible with current RLS and authenticated-user behavior.
+- Do not modify Supabase schema, policies, functions, or production website as part of this inventory pass.
