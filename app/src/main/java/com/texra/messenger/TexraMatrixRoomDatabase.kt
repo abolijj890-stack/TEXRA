@@ -35,4 +35,4 @@ fun createTexraMatrixRoomDatabaseBuilder(
 
 /** Build Trixnity's repository module using TEXRA's encrypted on-disk Room database. */
 fun createTexraEncryptedMatrixRepositoriesModule(context: Context) =
-    RepositoriesModule.room(createTexraMatrixRoomDatabaseBuilder(context))
+    RepositoriesModule.Companion.room(createTexraMatrixRoomDatabaseBuilder(context))
