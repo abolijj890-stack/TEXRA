@@ -48,9 +48,29 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          script: gradle --no-daemon :app:connectedDebugAndroidTest
+          script: |
+            set +e
+            adb wait-for-device
+            adb logcat -c
+            gradle --no-daemon :app:connectedDebugAndroidTest
+            test_exit=$?
+            adb logcat -d -b all > "$GITHUB_WORKSPACE/matrix-instrumentation-logcat.txt" || true
+            adb shell dumpsys activity processes > "$GITHUB_WORKSPACE/matrix-instrumentation-processes.txt" || true
+            exit "$test_exit"
+
+      - name: Upload instrumentation diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: texra-instrumentation-diagnostics
+          path: |
+            matrix-instrumentation-logcat.txt
+            matrix-instrumentation-processes.txt
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload debug APK
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: texra-android-debug
