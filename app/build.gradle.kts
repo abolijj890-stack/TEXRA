@@ -15,6 +15,7 @@ android {
         applicationId = "com.texra.messenger"
         minSdk = 26
         targetSdk = 35
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = 3
         versionName = "1.2.0"
     }
@@ -74,6 +75,10 @@ dependencies {
     implementation("de.connect2x.trixnity:trixnity-client-cryptodriver-vodozemac")
     // SQLCipher-backed SQLite driver for encrypting Trixnity Room storage.
     implementation("de.connect2x.sqlitenity:sqlitenity-encrypted-driver:0.0.8")
+
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:core:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
