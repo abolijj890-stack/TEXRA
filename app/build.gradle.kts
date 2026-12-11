@@ -72,6 +72,8 @@ dependencies {
     implementation("de.connect2x.trixnity:trixnity-client-repository-room")
     implementation("de.connect2x.trixnity:trixnity-client-media-okio")
     implementation("de.connect2x.trixnity:trixnity-client-cryptodriver-vodozemac")
+    // SQLCipher-backed SQLite driver for encrypting Trixnity Room storage.
+    implementation("de.connect2x.sqlitenity:sqlitenity-encrypted-driver:0.0.8")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
