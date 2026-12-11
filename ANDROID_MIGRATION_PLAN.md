@@ -181,3 +181,13 @@ Official Matrix ecosystem documentation lists both Trixnity and matrix-rust-sdk 
 - This is a cryptographic primitive only. It is not yet wired to Trixnity's Room repository, Supabase sessions, preferences, or any production data.
 - Do not claim the Matrix database is encrypted yet. Next implementation task is to verify the exact Trixnity Room repository customization/encryption extension points and build an encrypted database layer before persisting Matrix credentials or crypto state.
 - Build status remains unverified until the branch CI workflow completes successfully. No production homeserver exists/configured, and no production website or Supabase resources were changed.
+
+## Trixnity encrypted Room integration — source verification (2026-12-11)
+
+- Inspected the exact upstream Trixnity tag matching the app's pinned version, `v5.12.0`.
+- Confirmed the Room repository accepts a caller-supplied `RoomDatabase.Builder<TrixnityRoomDatabase>`; its factory passes that builder into the database lifecycle. This gives TEXRA a supported place to configure a custom SQLite driver before creating the Matrix client.
+- Confirmed Trixnity's own Room repository tests configure the builder with `setDriver(EncryptedSQLiteDriver(EncryptionKey.None))` from `de.connect2x.sqlitenity:sqlitenity-encrypted-driver:0.0.8`. This verifies the encrypted-driver integration point against the same Trixnity version. The test's `EncryptionKey.None` is test configuration only and must never be copied into production.
+- Trixnity 5.12.0 uses Room 3 (`androidx.room3`) and its SQLiteDriver API. The old Room 2 `SupportOpenHelperFactory` integration is not the correct extension point for this module.
+- Not yet implemented: adding the encrypted-driver dependency to the TEXRA app, deriving/protecting a real database key with Android Keystore, creating the on-disk database builder, or wiring it into MatrixClient. The existing `TexraSecureStorage` AES/GCM primitive is not yet a database-key provider.
+- Next: inspect SQLitenity 0.0.8's exact `EncryptionKey` and Android driver API, then implement a production key lifecycle and database factory. Do not persist Matrix credentials or crypto state until this is implemented and tested.
+- No production homeserver, website, or Supabase resources were changed.
