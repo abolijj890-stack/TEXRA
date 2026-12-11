@@ -17,10 +17,14 @@ import java.io.File
  * and key-loss behavior have been tested on a dedicated test installation.
  */
 fun createTexraMatrixRoomDatabaseBuilder(
-    context: Context
+    context: Context,
+    databaseName: String = "texra-matrix.db"
 ): RoomDatabase.Builder<TrixnityRoomDatabase> {
+    require(databaseName.isNotBlank() && File(databaseName).name == databaseName) {
+        "Database name must be a simple file name"
+    }
     val appContext = context.applicationContext
-    val databaseFile = File(appContext.noBackupFilesDir, "texra-matrix.db")
+    val databaseFile = File(appContext.noBackupFilesDir, databaseName)
 
     return Room.databaseBuilder<TrixnityRoomDatabase>(
         context = appContext,
