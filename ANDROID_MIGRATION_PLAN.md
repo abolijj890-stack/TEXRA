@@ -125,3 +125,28 @@ The user approved Matrix as the messaging engine and a fully TEXRA-owned native 
 ### Current status
 - Decision recorded; this is architecture documentation only.
 - No Android source, production website, Supabase schema, or production Matrix server has been changed or deployed by this decision.
+
+
+## Matrix Android SDK evaluation — first pass (2026-12-11)
+
+Official Matrix ecosystem documentation lists both Trixnity and matrix-rust-sdk as Stable client SDKs.
+
+### Trixnity
+- Kotlin Multiplatform SDK; official documentation states JVM (including Android), JS, Wasm, and Native targets for most modules.
+- Official Matrix SDK directory lists Trixnity as Stable, Kotlin, Apache-2.0.
+- Documentation exposes a high-level client module and separate crypto modules, including Olm/ Megolm-related implementations (libolm and vodozemac wrappers).
+- Strong first candidate for a native Kotlin + Jetpack Compose app because the app can remain Kotlin end-to-end.
+- Official references: https://matrix.org/ecosystem/sdks/ and https://trixnity.connect2x.de/docs/
+
+### Matrix Rust SDK / Element X Android
+- Official Matrix SDK directory lists matrix-rust-sdk as Stable and Apache-2.0.
+- Element X Android uses the Rust SDK through an FFI layer and Jetpack Compose; its README describes the FFI integration as experimental and subject to change.
+- Element X documents Android minimum SDK 24 (Android 7.0+).
+- Reuse of the SDK is distinct from copying Element X application code/UI. Element X repository is AGPL-3.0; review licenses carefully before copying any application source.
+- Official references: https://matrix.org/ecosystem/sdks/ , https://github.com/matrix-org/matrix-rust-sdk , https://github.com/element-hq/element-x-android
+
+### Provisional decision
+- Prototype Trixnity first for the custom Kotlin/Compose TEXRA client.
+- Do not lock the production SDK choice until the prototype verifies Android build compatibility, login/session persistence, sync, room timeline, media upload/download, E2EE device verification/recovery, and offline/reconnect behavior.
+- Keep Matrix Rust SDK as a fallback candidate if Trixnity has a blocker in any required capability.
+- This is an evaluation only: no SDK dependency or Android source code has been added yet.
