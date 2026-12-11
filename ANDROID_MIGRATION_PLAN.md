@@ -160,3 +160,14 @@ Official Matrix ecosystem documentation lists both Trixnity and matrix-rust-sdk 
 - Verification performed: fetched the updated Gradle file from the branch and confirmed all three dependency declarations are present.
 - Not yet verified: Gradle dependency resolution, Android compilation, runtime Matrix login, or Matrix sync. A build environment/test homeserver is still required.
 - No production Supabase tables, policies, Edge Functions, or website files were changed.
+
+
+## Matrix SDK wiring correction and CI setup (2026-12-11)
+
+- Checked the current official Trixnity documentation and corrected the earlier provisional dependency declarations to the documented module names.
+- The Android app now imports the Trixnity 5.12.0 BOM and the client, Room repository, Okio media store, and Vodozemac crypto-driver modules.
+- Added `.github/workflows/texra-android-ci.yml` to build the debug APK on pushes to this branch and upload the APK as a short-lived workflow artifact.
+- The workflow file and Gradle declarations were fetched back from GitHub and verified. The GitHub workflow-run lookup returned no run for the checked commit, so compilation and dependency resolution are NOT yet confirmed.
+- Official Trixnity docs state that the Room repository stores secrets and should be encrypted. Do not implement persistent Matrix login/session storage until a secure Android Keystore-backed database key and encrypted Room driver are in place.
+- Next: verify CI build, then implement a test-only Matrix client lifecycle using a dedicated test homeserver/account. No production Matrix homeserver, user mapping, or Supabase migration has been configured.
+- No production website or Supabase data/schema/policies/functions were changed.
