@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.sp
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.handleDeeplinks
 import io.github.jan.supabase.auth.providers.builtin.OTP
-import io.github.jan.supabase.auth.OtpType
 import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.launch
 
@@ -68,7 +67,6 @@ private fun TexraNativeApp() {
     val sessionStatus by auth.sessionStatus.collectAsState()
     val scope = rememberCoroutineScope()
     var email by remember { mutableStateOf("") }
-    var code by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var sent by remember { mutableStateOf(false) }
@@ -86,7 +84,6 @@ private fun TexraNativeApp() {
                         auth.signOut()
                         sent = false
                         sentEmail = ""
-                        code = ""
                         message = "از حساب خارج شدی."
                     }
                 }
@@ -111,8 +108,8 @@ private fun TexraNativeApp() {
                         Text(if (sent) "تأیید ایمیل" else "ورود به حساب کاربری", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            if (sent) "کد شش‌رقمی ارسال‌شده به $sentEmail را وارد کن."
-                            else "ایمیل حساب فعلی TEXRA را وارد کن تا کد ورود برایت ارسال شود.",
+                            if (sent) "لینک ورود به $sentEmail ارسال شد. ایمیلت را باز کن و روی لینک ورود بزن؛ بعد از تأیید، خودکار به TEXRA برمی‌گردی."
+                            else "ایمیل حساب TEXRA را وارد کن تا لینک ورود برایت ارسال شود.",
                             color = Color(0xFFB7C7E2),
                             textAlign = TextAlign.Center,
                             fontSize = 13.sp
@@ -138,15 +135,15 @@ private fun TexraNativeApp() {
                                     } else {
                                         scope.launch {
                                             busy = true
-                                            message = "در حال ارسال کد ورود..."
+                                            message = "در حال ارسال لینک ورود..."
                                             try {
-                                                auth.signInWith(OTP) {
+                                                auth.signInWith(OTP, redirectUrl = "texra://auth-callback") {
                                                     this.email = cleanEmail
                                                     createUser = false
                                                 }
                                                 sentEmail = cleanEmail
                                                 sent = true
-                                                message = "کد ارسال شد. صندوق ورودی و پوشه هرزنامه را بررسی کن."
+                                                message = "لینک ورود ارسال شد. صندوق ورودی و پوشه هرزنامه را بررسی کن."
                                             } catch (e: Exception) {
                                                 message = e.message ?: "ارسال کد ورود ناموفق بود."
                                             } finally {
@@ -161,54 +158,52 @@ private fun TexraNativeApp() {
                                 colors = ButtonDefaults.buttonColors(containerColor = blue, contentColor = navy)
                             ) {
                                 if (busy) CircularProgressIndicator(color = navy, strokeWidth = 2.dp)
-                                else Text("ارسال کد ورود", fontWeight = FontWeight.Bold)
+                                else Text("ارسال لینک ورود", fontWeight = FontWeight.Bold)
                             }
                         } else {
-                            OutlinedTextField(
-                                value = code,
-                                onValueChange = { value -> code = value.filter(Char::isDigit).take(6); message = "" },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                label = { Text("کد شش‌رقمی", color = Color(0xFFB7C7E2)) },
-                                placeholder = { Text("123456") },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                                shape = RoundedCornerShape(16.dp)
+                            Text(
+                                "منتظر تأیید ایمیل هستیم…",
+                                color = blue,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                "لینک ارسال‌شده را با همین دستگاه باز کن. اگر ایمیل را روی دستگاه دیگری باز کردی، لینک باید در همین اپ TEXRA باز شود.",
+                                color = Color(0xFFB7C7E2),
+                                textAlign = TextAlign.Center,
+                                fontSize = 13.sp
                             )
                             Spacer(Modifier.height(14.dp))
                             Button(
                                 onClick = {
-                                    if (code.length != 6) {
-                                        message = "کد باید دقیقاً ۶ رقم باشد."
-                                    } else {
-                                        scope.launch {
-                                            busy = true
-                                            message = "در حال بررسی کد..."
-                                            try {
-                                                auth.verifyEmailOtp(
-                                                    type = OtpType.Email.EMAIL,
-                                                    email = sentEmail,
-                                                    token = code
-                                                )
-                                                message = "ورود موفق بود."
-                                            } catch (e: Exception) {
-                                                message = e.message ?: "کد نامعتبر یا منقضی شده است."
-                                            } finally {
-                                                busy = false
+                                    scope.launch {
+                                        busy = true
+                                        message = "در حال ارسال دوباره لینک..."
+                                        try {
+                                            auth.signInWith(OTP, redirectUrl = "texra://auth-callback") {
+                                                email = sentEmail
+                                                createUser = false
                                             }
+                                            message = "لینک ورود دوباره ارسال شد."
+                                        } catch (e: Exception) {
+                                            message = e.message ?: "ارسال دوباره لینک ناموفق بود."
+                                        } finally {
+                                            busy = false
                                         }
                                     }
                                 },
                                 enabled = !busy,
-                                modifier = Modifier.fillMaxWidth().height(52.dp),
+                                modifier = Modifier.fillMaxWidth().height(48.dp),
                                 shape = RoundedCornerShape(16.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = blue, contentColor = navy)
                             ) {
                                 if (busy) CircularProgressIndicator(color = navy, strokeWidth = 2.dp)
-                                else Text("تأیید کد و ورود", fontWeight = FontWeight.Bold)
+                                else Text("ارسال دوباره لینک", fontWeight = FontWeight.Bold)
                             }
-                            Spacer(Modifier.height(8.dp))
                             Button(
-                                onClick = { sent = false; code = ""; message = "" },
+                                onClick = { sent = false; message = "" },
                                 enabled = !busy,
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFB7C7E2))
