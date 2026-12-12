@@ -75,7 +75,10 @@ private fun TexraNativeApp() {
     LaunchedEffect(Unit) { auth.awaitInitialization() }
 
     MaterialTheme {
-        val user = auth.currentUserOrNull()
+        // Drive the screen directly from Supabase observable session state.
+        // This surfaces sessions imported from a magic-link intent while the activity is alive.
+        val authenticatedSession = sessionStatus as? SessionStatus.Authenticated
+        val user = authenticatedSession?.session?.user
         if (user != null) {
             TexraHomeScreen(
                 userEmail = user.email ?: "حساب TEXRA",
