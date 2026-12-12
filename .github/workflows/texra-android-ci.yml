@@ -54,8 +54,6 @@ jobs:
             adb logcat -c
             gradle --no-daemon :app:connectedDebugAndroidTest
             test_exit=$?
-            adb logcat -d -b all > "$GITHUB_WORKSPACE/matrix-instrumentation-logcat.txt" || true
-            adb shell dumpsys activity processes > "$GITHUB_WORKSPACE/matrix-instrumentation-processes.txt" || true
             printf '%s\n' "$test_exit" > "$GITHUB_WORKSPACE/matrix-instrumentation-exit-code.txt"
             adb logcat -d -b all > "$GITHUB_WORKSPACE/matrix-instrumentation-logcat.txt" 2>&1 || true
             adb shell dumpsys activity processes > "$GITHUB_WORKSPACE/matrix-instrumentation-processes.txt" 2>&1 || true
