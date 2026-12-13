@@ -33,10 +33,14 @@ services:
       - "127.0.0.1:8008:8008"
     networks:
       - matrix_private
+      - synapse_egress
 
 networks:
+  # PostgreSQL is reachable only over this private network.
   matrix_private:
     internal: true
+  # Synapse needs outbound connectivity for normal server operations.
+  synapse_egress:
 
 volumes:
   postgres_data:
