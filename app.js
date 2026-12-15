@@ -3010,7 +3010,7 @@ $('texraBackupFile')?.addEventListener('change',async event=>{const file=event.t
   const labels={profile:'ویرایش پروفایل',privacy:'حریم خصوصی و امنیت',devices:'دستگاه‌ها',data:'داده و حافظه',language:'زبان'};
   const key=btn.dataset.setting;
   if(key==='profile'){if(currentUser)openProfile(currentUser.id);return}
-  if(key==='language'){alert('زبان فارسی در نسخه فعلی فعال است.');return}
+
   if(key==='privacy'){openTexraPrivacySettings();return}
   if(key==='devices'){openTexraDeviceSettings();return}
   const notes={};
