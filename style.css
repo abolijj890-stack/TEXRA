@@ -1436,3 +1436,8 @@ html body #messageForm.is-recording .composer-mic-btn{
   opacity:0!important;
   pointer-events:none!important;
 }
+
+
+/* Transparent notice for profile-view logging */
+.profile-view-disclosure{margin:8px auto 0;padding:8px 12px;max-width:92%;border:1px solid rgba(36,161,222,.2);border-radius:14px;background:rgba(36,161,222,.07);color:var(--tx-ui-muted,#718096);font-size:11px;line-height:1.7;text-align:center}
+.profile-view-disclosure.hidden{display:none!important}
