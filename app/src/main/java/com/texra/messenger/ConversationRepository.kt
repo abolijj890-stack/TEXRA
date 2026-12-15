@@ -2,6 +2,7 @@ package com.texra.messenger
 
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.rpc
 import io.github.jan.supabase.storage.storage
 import kotlinx.serialization.SerialName
@@ -157,7 +158,7 @@ object ConversationRepository {
             .sortedBy { it.joinedAt }
         val ids = members.map { it.userId }
         val profiles = if (ids.isEmpty()) emptyList() else TexraSupabase.client.from("texra_profiles")
-            .select { filter { isIn("user_id", ids) } }
+            .select(columns = Columns.list("user_id,username,display_name,avatar_url,bio,avatar_background_url,music_url,music_name,first_name,last_name,birth_date,channel_id,channel_name,channel_members,channel_last_post")) { filter { isIn("user_id", ids) } }
             .decodeList<TexraProfileDto>()
         val byId = profiles.associateBy { it.userId }
         val views = members.map { member ->
@@ -222,7 +223,7 @@ object ConversationRepository {
 
     suspend fun loadProfile(userId: String): TexraProfileDto {
         return TexraSupabase.client.from("texra_profiles")
-            .select { filter { eq("user_id", userId) } }
+            .select(columns = Columns.list("user_id,username,display_name,avatar_url,bio,avatar_background_url,music_url,music_name,first_name,last_name,birth_date,channel_id,channel_name,channel_members,channel_last_post")) { filter { eq("user_id", userId) } }
             .decodeList<TexraProfileDto>()
             .firstOrNull() ?: error("پروفایل کاربر پیدا نشد.")
     }
@@ -243,7 +244,7 @@ object ConversationRepository {
             .map { it.contactUserId }
         if (ids.isEmpty()) return emptyList()
         return TexraSupabase.client.from("texra_profiles")
-            .select { filter { isIn("user_id", ids) } }
+            .select(columns = Columns.list("user_id,username,display_name,avatar_url,bio,avatar_background_url,music_url,music_name,first_name,last_name,birth_date,channel_id,channel_name,channel_members,channel_last_post")) { filter { isIn("user_id", ids) } }
             .decodeList<TexraProfileDto>()
     }
 
@@ -331,7 +332,7 @@ object ConversationRepository {
                 peerUserId = peerMembership?.userId
                 if (peerUserId != null) {
                     val peer = client.from("texra_profiles")
-                        .select { filter { eq("user_id", peerUserId) } }
+                        .select(columns = Columns.list("user_id,username,display_name,avatar_url,bio,avatar_background_url,music_url,music_name,first_name,last_name,birth_date,channel_id,channel_name,channel_members,channel_last_post")) { filter { eq("user_id", peerUserId) } }
                         .decodeList<TexraProfileDto>()
                         .firstOrNull()
                     title = peer?.displayName?.takeIf { it.isNotBlank() }
