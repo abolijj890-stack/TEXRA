@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -70,6 +71,7 @@ fun TexraHomeScreen(
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var search by remember { mutableStateOf("") }
+    var chatFilter by remember { mutableStateOf("همه") }
     var openedConversation by remember { mutableStateOf<ConversationItem?>(null) }
     var selectedProfile by remember { mutableStateOf<TexraProfileDto?>(null) }
     var selectedProfileIsContact by remember { mutableStateOf(false) }
@@ -261,7 +263,7 @@ fun TexraHomeScreen(
                 ) {
                     Column {
                         Text("TEXRA", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black)
-                        Text(selectedTab.title, color = Color(0xFF9FB5D5), fontSize = 13.sp)
+                        Text(selectedTab.title, color = Color(0xFFE7F8FF), fontSize = 13.sp)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(
@@ -277,7 +279,7 @@ fun TexraHomeScreen(
                             Icon(Icons.Default.Refresh, contentDescription = "تازه‌سازی گفتگوها", tint = blue)
                         }
                         Box(
-                            modifier = Modifier.size(42.dp).background(Color(0xFF173451), CircleShape),
+                            modifier = Modifier.size(42.dp).background(Color(0x66FFFFFF), CircleShape).border(1.dp, Color(0xCCFFFFFF), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Text("T", color = blue, fontWeight = FontWeight.Bold, fontSize = 20.sp)
@@ -293,10 +295,39 @@ fun TexraHomeScreen(
                             onValueChange = { search = it },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
-                            placeholder = { Text("جستجو در گفتگوها", color = Color(0xFF8194B2)) },
-                            leadingIcon = { Icon(Icons.Default.Search, null, tint = blue) },
-                            shape = RoundedCornerShape(16.dp)
+                            placeholder = { Text("جستجو در گفتگوها", color = Color(0xFF47799B)) },
+                            leadingIcon = { Icon(Icons.Default.Search, null, tint = Color(0xFF167FC2)) },
+                            shape = RoundedCornerShape(20.dp),
+                            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color(0xFF123D5B),
+                                unfocusedTextColor = Color(0xFF123D5B),
+                                focusedBorderColor = Color.White,
+                                unfocusedBorderColor = Color(0x99FFFFFF),
+                                focusedContainerColor = Color(0x77FFFFFF),
+                                unfocusedContainerColor = Color(0x55FFFFFF),
+                                cursorColor = Color(0xFF167FC2)
+                            )
                         )
+                        Spacer(Modifier.height(12.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf("همه", "خصوصی", "گروه‌ها", "کانال‌ها").forEach { filter ->
+                                val active = chatFilter == filter
+                                Surface(
+                                    color = if (active) Color(0xEEFFFFFF) else Color(0x44FFFFFF),
+                                    shape = RoundedCornerShape(50),
+                                    modifier = Modifier.border(1.dp, Color(0x99FFFFFF), RoundedCornerShape(50))
+                                        .clickable { chatFilter = filter }
+                                ) {
+                                    Text(
+                                        filter,
+                                        color = if (active) Color(0xFF126AA6) else Color.White,
+                                        fontSize = 12.sp,
+                                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                        modifier = Modifier.padding(horizontal = 15.dp, vertical = 8.dp)
+                                    )
+                                }
+                            }
+                        }
                         Spacer(Modifier.height(14.dp))
                         when {
                             loading -> Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
@@ -306,31 +337,60 @@ fun TexraHomeScreen(
                                 Text(error ?: "", color = Color(0xFFFFB4AB))
                             }
                             conversations.isEmpty() -> Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("هنوز گفتگویی نداری", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                                    Spacer(Modifier.height(6.dp))
-                                    Text("گفتگوهای حساب TEXRA پس از دریافت از سرور اینجا نمایش داده می‌شوند.", color = Color(0xFF9FB5D5), fontSize = 12.sp)
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().background(Color(0x55FFFFFF), RoundedCornerShape(30.dp))
+                                        .border(1.dp, Color(0xCCFFFFFF), RoundedCornerShape(30.dp)).padding(26.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Box(Modifier.size(76.dp).background(Color(0xAAFFFFFF), CircleShape)
+                                        .border(1.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) {
+                                        Icon(Icons.Default.Chat, contentDescription = null, tint = Color(0xFF1686C9), modifier = Modifier.size(34.dp))
+                                    }
+                                    Spacer(Modifier.height(18.dp))
+                                    Text("اینجا جای گفتگوهای توئه", color = Color(0xFF124C73), fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                                    Spacer(Modifier.height(8.dp))
+                                    Text("هنوز گفتگویی نداری. اولین گفتگوت رو شروع کن!", color = Color(0xFF356B8D), fontSize = 13.sp)
+                                    Spacer(Modifier.height(20.dp))
+                                    Surface(
+                                        color = Color(0xFF168BD0),
+                                        shape = RoundedCornerShape(18.dp),
+                                        modifier = Modifier.clickable { creatingConversation = true }
+                                    ) {
+                                        Row(Modifier.padding(horizontal = 20.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(Icons.Default.Add, contentDescription = null, tint = Color.White)
+                                            Spacer(Modifier.width(8.dp))
+                                            Text("شروع گفتگوی جدید", color = Color.White, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
                                 }
                             }
-                            else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(conversations.filter { it.title.contains(search, ignoreCase = true) }, key = { it.id }) { item ->
+                            else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                val visibleConversations = conversations.filter { item ->
+                                    item.title.contains(search, ignoreCase = true) && when (chatFilter) {
+                                        "خصوصی" -> item.type == "personal"
+                                        "گروه‌ها" -> item.type == "group"
+                                        "کانال‌ها" -> item.type == "channel"
+                                        else -> true
+                                    }
+                                }
+                                items(visibleConversations, key = { it.id }) { item ->
                                     Row(
                                         modifier = Modifier.fillMaxWidth()
-                                            .background(panel, RoundedCornerShape(18.dp))
-                                            .border(1.dp, Color(0x99FFFFFF), RoundedCornerShape(18.dp))
+                                            .background(Color(0x66FFFFFF), RoundedCornerShape(20.dp))
+                                            .border(1.dp, Color(0xCCFFFFFF), RoundedCornerShape(20.dp))
                                             .clickable { openedConversation = item }
                                             .padding(14.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Box(
-                                            modifier = Modifier.size(48.dp).background(Color(0xFF1C3B5C), CircleShape),
+                                            modifier = Modifier.size(48.dp).background(Color(0x88FFFFFF), CircleShape).border(1.dp, Color(0xCCFFFFFF), CircleShape),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Text(item.title.take(1), color = blue, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                            Text(item.title.take(1), color = Color(0xFF147FC6), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                                         }
                                         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                                            Text(item.title, color = Color.White, fontWeight = FontWeight.SemiBold)
-                                            Text(item.subtitle, color = Color(0xFF9FB5D5), fontSize = 12.sp)
+                                            Text(item.title, color = Color(0xFF124C73), fontWeight = FontWeight.SemiBold)
+                                            Text(item.subtitle, color = Color(0xFF47799B), fontSize = 12.sp)
                                         }
                                     }
                                 }
