@@ -343,6 +343,8 @@
   <div class="texra-privacy-footer"><span id="privacySaveStatus" role="status"></span><button type="button" id="privacySaveBtn">ذخیره تنظیمات</button></div>
  </section>
 </div>
+
+<div class="texra-language-overlay hidden" id="texraLanguageOverlay" role="dialog" aria-modal="true" aria-labelledby="texraLanguageTitle"><div class="texra-language-card"><div class="texra-language-head"><div><strong id="texraLanguageTitle">زبان برنامه</strong><small>زبان دلخواهت را انتخاب کن</small></div><button type="button" id="texraLanguageClose" aria-label="بستن">×</button></div><button type="button" class="texra-language-option" data-texra-language="fa"><span>🇮🇷</span><b>فارسی</b><small>Persian</small><i>›</i></button><button type="button" class="texra-language-option" data-texra-language="en"><span>🇬🇧</span><b>English</b><small>انگلیسی</small><i>›</i></button><button type="button" class="texra-language-option" data-texra-language="ar"><span>🇸🇦</span><b>العربية</b><small>عربی</small><i>›</i></button></div></div>
 <script>
 (function(){
  const sources=[
@@ -360,7 +362,7 @@
   script.onload=function(){
    if(!window.supabase||!window.supabase.createClient){loadSupabase(index+1);return;}
    const appScript=document.createElement('script');
-   appScript.src='app.js?v=data-manager-20261215-1';
+   appScript.src='app.js?v=trilingual-ui-20261215-1';
    appScript.onerror=function(){
     const message=document.getElementById('loginMessage');
     if(message)message.textContent='بارگذاری TEXRA کامل نشد. صفحه را دوباره بارگذاری کن.';
@@ -529,4 +531,8 @@ html[data-texra-theme="dark"] .account-switch-card{background:var(--tx-profile-c
 
 
 
+
+<style>
+.texra-language-overlay{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:rgba(7,15,29,.48);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}.texra-language-overlay.hidden{display:none!important}.texra-language-card{width:min(100%,390px);padding:18px;border:1px solid rgba(110,180,255,.28);border-radius:24px;background:var(--tx-ui-bg,rgba(20,35,58,.96));color:var(--tx-ui-text,#fff);box-shadow:0 24px 80px #06152b55}.texra-language-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.texra-language-head strong{display:block;font-size:17px}.texra-language-head small{display:block;margin-top:4px;opacity:.65;font-size:11px}.texra-language-head>button{width:34px;height:34px;border:0;border-radius:11px;background:#ffffff12;color:inherit;font-size:24px}.texra-language-option{width:100%;display:grid;grid-template-columns:38px 1fr auto 18px;align-items:center;gap:10px;margin-top:8px;padding:12px;border:1px solid var(--tx-ui-border,rgba(120,180,255,.18));border-radius:15px;background:#ffffff08;color:inherit;text-align:start}.texra-language-option>span{font-size:23px}.texra-language-option>b{font-size:14px}.texra-language-option>small{opacity:.6;font-size:11px}.texra-language-option>i{font-style:normal;opacity:.55}.texra-language-option:active{background:#3195e51c;transform:scale(.99)}html[lang="en"] body{font-family:Arial, sans-serif}html[lang="en"] .settings-account-copy,html[lang="en"] .settings-menu-item{text-align:left}
+</style>
 </body></html>
