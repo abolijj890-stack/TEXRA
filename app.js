@@ -1426,6 +1426,16 @@ async function openProfile(userId){
   const {data:birthInfo,error:birthInfoError}=await client.from('texra_profiles').select('birth_date').eq('user_id',userId).maybeSingle();if(birthInfoError){console.warn('Public birth date unavailable:',birthInfoError.message)}else if(birthInfo)p.birth_date=birthInfo.birth_date||null;
   const verifiedProfilePromise=client.from('texra_admin_verified_users').select('user_id').eq('user_id',p.user_id).maybeSingle();
  openedProfile=p;openedProfileIsMine=userId===currentUser.id;
+ if(userId===TEXRA_CREATOR_USER_ID&&currentUser?.id&&currentUser.id!==userId){
+  const viewKey='texra-profile-view-'+userId+'-'+currentUser.id;
+  let lastView=0;try{lastView=Number(localStorage.getItem(viewKey)||0)}catch(e){}
+  if(Date.now()-lastView>15*60*1000){
+   client.from('texra_profile_views').insert({profile_owner_id:userId,viewer_id:currentUser.id}).then(({error:viewError})=>{
+    if(viewError){console.warn('Profile view could not be recorded:',viewError.message);return}
+    try{localStorage.setItem(viewKey,String(Date.now()))}catch(e){}
+   }).catch(viewError=>console.warn('Profile view could not be recorded:',viewError));
+  }
+ }
  let savedProfileDisplayName='';const contactAliasPromise=!openedProfileIsMine?client.from('texra_contacts').select('first_name,last_name').eq('owner_id',currentUser.id).eq('contact_user_id',userId).maybeSingle():Promise.resolve({data:null,error:null});const blockStatusPromise=!openedProfileIsMine?client.from('texra_user_blocks').select('blocked_id').eq('blocker_id',currentUser.id).eq('blocked_id',userId).maybeSingle():Promise.resolve({data:null,error:null});const [{data:contactAlias,error:contactAliasError},{data:blockedRow,error:blockStatusError}]=await Promise.all([contactAliasPromise,blockStatusPromise]);if(contactAliasError)console.warn('Saved profile name unavailable:',contactAliasError.message);if(contactAlias)savedProfileDisplayName=[contactAlias.first_name,contactAlias.last_name].filter(Boolean).join(' ').trim();const visibleProfileName=savedProfileDisplayName||p.display_name||'کاربر TEXRA';document.querySelectorAll('[data-profile-tab]').forEach(tab=>tab.classList.toggle('active',openedProfileIsMine?tab.dataset.profileTab==='posts':tab.dataset.profileTab==='media'));$('profileMediaEmpty').textContent=openedProfileIsMine?'هنوز پستی منتشر نشده است.':'رسانه‌ای برای نمایش وجود ندارد.';$('profileChannelContext')?.classList.add('hidden');if(openedProfileIsMine)$('app').classList.remove('mobile-chat','chat-screen-open');const profileModal=$('profileModal');profileModal.classList.toggle('profile-own',openedProfileIsMine);$('profileReportBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileBlockBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileBlockBtn')?.querySelector('b')&&( $('profileBlockBtn').querySelector('b').textContent='مسدود کردن کاربر');if(!openedProfileIsMine){if(blockStatusError){showProfileToast('وضعیت مسدودسازی دریافت نشد');}else if(blockedRow){$('profileBlockBtn')?.querySelector('b')&&($('profileBlockBtn').querySelector('b').textContent='رفع مسدودی کاربر');}}document.querySelectorAll('[data-profile-panel]').forEach(el=>el.classList.toggle('hidden',openedProfileIsMine));$('profileNotificationsBtn')?.classList.toggle('hidden',openedProfileIsMine);$('profileToolbarTitle').textContent=openedProfileIsMine?'پروفایل من':'اطلاعات پروفایل';$('profileMoreBtn')?.classList.remove('hidden');$('profileEditTopBtn')?.classList.toggle('hidden',!openedProfileIsMine);$('profileOwnActions')?.classList.toggle('hidden',!openedProfileIsMine);$('profilePhone').textContent='';$('profilePresence').textContent=openedProfileIsMine?'⚠ رتبه منفی':'';$('profilePresence').classList.remove('profile-status-online','profile-status-offline');$('profileBirthDate').innerHTML=formatProfileBirthDate(p.birth_date);$('profileAboutLabel').textContent=openedProfileIsMine?'بیوگرافی من':'بیوگرافی';
  const isOwner=isTexraOwnerAccount(p.user_id),isSupport=isTexraSupportUsername(p.username);
  const applyProfileVerification=()=>{
@@ -2075,7 +2085,7 @@ async function loadOwnerProfileViews(){
   const p=byId.get(v.viewer_id)||{};
   const row=document.createElement('article');row.className='owner-admin-row';
   const info=document.createElement('div');info.className='owner-admin-row-main';
-  info.append(ownerText('b',p.display_name||'کاربر TEXRA'),ownerText('small',p.username?'@'+p.username:'شناسه: '+v.viewer_id),ownerText('small','زمان بازدید: '+new Date(v.viewed_at).toLocaleString('fa-IR')));
+  info.append(ownerText('b',p.display_name||'کاربر TEXRA'),ownerText('small',p.username?'@'+p.username:(p.display_name||'کاربر TEXRA')),ownerText('small','زمان بازدید: '+new Date(v.viewed_at).toLocaleString('fa-IR')));
   row.append(info);area.append(row);
  });
 }
