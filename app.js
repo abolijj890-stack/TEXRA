@@ -3006,12 +3006,12 @@ $('texraBackupFile')?.addEventListener('change',async event=>{const file=event.t
  if(preview){preview.checked=savedPreview;preview.addEventListener('change',()=>{try{localStorage.setItem('texra-preview',String(preview.checked))}catch(e){}})}
  if(motion){motion.checked=savedMotion;motion.addEventListener('change',()=>{document.documentElement.classList.toggle('reduce-texra-motion',!motion.checked);try{localStorage.setItem('texra-motion',String(motion.checked))}catch(e){}});document.documentElement.classList.toggle('reduce-texra-motion',!savedMotion)}
  document.querySelectorAll('[data-setting]').forEach(btn=>btn.addEventListener('click',()=>{
-  const labels={profile:'ویرایش پروفایل',privacy:'حریم خصوصی و امنیت',devices:'دستگاه‌ها',data:'داده و حافظه',stickers:'استیکر و ایموجی',folders:'پوشه‌های چت',language:'زبان'};
+  const labels={profile:'ویرایش پروفایل',privacy:'حریم خصوصی و امنیت',devices:'دستگاه‌ها',data:'داده و حافظه',stickers:'استیکر و ایموجی',language:'زبان'};
   const key=btn.dataset.setting;
   if(key==='profile'){if(currentUser)openProfile(currentUser.id);return}
   if(key==='language'){alert('زبان فارسی در نسخه فعلی فعال است.');return}
   if(key==='privacy'){openTexraPrivacySettings();return}
-  const notes={devices:'مدیریت نشست‌های فعال در مرحله بعدی تکمیل می‌شود.',data:'ابزارهای مدیریت مصرف اینترنت و حافظه به‌زودی اضافه می‌شوند.',stickers:'مدیریت استیکر و ایموجی به‌زودی در دسترس قرار می‌گیرد.',folders:'پوشه‌های گفتگو در حال توسعه هستند.'};
+  const notes={devices:'مدیریت نشست‌های فعال در مرحله بعدی تکمیل می‌شود.',data:'ابزارهای مدیریت مصرف اینترنت و حافظه به‌زودی اضافه می‌شوند.',stickers:'مدیریت استیکر و ایموجی به‌زودی در دسترس قرار می‌گیرد.'};
   alert(labels[key]+'\n'+(notes[key]||''));
  }));
 
