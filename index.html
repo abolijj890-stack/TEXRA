@@ -336,7 +336,15 @@
   </div>
  </section>
 </div>
-<div class="texra-privacy-overlay" id="privacySettingsOverlay" aria-hidden="true">
+<div class="texra-privacy-overlay" id="dataSettingsOverlay" aria-hidden="true">
+  <section class="texra-privacy-card texra-data-card" role="dialog" aria-modal="true" aria-labelledby="dataSettingsTitle">
+   <header class="texra-privacy-header"><div><span class="settings-eyebrow">TEXRA DATA</span><h2 id="dataSettingsTitle">داده و حافظه</h2><p>مدیریت فضای اشغال‌شده و پشتیبان اطلاعات محلی.</p></div><button type="button" id="dataSettingsClose" aria-label="بستن">×</button></header>
+   <div class="texra-privacy-section texra-data-usage"><div class="texra-data-usage-top"><b>فضای ذخیره‌سازی این دستگاه</b><strong id="dataUsageValue">در حال بررسی…</strong></div><div class="texra-data-meter"><i id="dataUsageBar"></i></div><small id="dataUsageDetails">اطلاعات ذخیره‌سازی مرورگر در حال خواندن است.</small><button type="button" class="texra-data-refresh" id="dataUsageRefresh">به‌روزرسانی میزان مصرف</button></div>
+   <div class="texra-privacy-section"><div class="texra-privacy-label"><b>پشتیبان‌گیری از اطلاعات محلی</b><small>تنظیمات، پیش‌نویس‌ها، مخاطبین محلی و استیکرهای ذخیره‌شده در این دستگاه در فایل پشتیبان قرار می‌گیرند. اطلاعات ورود و پیام‌های حساب در این فایل نیستند.</small></div><div class="texra-data-actions"><button type="button" id="texraBackupExport">ساخت فایل پشتیبان</button><button type="button" id="texraBackupImport" class="secondary">بازیابی فایل پشتیبان</button><input type="file" id="texraBackupFile" accept="application/json,.json" hidden></div><p class="texra-privacy-hint" id="texraBackupStatus" role="status">فایل پشتیبان را در جای امن نگه دار؛ بازیابی، اطلاعات محلی را با داده‌های فایل ادغام می‌کند.</p></div>
+   <div class="texra-privacy-section"><div class="texra-privacy-label"><b>درباره داده‌ها</b><small>پاک‌سازی خودکار یا حذف پیام‌ها از این صفحه انجام نمی‌شود تا اطلاعاتت ناخواسته از بین نرود. برای پاک‌سازی داده‌های حساب، باید از قابلیت‌های مربوط به همان گفتگو یا حساب استفاده شود.</small></div></div>
+  </section>
+ </div>
+ <div class="texra-privacy-overlay" id="privacySettingsOverlay" aria-hidden="true">
  <section class="texra-privacy-card" role="dialog" aria-modal="true" aria-labelledby="privacySettingsTitle">
   <header class="texra-privacy-header"><div><span class="settings-eyebrow">TEXRA PRIVACY</span><h2 id="privacySettingsTitle">حریم خصوصی و امنیت</h2><p>کنترل کن چه اطلاعاتی از وضعیت حضورت دیده شود.</p></div><button type="button" id="privacySettingsClose" aria-label="بستن">×</button></header>
   <div class="texra-privacy-section"><div class="texra-privacy-label"><b>ثبت بازدید پروفایل مالک TEXRA</b><small>هنگام مشاهده پروفایل مالک، نام اکانت و زمان بازدید برای مالک ثبت می‌شود. فقط کاربران واردشده ثبت می‌شوند و ایمیل یا شناسه کاربری در فهرست نمایش داده نمی‌شود.</small></div></div><div class="texra-privacy-section"><div class="texra-privacy-label"><b>آخرین بازدید و وضعیت آنلاین</b><small>چه کسانی بتوانند زمان حضور و آنلاین بودنت را ببینند؟</small></div><select id="privacyLastSeenSelect" class="texra-privacy-select"><option value="everyone">همه</option><option value="nobody">هیچ‌کس</option></select><p class="texra-privacy-hint">با انتخاب «هیچ‌کس»، وضعیت آنلاین و آخرین بازدیدت در نسخه به‌روز TEXRA برای دیگران نمایش داده نمی‌شود.</p></div>
