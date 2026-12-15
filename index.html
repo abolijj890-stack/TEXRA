@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#080e1b">
 <script>document.documentElement.classList.add("texra-session-checking");</script>
 <style>html.texra-session-checking #loginPage{display:none!important}
- .texra-data-card{max-width:560px}.texra-data-usage-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.texra-data-usage-top strong{color:#168ee8;font-size:14px}.texra-data-meter{height:10px;border-radius:20px;background:#dceeff;overflow:hidden;margin:13px 0 8px}.texra-data-meter i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#35c4f4,#2878ed);transition:width .3s}.texra-data-usage small{display:block;color:#71849a;font-size:11px;line-height:1.8}.texra-data-refresh{margin-top:10px;border:0;background:#eaf5ff;color:#147bd0;border-radius:10px;padding:8px 12px;font:inherit;font-size:12px}.texra-data-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.texra-data-actions button{border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(120deg,#28a9ed,#3979ed);color:#fff;font:inherit;font-size:12px;font-weight:700}.texra-data-actions button.secondary{background:#eaf4ff;color:#167acb}.texra-data-actions button:disabled{opacity:.55}.texra-data-card .texra-privacy-section{margin-top:12px}
 
 </style>
 <title>TEXRA — The Future of Connection</title>
@@ -62,7 +61,6 @@
     </div>
     <div class="settings-section-title">ترجیحات</div>
     <div class="settings-menu-card">
-     <button class="settings-menu-item" data-setting="data"><span class="settings-menu-icon orange"><svg class="texra-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span><span><b>داده و حافظه</b><small>مصرف اینترنت و فضای ذخیره‌سازی</small></span><i>‹</i></button>
      <button class="settings-menu-item" data-setting="stickers"><span class="settings-menu-icon pink"><svg class="texra-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M14 3v7h7M8 10h2M8 14h2M8 18h2"/></svg></span><span><b>استیکر و ایموجی</b><small>مدیریت بسته‌ها و پیشنهادها</small></span><i>‹</i></button>
      <button class="settings-menu-item" data-setting="language"><span class="settings-menu-icon teal"><svg class="texra-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span><b>زبان</b><small>زبان نمایش برنامه</small></span><i>‹</i></button>
     </div>
@@ -336,14 +334,6 @@
   </div>
  </section>
 </div>
-<div class="texra-privacy-overlay" id="dataSettingsOverlay" aria-hidden="true">
-  <section class="texra-privacy-card texra-data-card" role="dialog" aria-modal="true" aria-labelledby="dataSettingsTitle">
-   <header class="texra-privacy-header"><div><span class="settings-eyebrow">TEXRA DATA</span><h2 id="dataSettingsTitle">داده و حافظه</h2><p>مدیریت فضای اشغال‌شده و پشتیبان اطلاعات محلی.</p></div><button type="button" id="dataSettingsClose" aria-label="بستن">×</button></header>
-   <div class="texra-privacy-section texra-data-usage"><div class="texra-data-usage-top"><b>فضای ذخیره‌سازی این دستگاه</b><strong id="dataUsageValue">در حال بررسی…</strong></div><div class="texra-data-meter"><i id="dataUsageBar"></i></div><small id="dataUsageDetails">اطلاعات ذخیره‌سازی مرورگر در حال خواندن است.</small><button type="button" class="texra-data-refresh" id="dataUsageRefresh">به‌روزرسانی میزان مصرف</button></div>
-   <div class="texra-privacy-section"><div class="texra-privacy-label"><b>پشتیبان‌گیری از اطلاعات محلی</b><small>تنظیمات، پیش‌نویس‌ها، مخاطبین محلی و استیکرهای ذخیره‌شده در این دستگاه در فایل پشتیبان قرار می‌گیرند. اطلاعات ورود و پیام‌های حساب در این فایل نیستند.</small></div><div class="texra-data-actions"><button type="button" id="texraBackupExport">ساخت فایل پشتیبان</button><button type="button" id="texraBackupImport" class="secondary">بازیابی فایل پشتیبان</button><input type="file" id="texraBackupFile" accept="application/json,.json" hidden></div><p class="texra-privacy-hint" id="texraBackupStatus" role="status">فایل پشتیبان را در جای امن نگه دار؛ بازیابی، اطلاعات محلی را با داده‌های فایل ادغام می‌کند.</p></div>
-   <div class="texra-privacy-section"><div class="texra-privacy-label"><b>درباره داده‌ها</b><small>پاک‌سازی خودکار یا حذف پیام‌ها از این صفحه انجام نمی‌شود تا اطلاعاتت ناخواسته از بین نرود. برای پاک‌سازی داده‌های حساب، باید از قابلیت‌های مربوط به همان گفتگو یا حساب استفاده شود.</small></div></div>
-  </section>
- </div>
  <div class="texra-privacy-overlay" id="privacySettingsOverlay" aria-hidden="true">
  <section class="texra-privacy-card" role="dialog" aria-modal="true" aria-labelledby="privacySettingsTitle">
   <header class="texra-privacy-header"><div><span class="settings-eyebrow">TEXRA PRIVACY</span><h2 id="privacySettingsTitle">حریم خصوصی و امنیت</h2><p>کنترل کن چه اطلاعاتی از وضعیت حضورت دیده شود.</p></div><button type="button" id="privacySettingsClose" aria-label="بستن">×</button></header>
