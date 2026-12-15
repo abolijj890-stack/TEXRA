@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#080e1b">
 <script>document.documentElement.classList.add("texra-session-checking");</script>
-<style>html.texra-session-checking #loginPage{display:none!important}</style>
+<style>html.texra-session-checking #loginPage{display:none!important}
+ .texra-data-card{max-width:560px}.texra-data-usage-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.texra-data-usage-top strong{color:#168ee8;font-size:14px}.texra-data-meter{height:10px;border-radius:20px;background:#dceeff;overflow:hidden;margin:13px 0 8px}.texra-data-meter i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#35c4f4,#2878ed);transition:width .3s}.texra-data-usage small{display:block;color:#71849a;font-size:11px;line-height:1.8}.texra-data-refresh{margin-top:10px;border:0;background:#eaf5ff;color:#147bd0;border-radius:10px;padding:8px 12px;font:inherit;font-size:12px}.texra-data-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.texra-data-actions button{border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(120deg,#28a9ed,#3979ed);color:#fff;font:inherit;font-size:12px;font-weight:700}.texra-data-actions button.secondary{background:#eaf4ff;color:#167acb}.texra-data-actions button:disabled{opacity:.55}.texra-data-card .texra-privacy-section{margin-top:12px}
+
+</style>
 <title>TEXRA — The Future of Connection</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -360,7 +363,7 @@
   script.onload=function(){
    if(!window.supabase||!window.supabase.createClient){loadSupabase(index+1);return;}
    const appScript=document.createElement('script');
-   appScript.src='app.js?v=devices-manager-20261215-1';
+   appScript.src='app.js?v=data-manager-20261215-1';
    appScript.onerror=function(){
     const message=document.getElementById('loginMessage');
     if(message)message.textContent='بارگذاری TEXRA کامل نشد. صفحه را دوباره بارگذاری کن.';
