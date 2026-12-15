@@ -2914,6 +2914,27 @@ $('cancelReply').addEventListener('click',()=>{replyTarget=null;$('replyPreview'
 renderChats();
 
 
+
+async function refreshTexraDataUsage(){
+ const value=$('dataUsageValue'),bar=$('dataUsageBar'),details=$('dataUsageDetails');
+ if(value)value.textContent='در حال بررسی…';
+ try{
+  let usage=0,quota=0,parts=[];
+  if(navigator.storage?.estimate){const estimate=await navigator.storage.estimate();usage=Number(estimate.usage)||0;quota=Number(estimate.quota)||0;}
+  let localBytes=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k)localBytes+=new Blob([k,localStorage.getItem(k)||'']).size;}
+  parts.push('داده‌های تنظیمات محلی: '+formatTexraBytes(localBytes));
+  if(quota>0){const pct=Math.min(100,usage/quota*100);if(value)value.textContent=formatTexraBytes(usage)+' از '+formatTexraBytes(quota);if(bar)bar.style.width=pct.toFixed(1)+'%';parts.unshift('مصرف کل فضای سایت در مرورگر: '+formatTexraBytes(usage));}
+  else{if(value)value.textContent=formatTexraBytes(localBytes);if(bar)bar.style.width='0%';}
+  if(details)details.textContent=parts.join(' • ')+'؛ مقدار تقریبی است و ممکن است شامل فایل‌های کش و داده‌های دیگر سایت هم باشد.';
+ }catch(error){if(value)value.textContent='نامشخص';if(details)details.textContent='مرورگر اجازه خواندن میزان فضای ذخیره‌سازی را نداد.';}
+}
+function formatTexraBytes(bytes){if(!Number.isFinite(bytes)||bytes<=0)return '۰ بایت';const units=['بایت','کیلوبایت','مگابایت','گیگابایت'];let n=bytes,i=0;while(n>=1024&&i<units.length-1){n/=1024;i++}return n.toLocaleString('fa-IR',{maximumFractionDigits:1})+' '+units[i]}
+function openTexraDataSettings(){const overlay=$('dataSettingsOverlay');if(!overlay)return;overlay.classList.add('show');overlay.setAttribute('aria-hidden','false');void refreshTexraDataUsage()}
+function closeTexraDataSettings(){const overlay=$('dataSettingsOverlay');if(overlay){overlay.classList.remove('show');overlay.setAttribute('aria-hidden','true')}}
+$('dataSettingsClose')?.addEventListener('click',closeTexraDataSettings);
+$('dataSettingsOverlay')?.addEventListener('click',event=>{if(event.target===$('dataSettingsOverlay'))closeTexraDataSettings()});
+$('dataUsageRefresh')?.addEventListener('click',refreshTexraDataUsage);
+
 /* TEXRA local backup: excludes authentication/session credentials. */
 const TEXRA_BACKUP_VERSION=1;
 function texraBackupAllowedKey(key){
@@ -3012,7 +3033,8 @@ $('texraBackupFile')?.addEventListener('change',async event=>{const file=event.t
   if(key==='language'){alert('زبان فارسی در نسخه فعلی فعال است.');return}
   if(key==='privacy'){openTexraPrivacySettings();return}
   if(key==='devices'){openTexraDeviceSettings();return}
-  const notes={data:'ابزارهای مدیریت مصرف اینترنت و حافظه به‌زودی اضافه می‌شوند.',stickers:'مدیریت استیکر و ایموجی به‌زودی در دسترس قرار می‌گیرد.'};
+  if(key==='data'){openTexraDataSettings();return}
+  const notes={stickers:'مدیریت استیکر و ایموجی به‌زودی در دسترس قرار می‌گیرد.'};
   alert(labels[key]+'\n'+(notes[key]||''));
  }));
 
