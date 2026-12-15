@@ -9,7 +9,7 @@
 <title>TEXRA — The Future of Connection</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=profile-views-notice-20261215-1">
+<link rel="stylesheet" href="style.css?v=profile-views-privacy-info-20261215-2">
 <link rel="stylesheet" href="glass.css?v=chat-list-avatar-photo-fill-v2-20261209">
 
 
@@ -322,7 +322,7 @@
 <div class="texra-privacy-overlay" id="privacySettingsOverlay" aria-hidden="true">
  <section class="texra-privacy-card" role="dialog" aria-modal="true" aria-labelledby="privacySettingsTitle">
   <header class="texra-privacy-header"><div><span class="settings-eyebrow">TEXRA PRIVACY</span><h2 id="privacySettingsTitle">حریم خصوصی و امنیت</h2><p>کنترل کن چه اطلاعاتی از وضعیت حضورت دیده شود.</p></div><button type="button" id="privacySettingsClose" aria-label="بستن">×</button></header>
-  <div class="texra-privacy-section"><div class="texra-privacy-label"><b>آخرین بازدید و وضعیت آنلاین</b><small>چه کسانی بتوانند زمان حضور و آنلاین بودنت را ببینند؟</small></div><select id="privacyLastSeenSelect" class="texra-privacy-select"><option value="everyone">همه</option><option value="nobody">هیچ‌کس</option></select><p class="texra-privacy-hint">با انتخاب «هیچ‌کس»، وضعیت آنلاین و آخرین بازدیدت در نسخه به‌روز TEXRA برای دیگران نمایش داده نمی‌شود.</p></div>
+  <div class="texra-privacy-section"><div class="texra-privacy-label"><b>ثبت بازدید پروفایل مالک TEXRA</b><small>هنگام مشاهده پروفایل مالک، نام اکانت و زمان بازدید برای مالک ثبت می‌شود. فقط کاربران واردشده ثبت می‌شوند و ایمیل یا شناسه کاربری در فهرست نمایش داده نمی‌شود.</small></div></div><div class="texra-privacy-section"><div class="texra-privacy-label"><b>آخرین بازدید و وضعیت آنلاین</b><small>چه کسانی بتوانند زمان حضور و آنلاین بودنت را ببینند؟</small></div><select id="privacyLastSeenSelect" class="texra-privacy-select"><option value="everyone">همه</option><option value="nobody">هیچ‌کس</option></select><p class="texra-privacy-hint">با انتخاب «هیچ‌کس»، وضعیت آنلاین و آخرین بازدیدت در نسخه به‌روز TEXRA برای دیگران نمایش داده نمی‌شود.</p></div>
   <div class="texra-privacy-section"><div class="texra-privacy-label"><b>تیک خوانده‌شدن پیام‌ها</b><small>اگر خاموشش کنی، دیگران متوجه خواندن پیام‌هایشان نمی‌شوند؛ تو هم تیک خوانده‌شدن پیام‌هایت را نمی‌بینی.</small></div><label class="settings-toggle-row privacy-toggle-row"><span>ارسال و نمایش رسید خواندن</span><input id="privacyReadReceiptsToggle" type="checkbox" checked><i></i></label></div>
   <div class="texra-privacy-section"><div class="texra-privacy-label"><b>وضعیت تایپ کردن</b><small>اگر خاموشش کنی، هنگام نوشتن پیام به دیگران نمایش داده نمی‌شود که در حال تایپ هستی.</small></div><label class="settings-toggle-row privacy-toggle-row"><span>نمایش وضعیت تایپ من</span><input id="privacyTypingToggle" type="checkbox" checked><i></i></label></div>
   <div class="texra-privacy-section"><div class="texra-privacy-label"><b>کاربران مسدودشده</b><small>افرادی که مسدود کرده‌ای و می‌توانی رفع مسدودی کنی.</small></div><div id="privacyBlockedList" class="texra-privacy-blocked-list"><div class="privacy-empty">در حال بارگذاری…</div></div></div>
@@ -346,7 +346,7 @@
   script.onload=function(){
    if(!window.supabase||!window.supabase.createClient){loadSupabase(index+1);return;}
    const appScript=document.createElement('script');
-   appScript.src='app.js?v=profile-views-owner-panel-20261215-1';
+   appScript.src='app.js?v=profile-views-privacy-info-20261215-2';
    appScript.onerror=function(){
     const message=document.getElementById('loginMessage');
     if(message)message.textContent='بارگذاری TEXRA کامل نشد. صفحه را دوباره بارگذاری کن.';
