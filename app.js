@@ -3011,9 +3011,58 @@ $('texraBackupFile')?.addEventListener('change',async event=>{const file=event.t
   if(key==='profile'){if(currentUser)openProfile(currentUser.id);return}
   if(key==='language'){alert('زبان فارسی در نسخه فعلی فعال است.');return}
   if(key==='privacy'){openTexraPrivacySettings();return}
-  const notes={devices:'مدیریت نشست‌های فعال در مرحله بعدی تکمیل می‌شود.',data:'ابزارهای مدیریت مصرف اینترنت و حافظه به‌زودی اضافه می‌شوند.',stickers:'مدیریت استیکر و ایموجی به‌زودی در دسترس قرار می‌گیرد.'};
+  if(key==='devices'){openTexraDeviceSettings();return}
+  const notes={data:'ابزارهای مدیریت مصرف اینترنت و حافظه به‌زودی اضافه می‌شوند.',stickers:'مدیریت استیکر و ایموجی به‌زودی در دسترس قرار می‌گیرد.'};
   alert(labels[key]+'\n'+(notes[key]||''));
  }));
+
+function getTexraCurrentDeviceLabel(){
+ const ua=navigator.userAgent||'',platform=navigator.userAgentData?.platform||navigator.platform||'';
+ let os='دستگاه ناشناس';
+ if(/Android/i.test(ua))os='Android';
+ else if(/iPhone|iPad|iPod/i.test(ua))os='iOS';
+ else if(/Windows/i.test(ua)||/Win/i.test(platform))os='Windows';
+ else if(/Mac OS|Macintosh/i.test(ua)||/Mac/i.test(platform))os='macOS';
+ else if(/Linux/i.test(ua)||/Linux/i.test(platform))os='Linux';
+ let browser='مرورگر';
+ if(/Edg\//i.test(ua))browser='Microsoft Edge';
+ else if(/Firefox\//i.test(ua))browser='Firefox';
+ else if(/SamsungBrowser\//i.test(ua))browser='Samsung Internet';
+ else if(/Chrome\//i.test(ua)&&!/Edg\//i.test(ua))browser='Google Chrome';
+ else if(/Safari\//i.test(ua)&&!/Chrome\//i.test(ua))browser='Safari';
+ return {os,browser};
+}
+function openTexraDeviceSettings(){
+ const overlay=$('deviceSettingsOverlay');if(!overlay||!currentUser?.id)return;
+ const info=getTexraCurrentDeviceLabel();
+ $('deviceCurrentName').textContent=info.os+' · '+info.browser;
+ $('deviceCurrentDetails').textContent='نشست فعلی این حساب در این مرورگر';
+ $('deviceActionStatus').textContent='فهرست کامل دستگاه‌ها در API فعلی Supabase در دسترس نیست؛ بنابراین دستگاه‌های دیگر به‌صورت جداگانه نمایش داده نمی‌شوند.';
+ $('deviceSignOutOthersBtn').disabled=false;
+ $('deviceSignOutOthersBtn').textContent='خروج از سایر دستگاه‌ها';
+ overlay.classList.add('show');overlay.setAttribute('aria-hidden','false');
+}
+$('deviceSettingsClose')?.addEventListener('click',()=>{
+ const overlay=$('deviceSettingsOverlay');overlay?.classList.remove('show');overlay?.setAttribute('aria-hidden','true');
+});
+$('deviceSettingsOverlay')?.addEventListener('click',e=>{
+ if(e.target?.id==='deviceSettingsOverlay'){e.currentTarget.classList.remove('show');e.currentTarget.setAttribute('aria-hidden','true')}
+});
+$('deviceSignOutOthersBtn')?.addEventListener('click',async()=>{
+ const button=$('deviceSignOutOthersBtn'),status=$('deviceActionStatus');
+ if(!currentUser?.id||button.disabled)return;
+ if(!confirm('از تمام دستگاه‌ها و مرورگرهای دیگر خارج شوی؟ دستگاه فعلی متصل می‌ماند.'))return;
+ button.disabled=true;button.textContent='در حال خروج…';status.textContent='در حال پایان دادن به نشست‌های دیگر…';
+ try{
+  const {error}=await client.auth.signOut({scope:'others'});
+  if(error)throw error;
+  status.textContent='درخواست خروج از سایر نشست‌ها با موفقیت ثبت شد. ممکن است دسترسی نشست‌های قبلی تا پایان اعتبار توکن کوتاه‌مدت باقی بماند.';
+  button.textContent='انجام شد';
+ }catch(error){
+  status.textContent='خروج از سایر دستگاه‌ها انجام نشد: '+(error?.message||'خطای نامشخص');
+  button.disabled=false;button.textContent='تلاش دوباره';
+ }
+});
 
 async function openTexraPrivacySettings(){
  if(!currentUser?.id)return;
