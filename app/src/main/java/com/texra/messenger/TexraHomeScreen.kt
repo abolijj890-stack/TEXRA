@@ -1,6 +1,7 @@
 package com.texra.messenger
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,9 +62,9 @@ fun TexraHomeScreen(
     userEmail: String,
     onSignOut: () -> Unit
 ) {
-    val navy = Color(0xFF080E1B)
-    val panel = Color(0xFF111D30)
-    val blue = Color(0xFF55C8FF)
+    val navy = Color(0xFF147FC6)
+    val panel = Color(0x55FFFFFF)
+    val blue = Color(0xFFEAF9FF)
     var selectedTab by remember { mutableStateOf(HomeTab.Chats) }
     var conversations by remember { mutableStateOf<List<ConversationItem>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
@@ -208,9 +210,13 @@ fun TexraHomeScreen(
 
     MaterialTheme {
         Scaffold(
-            containerColor = navy,
+            containerColor = Color.Transparent,
             bottomBar = {
-                NavigationBar(containerColor = panel, contentColor = blue) {
+                NavigationBar(
+                    containerColor = Color(0x66EAF8FF),
+                    contentColor = Color(0xFF07558F),
+                    modifier = Modifier.border(1.dp, Color(0x99FFFFFF), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                ) {
                     HomeTab.entries.forEach { tab ->
                         val icon = when (tab) {
                             HomeTab.Chats -> Icons.Default.Chat
@@ -245,7 +251,7 @@ fun TexraHomeScreen(
         ) { padding ->
             Column(
                 modifier = Modifier.fillMaxSize().padding(padding)
-                    .background(navy).padding(horizontal = 18.dp)
+                    .background(Brush.verticalGradient(listOf(Color(0xFFBDEEFF), Color(0xFF58B8F4), Color(0xFF1678D2)))).padding(horizontal = 18.dp)
             ) {
                 Spacer(Modifier.height(18.dp))
                 Row(
@@ -311,6 +317,7 @@ fun TexraHomeScreen(
                                     Row(
                                         modifier = Modifier.fillMaxWidth()
                                             .background(panel, RoundedCornerShape(18.dp))
+                                            .border(1.dp, Color(0x99FFFFFF), RoundedCornerShape(18.dp))
                                             .clickable { openedConversation = item }
                                             .padding(14.dp),
                                         verticalAlignment = Alignment.CenterVertically
@@ -348,9 +355,9 @@ fun TexraHomeScreen(
                         SectionPlaceholder("حساب TEXRA", userEmail)
                         Spacer(Modifier.height(18.dp))
                         Surface(
-                            color = Color(0xFF203B5E),
+                            color = Color(0x66FFFFFF),
                             shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.fillMaxWidth().clickable(onClick = onSignOut)
+                            modifier = Modifier.fillMaxWidth().border(1.dp, Color(0x99FFFFFF), RoundedCornerShape(14.dp)).clickable(onClick = onSignOut)
                         ) {
                             Text("خروج از حساب", color = Color.White, modifier = Modifier.padding(16.dp), fontWeight = FontWeight.Bold)
                         }
