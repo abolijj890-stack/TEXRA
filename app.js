@@ -1195,7 +1195,7 @@ function openUserReportSheet(target){
 }
 function closeUserReportSheet(){ $('userReportOverlay')?.classList.remove('show');pendingReportTarget=null;applyBottomNavVisibility() }
 function closeChatOptions(){$('chatOptionsOverlay').classList.remove('show');applyBottomNavVisibility()}
-function openChatOptions(){const chat=activeConversation();if(!chat)return alert('اول یک گفتگو را باز کن.');const actions=$('chatOptionsOverlay').querySelectorAll('[data-chat-action]');actions.forEach(button=>{const hide=chat.type==='saved'&&button.dataset.chatAction!=='close';button.hidden=hide;button.classList.toggle('hidden',hide)});$('chatOptionsOverlay').querySelector('[data-chat-action="reportConversation"]')?.classList.toggle('hidden',!['groups','channels'].includes(chat.type));$('chatOptionsOverlay').classList.add('show');applyBottomNavVisibility()}
+async function openChatOptions(){const chat=activeConversation();if(!chat)return alert('اول یک گفتگو را باز کن.');const isRoom=['groups','channels'].includes(chat.type);let role=null;if(isRoom){const {data:member}=await client.from('conversation_members').select('role').eq('conversation_id',chat.id).eq('user_id',currentUser.id).maybeSingle();role=member?.role||null;}const visibility={block:chat.type==='personal',delete:chat.type==='personal',deleteAll:chat.type==='personal',leaveConversation:isRoom,deletePermanent:isRoom&&role==='owner',reportConversation:isRoom,poll:chat.type!=='saved',manage:isRoom,close:true};$('chatOptionsOverlay').querySelectorAll('[data-chat-action]').forEach(button=>{const hide=visibility[button.dataset.chatAction]===false||visibility[button.dataset.chatAction]===undefined;button.hidden=hide;button.classList.toggle('hidden',hide)});$('chatOptionsOverlay').classList.add('show');applyBottomNavVisibility()}
 async function handleChatAction(action){
  const chat=activeConversation();if(!chat)return;closeChatOptions();
  if(action==='close')return;
@@ -1230,6 +1230,17 @@ async function handleChatAction(action){
   if(actionName==='invite'){const url=location.origin+location.pathname+'?invite='+data;try{await navigator.clipboard.writeText(url)}catch(e){}alert('لینک دعوت ساخته شد و در صورت پشتیبانی مرورگر کپی شد:\\n'+url)}
   else{alert('تغییرات ذخیره شد.');await loadConversations()}
   return;
+ }
+ if(action==='leaveConversation'){
+  if(!['groups','channels'].includes(chat.type))return;
+  const label=chat.type==='channels'?'کانال':'گروه';
+  if(!confirm('از '+label+' «'+chat.name+'» خارج می‌شوی؟ '+(chat.type==='groups'?'اگر مالک باشی، مالکیت به مدیر یا عضو بعدی منتقل می‌شود.':'')))return;
+  const {error}=await client.rpc('texra_delete_conversation',{p_conversation_id:chat.id,p_for_everyone:false});
+  if(error)return alert('خروج انجام نشد: '+error.message);
+  chats=chats.filter(c=>c.id!==chat.id);activeChat=chats.length?0:-1;activeChatId=chats[activeChat]?.id||null;renderChats();renderMessages();if(activeChat>=0&&!chats[activeChat].messagesLoaded){await loadMessages(chats[activeChat].id);renderMessages()}$('app').classList.remove('mobile-chat','chat-screen-open');applyBottomNavVisibility();alert('با موفقیت از '+label+' خارج شدی.');return;
+ }
+ if(action==='deletePermanent'){
+  return alert('حذف دائمی گروه و کانال در حال آماده‌سازی امن است؛ تا وقتی پاک‌سازی فایل‌های رسانه‌ای هم کامل نشود، این گزینه فعال نمی‌شود.');
  }
  if(action==='poll'){
   const question=prompt('سؤال نظرسنجی را وارد کن:');if(!question?.trim())return;
