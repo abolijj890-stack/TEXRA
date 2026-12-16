@@ -1779,7 +1779,7 @@ $('sendBtn').addEventListener('click',async()=>{
 
 function isTexraOwner(user){return !!user&&user.id===TEXRA_CREATOR_USER_ID&&user.app_metadata?.app_role==='owner'&&user.app_metadata?.is_owner===true}
 let ownerAdminTab='overview',ownerAdminUsersData=[];
-const ownerTabTitles={overview:'وضعیت کلی برنامه',users:'مدیریت کاربران و مسدودسازی',conversations:'مدیریت گفتگوها',reports:'مدیریت گزارش‌ها',verified:'تأیید کانال‌ها','verified-users':'تیک آبی کاربران','profile-views':'بازدیدکنندگان پروفایل',settings:'تنظیمات و قابلیت‌های TEXRA'};
+const ownerTabTitles={overview:'وضعیت کلی برنامه',users:'مدیریت کاربران و مسدودسازی',conversations:'مدیریت گفتگوها',reports:'مدیریت گزارش‌ها',verified:'تأیید کانال‌ها','verified-users':'تیک آبی کاربران','system-messages':'ارسال پیام سیستمی','profile-views':'بازدیدکنندگان پروفایل',settings:'تنظیمات و قابلیت‌های TEXRA'};
 async function ownerAdminCall(action,payload={}){const {data,error}=await client.functions.invoke('texra-owner-admin',{body:{action,...payload}});if(error)throw new Error(data?.error||error.message||'ارتباط با سرویس مدیریت برقرار نشد.');if(data?.error)throw new Error(data.error);return data||{}}
 function ownerAdminStatus(message,isError=false){const el=$('ownerAdminStatus');if(el){el.textContent=message;el.classList.toggle('is-error',!!isError)}}
 function ownerText(tag,text,cls){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=text??'';return el}
@@ -1788,6 +1788,34 @@ function ownerSetTab(tab){if(!ownerTabTitles[tab])return;ownerAdminTab=tab;docum
 async function loadOwnerOverview(){const d=await ownerAdminCall('overview');$('ownerUsersCount').textContent=d.users??'—';$('ownerChatsCount').textContent=d.conversations??'—';$('ownerMessagesCount').textContent=d.messages??'—';$('ownerReportsCount').textContent=d.open_reports??'—';$('ownerBansCount').textContent=d.banned_users??'—';$('ownerSystemStatus').textContent=d.database==='online'?'متصل و پاسخ‌گو':'نامشخص';$('ownerSystemChecked').textContent=d.checked_at?new Date(d.checked_at).toLocaleString('fa-IR'):'';const logs=await ownerAdminCall('audit_log'),area=$('ownerAdminAudit');area.replaceChildren();const labels={user_banned:'مسدودسازی حساب',user_unbanned:'رفع مسدودی حساب',user_warned:'ارسال اخطار به کاربر',user_messaging_restricted:'محدودیت ارسال پیام',user_messaging_restriction_lifted:'رفع محدودیت ارسال پیام',user_verified:'تأیید حساب کاربری',user_unverified:'لغو تأیید حساب کاربری',conversation_locked:'قفل گفتگو',conversation_unlocked:'بازکردن گفتگو',report_status_changed:'تغییر وضعیت گزارش',setting_changed:'تغییر تنظیمات'};if(!logs.logs?.length)return ownerEmpty(area,'هنوز فعالیت مدیریتی ثبت نشده است.');logs.logs.slice(0,12).forEach(x=>{const row=document.createElement('article');row.className='owner-admin-row';row.append(ownerText('b',labels[x.action]||x.action),ownerText('small',new Date(x.created_at).toLocaleString('fa-IR')));area.append(row)})}
 function renderOwnerUsers(){const area=$('ownerAdminUsers');if(!area)return;const q=($('ownerUserSearch')?.value||'').trim().toLowerCase(),list=ownerAdminUsersData.filter(u=>[u.email,u.profile?.display_name,u.profile?.username,u.id].some(v=>String(v||'').toLowerCase().includes(q)));area.replaceChildren();if(!list.length)return ownerEmpty(area,'کاربری با این عبارت پیدا نشد.');list.forEach(u=>{const isBanned=!!u.banned_until&&Date.parse(u.banned_until)>Date.now();const row=document.createElement('article');row.className='owner-admin-row';const info=document.createElement('div');info.className='owner-admin-row-main';info.append(ownerText('b',u.profile?.display_name||'کاربر TEXRA'),ownerText('small',u.profile?.username?'@'+u.profile.username:u.email||'بدون ایمیل'),ownerText('small','شناسه: '+u.id),ownerText('span',u.is_owner?'مالک اصلی':isBanned?'مسدود تا '+new Date(u.banned_until).toLocaleString('fa-IR'):'فعال','owner-admin-state '+(u.is_owner?'owner':isBanned?'banned':'active')));row.append(info);const btn=ownerText('button',u.is_owner?'حساب مالک':isBanned?'رفع مسدودی':'مسدودسازی','owner-admin-action '+(isBanned?'secondary':'danger'));btn.type='button';btn.disabled=!!u.is_owner;btn.addEventListener('click',async()=>{if(u.is_owner)return;const ban=!isBanned,reason=ban?prompt('دلیل مسدودسازی این حساب را وارد کن:'):'';if(ban&&!reason?.trim())return;if(!confirm(ban?'این حساب در TEXRA مسدود شود؟':'مسدودی این حساب برداشته شود؟'))return;btn.disabled=true;try{await ownerAdminCall('set_ban',{user_id:u.id,ban,reason:reason||''});ownerAdminStatus(ban?'حساب با موفقیت مسدود شد.':'مسدودی حساب برداشته شد.');await loadOwnerAdminTab('users')}catch(e){ownerAdminStatus(e.message,true);btn.disabled=false}});row.append(btn);area.append(row)})}
 async function loadOwnerUsers(){const d=await ownerAdminCall('list_users',{page:1,per_page:100});ownerAdminUsersData=d.users||[];renderOwnerUsers()}
+async function loadOwnerSystemMessageUsers(){
+ const select=$('ownerSystemMessageTarget');if(!select)return;
+ const d=await ownerAdminCall('list_users',{page:1,per_page:100});
+ const users=(d.users||[]).filter(u=>!u.is_owner||u.id===currentUser?.id);
+ select.replaceChildren();
+ const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='انتخاب کاربر...';select.append(placeholder);
+ users.forEach(u=>{
+  const option=document.createElement('option');option.value=u.id;
+  const name=u.profile?.display_name||u.profile?.username||'کاربر TEXRA';
+  option.textContent=name+(u.profile?.username?' · @'+u.profile.username:'');
+  select.append(option);
+ });
+}
+$('ownerSystemMessageSend')?.addEventListener('click',async()=>{
+ const targetId=$('ownerSystemMessageTarget')?.value||'';
+ const message=$('ownerSystemMessageBody')?.value?.trim()||'';
+ if(!targetId)return ownerAdminStatus('ابتدا گیرنده پیام را انتخاب کن.',true);
+ if(!message)return ownerAdminStatus('متن پیام را وارد کن.',true);
+ if(!confirm('این پیام از طرف «اعلان‌های TEXRA» برای کاربر انتخاب‌شده ارسال شود؟'))return;
+ const button=$('ownerSystemMessageSend');button.disabled=true;
+ try{
+  await ownerAdminCall('send_system_message',{user_id:targetId,message});
+  $('ownerSystemMessageBody').value='';
+  ownerAdminStatus('پیام با موفقیت از طرف اعلان‌های TEXRA ارسال شد.');
+ }catch(error){ownerAdminStatus(error.message,true)}
+ finally{button.disabled=false}
+});
+
 let ownerVerifiedUsersData=[];
 async function loadOwnerVerifiedUsers(){
  const d=await ownerAdminCall('list_verified_users');
@@ -2095,7 +2123,7 @@ async function loadOwnerProfileViews(){
   row.append(info);area.append(row);
  });
 }
-async function loadOwnerAdminTab(tab){if(!isTexraOwner(currentUser))return;ownerAdminStatus('در حال دریافت اطلاعات...');$('ownerAdminRefresh').disabled=true;try{if(tab==='overview')await loadOwnerOverview();else if(tab==='users')await loadOwnerUsers();else if(tab==='conversations')await loadOwnerConversations();else if(tab==='reports')await loadOwnerReports();else if(tab==='verified')await loadOwnerVerifiedChannels();else if(tab==='verified-users')await loadOwnerVerifiedUsers();else if(tab==='profile-views')await loadOwnerProfileViews();else if(tab==='settings')await loadOwnerSettings();ownerAdminStatus('اطلاعات با موفقیت به‌روزرسانی شد.')}catch(e){ownerAdminStatus(e.message,true)}finally{$('ownerAdminRefresh').disabled=false}}
+async function loadOwnerAdminTab(tab){if(!isTexraOwner(currentUser))return;ownerAdminStatus('در حال دریافت اطلاعات...');$('ownerAdminRefresh').disabled=true;try{if(tab==='overview')await loadOwnerOverview();else if(tab==='users')await loadOwnerUsers();else if(tab==='conversations')await loadOwnerConversations();else if(tab==='reports')await loadOwnerReports();else if(tab==='verified')await loadOwnerVerifiedChannels();else if(tab==='verified-users')await loadOwnerVerifiedUsers();else if(tab==='system-messages')await loadOwnerSystemMessageUsers();else if(tab==='profile-views')await loadOwnerProfileViews();else if(tab==='settings')await loadOwnerSettings();ownerAdminStatus('اطلاعات با موفقیت به‌روزرسانی شد.')}catch(e){ownerAdminStatus(e.message,true)}finally{$('ownerAdminRefresh').disabled=false}}
 $('ownerAdminBtn')?.addEventListener('click',()=>{if(!isTexraOwner(currentUser))return;$('ownerAdminPanel').classList.add('show');ownerSetTab('overview')});
 $('ownerAdminClose')?.addEventListener('click',()=>$('ownerAdminPanel').classList.remove('show'));
 $('ownerAdminPanel')?.addEventListener('click',e=>{if(e.target===$('ownerAdminPanel'))$('ownerAdminPanel').classList.remove('show')});
