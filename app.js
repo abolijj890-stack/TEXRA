@@ -1810,7 +1810,8 @@ function applyTexraAdminUiAccess(){
  const section=$('ownerAdminSection');
  section?.classList.toggle('hidden',!texraIsAdmin);
  $('ownerAdminTitle').textContent=isTexraOwner(currentUser)?'پنل مالک':'پنل مدیریت TEXRA';
- $('ownerAdminSection')?.querySelector('b')?.replaceChildren(document.createTextNode(isTexraOwner(currentUser)?'پنل مالک TEXRA':'پنل مدیریت TEXRA'));
+ const adminOwner=isTexraOwner(currentUser);const adminHeader=document.querySelector('.owner-admin-header p');if(adminHeader)adminHeader.textContent=adminOwner?'مدیریت مرکزی و نظارت بر سامانه':'ابزارهای مدیریتی مجاز برای مدیر ارشد';const adminFootnote=document.querySelector('.owner-admin-footnote');if(adminFootnote)adminFootnote.textContent=adminOwner?'دسترسی این پنل در سرور برای حساب مالک اصلی بررسی می‌شود؛ کلید محرمانه سرور در مرورگر قرار نگرفته است.':'دسترسی هر عملیات در سرور و بر اساس مجوزهای اختصاصی مدیر ارشد بررسی می‌شود.';
+ $('ownerAdminSection')?.querySelector('b')?.replaceChildren(document.createTextNode(adminOwner?'پنل مالک TEXRA':'پنل مدیریت TEXRA'));
  const tabs={
   overview:texraAdminCan('view_admin_panel'),
   users:texraAdminCan('manage_users')||texraAdminCan('ban_users')||texraAdminCan('restrict_users'),
