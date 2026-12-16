@@ -2018,6 +2018,63 @@ async function loadOwnerReports(){
   targetArea.className='owner-admin-report-target';
   targetArea.hidden=true;
   let targetLoaded=false;
+
+  const transcriptBtn=ownerText('button','مشاهدهٔ کل گفت‌وگوی خصوصی','owner-admin-action secondary');
+  transcriptBtn.type='button';
+  transcriptBtn.hidden=r.target_type!=='user';
+  const transcriptArea=document.createElement('section');
+  transcriptArea.className='owner-admin-report-transcript';
+  transcriptArea.hidden=true;
+  let transcriptLoaded=false;
+  transcriptBtn.addEventListener('click',async()=>{
+   transcriptArea.hidden=!transcriptArea.hidden;
+   if(transcriptArea.hidden||transcriptLoaded)return;
+   transcriptBtn.disabled=true;
+   transcriptArea.replaceChildren(ownerText('small','در حال دریافت تاریخچهٔ کامل گفتگو...'));
+   try{
+    const allMessages=[];let offset=0;let total=0;let hasMore=true;let conversations=[];
+    while(hasMore){
+     const page=await ownerAdminCall('report_chat_transcript',{report_id:r.id,offset,limit:150});
+     total=page.total||0;
+     conversations=page.conversations||conversations;
+     allMessages.push(...(page.messages||[]));
+     hasMore=page.has_more===true;
+     offset+=page.messages?.length||0;
+     if(!page.messages?.length)break;
+    }
+    transcriptArea.replaceChildren();
+    const intro=ownerText('small','نمایش فقط برای مالک اصلی · '+allMessages.length+' پیام از '+total+' پیام');
+    intro.className='owner-admin-transcript-intro';
+    transcriptArea.append(intro);
+    if(!conversations.length||!allMessages.length){
+     transcriptArea.append(ownerText('small','برای این دو حساب گفت‌وگوی خصوصی مشترک یا پیام قابل‌نمایشی پیدا نشد.'));
+    }else{
+     allMessages.forEach(message=>{
+      const item=document.createElement('article');
+      item.className='owner-admin-transcript-message'+(message.sender_id===r.reporter_id?' is-reporter':' is-reported');
+      const meta=document.createElement('div');meta.className='owner-admin-transcript-meta';
+      const sender=document.createElement('strong');sender.textContent=message.sender_name||'کاربر';
+      const time=document.createElement('time');time.textContent=new Date(message.created_at).toLocaleString('fa-IR');
+      meta.append(sender,time);item.append(meta);
+      const body=document.createElement('p');
+      body.textContent=message.is_deleted?'این پیام برای همه حذف شده است.':(message.body||'');
+      if(message.is_deleted)body.className='is-deleted';
+      if(body.textContent)item.append(body);
+      if(message.media_name||message.message_type&&message.message_type!=='text'){
+       const media=document.createElement('small');
+       media.className='owner-admin-transcript-media';
+       media.textContent=message.media_name||('پیوست · '+message.message_type)+(message.media_size?' · '+Math.round(message.media_size/1024)+' کیلوبایت':'');
+       item.append(media);
+      }
+      if(message.edited_at&&!message.is_deleted)item.append(ownerText('small','ویرایش‌شده'));
+      transcriptArea.append(item);
+     });
+    }
+    transcriptLoaded=true;
+   }catch(e){
+    transcriptArea.replaceChildren(ownerText('small','دریافت تاریخچه ناموفق بود: '+e.message));
+   }finally{transcriptBtn.disabled=false}
+  });
   targetBtn.addEventListener('click',async()=>{
    targetBtn.disabled=true;
    const oldLabel=targetBtn.textContent;targetBtn.textContent='در حال باز کردن...';
@@ -2136,8 +2193,12 @@ async function loadOwnerReports(){
    });
    controls.append(conversationActions);
   }
-  controls.append(targetBtn,sel,btn,historyBtn);
-  row.append(info,controls,targetArea,historyArea);
+  controls.append(targetBtn,transcriptBtn,sel,btn,historyBtn);
+  row.append(info,controls,targetArea,transcriptArea,historyArea);
+  area.append(row);
+ });
+}async function loadOwnerSettings(){
+  row.append(info,controls,targetArea,transcriptArea,historyArea);
   area.append(row);
  });
 }async function loadOwnerSettings(){const d=await ownerAdminCall('list_settings'),area=$('ownerAdminSettings');area.replaceChildren();if(!d.settings?.length)return ownerEmpty(area,'تنظیمی ثبت نشده است.');d.settings.forEach(s=>{const row=document.createElement('article');row.className='owner-admin-row owner-admin-setting';const info=document.createElement('div');info.className='owner-admin-row-main';info.append(ownerText('b',s.description||s.key),ownerText('small',s.key));const label=document.createElement('label');label.className='owner-admin-switch';const input=document.createElement('input');input.type='checkbox';input.checked=s.value===true;input.setAttribute('aria-label',s.description||s.key);const slider=document.createElement('span');slider.className='owner-admin-switch-slider';label.append(input,slider);input.addEventListener('change',async()=>{input.disabled=true;try{await ownerAdminCall('update_setting',{key:s.key,value:input.checked});ownerAdminStatus('تنظیم ذخیره شد.')}catch(e){input.checked=!input.checked;ownerAdminStatus(e.message,true)}finally{input.disabled=false}});row.append(info,label);area.append(row)})}
