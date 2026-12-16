@@ -1831,7 +1831,7 @@ function renderOwnerVerifiedUsers(){
     if(activeConversation()?.type==='personal'&&activeConversation()?.otherUserId===u.id)renderMessages();
     if(openedProfile?.user_id===u.id)$('profileVerified')?.classList.toggle('hidden',!next&&!isTexraSupportUsername(openedProfile.username));
     renderOwnerVerifiedUsers();
-    ownerAdminStatus(next?'تیک آبی حساب فعال شد.':'تیک آبی حساب برداشته شد.');
+    ownerAdminStatus(next?(verificationNoticeSent?'تیک آبی فعال شد و پیام اطلاع‌رسانی ارسال شد.':'تیک آبی حساب فعال شد.'):'تیک آبی حساب برداشته شد.');
    }catch(e){ownerAdminStatus(e.message,true);btn.disabled=false}
   });
   row.append(info,btn);area.append(row);
