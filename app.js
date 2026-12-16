@@ -1967,7 +1967,7 @@ async function loadOwnerReports(){
  if(!d.reports?.length)return ownerEmpty(area,'گزارشی با این وضعیت ثبت نشده است.');
  const types={user:'کاربر',message:'پیام',conversation:'گروه / کانال / گفتگو'};
  const statusLabels={open:'باز',reviewing:'در حال بررسی',resolved:'رسیدگی‌شده',rejected:'ردشده'};
- const actionLabels={report_status_changed:'تغییر وضعیت گزارش'};
+ const actionLabels={report_status_changed:'تغییر وضعیت گزارش',owner_view_reported_private_chat:'مشاهده تاریخچه گفت‌وگوی خصوصی توسط مالک اصلی'};
  d.reports.forEach(r=>{
   const row=document.createElement('article');
   row.className='owner-admin-row owner-admin-report';
