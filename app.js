@@ -2197,10 +2197,6 @@ async function loadOwnerReports(){
   row.append(info,controls,targetArea,transcriptArea,historyArea);
   area.append(row);
  });
-}async function loadOwnerSettings(){
-  row.append(info,controls,targetArea,transcriptArea,historyArea);
-  area.append(row);
- });
 }async function loadOwnerSettings(){const d=await ownerAdminCall('list_settings'),area=$('ownerAdminSettings');area.replaceChildren();if(!d.settings?.length)return ownerEmpty(area,'تنظیمی ثبت نشده است.');d.settings.forEach(s=>{const row=document.createElement('article');row.className='owner-admin-row owner-admin-setting';const info=document.createElement('div');info.className='owner-admin-row-main';info.append(ownerText('b',s.description||s.key),ownerText('small',s.key));const label=document.createElement('label');label.className='owner-admin-switch';const input=document.createElement('input');input.type='checkbox';input.checked=s.value===true;input.setAttribute('aria-label',s.description||s.key);const slider=document.createElement('span');slider.className='owner-admin-switch-slider';label.append(input,slider);input.addEventListener('change',async()=>{input.disabled=true;try{await ownerAdminCall('update_setting',{key:s.key,value:input.checked});ownerAdminStatus('تنظیم ذخیره شد.')}catch(e){input.checked=!input.checked;ownerAdminStatus(e.message,true)}finally{input.disabled=false}});row.append(info,label);area.append(row)})}
 async function loadOwnerVerifiedChannels(){
  const d=await ownerAdminCall('list_verified_channels'),area=$('ownerAdminVerifiedChannels');
