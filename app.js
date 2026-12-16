@@ -691,6 +691,7 @@ function renderMessages(){
  if(chat.type==='official'){
   $('activeName').textContent='TEXRA';$('activeVerified')?.classList.remove('hidden');$('activeAvatar').textContent='T';$('activeAvatar').style.background='linear-gradient(135deg,#138bd5,#39b9f4)';
   $('activeStatus').textContent='اعلان‌های رسمی · فقط دریافت پیام';
+  $('chatMoreBtn')?.setAttribute('hidden','');$('headerProfileHit')?.style.setProperty('pointer-events','none');
   $('messageForm')?.classList.add('hidden');$('replyPreview')?.classList.remove('show');$('channelSubscriberDock')?.setAttribute('hidden','');
   area.replaceChildren();
   const head=document.createElement('div');head.className='texra-official-intro';head.textContent='پیام‌های رسمی و اطلاعیه‌های TEXRA';area.append(head);
@@ -705,7 +706,7 @@ function renderMessages(){
   requestAnimationFrame(()=>{area.scrollTop=area.scrollHeight});
   return;
  }
- $('messageForm')?.classList.remove('hidden');
+ $('messageForm')?.classList.remove('hidden');$('chatMoreBtn')?.removeAttribute('hidden');$('headerProfileHit')?.style.removeProperty('pointer-events');
  $('activeName').textContent=chat.name;const activeBadge=$('activeVerified');const isOwnerChat=chat.type==='personal'&&isTexraOwnerAccount(chat.otherUserId);activeBadge?.classList.toggle('hidden',!((chat.type==='personal'&&chat.isVerified)||(chat.type==='channels'&&chat.isChannelVerified)));if(activeBadge){activeBadge.classList.toggle('texra-owner-verified-badge',isOwnerChat);activeBadge.innerHTML=isOwnerChat?ownerBadgeSvg():'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 12.4l3.1 3.1 6.7-7"/></svg>';}fillChatAvatar($('activeAvatar'),chat);renderActiveChatStatus(chat);
  /* Keep a single LTR grid so outgoing bubbles stay physically right and incoming bubbles left. */
  /* Use a vertical flex stack for message bubbles on every device. */
