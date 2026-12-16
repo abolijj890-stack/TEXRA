@@ -1809,9 +1809,9 @@ function texraAdminCan(permission){return isTexraOwner(currentUser)||texraAdminP
 function applyTexraAdminUiAccess(){
  const section=$('ownerAdminSection');
  section?.classList.toggle('hidden',!texraIsAdmin);
- $('ownerAdminTitle').textContent=isTexraOwner(currentUser)?'پنل مالک':'پنل مدیریت TEXRA';
- const adminOwner=isTexraOwner(currentUser);const adminHeader=document.querySelector('.owner-admin-header p');if(adminHeader)adminHeader.textContent=adminOwner?'مدیریت مرکزی و نظارت بر سامانه':'ابزارهای مدیریتی مجاز برای مدیر ارشد';const adminFootnote=document.querySelector('.owner-admin-footnote');if(adminFootnote)adminFootnote.textContent=adminOwner?'دسترسی این پنل در سرور برای حساب مالک اصلی بررسی می‌شود؛ کلید محرمانه سرور در مرورگر قرار نگرفته است.':'دسترسی هر عملیات در سرور و بر اساس مجوزهای اختصاصی مدیر ارشد بررسی می‌شود.';
- $('ownerAdminSection')?.querySelector('b')?.replaceChildren(document.createTextNode(adminOwner?'پنل مالک TEXRA':'پنل مدیریت TEXRA'));
+ $('ownerAdminTitle').textContent='پنل مدیریت TEXRA';
+ const adminOwner=isTexraOwner(currentUser);const adminHeader=document.querySelector('.owner-admin-header p');if(adminHeader)adminHeader.textContent=adminOwner?'مدیر ارشد TEXRA • مالک اصلی سامانه':'مدیر ارشد TEXRA • دسترسی مدیریتی اختصاصی';const adminFootnote=document.querySelector('.owner-admin-footnote');if(adminFootnote)adminFootnote.textContent=adminOwner?'حساب شما مالک اصلی TEXRA است و تمام مجوزهای مدیریتی را دارد؛ کلید محرمانه سرور در مرورگر قرار نگرفته است.':'دسترسی هر عملیات در سرور و بر اساس مجوزهای اختصاصی مدیر ارشد بررسی می‌شود.';
+ $('ownerAdminSection')?.querySelector('b')?.replaceChildren(document.createTextNode(adminOwner?'مدیر ارشد TEXRA • مالک اصلی':'مدیر ارشد TEXRA'));
  const tabs={
   overview:texraAdminCan('view_admin_panel'),
   users:texraAdminCan('manage_users')||texraAdminCan('ban_users')||texraAdminCan('restrict_users'),
