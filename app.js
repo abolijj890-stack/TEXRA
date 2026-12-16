@@ -3287,20 +3287,71 @@ $('addContactSaveBtn')?.addEventListener('click',async()=>{
 
  Object.assign(dictionaries.en,{"مخاطبین ذخیره‌شده":"Saved contacts","هنوز پستی منتشر نشده است.":"No posts have been published yet.","رسانه‌ای برای نمایش وجود ندارد.":"No media to display.","نشست ورود فعلی حساب و کنترل نشست‌های دیگر.":"Current account session and control of other sessions.","با این کار از حساب در دستگاه‌ها و مرورگرهای دیگر خارج می‌شوی؛ نشست فعلی باقی می‌ماند.":"This will sign you out of other devices and browsers; your current session will remain active.","فهرست کامل دستگاه‌ها در API فعلی Supabase در دسترس نیست؛ بنابراین دستگاه‌های دیگر به‌صورت جداگانه نمایش داده نمی‌شوند.":"The current Supabase API does not provide a complete device list, so other devices cannot be shown individually.","کنترل کن چه اطلاعاتی از وضعیت حضورت دیده شود.":"Control what information about your presence is visible.","ثبت بازدید پروفایل مالک TEXRA":"TEXRA owner profile view tracking","هنگام مشاهده پروفایل مالک، نام اکانت و زمان بازدید برای مالک ثبت می‌شود. فقط کاربران واردشده ثبت می‌شوند و ایمیل یا شناسه کاربری در فهرست نمایش داده نمی‌شود.":"When the owner's profile is viewed, the account name and visit time are recorded for the owner. Only signed-in users are recorded; email addresses and user IDs are not shown in the list.","آخرین بازدید و وضعیت آنلاین":"Last seen and online status","چه کسانی بتوانند زمان حضور و آنلاین بودنت را ببینند؟":"Who can see your last seen and online status?","با انتخاب «هیچ‌کس»، وضعیت آنلاین و آخرین بازدیدت در نسخه به‌روز TEXRA برای دیگران نمایش داده نمی‌شود.":"If you choose “Nobody”, your online status and last seen will be hidden from others in the latest version of TEXRA.","تیک خوانده‌شدن پیام‌ها":"Message read receipts","اگر خاموشش کنی، دیگران متوجه خواندن پیام‌هایشان نمی‌شوند؛ تو هم تیک خوانده‌شدن پیام‌هایت را نمی‌بینی.":"If disabled, others won't know when you read their messages, and you won't see read receipts either.","اگر خاموشش کنی، هنگام نوشتن پیام به دیگران نمایش داده نمی‌شود که در حال تایپ هستی.":"If disabled, others won't see when you're typing.","ذخیره تنظیمات":"Save settings","در حال بارگذاری مخاطبین...":"Loading contacts...","دریافت مخاطبین ناموفق بود:":"Failed to load contacts:","دریافت اطلاعات مخاطبین ناموفق بود:":"Failed to load contact information:"});
  Object.assign(dictionaries.ar,{"مخاطبین ذخیره‌شده":"جهات الاتصال المحفوظة","هنوز پستی منتشر نشده است.":"لم يتم نشر أي منشورات بعد.","رسانه‌ای برای نمایش وجود ندارد.":"لا توجد وسائط لعرضها.","نشست ورود فعلی حساب و کنترل نشست‌های دیگر.":"جلسة الحساب الحالية والتحكم في الجلسات الأخرى.","با این کار از حساب در دستگاه‌ها و مرورگرهای دیگر خارج می‌شوی؛ نشست فعلی باقی می‌ماند.":"سيؤدي ذلك إلى تسجيل خروجك من الأجهزة والمتصفحات الأخرى، مع إبقاء جلستك الحالية نشطة.","فهرست کامل دستگاه‌ها در API فعلی Supabase در دسترس نیست؛ بنابراین دستگاه‌های دیگر به‌صورت جداگانه نمایش داده نمی‌شوند.":"لا توفر واجهة Supabase الحالية قائمة كاملة بالأجهزة، لذلك لا يمكن عرض الأجهزة الأخرى بشكل منفصل.","کنترل کن چه اطلاعاتی از وضعیت حضورت دیده شود.":"تحكم في المعلومات التي يمكن للآخرين رؤيتها عن حالة حضورك.","ثبت بازدید پروفایل مالک TEXRA":"تسجيل زيارات الملف الشخصي لمالك TEXRA","هنگام مشاهده پروفایل مالک، نام اکانت و زمان بازدید برای مالک ثبت می‌شود. فقط کاربران واردشده ثبت می‌شوند و ایمیل یا شناسه کاربری در فهرست نمایش داده نمی‌شود.":"عند مشاهدة الملف الشخصي للمالك، يتم تسجيل اسم الحساب ووقت الزيارة للمالك. يتم تسجيل المستخدمين الذين سجلوا الدخول فقط، ولا يظهر البريد الإلكتروني أو معرّف المستخدم في القائمة.","آخرین بازدید و وضعیت آنلاین":"آخر ظهور وحالة الاتصال","چه کسانی بتوانند زمان حضور و آنلاین بودنت را ببینند؟":"من يمكنه رؤية وقت آخر ظهورك وحالة اتصالك؟","با انتخاب «هیچ‌کس»، وضعیت آنلاین و آخرین بازدیدت در نسخه به‌روز TEXRA برای دیگران نمایش داده نمی‌شود.":"عند اختيار «لا أحد»، لن تظهر حالة اتصالك وآخر ظهورك للآخرين في أحدث إصدار من TEXRA.","تیک خوانده‌شدن پیام‌ها":"إيصالات قراءة الرسائل","اگر خاموشش کنی، دیگران متوجه خواندن پیام‌هایشان نمی‌شوند؛ تو هم تیک خوانده‌شدن پیام‌هایت را نمی‌بینی.":"عند إيقافه، لن يعرف الآخرون أنك قرأت رسائلهم، ولن ترى إيصالات قراءة رسائلك أيضًا.","اگر خاموشش کنی، هنگام نوشتن پیام به دیگران نمایش داده نمی‌شود که در حال تایپ هستی.":"عند إيقافه، لن يرى الآخرون أنك تكتب رسالة.","ذخیره تنظیمات":"حفظ الإعدادات","در حال بارگذاری مخاطبین...":"جارٍ تحميل جهات الاتصال...","دریافت مخاطبین ناموفق بود:":"فشل تحميل جهات الاتصال:","دریافت اطلاعات مخاطبین ناموفق بود:":"فشل تحميل معلومات جهات الاتصال:"});
- const attrs=['placeholder','title','aria-label'];const originalText=new WeakMap(),originalAttrs=new WeakMap();let activeLanguage='fa';
- function translateTextNode(node,dict){const parent=node.parentElement;if(!parent||parent.closest('#messages,.chat-list,[contenteditable="true"],textarea,input'))return;if(!originalText.has(node))originalText.set(node,node.nodeValue);const source=originalText.get(node),key=source.trim();node.nodeValue=dict[key]?source.replace(key,dict[key]):source;}function translateSubtree(root){const dict=dictionaries[activeLanguage]||{};if(root.nodeType===3){translateTextNode(root,dict);return}const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode()))translateTextNode(node,dict);if(root.nodeType===1&&root.matches?.('input,textarea,button,[title],[aria-label]')||root.querySelectorAll){const els=[];if(root.nodeType===1&&root.matches?.('input,textarea,button,[title],[aria-label]'))els.push(root);if(root.querySelectorAll)els.push(...root.querySelectorAll('input,textarea,button,[title],[aria-label]'));els.forEach(el=>{let saved=originalAttrs.get(el);if(!saved){saved={};attrs.forEach(attr=>saved[attr]=el.getAttribute(attr));originalAttrs.set(el,saved)}attrs.forEach(attr=>{const val=saved[attr];if(val!==null)el.setAttribute(attr,dict[val]||val)});});}}
- function apply(language){const lang=['fa','en','ar'].includes(language)?language:'fa';const dict=dictionaries[lang]||{};document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';
-  activeLanguage=lang;translateSubtree(document.body);
+ const attrs=['placeholder','title','aria-label'];
+ const originalText=new WeakMap(),originalAttrs=new WeakMap();
+ let activeLanguage='fa';
+ function translateTextNode(node,dict){
+  const parent=node.parentElement;
+  if(!parent||parent.closest('#messages,[contenteditable="true"],textarea,input,[data-user-content],.message-bubble,.message-content'))return;
+  let state=originalText.get(node);
+  if(!state){state={original:node.nodeValue,lastApplied:node.nodeValue};originalText.set(node,state);}
+  else if(node.nodeValue!==state.lastApplied){state.original=node.nodeValue;}
+  const key=state.original.trim();
+  const next=dict[key]?state.original.replace(key,dict[key]):state.original;
+  if(node.nodeValue!==next){node.nodeValue=next;}
+  state.lastApplied=next;
+ }
+ function translateElementAttributes(el,dict){
+  attrs.forEach(attr=>{
+   if(!el.hasAttribute(attr))return;
+   let state=originalAttrs.get(el);
+   if(!state){state={};attrs.forEach(name=>state[name]={original:el.getAttribute(name),lastApplied:el.getAttribute(name)});originalAttrs.set(el,state);}
+   const current=el.getAttribute(attr),item=state[attr];
+   if(current!==item.lastApplied)item.original=current;
+   if(item.original===null)return;
+   const next=dict[item.original]||item.original;
+   if(current!==next)el.setAttribute(attr,next);
+   item.lastApplied=next;
+  });
+ }
+ function translateSubtree(root){
+  const dict=dictionaries[activeLanguage]||{};
+  if(root.nodeType===3){translateTextNode(root,dict);return;}
+  if(root.nodeType!==1&&root!==document)return;
+  if(root.nodeType===1){
+   if(root.matches?.('[data-user-content],.message-bubble,.message-content'))return;
+   translateElementAttributes(root,dict);
+  }
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode()))translateTextNode(node,dict);
+  if(root.querySelectorAll)root.querySelectorAll('input,textarea,button,[title],[aria-label]').forEach(el=>translateElementAttributes(el,dict));
+ }
+ function apply(language){
+  const lang=['fa','en','ar'].includes(language)?language:'fa';
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='en'?'ltr':'rtl';
+  activeLanguage=lang;
+  translateSubtree(document.body);
   document.querySelectorAll('[data-texra-language]').forEach(b=>b.classList.toggle('active',b.dataset.texraLanguage===lang));
   try{localStorage.setItem('texra-language',lang)}catch(e){}
-  document.querySelectorAll('[data-texra-language]').forEach(b=>b.classList.toggle('active',b.dataset.texraLanguage===lang));
  }
  const overlay=document.getElementById('texraLanguageOverlay');
- function open(){overlay?.classList.remove('hidden')};function close(){overlay?.classList.add('hidden')}
+ function open(){overlay?.classList.remove('hidden')}
+ function close(){overlay?.classList.add('hidden')}
  document.querySelector('[data-setting="language"]')?.addEventListener('click',open);
  document.getElementById('texraLanguageClose')?.addEventListener('click',close);
  overlay?.addEventListener('click',e=>{if(e.target===overlay)close()});
  overlay?.querySelectorAll('[data-texra-language]').forEach(b=>b.addEventListener('click',()=>{apply(b.dataset.texraLanguage);close()}));
- let saved='fa';try{saved=localStorage.getItem('texra-language')||'fa'}catch(e){}apply(saved);
- const languageObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1||node.nodeType===3)translateSubtree(node)})));languageObserver.observe(document.body,{childList:true,subtree:true});
+ let saved='fa';try{saved=localStorage.getItem('texra-language')||'fa'}catch(e){}
+ apply(saved);
+ const languageObserver=new MutationObserver(records=>{
+  records.forEach(record=>{
+   if(record.type==='childList')record.addedNodes.forEach(node=>{if(node.nodeType===1||node.nodeType===3)translateSubtree(node)});
+   else if(record.type==='characterData')translateTextNode(record.target,dictionaries[activeLanguage]||{});
+   else if(record.type==='attributes'&&record.target.nodeType===1)translateElementAttributes(record.target,dictionaries[activeLanguage]||{});
+  });
+ });
+ languageObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:attrs});
+
 })();
