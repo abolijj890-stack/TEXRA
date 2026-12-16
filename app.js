@@ -909,9 +909,10 @@ async function handleMessageAction(action){const chat=activeConversation(),m=cha
 }
 async function loadOfficialMessages(){
  const chat=chats.find(item=>item.type==='official');if(!chat||!currentUser?.id)return;
- const {data,error}=await client.from('texra_official_messages').select('id,body,created_at,read_at').eq('recipient_user_id',currentUser.id).order('created_at',{ascending:true}).limit(100);
+ const {data,error}=await client.from('texra_official_messages').select('id,body,created_at,read_at').eq('recipient_user_id',currentUser.id).order('created_at',{ascending:false}).limit(100);
  if(error){console.warn('[TEXRA official inbox] load failed:',error.message);return}
- chat.messages=(data||[]).map(row=>({id:row.id,body:row.body,created_at:row.created_at,mine:false,message_type:'text',official:true,read_at:row.read_at}));
+ const orderedRows=[...(data||[])].reverse();
+ chat.messages=orderedRows.map(row=>({id:row.id,body:row.body,created_at:row.created_at,mine:false,message_type:'text',official:true,read_at:row.read_at}));
  chat.messagesLoaded=true;chat.hasMessages=chat.messages.length>0;
  const unreadIds=(data||[]).filter(row=>!row.read_at).map(row=>row.id);
  if(unreadIds.length){
@@ -1181,11 +1182,10 @@ async function loadConversationsNow(){
  if(activeChat>=0){
   const active=chats[activeChat];
   syncChannelSubscriberDock(active);
-  connectActiveConversationRealtime(active.id);
-  if(!active.messagesLoaded||(active.hasMessages&&!active.messages?.some(m=>!m.hidden_at&&!m.deleted_for_all_at))){active.messagesLoaded=false;renderMessages();await loadMessages(active.id)}
-  else{
-   renderMessages();
-  }
+  if(active.type!=='official')connectActiveConversationRealtime(active.id);
+  if(active.type==='official'){active.messagesLoaded=false;renderMessages();await loadOfficialMessages()}
+  else if(!active.messagesLoaded||(active.hasMessages&&!active.messages?.some(m=>!m.hidden_at&&!m.deleted_for_all_at))){active.messagesLoaded=false;renderMessages();await loadMessages(active.id)}
+  else{renderMessages()}
  }else{syncChannelSubscriberDock(null);renderMessages();}
 }
 async function startConversation(uid,profileOverride=null){
