@@ -2112,7 +2112,11 @@ function renderOwnerVerifiedChannels(){
    const next=!c.verified;
    if(!confirm(next?'تیک آبی برای این کانال فعال شود؟':'تیک آبی این کانال برداشته شود؟'))return;
    btn.disabled=true;
-   try{await ownerAdminCall('set_channel_verified',{conversation_id:c.id,verified:next});c.verified=next;const localChat=chats.find(chat=>chat.id===c.id);if(localChat)localChat.isChannelVerified=next;renderChats();if(activeConversation()?.id===c.id)renderMessages();renderOwnerVerifiedChannels();ownerAdminStatus(next?'تیک آبی کانال فعال شد.':'تیک آبی کانال برداشته شد.')}
+   try{
+    await ownerAdminCall('set_channel_verified',{conversation_id:c.id,verified:next});
+    const {data:channelOwner}=await client.from('conversation_members').select('user_id').eq('conversation_id',c.id).eq('role','owner').limit(1).maybeSingle();
+    if(channelOwner?.user_id){const {error:noticeError}=await client.from('texra_official_messages').insert({recipient_user_id:channelOwner.user_id,sender_id:currentUser.id,body:next?'تیک تأیید برای کانال شما فعال شد. تبریک! 🎉':'تیک تأیید کانال شما غیرفعال شد.'});if(noticeError)console.warn('[TEXRA official inbox] channel verification notice failed:',noticeError.message)}
+    c.verified=next;const localChat=chats.find(chat=>chat.id===c.id);if(localChat)localChat.isChannelVerified=next;renderChats();if(activeConversation()?.id===c.id)renderMessages();renderOwnerVerifiedChannels();ownerAdminStatus(next?'تیک آبی کانال فعال شد.':'تیک آبی کانال برداشته شد.')}
    catch(e){ownerAdminStatus(e.message,true);btn.disabled=false}
   });
   row.append(info,btn);area.append(row);
@@ -3385,6 +3389,8 @@ $('addContactSaveBtn')?.addEventListener('click',async()=>{
  "اعلان‌های این کاربر بی‌صدا شد":"تم كتم إشعارات هذا المستخدم",
  "سکوت این کاربر لغو شد":"تم إلغاء كتم هذا المستخدم"
  });
+ Object.assign(dictionaries.en,{'پیام‌های رسمی':'Official messages','پیام‌های رسمی و اطلاعیه‌های TEXRA':'Official TEXRA messages and announcements','اعلان‌های رسمی · فقط دریافت پیام':'Official announcements · receive-only','هنوز پیام رسمی‌ای برای شما ارسال نشده است.':'You have no official messages yet.','TEXRA · رسمی':'TEXRA · Official','انتخاب کاربر دریافت‌کننده':'Select a recipient','از این بخش می‌توانی به هر کاربر پیام رسمی یک‌طرفه بفرستی. دریافت‌کننده امکان پاسخ‌دادن ندارد.':'Send a one-way official message to any user. Recipients cannot reply.','متن پیام رسمی را بنویس...':'Write the official message...','ارسال پیام رسمی':'Send official message','آخرین پیام‌های ارسال‌شده':'Recently sent messages','پیام‌های رسمی و اطلاعیه‌های TEXRA':'Official TEXRA messages and announcements','هنوز پیام رسمی ارسال نشده است.':'No official messages have been sent yet.','ابتدا کاربر دریافت‌کننده را انتخاب کن.':'Select a recipient first.','متن پیام را وارد کن.':'Enter a message.','پیام رسمی با موفقیت ارسال شد.':'Official message sent successfully.','ارسال پیام ناموفق بود: ':'Failed to send message: '});
+ Object.assign(dictionaries.ar,{'پیام‌های رسمی':'الرسائل الرسمية','پیام‌های رسمی و اطلاعیه‌های TEXRA':'رسائل وإعلانات TEXRA الرسمية','اعلان‌های رسمی · فقط دریافت پیام':'إعلانات رسمية · استقبال فقط','هنوز پیام رسمی‌ای برای شما ارسال نشده است.':'لا توجد رسائل رسمية لك حتى الآن.','TEXRA · رسمی':'TEXRA · رسمي','انتخاب کاربر دریافت‌کننده':'اختر المستلم','از این بخش می‌توانی به هر کاربر پیام رسمی یک‌طرفه بفرستی. دریافت‌کننده امکان پاسخ‌دادن ندارد.':'يمكنك إرسال رسالة رسمية أحادية الاتجاه لأي مستخدم. لا يمكن للمستلم الرد.','متن پیام رسمی را بنویس...':'اكتب الرسالة الرسمية...','ارسال پیام رسمی':'إرسال رسالة رسمية','آخرین پیام‌های ارسال‌شده':'أحدث الرسائل المرسلة','هنوز پیام رسمی ارسال نشده است.':'لم يتم إرسال أي رسالة رسمية بعد.','ابتدا کاربر دریافت‌کننده را انتخاب کن.':'اختر المستلم أولاً.','متن پیام را وارد کن.':'أدخل نص الرسالة.','پیام رسمی با موفقیت ارسال شد.':'تم إرسال الرسالة الرسمية بنجاح.','ارسال پیام ناموفق بود: ':'فشل إرسال الرسالة: '});
  const attrs=['placeholder','title','aria-label'];
  const originalText=new WeakMap(),originalAttrs=new WeakMap();
  let activeLanguage='fa';
