@@ -1814,6 +1814,16 @@ function renderOwnerVerifiedUsers(){
    btn.disabled=true;
    try{
     await ownerAdminCall('set_user_verified',{user_id:u.id,verified:next});
+    let verificationNoticeSent=false;
+    if(next){
+     const {data:noticeConversationId,error:conversationError}=await client.rpc('texra_open_personal_conversation',{p_other_user_id:u.id});
+     if(conversationError)throw new Error('تیک آبی فعال شد، اما ساخت گفتگوی اطلاع‌رسانی ناموفق بود: '+conversationError.message);
+     if(!noticeConversationId)throw new Error('تیک آبی فعال شد، اما شناسه گفتگوی اطلاع‌رسانی دریافت نشد.');
+     const noticeBody='💙 تبریک! تیک آبی تأیید حساب شما با موفقیت فعال شد. از این پس حساب شما به‌عنوان حساب تأییدشده در TEXRA شناخته می‌شود.';
+     const {error:noticeError}=await client.from('messages').insert({conversation_id:noticeConversationId,sender_id:currentUser.id,body:noticeBody});
+     if(noticeError)throw new Error('تیک آبی فعال شد، اما ارسال پیام اطلاع‌رسانی ناموفق بود: '+noticeError.message);
+     verificationNoticeSent=true;
+    }
     u.verified=next;
     if(next)texraVerifiedUserIds.add(u.id);else texraVerifiedUserIds.delete(u.id);
     chats.forEach(chat=>{if(chat.type==='personal'&&chat.otherUserId===u.id)chat.isVerified=next||isTexraSupportUsername(u.profile?.username)});
