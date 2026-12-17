@@ -2944,14 +2944,14 @@ async function openConversationInfo(){
         row.classList.add('is-menu-target');
         const layer=document.createElement('div');layer.className='channel-subscriber-menu-layer';
         const shade=document.createElement('div');shade.className='channel-subscriber-menu-shade';
-        const menu=document.createElement('div');menu.className='channel-subscriber-context-menu';menu.setAttribute('role','menu');
+        const menu=document.createElement('div');menu.className='channel-subscriber-context-menu';menu.setAttribute('role','menu');menu.style.setProperty('width','min(210px, calc(100vw - 36px))','important');menu.style.setProperty('max-width','210px','important');
         const closeMenu=()=>{layer.remove();row.classList.remove('is-menu-target')};
         shade.addEventListener('click',closeMenu);
         const bounds=row.getBoundingClientRect();
         menu.style.top=Math.max(80,Math.min(bounds.top-8,window.innerHeight-180))+'px';
         menu.style.right='18px';
         if(member.role!=='admin'){
-         const promote=document.createElement('button');promote.type='button';promote.className='channel-subscriber-menu-item';promote.innerHTML='<span class="channel-subscriber-menu-icon">☆</span><b>ارتقاء به مدیر</b>';
+         const promote=document.createElement('button');promote.type='button';promote.className='channel-subscriber-menu-item';promote.style.setProperty('min-height','48px','important');promote.style.setProperty('padding','6px 11px','important');promote.style.setProperty('font-size','13px','important');promote.innerHTML='<span class="channel-subscriber-menu-icon">☆</span><b>ارتقاء به مدیر</b>';
          promote.addEventListener('click',async()=>{
           promote.disabled=true;
           const {error}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:'role',p_target_user_id:member.user_id,p_value:'admin'});
@@ -2960,7 +2960,7 @@ async function openConversationInfo(){
          });
          menu.append(promote);
         }
-        const remove=document.createElement('button');remove.type='button';remove.className='channel-subscriber-menu-item danger';remove.innerHTML='<span class="channel-subscriber-menu-icon">⊖</span><b>حذف از کانال</b>';
+        const remove=document.createElement('button');remove.type='button';remove.className='channel-subscriber-menu-item danger';remove.style.setProperty('min-height','48px','important');remove.style.setProperty('padding','6px 11px','important');remove.style.setProperty('font-size','13px','important');remove.innerHTML='<span class="channel-subscriber-menu-icon">⊖</span><b>حذف از کانال</b>';
         remove.addEventListener('click',async()=>{
          if(!confirm('این کاربر از کانال حذف شود؟'))return;
          remove.disabled=true;
@@ -2969,7 +2969,7 @@ async function openConversationInfo(){
          closeMenu();await showChannelPeople(role);
         });
         menu.append(remove);
-        const date=document.createElement('div');date.className='channel-subscriber-menu-date';date.textContent=member.joined_at?'در تاریخ '+new Date(member.joined_at).toLocaleDateString('fa-IR')+' پیوست':'';
+        const date=document.createElement('div');date.className='channel-subscriber-menu-date';date.style.setProperty('padding','8px 9px','important');date.style.setProperty('font-size','10px','important');date.textContent=member.joined_at?'در تاریخ '+new Date(member.joined_at).toLocaleDateString('fa-IR')+' پیوست':'';
         layer.append(shade,menu);menu.append(date);$('channelSubscribersScreen').append(layer);
        });
        row.append(more);
