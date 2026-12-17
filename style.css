@@ -1508,3 +1508,6 @@ body.texra-subscribers-open .channel-subscribers-screen{overscroll-behavior:cont
 .channel-subscriber-menu-date{padding:9px 10px;border-top:1px solid #eceff2;background:#fff;color:#20242a;text-align:center;font-size:11px;font-weight:600}
 .channel-subscriber-menu-item:disabled{opacity:.55}
 @keyframes subscriberMenuIn{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Channel admins page */
+.texra-admins-page{direction:rtl;padding:4px 0}.texra-admins-panel{background:var(--panel,#fff);border-radius:20px;overflow:hidden}.texra-admin-add{display:block;width:100%;border:0;background:transparent;color:#2996d2;text-align:right;padding:16px 20px;font:inherit;font-size:15px}.texra-admin-person{display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid #dfe4ea}.texra-admin-person>div:last-child{display:grid;gap:4px}.texra-admin-person small,.texra-admins-page p{color:#87929e;font-size:13px}.texra-admins-page p{padding:0 12px;line-height:1.8}
