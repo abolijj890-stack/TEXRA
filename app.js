@@ -2948,8 +2948,12 @@ async function openConversationInfo(){
         const closeMenu=()=>{layer.remove();row.classList.remove('is-menu-target')};
         shade.addEventListener('click',closeMenu);
         const bounds=row.getBoundingClientRect();
-        menu.style.top=Math.max(80,Math.min(bounds.top-8,window.innerHeight-180))+'px';
-        menu.style.right='18px';
+        // Anchor the popup immediately below the selected subscriber row.
+        menu.style.setProperty('position','fixed','important');
+        menu.style.setProperty('left','auto','important');
+        menu.style.setProperty('right',Math.max(8,window.innerWidth-bounds.right)+'px','important');
+        menu.style.setProperty('top',(bounds.bottom+4)+'px','important');
+        menu.style.setProperty('margin','0','important');
         if(member.role!=='admin'){
          const promote=document.createElement('button');promote.type='button';promote.className='channel-subscriber-menu-item';promote.style.setProperty('min-height','48px','important');promote.style.setProperty('padding','6px 11px','important');promote.style.setProperty('font-size','13px','important');promote.innerHTML='<span class="channel-subscriber-menu-icon">☆</span><b>ارتقاء به مدیر</b>';
          promote.addEventListener('click',async()=>{
@@ -2971,6 +2975,16 @@ async function openConversationInfo(){
         menu.append(remove);
         const date=document.createElement('div');date.className='channel-subscriber-menu-date';date.style.setProperty('padding','8px 9px','important');date.style.setProperty('font-size','10px','important');date.textContent=member.joined_at?'در تاریخ '+new Date(member.joined_at).toLocaleDateString('fa-IR')+' پیوست':'';
         layer.append(shade,menu);menu.append(date);$('channelSubscribersScreen').append(layer);
+        // Keep the menu below the row unless the screen edge leaves no room.
+        const placeMenu=()=>{
+         if(!layer.isConnected)return;
+         const r=row.getBoundingClientRect(), height=menu.getBoundingClientRect().height;
+         const below=r.bottom+4;
+         const top=below+height<=window.innerHeight-8?below:Math.max(8,r.top-height-4);
+         menu.style.setProperty('top',top+'px','important');
+         menu.style.setProperty('right',Math.max(8,window.innerWidth-r.right)+'px','important');
+        };
+        placeMenu();
        });
        row.append(more);
       }
