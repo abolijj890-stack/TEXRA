@@ -1480,3 +1480,16 @@ html body #messageForm.is-recording .composer-mic-btn{
 .channel-subscriber-info .channel-subscriber-joined{font-size:10px;color:#a0aab4}
 .channel-subscriber-more{width:34px;height:40px;flex:0 0 34px;border:0;border-radius:9px;background:transparent;color:#a4afb9;font-size:23px}
 @media(max-width:520px){.channel-subscribers-toolbar{gap:7px}.channel-subscribers-action{padding:9px 5px}.channel-subscribers-action b{font-size:11px}.channel-subscriber-avatar{width:46px;height:46px;flex-basis:46px}.channel-subscriber-info strong{font-size:13px}}
+
+
+/* Full-screen channel subscribers page */
+.channel-subscribers-screen{position:fixed;inset:0;z-index:145;background:var(--bg,#f2f7ff);display:none;flex-direction:column;color:var(--text,#17304f)}
+.channel-subscribers-screen.show{display:flex}
+.channel-subscribers-topbar{min-height:66px;display:flex;align-items:center;gap:14px;padding:8px 16px;border-bottom:1px solid var(--line,#d8e7f8);background:var(--panel,#fff)}
+.channel-subscribers-topbar>button{width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:var(--text,#17304f);font-size:32px;line-height:1}
+.channel-subscribers-topbar>div{display:grid;gap:3px;flex:1}
+.channel-subscribers-topbar strong{font-size:16px}
+.channel-subscribers-topbar small{font-size:11px;color:var(--muted,#7188a5)}
+.channel-subscribers-page-content{width:min(100%,760px);margin:0 auto;padding:14px 16px 30px;overflow:auto;flex:1}
+body.texra-subscribers-open{overflow:hidden}
+body.texra-subscribers-open .channel-subscribers-screen{overscroll-behavior:contain}
