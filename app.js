@@ -2937,12 +2937,40 @@ async function openConversationInfo(){
       info.append(name,detail,joined);row.append(avatar,info);
       if(role==='members'&&member.role!=='owner'&&member.user_id!==currentUser.id){
        const more=document.createElement('button');more.type='button';more.className='channel-subscriber-more';more.textContent='⋮';more.setAttribute('aria-label','مدیریت مشترک');
-       more.addEventListener('click',async()=>{
-        if(!confirm('این کاربر از کانال حذف شود؟'))return;
-        more.disabled=true;
-        const {error}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:'remove_member',p_target_user_id:member.user_id,p_value:null});
-        if(error){alert('حذف مشترک ناموفق بود: '+error.message);more.disabled=false;return}
-        await showChannelPeople(role);
+       more.addEventListener('click',(event)=>{
+        event.stopPropagation();
+        document.querySelectorAll('.channel-subscriber-menu-layer').forEach(el=>el.remove());
+        document.querySelectorAll('.channel-subscriber-row.is-menu-target').forEach(el=>el.classList.remove('is-menu-target'));
+        row.classList.add('is-menu-target');
+        const layer=document.createElement('div');layer.className='channel-subscriber-menu-layer';
+        const shade=document.createElement('div');shade.className='channel-subscriber-menu-shade';
+        const menu=document.createElement('div');menu.className='channel-subscriber-context-menu';menu.setAttribute('role','menu');
+        const closeMenu=()=>{layer.remove();row.classList.remove('is-menu-target')};
+        shade.addEventListener('click',closeMenu);
+        const bounds=row.getBoundingClientRect();
+        menu.style.top=Math.max(80,Math.min(bounds.top-8,window.innerHeight-180))+'px';
+        menu.style.right='18px';
+        if(member.role!=='admin'){
+         const promote=document.createElement('button');promote.type='button';promote.className='channel-subscriber-menu-item';promote.innerHTML='<span class="channel-subscriber-menu-icon">☆</span><b>ارتقاء به مدیر</b>';
+         promote.addEventListener('click',async()=>{
+          promote.disabled=true;
+          const {error}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:'role',p_target_user_id:member.user_id,p_value:'admin'});
+          if(error){alert('ارتقاء کاربر ناموفق بود: '+error.message);promote.disabled=false;return}
+          closeMenu();await showChannelPeople(role);
+         });
+         menu.append(promote);
+        }
+        const remove=document.createElement('button');remove.type='button';remove.className='channel-subscriber-menu-item danger';remove.innerHTML='<span class="channel-subscriber-menu-icon">⊖</span><b>حذف از کانال</b>';
+        remove.addEventListener('click',async()=>{
+         if(!confirm('این کاربر از کانال حذف شود؟'))return;
+         remove.disabled=true;
+         const {error}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:'remove_member',p_target_user_id:member.user_id,p_value:null});
+         if(error){alert('حذف مشترک ناموفق بود: '+error.message);remove.disabled=false;return}
+         closeMenu();await showChannelPeople(role);
+        });
+        menu.append(remove);
+        const date=document.createElement('div');date.className='channel-subscriber-menu-date';date.textContent=member.joined_at?'در تاریخ '+new Date(member.joined_at).toLocaleDateString('fa-IR')+' پیوست':'';
+        layer.append(shade,menu);menu.append(date);$('channelSubscribersScreen').append(layer);
        });
        row.append(more);
       }
