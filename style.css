@@ -1493,3 +1493,18 @@ html body #messageForm.is-recording .composer-mic-btn{
 .channel-subscribers-page-content{width:min(100%,760px);margin:0 auto;padding:14px 16px 30px;overflow:auto;flex:1}
 body.texra-subscribers-open{overflow:hidden}
 body.texra-subscribers-open .channel-subscribers-screen{overscroll-behavior:contain}
+
+
+/* Subscriber three-dot context menu, matching the selected-row overlay reference */
+.channel-subscriber-row.is-menu-target{position:relative;z-index:10172!important;background:#fff!important;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.channel-subscriber-menu-layer{position:fixed;inset:0;z-index:10170}
+.channel-subscriber-menu-shade{position:absolute;inset:0;background:rgba(0,0,0,.38);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}
+.channel-subscriber-context-menu{position:fixed;width:min(300px,calc(100vw - 36px));overflow:hidden;border:1px solid rgba(220,226,233,.9);border-radius:22px;background:#fff;box-shadow:0 12px 36px rgba(0,0,0,.22);z-index:10174;animation:subscriberMenuIn .14s ease-out}
+.channel-subscriber-menu-item{width:100%;min-height:72px;padding:12px 18px;display:flex;align-items:center;gap:15px;border:0;background:#fff;color:#161b22;text-align:right;font:inherit;font-size:16px}
+.channel-subscriber-menu-item+ .channel-subscriber-menu-item{border-top:1px solid #edf0f3}
+.channel-subscriber-menu-item b{font-weight:700}
+.channel-subscriber-menu-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:2px solid currentColor;border-radius:50%;font-size:23px;line-height:1}
+.channel-subscriber-menu-item.danger{color:#c33d43}
+.channel-subscriber-menu-date{padding:13px 16px;border-top:1px solid #eceff2;background:#fff;color:#20242a;text-align:center;font-size:13px;font-weight:600}
+.channel-subscriber-menu-item:disabled{opacity:.55}
+@keyframes subscriberMenuIn{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
