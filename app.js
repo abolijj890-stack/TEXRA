@@ -2880,7 +2880,7 @@ async function openConversationInfo(){
     const {data:people,error:peopleError}=ids.length?await client.from('texra_profiles').select('user_id,username,display_name,avatar_url').in('user_id',ids):{data:[],error:null};
     if(peopleError){content.textContent='دریافت اطلاعات کاربران ناموفق بود: '+peopleError.message;return}
     const byId=new Map((people||[]).map(p=>[p.user_id,p]));
-    $('utilitySubtitle').textContent=selected.length.toLocaleString('fa-IR')+' نفر';
+    $('channelSubscribersSubtitle').textContent=selected.length.toLocaleString('fa-IR')+' نفر';
     const toolbar=document.createElement('div');toolbar.className='channel-subscribers-toolbar';
     if(role==='members'){
      const add=document.createElement('button');add.type='button';add.className='channel-subscribers-action';add.innerHTML='<span aria-hidden="true">＋</span><b>افزودن مشترکین</b>';
