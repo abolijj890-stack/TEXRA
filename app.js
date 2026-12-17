@@ -2954,6 +2954,12 @@ async function openConversationInfo(){
    }
    $('ownerChannelMembers').onclick=()=>showChannelPeople('members');
    $('ownerChannelAdmins').onclick=()=>showChannelPeople('admins');
+   $('channelSubscribersBack').onclick=()=>{
+    $('channelSubscribersScreen').classList.remove('show');
+    $('channelSubscribersScreen').setAttribute('aria-hidden','true');
+    document.body.classList.remove('texra-subscribers-open');
+    applyBottomNavVisibility();
+   };
 
   $('channelProfileCount').textContent=isChannelMember?(members||[]).length.toLocaleString('fa-IR')+' مشترک':'کانال عمومی';
   $('channelProfileLeave').querySelector('b').textContent=isChannelMember?'ترک کانال':'عضویت در کانال';
