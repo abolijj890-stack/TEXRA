@@ -2867,11 +2867,12 @@ async function openConversationInfo(){
    $('ownerChannelStory').onclick=()=>$('channelProfileShare').click();
    $('ownerChannelSettings').onclick=()=>{closeChannelProfile();handleChatAction('manage')};
    async function showChannelPeople(role){
-    const content=$('utilityContent');
-    $('utilityTitle').textContent=role==='admins'?'مدیران کانال':'مشترکین کانال';
-    $('utilitySubtitle').textContent='در حال دریافت فهرست...';
+    const page=$('channelSubscribersScreen');
+    const content=$('channelSubscribersContent');
+    $('channelSubscribersTitle').textContent=role==='admins'?'مدیران کانال':'مشترکین کانال';
+    $('channelSubscribersSubtitle').textContent='در حال دریافت فهرست...';
     content.replaceChildren();
-    $('utilityOverlay').classList.add('show');applyBottomNavVisibility();
+    page.classList.add('show');page.setAttribute('aria-hidden','false');document.body.classList.add('texra-subscribers-open');applyBottomNavVisibility();
     const {data:latestMembers,error:latestError}=await client.from('conversation_members').select('user_id,role,joined_at').eq('conversation_id',chat.id).order('joined_at',{ascending:true});
     if(latestError){content.textContent='دریافت فهرست ناموفق بود: '+latestError.message;return}
     const selected=(latestMembers||[]).filter(m=>role==='admins'?(m.role==='owner'||m.role==='admin'):true);
