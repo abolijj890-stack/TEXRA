@@ -2881,6 +2881,40 @@ async function openConversationInfo(){
     if(peopleError){content.textContent='دریافت اطلاعات کاربران ناموفق بود: '+peopleError.message;return}
     const byId=new Map((people||[]).map(p=>[p.user_id,p]));
     $('channelSubscribersSubtitle').textContent=selected.length.toLocaleString('fa-IR')+' نفر';
+    if(role==='admins'){
+     $('channelSubscribersTitle').textContent='مدیران';
+     $('channelSubscribersSubtitle').textContent='';
+     const wrap=document.createElement('div');wrap.className='texra-admins-page';
+     const panel=document.createElement('div');panel.className='texra-admins-panel';
+     const add=document.createElement('button');add.type='button';add.className='texra-admin-add';add.textContent='☆  افزودن مدیر';
+     add.onclick=async()=>{
+      const username=(prompt('شناسه مشترک موردنظر برای مدیریت را وارد کن:')||'').trim().replace(/^@/,'');
+      if(!username)return;
+      const target=(latestMembers||[]).find(m=>String((byId.get(m.user_id)||{}).username||'').toLowerCase()===username.toLowerCase());
+      let id=target?.user_id;
+      if(!id){
+       const {data,error}=await client.rpc('texra_search_users',{p_query:username});
+       if(error){alert(error.message);return}
+       const found=(data||[]).find(p=>String(p.username||'').toLowerCase()===username.toLowerCase());
+       id=found?.user_id;
+       if(!id||!(latestMembers||[]).some(m=>m.user_id===id)){alert('ابتدا کاربر را به کانال اضافه کن.');return}
+      }
+      if(!confirm('این مشترک مدیر کانال شود؟'))return;
+      const {error}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:'role',p_target_user_id:id,p_value:'admin'});
+      if(error){alert(error.message);return}
+      await showChannelPeople('admins');
+     };
+     panel.append(add);
+     selected.forEach(m=>{
+      const p=byId.get(m.user_id)||{}, row=document.createElement('div');row.className='texra-admin-person';
+      const av=document.createElement('div');av.className='channel-subscriber-avatar';
+      if(p.avatar_url){const img=document.createElement('img');img.src=p.avatar_url;img.alt='';av.append(img)}else av.textContent=(p.display_name||p.username||'ک').slice(0,1);
+      const info=document.createElement('div');const name=document.createElement('strong');name.textContent=p.display_name||p.username||'کاربر';
+      const label=document.createElement('small');label.textContent=m.role==='owner'?'مالک':'مدیر';info.append(name,label);row.append(av,info);panel.append(row);
+     });
+     const hint=document.createElement('p');hint.textContent='می‌توانید مدیرانی را به کانال اضافه کنید تا در مدیریت آن به شما کمک کنند.';
+     wrap.append(panel,hint);content.append(wrap);return;
+    }
     const toolbar=document.createElement('div');toolbar.className='channel-subscribers-toolbar';
     if(role==='members'){
      const add=document.createElement('button');add.type='button';add.className='channel-subscribers-action';add.innerHTML='<span aria-hidden="true">＋</span><b>افزودن مشترکین</b>';
