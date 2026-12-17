@@ -2867,23 +2867,89 @@ async function openConversationInfo(){
    $('ownerChannelStory').onclick=()=>$('channelProfileShare').click();
    $('ownerChannelSettings').onclick=()=>{closeChannelProfile();handleChatAction('manage')};
    async function showChannelPeople(role){
-    const selected=(members||[]).filter(m=>role==='admins'?(m.role==='owner'||m.role==='admin'):true);
+    const content=$('utilityContent');
+    $('utilityTitle').textContent=role==='admins'?'مدیران کانال':'مشترکین کانال';
+    $('utilitySubtitle').textContent='در حال دریافت فهرست...';
+    content.replaceChildren();
+    $('utilityOverlay').classList.add('show');applyBottomNavVisibility();
+    const {data:latestMembers,error:latestError}=await client.from('conversation_members').select('user_id,role,joined_at').eq('conversation_id',chat.id).order('joined_at',{ascending:true});
+    if(latestError){content.textContent='دریافت فهرست ناموفق بود: '+latestError.message;return}
+    const selected=(latestMembers||[]).filter(m=>role==='admins'?(m.role==='owner'||m.role==='admin'):true);
     const ids=selected.map(m=>m.user_id);
     const {data:people,error:peopleError}=ids.length?await client.from('texra_profiles').select('user_id,username,display_name,avatar_url').in('user_id',ids):{data:[],error:null};
+    if(peopleError){content.textContent='دریافت اطلاعات کاربران ناموفق بود: '+peopleError.message;return}
     const byId=new Map((people||[]).map(p=>[p.user_id,p]));
-    const content=$('utilityContent');content.replaceChildren();
-    $('utilityTitle').textContent=role==='admins'?'مدیران کانال':'مشترکین کانال';
     $('utilitySubtitle').textContent=selected.length.toLocaleString('fa-IR')+' نفر';
-    if(peopleError){content.textContent='دریافت فهرست ناموفق بود: '+peopleError.message}
-    else if(!selected.length){content.textContent='هنوز عضوی وجود ندارد.'}
-    else selected.forEach(member=>{
-     const p=byId.get(member.user_id)||{},item=document.createElement('div');item.className='utility-record';
-     const title=document.createElement('strong'),sub=document.createElement('p');
-     title.textContent=p.display_name||p.username||'کاربر TEXRA';
-     sub.textContent=(p.username?'@'+p.username+' · ':'')+(member.role==='owner'?'مالک':member.role==='admin'?'مدیر':'مشترک');
-     item.append(title,sub);content.append(item);
-    });
-    $('utilityOverlay').classList.add('show');applyBottomNavVisibility();
+    const toolbar=document.createElement('div');toolbar.className='channel-subscribers-toolbar';
+    if(role==='members'){
+     const add=document.createElement('button');add.type='button';add.className='channel-subscribers-action';add.innerHTML='<span aria-hidden="true">＋</span><b>افزودن مشترکین</b>';
+     add.addEventListener('click',async()=>{
+      const username=(prompt('شناسه کاربر موردنظر را بدون @ وارد کن:')||'').trim().replace(/^@/,'');
+      if(!username)return;
+      add.disabled=true;
+      try{
+       const {data:matches,error:searchError}=await client.rpc('texra_search_users',{p_query:username});
+       if(searchError)throw searchError;
+       const target=(matches||[]).find(x=>(x.username||'').toLowerCase()===username.toLowerCase());
+       if(!target)throw new Error('کاربری با این شناسه پیدا نشد.');
+       const {error:addError}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:'add_member',p_target_user_id:target.user_id,p_value:null});
+       if(addError)throw addError;
+       alert('کاربر با موفقیت به کانال اضافه شد.');
+       await showChannelPeople(role);
+      }catch(error){alert('افزودن مشترک انجام نشد: '+(error.message||String(error)));add.disabled=false}
+     });
+     const invite=document.createElement('button');invite.type='button';invite.className='channel-subscribers-action';invite.innerHTML='<span aria-hidden="true">↗</span><b>دعوت از طریق لینک</b>';
+     invite.addEventListener('click',async()=>{
+      try{
+       let link='';
+       if(conversation.is_public&&conversation.username)link=location.origin+location.pathname+'?channel='+encodeURIComponent(conversation.username);
+       else{
+        let code=conversation.invite_code;
+        if(!code){const {data,error}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:'invite',p_target_user_id:null,p_value:null});if(error)throw error;code=data}
+        if(!code)throw new Error('لینک دعوت از سرور دریافت نشد.');
+        link=location.origin+location.pathname+'?invite='+encodeURIComponent(code);
+       }
+       try{await navigator.clipboard.writeText(link);alert('لینک دعوت کپی شد.')}catch(_){prompt('لینک دعوت:',link)}
+      }catch(error){alert('ساخت لینک دعوت ناموفق بود: '+(error.message||String(error)))}
+     });
+     toolbar.append(add,invite);
+    }
+    const searchWrap=document.createElement('label');searchWrap.className='channel-subscribers-search';
+    const searchIcon=document.createElement('span');searchIcon.textContent='⌕';searchIcon.setAttribute('aria-hidden','true');
+    const search=document.createElement('input');search.type='search';search.placeholder=role==='admins'?'جست‌وجوی مدیران':'جست‌وجوی مشترکین';search.autocomplete='off';
+    searchWrap.append(searchIcon,search);toolbar.append(searchWrap);content.append(toolbar);
+    const list=document.createElement('div');list.className='channel-subscribers-list';content.append(list);
+    function renderRows(){
+     const q=search.value.trim().replace(/^@/,'').toLocaleLowerCase();
+     const filtered=selected.filter(member=>{const p=byId.get(member.user_id)||{};return [p.display_name,p.username].some(v=>String(v||'').toLocaleLowerCase().includes(q))});
+     list.replaceChildren();
+     if(!filtered.length){const empty=document.createElement('div');empty.className='utility-empty';empty.textContent=q?'نتیجه‌ای برای این جست‌وجو پیدا نشد.':'هنوز عضوی در این بخش وجود ندارد.';list.append(empty);return}
+     filtered.forEach(member=>{
+      const p=byId.get(member.user_id)||{},row=document.createElement('article');row.className='channel-subscriber-row';
+      const avatar=document.createElement('div');avatar.className='channel-subscriber-avatar';
+      if(p.avatar_url){const img=document.createElement('img');img.src=p.avatar_url;img.alt='';img.loading='lazy';img.onerror=()=>{img.remove();avatar.textContent=(p.display_name||p.username||'ک').trim().slice(0,1)};avatar.append(img)}
+      else avatar.textContent=(p.display_name||p.username||'ک').trim().slice(0,1);
+      const info=document.createElement('div');info.className='channel-subscriber-info';
+      const name=document.createElement('strong');name.textContent=p.display_name||p.username||'کاربر TEXRA';
+      const detail=document.createElement('small');detail.textContent=(member.role==='owner'?'مالک کانال':member.role==='admin'?'مدیر کانال':'مشترک')+(p.username?' · @'+p.username:'');
+      const joined=document.createElement('small');joined.className='channel-subscriber-joined';joined.textContent=member.joined_at?'عضویت در '+new Date(member.joined_at).toLocaleDateString('fa-IR'):'';
+      info.append(name,detail,joined);row.append(avatar,info);
+      if(role==='members'&&member.role!=='owner'&&member.user_id!==currentUser.id){
+       const more=document.createElement('button');more.type='button';more.className='channel-subscriber-more';more.textContent='⋮';more.setAttribute('aria-label','مدیریت مشترک');
+       more.addEventListener('click',async()=>{
+        if(!confirm('این کاربر از کانال حذف شود؟'))return;
+        more.disabled=true;
+        const {error}=await client.rpc('texra_manage_conversation',{p_conversation_id:chat.id,p_action:'remove_member',p_target_user_id:member.user_id,p_value:null});
+        if(error){alert('حذف مشترک ناموفق بود: '+error.message);more.disabled=false;return}
+        await showChannelPeople(role);
+       });
+       row.append(more);
+      }
+      list.append(row);
+     });
+    }
+    search.addEventListener('input',renderRows);
+    renderRows();
    }
    $('ownerChannelMembers').onclick=()=>showChannelPeople('members');
    $('ownerChannelAdmins').onclick=()=>showChannelPeople('admins');
