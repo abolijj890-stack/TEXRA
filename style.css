@@ -1483,7 +1483,7 @@ html body #messageForm.is-recording .composer-mic-btn{
 
 
 /* Full-screen channel subscribers page */
-.channel-subscribers-screen{position:fixed;inset:0;z-index:145;background:var(--bg,#f2f7ff);display:none;flex-direction:column;color:var(--text,#17304f)}
+.channel-subscribers-screen{position:fixed;inset:0;z-index:10160;background:var(--bg,#f2f7ff);display:none;flex-direction:column;color:var(--text,#17304f)}
 .channel-subscribers-screen.show{display:flex}
 .channel-subscribers-topbar{min-height:66px;display:flex;align-items:center;gap:14px;padding:8px 16px;border-bottom:1px solid var(--line,#d8e7f8);background:var(--panel,#fff)}
 .channel-subscribers-topbar>button{width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:var(--text,#17304f);font-size:32px;line-height:1}
