@@ -40,6 +40,8 @@ function AppContent() {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [activePresenceLabel, setActivePresenceLabel] = useState('');
+  const [otherReadAt, setOtherReadAt] = useState<string | null>(null);
+  const [readReceiptsEnabled, setReadReceiptsEnabled] = useState(false);
   const c = dark ? palette.dark : palette.light;
 
   const loadChats = useCallback(async (userId: string) => {
@@ -115,7 +117,35 @@ function AppContent() {
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, [loadChats]);
 
-  useEffect(() => { if (activeChat && session?.user) loadMessages(activeChat); }, [activeChat?.id, session?.user?.id, loadMessages]);
+  useEffect(() => {
+    if (!activeChat || !session?.user) return;
+    let alive = true;
+    const markAndRefreshReadState = async () => {
+      await supabase.rpc('texra_mark_conversation_read', { p_conversation_id: activeChat.id });
+      const [{ data: members }, { data: enabled }] = await Promise.all([
+        supabase.from('conversation_members').select('user_id,last_read_at').eq('conversation_id', activeChat.id),
+        supabase.rpc('texra_get_chat_read_receipts_enabled', { p_conversation_id: activeChat.id }),
+      ]);
+      if (!alive) return;
+      const peer = (members || []).find(member => member.user_id !== session.user.id);
+      setOtherReadAt(peer?.last_read_at || null);
+      setReadReceiptsEnabled(activeChat.kind === 'personal' && enabled === true);
+      await loadMessages(activeChat);
+      await loadChats(session.user.id);
+    };
+    void markAndRefreshReadState();
+    const timer = setInterval(async () => {
+      const [{ data: members }, { data: enabled }] = await Promise.all([
+        supabase.from('conversation_members').select('user_id,last_read_at').eq('conversation_id', activeChat.id),
+        supabase.rpc('texra_get_chat_read_receipts_enabled', { p_conversation_id: activeChat.id }),
+      ]);
+      if (!alive) return;
+      const peer = (members || []).find(member => member.user_id !== session.user.id);
+      setOtherReadAt(peer?.last_read_at || null);
+      setReadReceiptsEnabled(activeChat.kind === 'personal' && enabled === true);
+    }, 15000);
+    return () => { alive = false; clearInterval(timer); };
+  }, [activeChat?.id, session?.user?.id, loadMessages, loadChats]);
 
   // Update chat previews and unread badges while the user is on the chat list.
   useEffect(() => {
@@ -253,7 +283,7 @@ function AppContent() {
     </View>
     <FlatList data={messages} keyExtractor={item => item.id} contentContainerStyle={s.messageList} ListEmptyComponent={<Text style={[s.emptyText, { color: c.muted }]}>{chatLoading ? 'در حال دریافت پیام‌ها…' : 'هنوز پیامی وجود ندارد'}</Text>} renderItem={({ item }) => {
       const mine = item.sender_id === session?.user?.id;
-      return <View style={[s.messageBubble, { alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: mine ? c.mine : c.surface, borderColor: c.line }]}><Text style={{ color: c.text, fontSize: 14, lineHeight: 23 }}>{item.body || 'پیام چندرسانه‌ای'}</Text><Text style={[s.messageTime, { color: c.muted }]}>{faTime(item.created_at)}</Text></View>;
+      const wasRead = mine && readReceiptsEnabled && !!otherReadAt && new Date(otherReadAt).getTime() >= new Date(item.created_at).getTime();\n      return <View style={[s.messageBubble, { alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: mine ? c.mine : c.surface, borderColor: c.line }]}><Text style={{ color: c.text, fontSize: 14, lineHeight: 23 }}>{item.body || 'پیام چندرسانه‌ای'}</Text><View style={{ flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'flex-start', gap: 4 }}><Text style={[s.messageTime, { color: c.muted }]}>{faTime(item.created_at)}</Text>{mine && <Text style={{ color: wasRead ? '#1685df' : c.muted, fontSize: 12, fontWeight: '800' }}>{wasRead ? '✓✓' : '✓'}</Text>}</View></View>;
     }} />
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[s.composer, { backgroundColor: c.surface, borderColor: c.line }]}>
