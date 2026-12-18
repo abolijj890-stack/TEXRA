@@ -138,7 +138,7 @@ function AppContent() {
     </View>
     <FlatList data={messages} keyExtractor={item => item.id} contentContainerStyle={s.messageList} ListEmptyComponent={<Text style={[s.emptyText, { color: c.muted }]}>{chatLoading ? 'در حال دریافت پیام‌ها…' : 'هنوز پیامی وجود ندارد'}</Text>} renderItem={({ item }) => {
       const mine = item.sender_id === session?.user?.id;
-      return <View style={[s.messageBubble, { alignSelf: mine ? 'flex-start' : 'flex-end', backgroundColor: mine ? c.mine : c.surface, borderColor: c.line }]}><Text style={{ color: c.text, fontSize: 14, lineHeight: 23 }}>{item.body || 'پیام چندرسانه‌ای'}</Text><Text style={[s.messageTime, { color: c.muted }]}>{faTime(item.created_at)}</Text></View>;
+      return <View style={[s.messageBubble, { alignSelf: mine ? 'flex-end' : 'flex-start', backgroundColor: mine ? c.mine : c.surface, borderColor: c.line }]}><Text style={{ color: c.text, fontSize: 14, lineHeight: 23 }}>{item.body || 'پیام چندرسانه‌ای'}</Text><Text style={[s.messageTime, { color: c.muted }]}>{faTime(item.created_at)}</Text></View>;
     }} />
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[s.composer, { backgroundColor: c.surface, borderColor: c.line }]}>
@@ -170,21 +170,21 @@ function AppContent() {
 
 const s = StyleSheet.create({
   safe: { flex: 1 }, center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 22 },
-  header: { minHeight: 72, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth },
+  header: { minHeight: 78, paddingHorizontal: 18, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth },
   brand: { fontSize: 21, fontWeight: '900', letterSpacing: 1.5 }, muted: { fontSize: 12, marginTop: 4, lineHeight: 20 },
   avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  listTop: { paddingHorizontal: 14, paddingTop: 13, paddingBottom: 8 }, search: { height: 45, borderWidth: 1, borderRadius: 15, paddingHorizontal: 14, textAlign: 'right', fontSize: 13 },
-  filters: { flexDirection: 'row', gap: 7, marginTop: 11 }, filter: { paddingHorizontal: 13, paddingVertical: 8, borderRadius: 18 },
-  chatList: { paddingHorizontal: 12, paddingBottom: 16 }, chatRow: { minHeight: 74, flexDirection: 'row', alignItems: 'center', gap: 11, padding: 11, borderWidth: 1, borderRadius: 17, marginBottom: 8 },
-  chatRowTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, chatTitle: { fontSize: 14, fontWeight: '700', flexShrink: 1 },
+  listTop: { paddingHorizontal: 14, paddingTop: 13, paddingBottom: 8 }, search: { height: 46, borderWidth: 1, borderRadius: 15, paddingHorizontal: 14, textAlign: 'right', writingDirection: 'rtl', fontSize: 13 },
+  filters: { flexDirection: 'row-reverse', gap: 7, marginTop: 11, justifyContent: 'flex-start' }, filter: { paddingHorizontal: 13, paddingVertical: 8, borderRadius: 18 },
+  chatList: { paddingHorizontal: 12, paddingBottom: 16 }, chatRow: { minHeight: 76, flexDirection: 'row-reverse', alignItems: 'center', gap: 11, padding: 11, borderWidth: 1, borderRadius: 17, marginBottom: 8 },
+  chatRowTop: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, chatTitle: { fontSize: 14, fontWeight: '700', flexShrink: 1 },
   unread: { minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30, paddingBottom: 45, gap: 8 }, emptyIcon: { fontSize: 42, marginBottom: 7 }, sectionTitle: { fontSize: 18, fontWeight: '800', marginBottom: 3 },
-  nav: { minHeight: 67, marginHorizontal: 13, marginBottom: 7, borderWidth: 1, borderRadius: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', padding: 5 },
+  nav: { minHeight: 70, marginHorizontal: 13, marginBottom: 7, borderWidth: 1, borderRadius: 22, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-around', padding: 5 },
   navItem: { flex: 1, minHeight: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 3 },
   content: { flex: 1, padding: 16 }, panel: { padding: 17, borderWidth: 1, borderRadius: 18, marginTop: 13 }, settingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 15 },
-  chatHeader: { minHeight: 67, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 9, borderBottomWidth: 1 }, back: { width: 34, alignItems: 'center' },
+  chatHeader: { minHeight: 70, paddingHorizontal: 10, flexDirection: 'row-reverse', alignItems: 'center', gap: 9, borderBottomWidth: 1 }, back: { width: 34, alignItems: 'center' },
   messageList: { padding: 12, flexGrow: 1, justifyContent: 'flex-end', gap: 8 }, messageBubble: { maxWidth: '84%', paddingHorizontal: 13, paddingVertical: 9, borderRadius: 16, borderWidth: 1 },
-  messageTime: { fontSize: 9, textAlign: 'left', marginTop: 4 }, composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, margin: 10, padding: 7, borderWidth: 1, borderRadius: 18 },
-  messageInput: { flex: 1, minHeight: 42, maxHeight: 110, textAlign: 'right', paddingHorizontal: 10, paddingTop: 10 }, send: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  messageTime: { fontSize: 9, textAlign: 'left', marginTop: 4 }, composer: { flexDirection: 'row-reverse', alignItems: 'flex-end', gap: 8, margin: 10, padding: 7, borderWidth: 1, borderRadius: 18 },
+  messageInput: { flex: 1, minHeight: 42, maxHeight: 110, textAlign: 'right', writingDirection: 'rtl', paddingHorizontal: 10, paddingTop: 10 }, send: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   emptyText: { textAlign: 'center', marginTop: 35, fontSize: 13 },
 });
