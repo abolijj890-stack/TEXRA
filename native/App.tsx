@@ -4,7 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from './src/supabase';
 
 type Screen = 'chats' | 'contacts' | 'settings' | 'profile';
-type Chat = { id: string; title: string; kind: 'personal' | 'groups' | 'channels'; avatar?: string | null; preview: string; time: string; otherUserId?: string | null; unread: number; presenceLabel?: string };
+type Chat = { id: string; title: string; kind: 'personal' | 'groups' | 'channels'; avatar?: string | null; preview: string; time: string; sortAt?: string; otherUserId?: string | null; unread: number; presenceLabel?: string };
 type Message = { id: string; body: string | null; sender_id: string; created_at: string };
 const blue = '#1685df';
 const palette = {
@@ -78,11 +78,12 @@ function AppContent() {
         kind, avatar: kind === 'personal' ? profile?.avatar_url : row.avatar_url,
         preview: last?.body || 'هنوز پیامی ارسال نشده',
         time: last?.created_at ? faTime(last.created_at) : '',
+        sortAt: last?.created_at || row.created_at,
         otherUserId: other || null, unread: unreadMap.get(row.id) || 0,
         presenceLabel: kind === 'personal' && other ? lastSeenLabel(presenceMap.get(other)) : undefined,
       };
     });
-    setChats(result);
+    setChats(result.sort((a, b) => new Date(b.sortAt || 0).getTime() - new Date(a.sortAt || 0).getTime()));
   }, []);
 
   const loadMessages = useCallback(async (chat: Chat) => {
@@ -115,6 +116,42 @@ function AppContent() {
   }, [loadChats]);
 
   useEffect(() => { if (activeChat && session?.user) loadMessages(activeChat); }, [activeChat?.id, session?.user?.id, loadMessages]);
+
+  // Update chat previews and unread badges while the user is on the chat list.
+  useEffect(() => {
+    const userId = session?.user?.id;
+    if (!userId) return;
+    const channel = supabase
+      .channel(`texra-chat-list-${userId}`)
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages' },
+        (payload) => {
+          const incoming = payload.new as Message & { conversation_id: string };
+          if (!incoming?.id || !incoming.conversation_id) return;
+          setChats(current => {
+            if (!current.some(chat => chat.id === incoming.conversation_id)) return current;
+            const isOpen = activeChat?.id === incoming.conversation_id;
+            const updated = current.map(chat => chat.id === incoming.conversation_id
+              ? {
+                  ...chat,
+                  preview: incoming.body || 'پیام چندرسانه‌ای',
+                  time: faTime(incoming.created_at),
+                  sortAt: incoming.created_at,
+                  unread: incoming.sender_id === userId || isOpen ? chat.unread : chat.unread + 1,
+                }
+              : chat
+            );
+            return updated.sort((a, b) => new Date(b.sortAt || 0).getTime() - new Date(a.sortAt || 0).getTime());
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [session?.user?.id, activeChat?.id]);
 
   // Keep the currently open conversation synchronized with new database messages.
   useEffect(() => {
