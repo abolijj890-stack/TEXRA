@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, View, Image } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './src/supabase';
 
@@ -22,6 +22,7 @@ function AppContent() {
   const [screen, setScreen] = useState<Screen>('chats');
   const [dark, setDark] = useState(false);
   const [profileName, setProfileName] = useState('کاربر TEXRA');
+  const [profileAvatar, setProfileAvatar] = useState<string | null>(null);
   const [chats, setChats] = useState<Chat[]>([]);
   const [activeChat, setActiveChat] = useState<Chat | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -86,8 +87,9 @@ function AppContent() {
       if (!alive) return;
       setSession(data.session);
       if (data.session?.user) {
-        const { data: profile } = await supabase.from('texra_profiles').select('display_name').eq('user_id', data.session.user.id).maybeSingle();
+        const { data: profile } = await supabase.from('texra_profiles').select('display_name,avatar_url').eq('user_id', data.session.user.id).maybeSingle();
         if (profile?.display_name) setProfileName(profile.display_name);
+        if (profile?.avatar_url) setProfileAvatar(profile.avatar_url);
         await loadChats(data.session.user.id);
       }
       if (alive) setLoading(false);
@@ -133,7 +135,7 @@ function AppContent() {
     <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} backgroundColor={c.surface} translucent={false} />
     <View style={[s.chatHeader, { backgroundColor: c.surface, borderColor: c.line }]}>
       <Pressable onPress={() => { setActiveChat(null); setMessages([]); }} style={s.back}><Text style={{ color: c.accent, fontSize: 24 }}>‹</Text></Pressable>
-      <View style={[s.avatar, { backgroundColor: c.surface2 }]}><Text style={{ color: c.accent, fontWeight: '800' }}>{activeChat.title.slice(0, 1)}</Text></View>
+      <View style={[s.avatar, { backgroundColor: c.surface2, overflow: 'hidden' }]}>{activeChat.avatar ? <Image source={{ uri: activeChat.avatar }} style={s.avatarImage} /> : <Text style={{ color: c.accent, fontWeight: '800' }}>{activeChat.title.slice(0, 1)}</Text>}</View>
       <View style={{ flex: 1 }}><Text style={[s.chatTitle, { color: c.text }]}>{activeChat.title}</Text><Text style={[s.muted, { color: c.muted }]}>{activeChat.kind === 'personal' ? 'گفتگوی خصوصی' : activeChat.kind === 'groups' ? 'گفتگوی گروهی' : 'کانال'}</Text></View>
     </View>
     <FlatList data={messages} keyExtractor={item => item.id} contentContainerStyle={s.messageList} ListEmptyComponent={<Text style={[s.emptyText, { color: c.muted }]}>{chatLoading ? 'در حال دریافت پیام‌ها…' : 'هنوز پیامی وجود ندارد'}</Text>} renderItem={({ item }) => {
@@ -152,18 +154,18 @@ function AppContent() {
     <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
     <View style={[s.header, { backgroundColor: c.surface, borderColor: c.line }]}>
       <View><Text style={[s.brand, { color: c.text }]}>TEXRA</Text><Text style={[s.muted, { color: c.muted }]}>{screen === 'chats' ? 'ارتباطاتت، یک‌جا' : screen === 'contacts' ? 'مخاطبین' : screen === 'settings' ? 'تنظیمات' : 'پروفایل'}</Text></View>
-      <Pressable onPress={() => setScreen('profile')} style={[s.avatar, { backgroundColor: c.surface2 }]}><Text style={{ color: c.accent, fontWeight: '800' }}>{profileName.slice(0, 1)}</Text></Pressable>
+      <Pressable onPress={() => setScreen('profile')} style={[s.avatar, { backgroundColor: c.surface2, overflow: 'hidden' }]}>{profileAvatar ? <Image source={{ uri: profileAvatar }} style={s.avatarImage} /> : <Text style={{ color: c.accent, fontWeight: '800' }}>{profileName.slice(0, 1)}</Text>}</Pressable>
     </View>
     {screen === 'chats' && <>
       <View style={s.listTop}>
         <TextInput value={search} onChangeText={setSearch} placeholder="جستجو در گفتگوها..." placeholderTextColor={c.muted} style={[s.search, { backgroundColor: c.surface, color: c.text, borderColor: c.line }]} />
         <View style={s.filters}>{([{key:'all',label:'همه'},{key:'unread',label:'خوانده‌نشده'},{key:'groups',label:'گروه‌ها'},{key:'channels',label:'کانال‌ها'}] as const).map(item => <Pressable key={item.key} onPress={() => setFilter(item.key)} style={[s.filter, { backgroundColor: filter === item.key ? c.accent : c.surface2 }]}><Text style={{ color: filter === item.key ? '#fff' : c.muted, fontSize: 11 }}>{item.label}</Text></Pressable>)}</View>
       </View>
-      {session ? <FlatList data={visibleChats} keyExtractor={item => item.id} contentContainerStyle={s.chatList} ListEmptyComponent={<View style={s.empty}><Text style={[s.emptyIcon, { color: c.accent }]}>✉</Text><Text style={[s.sectionTitle, { color: c.text }]}>هنوز گفتگویی نداری</Text><Text style={[s.muted, { color: c.muted, textAlign: 'center' }]}>گفتگوها، گروه‌ها و کانال‌هایی که به آن‌ها دسترسی داری اینجا نمایش داده می‌شوند.</Text></View>} renderItem={({ item }) => <Pressable onPress={() => setActiveChat(item)} style={[s.chatRow, { backgroundColor: c.surface, borderColor: c.line }]}><View style={[s.avatar, { backgroundColor: c.surface2 }]}>{item.avatar ? <Text style={{ color: c.accent }}>●</Text> : <Text style={{ color: c.accent, fontWeight: '800' }}>{item.title.slice(0, 1)}</Text>}</View><View style={{ flex: 1 }}><View style={s.chatRowTop}><Text style={[s.chatTitle, { color: c.text }]} numberOfLines={1}>{item.title}</Text><Text style={[s.muted, { color: c.muted, fontSize: 10 }]}>{item.time}</Text></View><View style={s.chatRowTop}><Text style={[s.muted, { color: c.muted, flex: 1 }]} numberOfLines={1}>{item.preview}</Text>{item.unread > 0 && <View style={[s.unread, { backgroundColor: c.accent }]}><Text style={{ color: '#fff', fontSize: 10 }}>{item.unread}</Text></View>}</View></View></Pressable>} /> : <View style={s.empty}><Text style={[s.emptyIcon, { color: c.accent }]}>✉</Text><Text style={[s.sectionTitle, { color: c.text }]}>محیط گفتگوهای TEXRA</Text><Text style={[s.muted, { color: c.muted, textAlign: 'center' }]}>صفحهٔ ورود فعلاً طبق درخواستت نمایش داده نمی‌شود. برای دیدن گفتگوهای حساب، بعداً ورود را دوباره فعال می‌کنیم.</Text></View>}
+      {session ? <FlatList data={visibleChats} keyExtractor={item => item.id} contentContainerStyle={s.chatList} ListEmptyComponent={<View style={s.empty}><Text style={[s.emptyIcon, { color: c.accent }]}>✉</Text><Text style={[s.sectionTitle, { color: c.text }]}>هنوز گفتگویی نداری</Text><Text style={[s.muted, { color: c.muted, textAlign: 'center' }]}>گفتگوها، گروه‌ها و کانال‌هایی که به آن‌ها دسترسی داری اینجا نمایش داده می‌شوند.</Text></View>} renderItem={({ item }) => <Pressable onPress={() => setActiveChat(item)} style={[s.chatRow, { backgroundColor: c.surface, borderColor: c.line }]}><View style={[s.avatar, { backgroundColor: c.surface2, overflow: 'hidden' }]}>{item.avatar ? <Image source={{ uri: item.avatar }} style={s.avatarImage} /> : <Text style={{ color: c.accent, fontWeight: '800' }}>{item.title.slice(0, 1)}</Text>}</View><View style={{ flex: 1 }}><View style={s.chatRowTop}><Text style={[s.chatTitle, { color: c.text }]} numberOfLines={1}>{item.title}</Text><Text style={[s.muted, { color: c.muted, fontSize: 10 }]}>{item.time}</Text></View><View style={s.chatRowTop}><Text style={[s.muted, { color: c.muted, flex: 1 }]} numberOfLines={1}>{item.preview}</Text>{item.unread > 0 && <View style={[s.unread, { backgroundColor: c.accent }]}><Text style={{ color: '#fff', fontSize: 10 }}>{item.unread}</Text></View>}</View></View></Pressable>} /> : <View style={s.empty}><Text style={[s.emptyIcon, { color: c.accent }]}>✉</Text><Text style={[s.sectionTitle, { color: c.text }]}>محیط گفتگوهای TEXRA</Text><Text style={[s.muted, { color: c.muted, textAlign: 'center' }]}>صفحهٔ ورود فعلاً طبق درخواستت نمایش داده نمی‌شود. برای دیدن گفتگوهای حساب، بعداً ورود را دوباره فعال می‌کنیم.</Text></View>}
     </>}
     {screen === 'contacts' && <View style={s.empty}><Text style={[s.emptyIcon, { color: c.accent }]}>♙</Text><Text style={[s.sectionTitle, { color: c.text }]}>مخاطبین</Text><Text style={[s.muted, { color: c.muted, textAlign: 'center' }]}>بخش مخاطبین در مرحلهٔ انتقال از نسخهٔ وب است.</Text></View>}
     {screen === 'settings' && <View style={s.content}><Text style={[s.sectionTitle, { color: c.text }]}>ظاهر برنامه</Text><View style={[s.panel, { backgroundColor: c.surface, borderColor: c.line }]}><Pressable onPress={() => setDark(!dark)} style={s.settingRow}><Text style={{ color: c.text }}>حالت نمایش</Text><Text style={{ color: c.accent, fontWeight: '700' }}>{dark ? 'تاریک' : 'روشن'} · تغییر</Text></Pressable><View style={s.settingRow}><Text style={{ color: c.text }}>حساب</Text><Text style={{ color: c.muted }}>{session?.user?.email || 'بدون ورود'}</Text></View></View></View>}
-    {screen === 'profile' && <View style={s.content}><View style={[s.panel, { backgroundColor: c.surface, borderColor: c.line, alignItems: 'center' }]}><View style={[s.avatar, { width: 76, height: 76, borderRadius: 38, backgroundColor: c.surface2 }]}><Text style={{ color: c.accent, fontSize: 28, fontWeight: '800' }}>{profileName.slice(0, 1)}</Text></View><Text style={[s.sectionTitle, { color: c.text }]}>{profileName}</Text><Text style={{ color: c.muted }}>{session?.user?.email || 'بدون ورود · حالت پیش‌نمایش'}</Text></View></View>}
+    {screen === 'profile' && <View style={s.content}><View style={[s.panel, { backgroundColor: c.surface, borderColor: c.line, alignItems: 'center' }]}><View style={[s.avatar, { width: 76, height: 76, borderRadius: 38, backgroundColor: c.surface2, overflow: 'hidden' }]}>{profileAvatar ? <Image source={{ uri: profileAvatar }} style={s.avatarImage} /> : <Text style={{ color: c.accent, fontSize: 28, fontWeight: '800' }}>{profileName.slice(0, 1)}</Text>}</View><Text style={[s.sectionTitle, { color: c.text }]}>{profileName}</Text><Text style={{ color: c.muted }}>{session?.user?.email || 'بدون ورود · حالت پیش‌نمایش'}</Text></View></View>}
     <View style={[s.nav, { backgroundColor: c.surface, borderColor: c.line }]}>{tabs.map(t => <Pressable key={t.key} onPress={() => setScreen(t.key)} style={[s.navItem, screen === t.key && { backgroundColor: c.surface2 }]}><Text style={{ fontSize: 19, color: screen === t.key ? c.accent : c.muted }}>{t.icon}</Text><Text style={{ fontSize: 10, color: screen === t.key ? c.accent : c.muted }}>{t.label}</Text></Pressable>)}</View>
   </SafeAreaView>;
 }
@@ -173,6 +175,7 @@ const s = StyleSheet.create({
   header: { minHeight: 78, paddingHorizontal: 18, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth },
   brand: { fontSize: 21, fontWeight: '900', letterSpacing: 1.5 }, muted: { fontSize: 12, marginTop: 4, lineHeight: 20 },
   avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  avatarImage: { width: '100%', height: '100%', borderRadius: 999 },
   listTop: { paddingHorizontal: 14, paddingTop: 13, paddingBottom: 8 }, search: { height: 46, borderWidth: 1, borderRadius: 15, paddingHorizontal: 14, textAlign: 'right', writingDirection: 'rtl', fontSize: 13 },
   filters: { flexDirection: 'row-reverse', gap: 7, marginTop: 11, justifyContent: 'flex-start' }, filter: { paddingHorizontal: 13, paddingVertical: 8, borderRadius: 18 },
   chatList: { paddingHorizontal: 12, paddingBottom: 16 }, chatRow: { minHeight: 76, flexDirection: 'row-reverse', alignItems: 'center', gap: 11, padding: 11, borderWidth: 1, borderRadius: 17, marginBottom: 8 },
