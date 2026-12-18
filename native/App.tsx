@@ -116,6 +116,41 @@ function AppContent() {
 
   useEffect(() => { if (activeChat && session?.user) loadMessages(activeChat); }, [activeChat?.id, session?.user?.id, loadMessages]);
 
+  // Keep the currently open conversation synchronized with new database messages.
+  useEffect(() => {
+    if (!activeChat?.id) return;
+    const channel = supabase
+      .channel(`texra-chat-${activeChat.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `conversation_id=eq.${activeChat.id}`,
+        },
+        (payload) => {
+          const incoming = payload.new as Message;
+          if (!incoming?.id) return;
+          setMessages(current => {
+            if (current.some(message => message.id === incoming.id)) return current;
+            return [...current, incoming].sort(
+              (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+            );
+          });
+          setChats(current => current.map(chat => chat.id === activeChat.id
+            ? { ...chat, preview: incoming.body || 'پیام چندرسانه‌ای', time: faTime(incoming.created_at), unread: 0 }
+            : chat
+          ));
+        }
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [activeChat?.id]);
+
   useEffect(() => {
     const userId = session?.user?.id;
     if (!userId) return;
