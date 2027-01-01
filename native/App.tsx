@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Image, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './src/supabase';
+import LoginScreen from './src/LoginScreen';
 
 type Screen = 'chats' | 'contacts' | 'settings' | 'profile';
 type Chat = { id: string; title: string; kind: 'personal' | 'groups' | 'channels'; avatar?: string | null; preview: string; time: string; otherUserId?: string | null; unread: number };
@@ -140,7 +141,7 @@ function AppContent() {
 
   if (loading) return <View style={[s.center, { backgroundColor: c.bg }]}><ActivityIndicator size="large" color={c.accent}/><Text style={[s.muted, { color: c.muted }]}>در حال آماده‌سازی TEXRA…</Text></View>;
 
-  if (activeChat) return <View style={[s.safe, { backgroundColor: c.bg, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0 }]}>
+  if (!session) return <LoginScreen />;\n\n  if (activeChat) return <View style={[s.safe, { backgroundColor: c.bg, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0 }]}>
     <StatusBar barStyle="light-content" backgroundColor={dark ? '#081326' : '#e9efff'} />
     <View style={[s.chatHeader, { backgroundColor: c.surface, borderColor: c.line }]}>
       <Pressable onPress={() => { setActiveChat(null); setMessages([]); }} style={s.back}><Text style={{ color: c.accent, fontSize: 27 }}>‹</Text></Pressable>
