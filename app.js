@@ -2354,11 +2354,19 @@ $('messageInput').addEventListener('keydown',event=>{
  if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('messageForm').requestSubmit()}
 });
 function setTexraMediaKeyboard(open){const menu=$('emojiMenu'),form=$('messageForm'),conversation=form?.closest('.conversation');if(menu&&form&&menu.parentElement===form)form.insertAdjacentElement('afterend',menu);menu?.classList.toggle('open',!!open);conversation?.classList.toggle('media-keyboard-open',!!open);form?.classList.toggle('media-keyboard-open',!!open);if(open){$('attachMenu')?.classList.remove('open');$('messageInput')?.blur();}}
+function closeTexraAttachMenu(){
+ $('attachMenu')?.classList.remove('open');
+ document.body.classList.remove('texra-attach-open');
+ $('attachBtn')?.setAttribute('aria-expanded','false');
+}
 $('attachBtn').addEventListener('click',event=>{
- event.stopPropagation();setTexraMediaKeyboard(false);$('attachMenu').classList.toggle('open');
+ event.stopPropagation();setTexraMediaKeyboard(false);
+ const menu=$('attachMenu'),opening=!menu.classList.contains('open');
+ closeTexraAttachMenu();
+ if(opening){menu.classList.add('open');document.body.classList.add('texra-attach-open');$('attachBtn').setAttribute('aria-expanded','true');}
 });
 document.querySelectorAll('[data-attach]').forEach(button=>button.addEventListener('click',()=>{
- const kind=button.dataset.attach;$('attachMenu').classList.remove('open');
+ const kind=button.dataset.attach;closeTexraAttachMenu();
  if(kind==='location'){
   const chat=activeConversation();if(!chat)return alert('اول یک گفتگو را باز کن.');
   if(!navigator.geolocation)return alert('موقعیت‌یابی در این مرورگر پشتیبانی نمی‌شود.');
@@ -2512,9 +2520,10 @@ loadTexraStickerLibrary();
 $('texraChooseGif')?.addEventListener('click',()=>$('texraGifInput').click());
 $('texraGifInput')?.addEventListener('change',async e=>{const file=e.target.files?.[0];if(file){if(file.size>15*1024*1024)alert('حجم GIF باید حداکثر ۱۵ مگابایت باشد.');else await sendAttachment(file)}e.target.value=''});
 document.addEventListener('click',event=>{
- if(!event.target.closest('.composer-attach-wrap'))$('attachMenu').classList.remove('open');
+ if(!event.target.closest('.composer-attach-wrap'))closeTexraAttachMenu();
  if(!event.target.closest('.composer-emoji-menu')&&!event.target.closest('#emojiBtn'))setTexraMediaKeyboard(false);
 });
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeTexraAttachMenu()});
 let activeRecorder=null,recordingChunks=[],recordingStream=null,recordingMode='audio',recordingStartedAt=0,recordingClock=null,recordingLocked=false,recordingPaused=false,recordingPointerId=null,recordingStartX=0,recordingStartY=0,recordingHoldTimer=null,recordingHoldStarted=false,recordingFingerDown=false,recordingLockRequested=false;
 let selectedVoiceExpiry=null,selectedVoiceOnce=false;
 const recordButton=$('micBtn'),recordingUI=$('recordingUI'),recordingTimer=$('recordingTimer'),recordingHint=$('recordingHint'),recordingCancel=$('recordingCancel'),recordingPause=$('recordingPause'),recordingSend=$('recordingSend'),recordingLock=$('recordingLock');
