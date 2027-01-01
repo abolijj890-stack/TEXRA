@@ -102,6 +102,26 @@ function AppContent() {
 
   useEffect(() => { if (activeChat && session?.user) loadMessages(activeChat); }, [activeChat?.id, session?.user?.id, loadMessages]);
 
+  useEffect(() => {
+    if (!activeChat || !session?.user) return;
+    const channel = supabase
+      .channel(`native-chat-${activeChat.id}`)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'messages',
+        filter: `conversation_id=eq.${activeChat.id}`,
+      }, async () => {
+        await loadMessages(activeChat);
+        await loadChats(session.user.id);
+      })
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [activeChat?.id, session?.user?.id, loadMessages, loadChats]);
+
   const visibleChats = useMemo(() => chats.filter(chat => {
     const matches = chat.title.toLowerCase().includes(search.trim().toLowerCase());
     const matchesFilter = filter === 'all' || (filter === 'unread' ? chat.unread > 0 : chat.kind === filter);
