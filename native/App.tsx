@@ -200,7 +200,7 @@ function AppContent() {
   </SafeAreaView>;
 }
 
-function Avatar({ uri, title, size, c }: { uri?: string | null; title: string; size: number; c: typeof palette.dark }) {
+function Avatar({ uri, title, size, c }: { uri?: string | null; title: string; size: number; c: typeof palette.dark | typeof palette.light }) {
   if (uri) return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.surface2 }} />;
   return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.accent, fontSize: size * .42, fontWeight: '800' }}>{title.slice(0, 1)}</Text></View>;
 }
