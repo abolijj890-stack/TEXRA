@@ -1,18 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Image, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './src/supabase';
 
 type Screen = 'chats' | 'contacts' | 'settings' | 'profile';
 type Chat = { id: string; title: string; kind: 'personal' | 'groups' | 'channels'; avatar?: string | null; preview: string; time: string; otherUserId?: string | null; unread: number };
 type Message = { id: string; body: string | null; sender_id: string; created_at: string };
+
 const blue = '#1685df';
 const palette = {
-  light: { bg: '#f3f7fc', surface: '#ffffff', surface2: '#edf4fb', text: '#193650', muted: '#8296aa', line: '#e1eaf3', accent: blue, bubble: '#e7f2fc', mine: '#d9f0ff' },
-  dark: { bg: '#0e1621', surface: '#17212b', surface2: '#202d3a', text: '#f1f5f9', muted: '#91a0ae', line: '#2b3947', accent: '#24a1de', bubble: '#202d3a', mine: '#174d69' },
+  light: { bg: '#e9efff', surface: 'rgba(255,255,255,0.76)', surface2: 'rgba(255,255,255,0.48)', text: '#17263b', muted: '#78869d', line: 'rgba(255,255,255,0.55)', accent: blue, mine: '#d9f0ff' },
+  dark: { bg: '#081326', surface: 'rgba(18,29,52,0.92)', surface2: 'rgba(34,49,78,0.78)', text: '#f2f5ff', muted: '#a0acc5', line: 'rgba(135,157,197,0.17)', accent: '#1685ed', mine: '#174d69' },
 };
 
-const faTime = (value: string) => new Date(value).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+// زمان پیام عمداً فقط ساعت و دقیقه است؛ ثانیه نمایش داده نمی‌شود.
+const faTime = (value: string) => new Date(value).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', hour12: false });
 
 export default function App() { return <AppContent />; }
 
@@ -20,14 +22,13 @@ function AppContent() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [screen, setScreen] = useState<Screen>('chats');
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   const [profileName, setProfileName] = useState('کاربر TEXRA');
   const [chats, setChats] = useState<Chat[]>([]);
   const [activeChat, setActiveChat] = useState<Chat | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [chatLoading, setChatLoading] = useState(false);
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<'all' | 'unread' | 'groups' | 'channels'>('all');
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const c = dark ? palette.dark : palette.light;
@@ -104,29 +105,19 @@ function AppContent() {
 
   useEffect(() => {
     if (!activeChat || !session?.user) return;
-    const channel = supabase
-      .channel(`native-chat-${activeChat.id}`)
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'messages',
-        filter: `conversation_id=eq.${activeChat.id}`,
-      }, async () => {
-        await loadMessages(activeChat);
-        await loadChats(session.user.id);
-      })
-      .subscribe();
-
-    return () => {
-      void supabase.removeChannel(channel);
-    };
+    const channel = supabase.channel(`native-chat-${activeChat.id}`).on('postgres_changes', {
+      event: '*', schema: 'public', table: 'messages', filter: `conversation_id=eq.${activeChat.id}`,
+    }, async () => {
+      await loadMessages(activeChat);
+      await loadChats(session.user.id);
+    }).subscribe();
+    return () => { void supabase.removeChannel(channel); };
   }, [activeChat?.id, session?.user?.id, loadMessages, loadChats]);
 
-  const visibleChats = useMemo(() => chats.filter(chat => {
-    const matches = chat.title.toLowerCase().includes(search.trim().toLowerCase());
-    const matchesFilter = filter === 'all' || (filter === 'unread' ? chat.unread > 0 : chat.kind === filter);
-    return matches && matchesFilter;
-  }), [chats, search, filter]);
+  const visibleChats = useMemo(() => chats.filter(chat =>
+    chat.title.toLowerCase().includes(search.trim().toLowerCase()) ||
+    chat.preview.toLowerCase().includes(search.trim().toLowerCase())
+  ), [chats, search]);
 
   const sendMessage = async () => {
     const body = draft.trim();
@@ -141,19 +132,19 @@ function AppContent() {
   };
 
   const tabs: { key: Screen; label: string; icon: string }[] = [
-    { key: 'chats', label: 'گفتگوها', icon: '▤' },
+    { key: 'chats', label: 'گفتگوها', icon: '●' },
     { key: 'contacts', label: 'مخاطبین', icon: '♙' },
     { key: 'settings', label: 'تنظیمات', icon: '⚙' },
-    { key: 'profile', label: 'پروفایل', icon: '●' },
+    { key: 'profile', label: 'پروفایل', icon: '◉' },
   ];
 
   if (loading) return <View style={[s.center, { backgroundColor: c.bg }]}><ActivityIndicator size="large" color={c.accent}/><Text style={[s.muted, { color: c.muted }]}>در حال آماده‌سازی TEXRA…</Text></View>;
 
-  if (activeChat) return <View style={[s.safe, { backgroundColor: c.bg, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0, paddingBottom: Platform.OS === 'android' ? 26 : 0 }]}>
-    <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} backgroundColor={c.surface} translucent={false} />
+  if (activeChat) return <View style={[s.safe, { backgroundColor: c.bg, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) : 0 }]}>
+    <StatusBar barStyle="light-content" backgroundColor={dark ? '#081326' : '#e9efff'} />
     <View style={[s.chatHeader, { backgroundColor: c.surface, borderColor: c.line }]}>
-      <Pressable onPress={() => { setActiveChat(null); setMessages([]); }} style={s.back}><Text style={{ color: c.accent, fontSize: 24 }}>‹</Text></Pressable>
-      <View style={[s.avatar, { backgroundColor: c.surface2 }]}><Text style={{ color: c.accent, fontWeight: '800' }}>{activeChat.title.slice(0, 1)}</Text></View>
+      <Pressable onPress={() => { setActiveChat(null); setMessages([]); }} style={s.back}><Text style={{ color: c.accent, fontSize: 27 }}>‹</Text></Pressable>
+      <Avatar uri={activeChat.avatar} title={activeChat.title} size={43} c={c}/>
       <View style={{ flex: 1 }}><Text style={[s.chatTitle, { color: c.text }]}>{activeChat.title}</Text><Text style={[s.muted, { color: c.muted }]}>{activeChat.kind === 'personal' ? 'گفتگوی خصوصی' : activeChat.kind === 'groups' ? 'گفتگوی گروهی' : 'کانال'}</Text></View>
     </View>
     <FlatList data={messages} keyExtractor={item => item.id} contentContainerStyle={s.messageList} ListEmptyComponent={<Text style={[s.emptyText, { color: c.muted }]}>{chatLoading ? 'در حال دریافت پیام‌ها…' : 'هنوز پیامی وجود ندارد'}</Text>} renderItem={({ item }) => {
@@ -169,42 +160,88 @@ function AppContent() {
   </View>;
 
   return <SafeAreaView style={[s.safe, { backgroundColor: c.bg }]}>
-    <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
-    <View style={[s.header, { backgroundColor: c.surface, borderColor: c.line }]}>
-      <View><Text style={[s.brand, { color: c.text }]}>TEXRA</Text><Text style={[s.muted, { color: c.muted }]}>{screen === 'chats' ? 'ارتباطاتت، یک‌جا' : screen === 'contacts' ? 'مخاطبین' : screen === 'settings' ? 'تنظیمات' : 'پروفایل'}</Text></View>
-      <Pressable onPress={() => setScreen('profile')} style={[s.avatar, { backgroundColor: c.surface2 }]}><Text style={{ color: c.accent, fontWeight: '800' }}>{profileName.slice(0, 1)}</Text></Pressable>
-    </View>
-    {screen === 'chats' && <>
-      <View style={s.listTop}>
-        <TextInput value={search} onChangeText={setSearch} placeholder="جستجو در گفتگوها..." placeholderTextColor={c.muted} style={[s.search, { backgroundColor: c.surface, color: c.text, borderColor: c.line }]} />
-        <View style={s.filters}>{([{key:'all',label:'همه'},{key:'unread',label:'خوانده‌نشده'},{key:'groups',label:'گروه‌ها'},{key:'channels',label:'کانال‌ها'}] as const).map(item => <Pressable key={item.key} onPress={() => setFilter(item.key)} style={[s.filter, { backgroundColor: filter === item.key ? c.accent : c.surface2 }]}><Text style={{ color: filter === item.key ? '#fff' : c.muted, fontSize: 11 }}>{item.label}</Text></Pressable>)}</View>
+    <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} backgroundColor={c.bg} />
+    <View style={s.page}>
+      <View style={s.topHeader}>
+        <View style={s.brandWrap}>
+          <View style={s.logo}><Text style={s.logoText}>T</Text></View>
+          <Text style={[s.brand, { color: c.text }]}>TEXRA</Text>
+        </View>
+        <Pressable onPress={() => setScreen('settings')} hitSlop={10} style={s.more}><Text style={{ color: c.text, fontSize: 25, lineHeight: 27 }}>⋮</Text></Pressable>
       </View>
-      {session ? <FlatList data={visibleChats} keyExtractor={item => item.id} contentContainerStyle={s.chatList} ListEmptyComponent={<View style={s.empty}><Text style={[s.emptyIcon, { color: c.accent }]}>✉</Text><Text style={[s.sectionTitle, { color: c.text }]}>هنوز گفتگویی نداری</Text><Text style={[s.muted, { color: c.muted, textAlign: 'center' }]}>گفتگوها، گروه‌ها و کانال‌هایی که به آن‌ها دسترسی داری اینجا نمایش داده می‌شوند.</Text></View>} renderItem={({ item }) => <Pressable onPress={() => setActiveChat(item)} style={[s.chatRow, { backgroundColor: c.surface, borderColor: c.line }]}><View style={[s.avatar, { backgroundColor: c.surface2 }]}>{item.avatar ? <Text style={{ color: c.accent }}>●</Text> : <Text style={{ color: c.accent, fontWeight: '800' }}>{item.title.slice(0, 1)}</Text>}</View><View style={{ flex: 1 }}><View style={s.chatRowTop}><Text style={[s.chatTitle, { color: c.text }]} numberOfLines={1}>{item.title}</Text><Text style={[s.muted, { color: c.muted, fontSize: 10 }]}>{item.time}</Text></View><View style={s.chatRowTop}><Text style={[s.muted, { color: c.muted, flex: 1 }]} numberOfLines={1}>{item.preview}</Text>{item.unread > 0 && <View style={[s.unread, { backgroundColor: c.accent }]}><Text style={{ color: '#fff', fontSize: 10 }}>{item.unread}</Text></View>}</View></View></Pressable>} /> : <View style={s.empty}><Text style={[s.emptyIcon, { color: c.accent }]}>✉</Text><Text style={[s.sectionTitle, { color: c.text }]}>محیط گفتگوهای TEXRA</Text><Text style={[s.muted, { color: c.muted, textAlign: 'center' }]}>صفحهٔ ورود فعلاً طبق درخواستت نمایش داده نمی‌شود. برای دیدن گفتگوهای حساب، بعداً ورود را دوباره فعال می‌کنیم.</Text></View>}
-    </>}
-    {screen === 'contacts' && <View style={s.empty}><Text style={[s.emptyIcon, { color: c.accent }]}>♙</Text><Text style={[s.sectionTitle, { color: c.text }]}>مخاطبین</Text><Text style={[s.muted, { color: c.muted, textAlign: 'center' }]}>بخش مخاطبین در مرحلهٔ انتقال از نسخهٔ وب است.</Text></View>}
-    {screen === 'settings' && <View style={s.content}><Text style={[s.sectionTitle, { color: c.text }]}>ظاهر برنامه</Text><View style={[s.panel, { backgroundColor: c.surface, borderColor: c.line }]}><Pressable onPress={() => setDark(!dark)} style={s.settingRow}><Text style={{ color: c.text }}>حالت نمایش</Text><Text style={{ color: c.accent, fontWeight: '700' }}>{dark ? 'تاریک' : 'روشن'} · تغییر</Text></Pressable><View style={s.settingRow}><Text style={{ color: c.text }}>حساب</Text><Text style={{ color: c.muted }}>{session?.user?.email || 'بدون ورود'}</Text></View></View></View>}
-    {screen === 'profile' && <View style={s.content}><View style={[s.panel, { backgroundColor: c.surface, borderColor: c.line, alignItems: 'center' }]}><View style={[s.avatar, { width: 76, height: 76, borderRadius: 38, backgroundColor: c.surface2 }]}><Text style={{ color: c.accent, fontSize: 28, fontWeight: '800' }}>{profileName.slice(0, 1)}</Text></View><Text style={[s.sectionTitle, { color: c.text }]}>{profileName}</Text><Text style={{ color: c.muted }}>{session?.user?.email || 'بدون ورود · حالت پیش‌نمایش'}</Text></View></View>}
-    <View style={[s.nav, { backgroundColor: c.surface, borderColor: c.line }]}>{tabs.map(t => <Pressable key={t.key} onPress={() => setScreen(t.key)} style={[s.navItem, screen === t.key && { backgroundColor: c.surface2 }]}><Text style={{ fontSize: 19, color: screen === t.key ? c.accent : c.muted }}>{t.icon}</Text><Text style={{ fontSize: 10, color: screen === t.key ? c.accent : c.muted }}>{t.label}</Text></Pressable>)}</View>
+
+      {screen === 'chats' && <>
+        <View style={[s.searchBox, { backgroundColor: c.surface2, borderColor: c.line }]}>
+          <Text style={[s.searchIcon, { color: c.muted }]}>⌕</Text>
+          <TextInput value={search} onChangeText={setSearch} placeholder="جستجوی گفتگوها" placeholderTextColor={c.muted} style={[s.searchInput, { color: c.text }]} />
+        </View>
+        {session ? <FlatList data={visibleChats} keyExtractor={item => item.id} contentContainerStyle={s.chatList} showsVerticalScrollIndicator={false}
+          ListEmptyComponent={<View style={s.empty}><Text style={[s.emptyIcon, { color: c.accent }]}>✉</Text><Text style={[s.sectionTitle, { color: c.text }]}>هنوز گفتگویی نداری</Text><Text style={[s.muted, { color: c.muted, textAlign: 'center' }]}>گفتگوها، گروه‌ها و کانال‌هایی که به آن‌ها دسترسی داری اینجا نمایش داده می‌شوند.</Text></View>}
+          renderItem={({ item }) => <Pressable onPress={() => setActiveChat(item)} style={[s.chatRow, { backgroundColor: c.surface, borderColor: c.line }]}>
+            <Avatar uri={item.avatar} title={item.title} size={54} c={c}/>
+            <View style={s.chatInfo}>
+              <View style={s.chatRowTop}>
+                <Text style={[s.chatTitle, { color: c.text }]} numberOfLines={1}>{item.title}</Text>
+                <Text style={[s.time, { color: c.muted }]}>{item.time}</Text>
+              </View>
+              <View style={s.previewRow}>
+                <Text style={[s.preview, { color: c.muted }]} numberOfLines={1}>{item.preview}</Text>
+                {item.unread > 0 && <View style={[s.unread, { backgroundColor: c.accent }]}><Text style={{ color: '#fff', fontSize: 10 }}>{item.unread}</Text></View>}
+              </View>
+            </View>
+          </Pressable>} /> : <View style={s.empty}><Text style={[s.emptyIcon, { color: c.accent }]}>✉</Text><Text style={[s.sectionTitle, { color: c.text }]}>گفتگوهای TEXRA</Text><Text style={[s.muted, { color: c.muted, textAlign: 'center' }]}>برای نمایش گفتگوهای حساب، ابتدا وارد شوید.</Text></View>}
+        <Pressable onPress={() => setScreen('contacts')} style={[s.compose, { backgroundColor: c.accent }]}><Text style={s.composeText}>✎</Text></Pressable>
+      </>}
+      {screen === 'contacts' && <View style={s.empty}><Text style={[s.emptyIcon, { color: c.accent }]}>♙</Text><Text style={[s.sectionTitle, { color: c.text }]}>مخاطبین</Text><Text style={[s.muted, { color: c.muted, textAlign: 'center' }]}>این بخش در حال آماده‌سازی است.</Text></View>}
+      {screen === 'settings' && <View style={s.content}><Text style={[s.sectionTitle, { color: c.text }]}>تنظیمات</Text><View style={[s.panel, { backgroundColor: c.surface, borderColor: c.line }]}><Pressable onPress={() => setDark(!dark)} style={s.settingRow}><Text style={{ color: c.text }}>حالت نمایش</Text><Text style={{ color: c.accent, fontWeight: '700' }}>{dark ? 'تاریک · تغییر به روشن' : 'روشن · تغییر به تاریک'}</Text></Pressable><View style={s.settingRow}><Text style={{ color: c.text }}>حساب</Text><Text style={{ color: c.muted }}>{session?.user?.email || 'بدون ورود'}</Text></View></View></View>}
+      {screen === 'profile' && <View style={s.content}><View style={[s.panel, { backgroundColor: c.surface, borderColor: c.line, alignItems: 'center' }]}><Avatar title={profileName} size={76} c={c}/><Text style={[s.sectionTitle, { color: c.text, marginTop: 12 }]}>{profileName}</Text><Text style={{ color: c.muted }}>{session?.user?.email || 'بدون ورود'}</Text></View></View>}
+      <View style={[s.nav, { backgroundColor: c.surface, borderColor: c.line }]}>{tabs.map(t => <Pressable key={t.key} onPress={() => setScreen(t.key)} style={s.navItem}><Text style={{ fontSize: 21, color: screen === t.key ? c.accent : c.muted }}>{t.icon}</Text><Text style={{ fontSize: 10, fontWeight: screen === t.key ? '800' : '500', color: screen === t.key ? c.accent : c.muted }}>{t.label}</Text></Pressable>)}</View>
+    </View>
   </SafeAreaView>;
 }
 
+function Avatar({ uri, title, size, c }: { uri?: string | null; title: string; size: number; c: typeof palette.dark }) {
+  if (uri) return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.surface2 }} />;
+  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.surface2, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: c.accent, fontSize: size * .42, fontWeight: '800' }}>{title.slice(0, 1)}</Text></View>;
+}
+
 const s = StyleSheet.create({
-  safe: { flex: 1 }, center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 22 },
-  header: { minHeight: 72, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth },
-  brand: { fontSize: 21, fontWeight: '900', letterSpacing: 1.5 }, muted: { fontSize: 12, marginTop: 4, lineHeight: 20 },
-  avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  listTop: { paddingHorizontal: 14, paddingTop: 13, paddingBottom: 8 }, search: { height: 45, borderWidth: 1, borderRadius: 15, paddingHorizontal: 14, textAlign: 'right', fontSize: 13 },
-  filters: { flexDirection: 'row', gap: 7, marginTop: 11 }, filter: { paddingHorizontal: 13, paddingVertical: 8, borderRadius: 18 },
-  chatList: { paddingHorizontal: 12, paddingBottom: 16 }, chatRow: { minHeight: 74, flexDirection: 'row', alignItems: 'center', gap: 11, padding: 11, borderWidth: 1, borderRadius: 17, marginBottom: 8 },
-  chatRowTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, chatTitle: { fontSize: 14, fontWeight: '700', flexShrink: 1 },
+  safe: { flex: 1 }, page: { flex: 1, paddingHorizontal: 13, paddingTop: 5 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 22 },
+  topHeader: { height: 66, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8 },
+  brandWrap: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  logo: { width: 42, height: 42, borderRadius: 12, backgroundColor: '#087be8', alignItems: 'center', justifyContent: 'center' },
+  logoText: { color: '#fff', fontSize: 35, fontWeight: '900', lineHeight: 40, fontStyle: 'italic' },
+  brand: { fontSize: 22, fontWeight: '900', letterSpacing: 1.2 },
+  more: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
+  searchBox: { height: 53, borderRadius: 20, borderWidth: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, marginBottom: 13 },
+  searchIcon: { fontSize: 25, width: 30, textAlign: 'left' },
+  searchInput: { flex: 1, textAlign: 'right', fontSize: 14, paddingVertical: 0 },
+  chatList: { paddingBottom: 92, gap: 7 },
+  chatRow: { minHeight: 79, borderWidth: 1, borderRadius: 22, paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 11 },
+  chatInfo: { flex: 1, minWidth: 0, gap: 6 },
+  chatRowTop: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  chatTitle: { fontSize: 14, fontWeight: '800', flexShrink: 1, textAlign: 'right' },
+  time: { fontSize: 10, minWidth: 42, textAlign: 'left' },
+  previewRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 7 },
+  preview: { flex: 1, textAlign: 'right', fontSize: 12 },
   unread: { minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30, paddingBottom: 45, gap: 8 }, emptyIcon: { fontSize: 42, marginBottom: 7 }, sectionTitle: { fontSize: 18, fontWeight: '800', marginBottom: 3 },
-  nav: { minHeight: 67, marginHorizontal: 13, marginBottom: 7, borderWidth: 1, borderRadius: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', padding: 5 },
-  navItem: { flex: 1, minHeight: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  content: { flex: 1, padding: 16 }, panel: { padding: 17, borderWidth: 1, borderRadius: 18, marginTop: 13 }, settingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 15 },
-  chatHeader: { minHeight: 67, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 9, borderBottomWidth: 1 }, back: { width: 34, alignItems: 'center' },
-  messageList: { padding: 12, flexGrow: 1, justifyContent: 'flex-end', gap: 8 }, messageBubble: { maxWidth: '84%', paddingHorizontal: 13, paddingVertical: 9, borderRadius: 16, borderWidth: 1 },
-  messageTime: { fontSize: 9, textAlign: 'left', marginTop: 4 }, composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, margin: 10, padding: 7, borderWidth: 1, borderRadius: 18 },
-  messageInput: { flex: 1, minHeight: 42, maxHeight: 110, textAlign: 'right', paddingHorizontal: 10, paddingTop: 10 }, send: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30, paddingBottom: 45, gap: 8 },
+  emptyIcon: { fontSize: 42, marginBottom: 7 }, sectionTitle: { fontSize: 18, fontWeight: '800', marginBottom: 3 },
+  nav: { position: 'absolute', bottom: 7, left: 0, right: 0, minHeight: 68, borderWidth: 1, borderRadius: 23, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 5, paddingVertical: 4 },
+  navItem: { flex: 1, minHeight: 56, borderRadius: 17, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  compose: { position: 'absolute', bottom: 88, right: 10, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', elevation: 5 },
+  composeText: { color: '#fff', fontSize: 27, fontWeight: '600', marginTop: -3 },
+  content: { flex: 1, padding: 8 }, panel: { padding: 17, borderWidth: 1, borderRadius: 20, marginTop: 13 },
+  settingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 15 },
+  muted: { fontSize: 12, marginTop: 4, lineHeight: 20 },
+  chatHeader: { minHeight: 67, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 9, borderBottomWidth: 1 },
+  back: { width: 34, alignItems: 'center' },
+  messageList: { padding: 12, flexGrow: 1, justifyContent: 'flex-end', gap: 8 },
+  messageBubble: { maxWidth: '84%', paddingHorizontal: 13, paddingVertical: 9, borderRadius: 16, borderWidth: 1 },
+  messageTime: { fontSize: 9, textAlign: 'left', marginTop: 4 },
+  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, margin: 10, padding: 7, borderWidth: 1, borderRadius: 18 },
+  messageInput: { flex: 1, minHeight: 42, maxHeight: 110, textAlign: 'right', paddingHorizontal: 10, paddingTop: 10 },
+  send: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   emptyText: { textAlign: 'center', marginTop: 35, fontSize: 13 },
 });
