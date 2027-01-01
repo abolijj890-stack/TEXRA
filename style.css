@@ -1511,3 +1511,47 @@ body.texra-subscribers-open .channel-subscribers-screen{overscroll-behavior:cont
 
 /* Channel admins page */
 .texra-admins-page{direction:rtl;padding:4px 0}.texra-admins-panel{background:var(--panel,#fff);border-radius:20px;overflow:hidden}.texra-admin-add{display:block;width:100%;border:0;background:transparent;color:#2996d2;text-align:right;padding:16px 20px;font:inherit;font-size:15px}.texra-admin-person{display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid #dfe4ea}.texra-admin-person>div:last-child{display:grid;gap:4px}.texra-admin-person small,.texra-admins-page p{color:#87929e;font-size:13px}.texra-admins-page p{padding:0 12px;line-height:1.8}
+
+
+/* TEXRA attachment sheet — mobile bottom drawer */
+@media(max-width:850px){
+ body.texra-attach-open::before{
+  content:"";position:fixed;inset:0;z-index:90;
+  background:rgba(2,8,18,.58);backdrop-filter:blur(2px);
+  -webkit-backdrop-filter:blur(2px);
+ }
+ .composer-attach-wrap{position:static}
+ .composer-attach-menu{
+  position:fixed;left:0;right:0;bottom:0;top:auto;z-index:91;
+  width:100%;display:none;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;padding:25px 18px calc(20px + env(safe-area-inset-bottom));
+  border:1px solid rgba(91,174,235,.22);border-bottom:0;
+  border-radius:24px 24px 0 0;
+  background:linear-gradient(155deg,rgba(17,39,67,.98),rgba(7,18,36,.99));
+  box-shadow:0 -14px 50px rgba(0,0,0,.38);
+  transform:translateY(22px);opacity:0;
+ }
+ .composer-attach-menu::before{
+  content:"";position:absolute;top:9px;left:calc(50% - 18px);
+  width:36px;height:4px;border-radius:5px;background:#7894b2;
+ }
+ .composer-attach-menu.open{
+  display:grid;animation:texraAttachSheetIn .22s cubic-bezier(.2,.75,.25,1) forwards;
+ }
+ .composer-attach-menu button{
+  min-width:0;min-height:88px;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;gap:9px;padding:12px 5px;
+  border:1px solid rgba(125,183,231,.17);border-radius:16px;
+  background:rgba(30,61,94,.55);color:#edf7ff;text-align:center;
+  font-size:11px;
+ }
+ .composer-attach-menu button:active{transform:scale(.96);background:rgba(36,161,222,.2)}
+ .composer-attach-menu svg{width:25px;height:25px;color:#61c7ff}
+}
+@keyframes texraAttachSheetIn{
+ from{opacity:0;transform:translateY(22px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ .composer-attach-menu.open{animation:none;opacity:1;transform:none}
+}
